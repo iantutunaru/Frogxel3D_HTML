@@ -4,6 +4,18 @@
 
 When using `grill-me` or the `grilling` skill, ask exactly one question per turn and wait for the user's answer before asking the next question.
 
+### Issue tracker
+
+Issues are tracked as local Markdown files under `.scratch/`. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Triage uses the default five-role label vocabulary. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+This is a single-context repository. See `docs/agents/domain.md`.
+
 ## HTML game prototypes
 
 ### Design authority
@@ -18,6 +30,7 @@ Build integration prototypes that test the game loop as a whole. Keep every main
 
 ### Files and dependencies
 
+- Store all integration prototypes and experimental copies in `prototypes/`.
 - Name main prototypes `NN-integration.html`, using a zero-padded sequence such as `01-integration.html`.
 - Name experimental copies `NN-experiment-NN-description.html`, where the first number identifies the source integration prototype.
 - Preserve previous numbered prototypes. Create the next file instead of overwriting an earlier version.
@@ -40,21 +53,9 @@ Build integration prototypes that test the game loop as a whole. Keep every main
 - Add live previews to settings sections when a preview materially helps a designer understand the value.
 - Store defaults in the HTML file and reset to them on each load. Do not use cookies, `localStorage`, IndexedDB, or other browser persistence.
 - Support settings export and import as JSON.
-- Record useful per-player match statistics and show a post-match summary. Include JSON export for the results.
+- Record score, prizes banked, prizes dropped, deaths, pushes landed, carrier interceptions, and time spent carrying for each player. Show these in a post-match summary and include them in the results JSON export. Version-specific statistics may be added without removing the shared fields.
 - Do not add an in-prototype test guide or version-notes panel.
 
 ### Handoff and verification
 
-Do not require expensive automated browser playthroughs. In the chat handoff, provide concise manual test cases for a game designer, to cover the changed behavior, full match flow, local inputs, relevant settings and previews, JSON round trips, layout, restart behavior, and visible failures such as console errors. Clearly identify hardware-dependent gamepad checks.
-
-### Issue tracker
-
-Issues are tracked as local Markdown files under `.scratch/`. See `docs/agents/issue-tracker.md`.
-
-### Triage labels
-
-Triage uses the default five-role label vocabulary. See `docs/agents/triage-labels.md`.
-
-### Domain docs
-
-This is a single-context repository. See `docs/agents/domain.md`.
+Keep gameplay verification manual; do not automate full browser playthroughs. Run inexpensive checks appropriate to the change, such as validating HTML and JavaScript syntax and exercising settings and results JSON round trips when practical. In the chat handoff, provide concise manual test cases for a game designer that cover the changed behavior, full match flow, local inputs, relevant settings and previews, JSON round trips, layout, restart behavior, and visible failures such as console errors. Clearly identify hardware-dependent gamepad checks.
