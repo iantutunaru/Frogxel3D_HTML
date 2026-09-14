@@ -20,7 +20,9 @@ This is a single-context repository. See `docs/agents/domain.md`.
 
 ### Design authority
 
-Read `Game Brief/Multiplayer_Prize_Runner_GDD_v0.1.md` before designing or changing gameplay. Treat its decision labels as follows:
+Before designing, implementing, reviewing, or tuning gameplay, read `Game Brief/Multiplayer_Prize_Runner_GDD_v0.2.md`. It is the current gameplay source of truth. Treat `Game Brief/Multiplayer_Prize_Runner_GDD_v0.1.md` and existing prototypes as historical playtest evidence, not design authority.
+
+Treat the current GDD's decision labels as follows:
 
 - `LOCKED`: preserve the rule unless the user explicitly requests a deviation. Identify any requested deviation in the handoff.
 - `PROTOTYPE DEFAULT`: use it as the initial behavior or value and expose it for tuning where practical.
