@@ -154,3 +154,11 @@ The inherited triangular-base readability concern and the open GDD decisions abo
 - A prize that has left its spawn and rests on land or a boat returns if nobody picks it up within `looseReturnTime` (default 15 s, toggled by `looseReturnEnabled`). Each pickup clears the timer. In regulation it respawns after its slot delay; in Final Delivery it leaves play. A draining gold ring shows the timer.
 - After the owner stops carrying for any reason except banking, raised bollards keep blocking for `bollardDelay` ("Raise / retract delay") before sinking; for throws the countdown starts at landing. Banking lowers them at once.
 - `prizesTimedOut` joins the per-player statistics.
+
+### Prototype 30 — 2026-09-24
+
+`prototypes/30-integration.html` adds carrier safe-point drops, road bollards, and tunnel-mouth fences to Prototype 29. The decisions are recorded in `.scratch/prototype-30-safe-drops/spec.md`. When extending Prototype 30 or later, treat these rules as established:
+
+- While carrying, a player's safe point is where they last stood on land (carriageways included) or a boat. It is stored boat-relative. A carrier's death sends the prize there. A push, manual drop, or swap drop that would land in open water also goes there. Throws still reset to spawn when they cross or land in water.
+- At each NE–SW crossing, a mirror of the carriageway branches and median piece sits on the tunnel side of the zebra, at the same distance. Each branch belongs to the base whose carriageway it closes, and the median piece is shared.
+- A permanent fence closes each tunnel mouth along the edge-strip waterline, joining the railing ends. It blocks everyone, including dashes.
