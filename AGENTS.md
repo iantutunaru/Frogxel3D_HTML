@@ -136,3 +136,21 @@ The inherited triangular-base readability concern and the open GDD decisions abo
 - A raised bollard blocks only its carrying owner. Other players, traffic, and resting prizes pass through. A shared median crossing piece blocks only the owners whose bollards are up.
 - A thrown prize is stopped only by its thrower's bollards, which stay up until it lands.
 - Funnels keep only their road-side branch, which continues across the carriageway to the median crossing piece. Park bank arcs continue along the edge strips, leaving `parkCornerGap` at each park corner.
+
+### Prototype 28 — 2026-09-24
+
+`prototypes/28-integration.html` is a readability pass over Prototype 27. Water, prize, base, and road-wall geometry are unchanged. Only the shore bollards and park corners moved. The decisions are recorded in `.scratch/prototype-28-readability/spec.md`. When extending Prototype 28 or later, treat these rules as established:
+
+- The style is clean and cartographic. Lightness carries rules (light land is safe, the dark road kills, water drowns) and hue carries place (soft green parks and median). Gold is reserved for prizes, and P4 is Violet.
+- The base pad is drawn as the real banking and spawn-protection rectangle in the owner's colour. Lowered bollards are drawn as faded ghost posts identical to the raised posts (`bollardLineOpacity`), spaced evenly along each section.
+- The lane just outside each tunnel brightens `carTelegraphLead` seconds before a car emerges.
+- Shore bollards (bank arcs, edge-strip runs, island rings) have their post centres on the waterline. They move inland only when a narrow channel would let them touch a carrier riding a boat.
+- The park edge-strip runs meet in the NW and SE corners. `parkCornerGap` is removed, replacing the Prototype 27 corner-gap rule.
+
+### Prototype 29 — 2026-09-24
+
+`prototypes/29-integration.html` adds a loose-prize return and a bollard retract delay to Prototype 28. The decisions are recorded in `.scratch/prototype-29-loose-prizes/spec.md`. When extending Prototype 29 or later, treat these rules as established:
+
+- A prize that has left its spawn and rests on land or a boat returns if nobody picks it up within `looseReturnTime` (default 15 s, toggled by `looseReturnEnabled`). Each pickup clears the timer. In regulation it respawns after its slot delay; in Final Delivery it leaves play. A draining gold ring shows the timer.
+- After the owner stops carrying for any reason except banking, raised bollards keep blocking for `bollardDelay` ("Raise / retract delay") before sinking; for throws the countdown starts at landing. Banking lowers them at once.
+- `prizesTimedOut` joins the per-player statistics.
