@@ -162,3 +162,14 @@ The inherited triangular-base readability concern and the open GDD decisions abo
 - While carrying, a player's safe point is where they last stood on land (carriageways included) or a boat. It is stored boat-relative. A carrier's death sends the prize there. A push, manual drop, or swap drop that would land in open water also goes there. Throws still reset to spawn when they cross or land in water.
 - At each NE–SW crossing, a mirror of the carriageway branches and median piece sits on the tunnel side of the zebra, at the same distance. Each branch belongs to the base whose carriageway it closes, and the median piece is shared.
 - A permanent fence closes each tunnel mouth along the edge-strip waterline, joining the railing ends. It blocks everyone, including dashes.
+
+### Prototype 31 — 2026-09-24
+
+`prototypes/31-integration.html` fixes the Prototype 30 review findings (`.scratch/prototype-30-review/review.md`). The decisions are recorded in `.scratch/prototype-31-fixes/spec.md`. When extending Prototype 31 or later, treat these rules as established:
+
+- Throws are judged only by where they land. Land keeps the prize, a boat carries it, and open water resets it to spawn. Crossing water no longer resets a throw, which replaces the throw rules in Prototype 25 and Prototype 30.
+- A guided dash cancelled during a dash-push ends the push at the restored position as a miss.
+- An outstanding throw keeps its thrower's bollards up even if the thrower dies. A prize resting at its own spawn has no loose-return timer; the timer is set only after the prize's final resting point is known.
+- The river preview reports the real `planWaterDash()` decision and the minimum reach it accepts. `planWaterDash()` must keep choosing identical landings when optimised. Check this against the previous planner, as `.scratch/prototype-31-fixes/check.cjs` does.
+
+The open GDD decisions and the guided-dash body-blocking and protected-push questions from the Prototype 30 review remain unresolved.
