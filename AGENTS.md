@@ -110,3 +110,13 @@ JavaScript syntax and the default settings JSON round trip passed. Isolated func
 - Ice and river code remains. Its checks and settings activate only when `iceZones` or `rivers` contain entries. Reintroducing rivers also requires log movement, drowning, and `hazardTempo` from prototype 14 or earlier.
 
 The inherited triangular-base readability concern and the open GDD decisions above remain unresolved.
+
+### Prototype 25 — 2026-09-24
+
+`prototypes/25-integration.html` replaces the ring roads and the NW–SE underpass road with water and boats. The decisions are recorded in `.scratch/prototype-25-rivers/spec.md`. When extending Prototype 25 or later, treat these rules as established:
+
+- The river loop, the corner pools, and the two centre ponds are water. Base islands are always land. Only the NE–SW road carries traffic, and there are no traffic lights.
+- Dash is the only way over water. A carrier's dash from land may only land on a boat. Empty-handed dashes keep the guided landing and refuse hopeless jumps.
+- Walking keeps the whole body on land, so banks act as walls. Knockback that puts a player's centre over open water drowns them. Push lunges stop at the water's edge. Boat edges are walls for a rider's own movement.
+- Base bollards (shore arcs, funnels, and island rings with two ±45° gaps) rise only while that base's player carries a prize, and they block dashes too.
+- A prize that ends in water, or whose throw crossed water, resets to its spawn. A prize that lands on a boat rides it.
