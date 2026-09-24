@@ -120,3 +120,19 @@ The inherited triangular-base readability concern and the open GDD decisions abo
 - Walking keeps the whole body on land, so banks act as walls. Knockback that puts a player's centre over open water drowns them. Push lunges stop at the water's edge. Boat edges are walls for a rider's own movement.
 - Base bollards (shore arcs, funnels, and island rings with two ±45° gaps) rise only while that base's player carries a prize, and they block dashes too.
 - A prize that ends in water, or whose throw crossed water, resets to its spawn. A prize that lands on a boat rides it.
+
+### Prototype 26 — 2026-09-24
+
+`prototypes/26-integration.html` fills the NW and SE corner pools with parks. The decisions are recorded in `.scratch/prototype-26-parks/spec.md`. When extending Prototype 26 or later, treat these rules as established:
+
+- The NW and SE corners keep water only in the island river rings and the edge strip where boats turn. The rest is visual-only park that plays like the plaza. The centre ponds remain water.
+- The 1-point prizes sit in the parks (NW, SE) and on the NE–SW median near the corners (NE, SW). `parkPrizeDistance` and `medianPrizeDistance` move each pair symmetrically along its diagonal.
+- Bank arcs extend through the parks to the edge strip. Their dash-onto-boat openings stay centred on the plaza shore. A `parkSpurLength` gate spur leaves each arc at the old pool shore and runs toward the park's middle, owned by the same base.
+
+### Prototype 27 — 2026-09-24
+
+`prototypes/27-integration.html` makes bollards owner-only. The decisions are recorded in `.scratch/prototype-27-owner-bollards/spec.md`. When extending Prototype 27 or later, treat these rules as established:
+
+- A raised bollard blocks only its carrying owner. Other players, traffic, and resting prizes pass through. A shared median crossing piece blocks only the owners whose bollards are up.
+- A thrown prize is stopped only by its thrower's bollards, which stay up until it lands.
+- Funnels keep only their road-side branch, which continues across the carriageway to the median crossing piece. Park bank arcs continue along the edge strips, leaving `parkCornerGap` at each park corner.
