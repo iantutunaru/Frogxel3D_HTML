@@ -41,7 +41,7 @@ Build integration prototypes that test the game loop as a whole. Keep every main
 ### Runtime and presentation
 
 - Target current desktop Google Chrome.
-- Implement the game in 2D for now, using a fixed shared gameplay view and functional Dungeon styling.
+- Implement the game in 2D for now, using a fixed shared gameplay view. Use Dungeon styling for the original arena and preserve the established City styling when extending the City prototypes.
 - Adapt the layout to the browser viewport and ensure it fits and remains usable at 1280x720 or larger.
 - Favor gameplay readability: distinct player colors, clear prize states, visible carrier state, hazard telegraphs, and restrained effects.
 - Support 2–4 local human players through gamepads and a shared keyboard. Do not add bots.
@@ -59,3 +59,42 @@ Build integration prototypes that test the game loop as a whole. Keep every main
 ### Handoff and verification
 
 Keep gameplay verification manual; do not automate full browser playthroughs. Run inexpensive checks appropriate to the change, such as validating HTML and JavaScript syntax and exercising settings and results JSON round trips when practical. In the chat handoff, provide concise manual test cases for a game designer that cover the changed behavior, full match flow, local inputs, relevant settings and previews, JSON round trips, layout, restart behavior, and visible failures such as console errors. Clearly identify hardware-dependent gamepad checks.
+
+### Prototype 23 review — 2026-09-24
+
+When reviewing or extending `prototypes/23-integration.html`, use this review baseline alongside the GDD. These findings remain unresolved as of this review; recording them did not change gameplay. Recheck applicability in later prototypes before carrying findings forward.
+
+#### Established design changes
+
+Account for earlier intentional changes when comparing against the GDD: City traffic, ring roads, fences, carrier-triggered bollards, prize numerals, Push becoming Throw while carrying, a separate Drop input, removed power-ups, lunge-based pushes, knockback input lock, repeat-push immunity, and removal of chain reactions and dash-contact bumps. Three-player occupancy asymmetry was accepted. Instant normal-ground movement is established since prototype 6, although its original direct approval was not recovered.
+
+Preserve pre-lunge momentum as the source of push-strength differences; the lunge's own speed adds no force. This was explicitly confirmed in the [Add push-direction dash task](codex://threads/01a0abad-878c-7d00-a1ae-e52075a8bd66). Repeat-push immunity was requested in the [Update push and prize behavior task](codex://threads/01a0ab7e-0438-74e2-9a38-b12e8a891f61). Both intended rules are currently violated by the implementation below.
+
+#### Confirmed defects
+
+All function references below are in `prototypes/23-integration.html`.
+
+| Priority | Finding and evidence | Correction target |
+| --- | --- | --- |
+| P1 | `loop()` continues gameplay after `updateFlow()` records the round winner and results snapshot. A final-frame bank produced exported scores 2–0 and a P1 winner while live scores became 2–3. | Stop gameplay updates once the round ends; derive the winner, displayed results, and export from the same final state. |
+| P2 | `resolvePushLungeContacts()` accepts targets already in knockback and replaces their velocity. | Enforce the established repeat-push immunity. |
+| P2 | `beginPushLunge()` captures no incoming momentum; `resolvePushLungeContacts()` applies constant `settings.pushForce`. | Preserve standing/running/dash force differences using pre-lunge momentum. |
+| P2 | `updatePlayers()` processes Dash and Push before updating facing. Up + Dash while previously facing right dashes right. | Use current movement input to establish facing before initiating an action. |
+| P2 | `loop()` caps elapsed time at 25 ms and discards the remainder. At 30 FPS, 60 real seconds advances gameplay only 45 seconds. | Preserve elapsed time with bounded simulation steps and a deliberate background-tab policy. |
+| P2 | The global `keydown` handler prevents default movement/action keys even in the settings textarea or focused controls. | Scope gameplay key interception so text editing and control navigation work normally. |
+| P2 | Settings import clamps ranges but accepts fractional counts such as `roundWins: 1.5` and `ringCars: 8.5`; the latter creates nine unevenly spaced cars. | Validate integer and step constraints consistently with the settings controls. |
+| P2 | Slip acceleration, slip friction, and river-dash forgiveness remain exposed although City has no usable ice or rivers. | Expose controls and previews only where they affect the active arena. |
+
+#### Efficiency and readability follow-ups
+
+- `updateHUD()` rebuilds its HTML every frame; update DOM content when displayed values change.
+- Walking and dashing retain support sampling and river-planning work for removed terrain. Simplify or bypass those paths for City. A major performance bottleneck was not established.
+- Triangular base visuals differ from rectangular banking/protection regions. This was already acknowledged in earlier prototype work; treat it as an inherited readability concern.
+
+#### Open GDD decisions
+
+Prototype 15 introduced a fixed economy of four 1-point prizes plus one 3-point prize, omitted the late Relic, and replaced golden-prize sudden death with replaying tied rounds. Explicit approval for these changes was not recovered. Treat them as unresolved inherited departures, not confirmed regressions or approved exceptions. Resolve their intent with the designer before restoring GDD behavior or treating the departures as settled design. The tie-replay question remained unanswered at this review.
+
+#### Verification evidence
+
+JavaScript syntax and the default settings JSON round trip passed. Isolated function checks reproduced the results inconsistency, repeat-push behavior, stale dash direction, textarea interception, and fractional imports. No full browser playthrough was automated. Manual verification remains for complete match/restart flow, 1280×720 layout, settings previews, settings/results JSON exports, console errors, and hardware-dependent gamepad inputs.
