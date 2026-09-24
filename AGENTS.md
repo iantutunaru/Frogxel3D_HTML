@@ -173,3 +173,13 @@ The inherited triangular-base readability concern and the open GDD decisions abo
 - The river preview reports the real `planWaterDash()` decision and the minimum reach it accepts. `planWaterDash()` must keep choosing identical landings when optimised. Check this against the previous planner, as `.scratch/prototype-31-fixes/check.cjs` does.
 
 The open GDD decisions and the guided-dash body-blocking and protected-push questions from the Prototype 30 review remain unresolved.
+
+### Prototype 32 — 2026-09-24
+
+`prototypes/32-integration.html` promotes Experiment 31-01 Open Plaza (`.scratch/31-experiment-01-open-plaza/spec.md`) and rebuilds its roads. The decisions are recorded in `.scratch/prototype-32-city-roads/spec.md`. When extending Prototype 32 or later, treat these rules as established. They replace the water, boat, bollard, fence, safe-point, park, and guided-dash rules of Prototypes 25–31:
+
+- Cars are the only lethal hazard, and every dash is straight. Drops, throws, and a dead carrier's prize rest where they land, even on a road, until the loose-return timer sends them home.
+- The NE–SW avenue has three 80u lanes per carriageway beside the unchanged median, so it is 620u wide. Its median holds no prizes.
+- Two-lane, two-way corner streets with no median cut off the NW and SE corners, parallel to the avenue and edge to edge through tunnels. `cornerRoadDistance` moves them symmetrically, and `cornerCarSpeed` and `cornerCarSpawnInterval` tune their traffic separately.
+- The parks are gone. The only 1-point prizes sit one in each corner triangle, placed by `cornerPrizeDistance`, which is clamped clear of the street and the walls. The map holds 5 points.
+- Lanes, zebras, and prizes are exactly symmetric under a half-turn and under reflection across the NW–SE diagonal.
