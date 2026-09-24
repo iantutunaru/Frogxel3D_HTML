@@ -98,3 +98,15 @@ Prototype 15 introduced a fixed economy of four 1-point prizes plus one 3-point 
 #### Verification evidence
 
 JavaScript syntax and the default settings JSON round trip passed. Isolated function checks reproduced the results inconsistency, repeat-push behavior, stale dash direction, textarea interception, and fractional imports. No full browser playthrough was automated. Manual verification remains for complete match/restart flow, 1280×720 layout, settings previews, settings/results JSON exports, console errors, and hardware-dependent gamepad inputs.
+
+### Prototype 24 — 2026-09-24
+
+`prototypes/24-integration.html` addresses the Prototype 23 confirmed defects and efficiency follow-ups. The decisions are recorded in `.scratch/prototype-24-fixes/spec.md`. When extending Prototype 24 or later, treat these rules as established:
+
+- The round ends before any other simulation in the step where it finishes. The arena then freezes.
+- A push lunge that reaches a knocked-back target stops against it and counts as a miss.
+- Push force is `pushForce` + `pushMomentumScale` × pre-lunge velocity along the facing. No post-dash grace window applies.
+- Simulation uses fixed 1/120 s steps. Hiding the tab pauses the match, which resumes after a 3-2-1 countdown.
+- Ice and river code remains. Its checks and settings activate only when `iceZones` or `rivers` contain entries. Reintroducing rivers also requires log movement, drowning, and `hazardTempo` from prototype 14 or earlier.
+
+The inherited triangular-base readability concern and the open GDD decisions above remain unresolved.
