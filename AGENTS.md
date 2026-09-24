@@ -183,3 +183,13 @@ The open GDD decisions and the guided-dash body-blocking and protected-push ques
 - Two-lane, two-way corner streets with no median cut off the NW and SE corners, parallel to the avenue and edge to edge through tunnels. `cornerRoadDistance` moves them symmetrically, and `cornerCarSpeed` and `cornerCarSpawnInterval` tune their traffic separately.
 - The parks are gone. The only 1-point prizes sit one in each corner triangle, placed by `cornerPrizeDistance`, which is clamped clear of the street and the walls. The map holds 5 points.
 - Lanes, zebras, and prizes are exactly symmetric under a half-turn and under reflection across the NW–SE diagonal.
+
+### Prototype 33 — 2026-09-24
+
+`prototypes/33-integration.html` adds street furniture, trucks, sport lanes, parallelogram bases, and a city-street restyle to Prototype 32. The decisions are recorded in `.scratch/prototype-33-city-streets/spec.md`. When extending Prototype 33 or later, treat these rules as established:
+
+- Base pads are parallelograms with a flat side toward the wall and slanted sides parallel to the roads, with the same area as before. Banking and spawn protection use the drawn shape. `baseWallInset` is a visual-only curb.
+- Obstacles come in three classes. Solids (posts, kiosks, trees) block everything. A throw that meets one drops at its base on the thrower's side. Low walls (benches) let throws over. Hurdles (hedges, chains) let dashes and throws over, and a dash ending over one lands clear along its line. Walking, knockback, and push lunges stop at every class, and a lunge that meets one is a miss.
+- The furniture layout is fixed and symmetric, with toggles for each class and a Sparse or Normal `obstacleDensity`. Pieces that would touch a road, crowd a pad or prize ring, or sit near a wall are hidden and reported.
+- The avenue's inner lanes are sport-only, set by `sportCarSpeed` and `sportSpawnMultiplier`. Other lanes mix in trucks at `truckChance`. Trucks are two car lengths long at lane speed. Spawn timing is otherwise unchanged.
+- `throwsBlocked`, `obstacleSlams`, `truckDeaths`, and `sportCarDeaths` join the statistics under a "City" results heading.
