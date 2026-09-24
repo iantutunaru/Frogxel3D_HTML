@@ -183,8 +183,6 @@ The open GDD decisions and the guided-dash body-blocking and protected-push ques
 - Two-lane, two-way corner streets with no median cut off the NW and SE corners, parallel to the avenue and edge to edge through tunnels. `cornerRoadDistance` moves them symmetrically, and `cornerCarSpeed` and `cornerCarSpawnInterval` tune their traffic separately.
 - The parks are gone. The only 1-point prizes sit one in each corner triangle, placed by `cornerPrizeDistance`, which is clamped clear of the street and the walls. The map holds 5 points.
 - Lanes, zebras, and prizes are exactly symmetric under a half-turn and under reflection across the NW–SE diagonal.
-<<<<<<< HEAD
-=======
 
 ### Prototype 33 — 2026-09-24
 
@@ -195,4 +193,3 @@ The open GDD decisions and the guided-dash body-blocking and protected-push ques
 - The furniture layout is fixed and symmetric, with toggles for each class and a Sparse or Normal `obstacleDensity`. Pieces that would touch a road, crowd a pad or prize ring, or sit near a wall are hidden and reported.
 - The avenue's inner lanes are sport-only, set by `sportCarSpeed` and `sportSpawnMultiplier`. Other lanes mix in trucks at `truckChance`. Trucks are two car lengths long at lane speed. Spawn timing is otherwise unchanged.
 - `throwsBlocked`, `obstacleSlams`, `truckDeaths`, and `sportCarDeaths` join the statistics under a "City" results heading.
->>>>>>> parent of 4e65ee9 (Add Prototype 34 (Big City) and checks)
