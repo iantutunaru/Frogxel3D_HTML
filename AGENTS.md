@@ -201,3 +201,13 @@ The open GDD decisions and the guided-dash body-blocking and protected-push ques
 - A central zone replaces prizes. Only a player alone in it scores, one point per second, and fractions carry between visits. Rounds last 60 s, and a tie goes to sudden death, won by a tied leader's next point.
 - The median is gone: six lanes meet at a centre line through the zone, with sport lanes innermost. Bases are small circular spawn points. The corner triangles are empty, reserved for future power-ups.
 - Push grabs a rival who is sliding or dazed, and Push again throws them (`grabThrowEnabled`). Grabbing ignores push recovery. An eviction credits whoever makes the last lone occupant leave, even through a contest.
+
+### Prototype 34 — 2026-09-29
+
+`prototypes/34-integration.html` promotes Experiment 33-01 King of the Hill into the integration sequence and replaces its UI with an arcade presentation. Gameplay is unchanged. The decisions are recorded in `.scratch/prototype-34-arcade-ui/spec.md`. When extending Prototype 34 or later, treat these rules as established. The Experiment 33-01 rules above become the integration baseline:
+
+- The zone is floor paint under traffic: a thin dashed edge and a soft tint in the owner's colour. Ownership, progress, and contest state live in the HUD: compact player cards against the arena edge at their spawn's side and height, and a timer and zone badge at the top of the left column.
+- The arena is the largest square that leaves 170px side columns. All HUD sizes scale with it through one clamped unit. A static, dimmed city backdrop continues the streets outside the arena and sits behind the menus.
+- Diagnostic detail (exact states, cooldowns, timers, live stats, telegraph timing) appears only in the debug overlay (`debugOverlay`, F3, default off). Normal play shows scores, pips, and one status icon per player.
+- Esc or a player's Start opens a pause menu with Resume, Sound, Debug overlay, Restart round, and Return to lobby. A restarted round is discarded and counted in `match.roundRestarts`.
+- Menus use the city palette: dark slate panels, player colours as accents, light primary buttons, and no gold. The title is Frogxel3D, drawn in code as a pixel wordmark.
