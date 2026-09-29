@@ -220,3 +220,13 @@ The open GDD decisions and the guided-dash body-blocking and protected-push ques
 - Grab, throw, and daze are removed. Push always lunges.
 - Knockback no longer locks input completely: movement input turns the slide toward the held direction by up to `knockbackSteerRate` (default 120°/s) without adding speed. Dash, Push, and facing still wait for the slide to end. This deviates from the established knockback input lock.
 - `score` is the fill in seconds at the round's end, to one decimal. `timeDrained` joins the statistics; the grab and throw statistics are gone.
+
+### Prototype 36 — 2026-09-29
+
+`prototypes/36-integration.html` adds a held Block with stamina to Prototype 35. The decisions are recorded in `.scratch/prototype-36-block/spec.md`. Block is not in the GDD; its closest mechanic is the Shield pickup. When extending Prototype 36 or later, treat these rules as established:
+
+- Block is held on H, `,`, or R1. A blocker is planted: no walking, steering, Dash, or Push, but facing follows input. Pushes cannot move a blocker; cars still kill them. A lunge that reaches a blocker is a miss and costs the blocker `blockHitCost` stamina.
+- Stamina drains over `blockDuration` while held, costs `blockStartCost` per raise, and refills over `blockRegenTime` after `blockRegenDelay`. At 0 the block breaks: a `blockBreakTime` lockout, then a refill from empty, and a fresh press is needed. Stamina is full at round start and on respawn.
+- Block can be raised mid-slide (friction × `blockSlideFriction`), mid-dash (the rest at `blockMotionScale` speed), or mid-lunge (the push is cancelled and the lunge travels on at `blockMotionScale`).
+- A white bubble shrinks toward the player's centre as stamina drains. The HUD card shows a stamina bar only below full, plus a shield status icon that outranks the zone states.
+- `pushesBlocked`, `blocksBroken`, and `timeBlocking` join the statistics.
