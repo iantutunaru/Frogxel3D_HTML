@@ -211,3 +211,12 @@ The open GDD decisions and the guided-dash body-blocking and protected-push ques
 - Diagnostic detail (exact states, cooldowns, timers, live stats, telegraph timing) appears only in the debug overlay (`debugOverlay`, F3, default off). Normal play shows scores, pips, and one status icon per player.
 - Esc or a player's Start opens a pause menu with Resume, Sound, Debug overlay, Restart round, and Return to lobby. A restarted round is discarded and counted in `match.roundRestarts`.
 - Menus use the city palette: dark slate panels, player colours as accents, light primary buttons, and no gold. The title is Frogxel3D, drawn in code as a pixel wordmark.
+
+### Prototype 35 — 2026-09-29
+
+`prototypes/35-integration.html` replaces zone points with fill timers and removes grab, throw, and daze from Prototype 34. The decisions are recorded in `.scratch/prototype-35-zone-timers/spec.md`. When extending Prototype 35 or later, treat these rules as established:
+
+- Each player has a fill timer. It fills while that player is alone in the zone, pauses while they contest it, and drains at `zoneDrainRate` (default 0.25 s/s, never below 0) while they are outside it or dead. The first to `zoneFillTime` (default 20 s) wins the round at once. There is no round clock or sudden death; the HUD clock counts up.
+- Grab, throw, and daze are removed. Push always lunges.
+- Knockback no longer locks input completely: movement input turns the slide toward the held direction by up to `knockbackSteerRate` (default 120°/s) without adding speed. Dash, Push, and facing still wait for the slide to end. This deviates from the established knockback input lock.
+- `score` is the fill in seconds at the round's end, to one decimal. `timeDrained` joins the statistics; the grab and throw statistics are gone.
