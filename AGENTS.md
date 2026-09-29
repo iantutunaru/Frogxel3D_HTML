@@ -2,7 +2,7 @@
 
 ### Grilling
 
-When using `grill-me` or the `grilling` skill, ask exactly one question per turn and wait for the user's answer before asking the next question.
+When using `grill-me` or the `grilling` skill, ask in numbered rounds: each round asks every question whose prerequisites are settled, each with a recommended answer, then waits for the user's answers before the next round.
 
 ### Issue tracker
 
@@ -193,3 +193,11 @@ The open GDD decisions and the guided-dash body-blocking and protected-push ques
 - The furniture layout is fixed and symmetric, with toggles for each class and a Sparse or Normal `obstacleDensity`. Pieces that would touch a road, crowd a pad or prize ring, or sit near a wall are hidden and reported.
 - The avenue's inner lanes are sport-only, set by `sportCarSpeed` and `sportSpawnMultiplier`. Other lanes mix in trucks at `truckChance`. Trucks are two car lengths long at lane speed. Spawn timing is otherwise unchanged.
 - `throwsBlocked`, `obstacleSlams`, `truckDeaths`, and `sportCarDeaths` join the statistics under a "City" results heading.
+
+### Experiment 33-01 King of the Hill — 2026-09-29
+
+`prototypes/33-experiment-01-king-of-the-hill.html` is a focused experiment copied from Prototype 33, outside the integration sequence. The decisions are recorded in `.scratch/33-experiment-01-king-of-the-hill/spec.md`. When extending this experiment or copies of it, treat these rules as established:
+
+- A central zone replaces prizes. Only a player alone in it scores, one point per second, and fractions carry between visits. Rounds last 60 s, and a tie goes to sudden death, won by a tied leader's next point.
+- The median is gone: six lanes meet at a centre line through the zone, with sport lanes innermost. Bases are small circular spawn points. The corner triangles are empty, reserved for future power-ups.
+- Push grabs a rival who is sliding or dazed, and Push again throws them (`grabThrowEnabled`). Grabbing ignores push recovery. An eviction credits whoever makes the last lone occupant leave, even through a contest.

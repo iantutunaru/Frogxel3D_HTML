@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Prize Runner — Experiment 33-01 King of the Hill</title>
+  <style>
+    :root{--ink:#f4ead2;--muted:#b8aa8a;--panel:#17191d;--panel2:#202329;--line:#4b4438;--gold:#f6c85f;--danger:#ef5b5b;--ok:#7bd88f}
+    *{box-sizing:border-box} [hidden]{display:none!important} html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#090b0e;color:var(--ink);font:15px/1.35 system-ui,Segoe UI,sans-serif}
+    body{background:radial-gradient(circle at 50% 20%,#28251f 0,#101216 45%,#07090b 100%)}
+    button,input,select,textarea{font:inherit} button{border:1px solid #77694d;border-radius:8px;background:linear-gradient(#3b352a,#27241e);color:var(--ink);padding:.65rem 1rem;font-weight:750;cursor:pointer;box-shadow:0 2px 0 #0b0c0e} button:hover,button:focus-visible{border-color:var(--gold);outline:none} button.primary{background:linear-gradient(#916d27,#604716);border-color:#d0a74f} button.ghost{background:#191b20} button:disabled{opacity:.4;cursor:not-allowed}
+    .screen{position:absolute;inset:0;display:none}.screen.active{display:flex}.menu{align-items:center;justify-content:center;padding:24px}.card{width:min(1120px,96vw);max-height:94vh;overflow:auto;background:linear-gradient(145deg,rgba(31,33,38,.98),rgba(14,16,19,.98));border:1px solid #5b5242;border-radius:16px;padding:clamp(18px,3vw,34px);box-shadow:0 18px 80px #000b,inset 0 1px #ffffff10}
+    h1,h2,h3,p{margin-top:0} h1{font:900 clamp(34px,5vw,64px)/.95 Georgia,serif;letter-spacing:-.03em;color:#ffe7a3;text-shadow:0 3px #5e3e13;margin-bottom:12px} h2{font:800 32px/1 Georgia,serif;color:#ffe7a3} h3{color:#e8ca80;margin-bottom:8px}.eyebrow{color:var(--gold);font-weight:850;letter-spacing:.16em;text-transform:uppercase;font-size:12px}.muted{color:var(--muted)}.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.actions{display:flex;gap:10px;justify-content:flex-end;margin-top:22px;flex-wrap:wrap}
+    .join-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0}.join-slot{min-height:190px;border:1px dashed #665d4d;border-radius:12px;padding:15px;background:#111317;text-align:center}.join-slot.joined{border-style:solid;border-color:var(--pc);box-shadow:inset 0 0 30px color-mix(in srgb,var(--pc) 12%,transparent)}.pawn{width:54px;height:54px;border-radius:50%;margin:5px auto 12px;background:var(--pc);border:5px solid #ede2c8;box-shadow:0 0 20px var(--pc)}.keycap{display:inline-block;min-width:27px;padding:3px 6px;margin:2px;border:1px solid #6b6458;border-bottom-width:3px;border-radius:5px;background:#292b30;font-size:12px}.device{font-weight:800;color:var(--pc)}
+    .settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.setting-group{border:1px solid #48443b;border-radius:12px;background:#121419;padding:10px 12px}.control{display:grid;grid-template-columns:1.5fr 1fr 64px;gap:10px;align-items:center;margin:4px 0}.control output{text-align:right;color:var(--gold);font-variant-numeric:tabular-nums}.control input[type=range]{width:100%;accent-color:#c79235}.check{display:flex;gap:10px;align-items:center;margin:5px 0}.preview{width:100%;height:64px;background:#0b0d10;border:1px solid #3c3a34;border-radius:8px;margin-top:5px}.jsonbox{display:none;margin-top:8px}.jsonbox.open{display:block}.jsonbox textarea{width:100%;height:90px;color:#e8e1d3;background:#090b0e;border:1px solid #615a4d;border-radius:7px;padding:9px;resize:vertical}.error{color:#ff8b8b;min-height:20px}#settings .card{padding:16px 24px}#settings h2{font-size:28px;margin-bottom:12px}#settings h3{margin-bottom:5px}#settings .actions{margin-top:10px}
+    #game{background:#090b0e;flex-direction:row}.canvas-wrap{position:relative;flex:1;min-width:0;overflow:hidden;display:grid;place-items:center;padding:6px}.hud{width:clamp(220px,22vw,320px);flex:none;display:flex;flex-direction:column;gap:12px;padding:14px;background:linear-gradient(145deg,#202229,#111319);border-left:1px solid #4b4438;order:2}.scorebar{display:grid;grid-template-columns:1fr 1fr;gap:8px}.scorechip{min-width:0;border-left:5px solid var(--pc);padding:7px 8px;background:#272a31;border-radius:5px}.scorechip.dead{opacity:.55}.scorechip b{font-size:18px}.timer{text-align:center}.timer strong{display:block;font:900 34px/1 monospace;color:#ffe09b}.phase{font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:#cab67f}.traffic-key{padding:10px 12px;background:#171a1f;border:1px solid #4b4438;border-radius:8px;font-size:13px}.traffic-key strong{display:block;color:#ffe7a3;margin-bottom:4px}.traffic-key small{display:block;color:var(--muted);margin-top:5px}.traffic-key .lights{display:flex;flex-direction:column;gap:3px}.traffic-key .light{font-size:15px;margin-right:3px}.traffic-key .clear{color:#5ee17d}.traffic-key .approach{color:#f6c85f}.traffic-key .danger{color:#ef5555}.hud-actions{justify-content:center;margin-top:auto}.hud-actions button{padding:.55rem .75rem;font-size:12px}#arena{display:block;width:min(100%,calc(100vh - 12px));height:auto;max-height:calc(100vh - 12px);aspect-ratio:1;background:#d9d5ca;border:1px solid #675b45;box-shadow:0 8px 35px #000;image-rendering:auto}.banner{pointer-events:none;position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:center;padding-top:16px;text-align:center;font:900 clamp(24px,3vw,42px)/1 Georgia,serif;color:#fff3c6;text-shadow:0 3px 0 #472e0e,0 0 18px #000;opacity:0;transition:.15s}.banner.show{opacity:1}.toast{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);background:#080a0de8;border:1px solid #807252;border-radius:7px;padding:8px 14px;opacity:0;transition:.2s;pointer-events:none}.toast.show{opacity:1}
+    .results-table{width:100%;border-collapse:collapse;margin:18px 0;font-size:13px}.results-table th,.results-table td{padding:8px 7px;border-bottom:1px solid #3d3a34;text-align:right}.results-table th:first-child,.results-table td:first-child{text-align:left}.winner{color:#ffe081}.round-pips{letter-spacing:.16em;color:var(--gold)}
+    @media(max-width:850px){.join-grid,.settings-grid{grid-template-columns:1fr 1fr}#game{flex-direction:column}.hud{order:0;width:100%;padding:6px;display:grid;grid-template-columns:1fr auto}.hud-actions,.traffic-key{display:none}.scorechip{min-width:72px}.timer{min-width:145px}.control{grid-template-columns:1fr 1fr 55px}#arena{max-height:calc(100vh - 112px);width:min(100%,calc(100vh - 112px))}}
+  </style>
+</head>
+<body>
+  <section id="join" class="screen menu active"><div class="card">
+    <div class="eyebrow">City Crossing · Experiment 33-01 · King of the Hill</div><h1>Prize Runner</h1>
+    <p>A scoring zone sits in the middle of a six-lane avenue with no safe median. Stand in it alone to score a point every second; if anyone else is inside, nobody scores. The two inner lanes, right through the zone, carry fast sport cars, and trucks mix into the others. Traffic is the only thing that kills. Push rivals out of the zone and into the traffic. A rival who is sliding from a push, or dazed just after, can be grabbed with Push and thrown with Push again. The highest score after a minute wins the round; a tie goes to sudden death. Vehicles come out of tunnels, and the lane outside each tunnel lights up just before one appears. Tall posts, kiosks, and trees block everything; hedges and chains can be dashed over.</p>
+    <div id="joinGrid" class="join-grid"></div>
+    <div class="row"><span class="muted">Claim a slot with <b>WASD</b>, <b>Arrow Keys</b>, either keyboard’s <b>Push</b> key, or <b>A / Cross</b> on a gamepad. Press Push or A / Cross again to leave. With 2–4 players joined, press <b>Start / Menu</b> on a gamepad to begin.</span></div>
+    <div class="actions"><button id="joinSettings" class="ghost">Settings</button><button id="startBtn" class="primary" disabled>Start with 0 players</button></div>
+  </div></section>
+
+  <section id="settings" class="screen menu"><div class="card">
+    <div class="eyebrow">No persistence · defaults reset on reload</div><h2>Match Settings</h2>
+    <div class="settings-grid">
+      <div class="setting-group"><h3>Round flow</h3>
+        <label class="control"><span>Regulation</span><input data-setting="regulation" type="range" min="15" max="600" step="5"><output></output></label>
+        <label class="control"><span>Round wins to match</span><input data-setting="roundWins" type="range" min="1" max="5" step="1"><output></output></label>
+        <label class="control"><span>Respawn delay</span><input data-setting="respawnDelay" type="range" min="0.25" max="8" step="0.25"><output></output></label>
+      </div>
+      <div class="setting-group"><h3>Arcade movement</h3>
+        <label class="control"><span>Top speed</span><input data-setting="moveSpeed" type="range" min="100" max="400" step="5"><output></output></label>
+        <label class="control" data-terrain="ice"><span>Slip acceleration</span><input data-setting="acceleration" type="range" min="200" max="2200" step="10"><output></output></label>
+        <label class="control" data-terrain="ice"><span>Slip friction</span><input data-setting="iceFriction" type="range" min="0.25" max="8" step="0.25"><output></output></label>
+        <canvas id="movePreview" class="preview" width="500" height="84" data-terrain="ice"></canvas>
+      </div>
+      <div class="setting-group"><h3>King of the Hill</h3>
+        <label class="control"><span>Zone radius</span><input data-setting="zoneRadius" type="range" min="90" max="240" step="5"><output></output></label>
+        <canvas id="zonePreview" class="preview" width="500" height="180" style="height:180px"></canvas>
+      </div>
+      <div class="setting-group"><h3>Grab & throw</h3>
+        <label class="check"><input data-setting="grabThrowEnabled" type="checkbox"> Grab sliding or dazed rivals with Push, throw with Push again</label>
+        <label class="control" data-grab><span>Daze after knockback</span><input data-setting="dazeDuration" type="range" min="0" max="1.5" step="0.05"><output></output></label>
+        <label class="control" data-grab><span>Grab reach</span><input data-setting="grabRange" type="range" min="0" max="60" step="1"><output></output></label>
+        <label class="control" data-grab><span>Holding move speed</span><input data-setting="holdMoveScale" type="range" min="0.5" max="1" step="0.05"><output></output></label>
+        <label class="control" data-grab><span>Longest hold</span><input data-setting="holdMaxTime" type="range" min="0.5" max="4" step="0.1"><output></output></label>
+        <label class="control" data-grab><span>Throw force</span><input data-setting="throwForce" type="range" min="400" max="3000" step="20"><output></output></label>
+        <label class="control" data-grab><span>Re-grab immunity</span><input data-setting="regrabImmunity" type="range" min="0" max="4" step="0.1"><output></output></label>
+        <canvas id="grabPreview" class="preview" width="500" height="130" style="height:130px"></canvas>
+      </div>
+      <div class="setting-group"><h3>Dash & push</h3>
+        <label class="control"><span>Dash speed</span><input data-setting="dashSpeed" type="range" min="200" max="2000" step="10"><output></output></label>
+        <label class="control"><span>Dash cooldown</span><input data-setting="dashCooldown" type="range" min="0.15" max="2.5" step="0.05"><output></output></label>
+        <label class="control"><span>Push force</span><input data-setting="pushForce" type="range" min="300" max="2000" step="20"><output></output></label>
+        <label class="control"><span>Push momentum bonus</span><input data-setting="pushMomentumScale" type="range" min="0" max="1.5" step="0.01"><output></output></label>
+        <label class="control"><span>Push recovery</span><input data-setting="pushRecovery" type="range" min="0.15" max="3" step="0.05"><output></output></label>
+        <label class="control"><span>Push lunge distance</span><input data-setting="pushLungeDistance" type="range" min="5" max="200" step="5"><output></output></label>
+        <label class="control"><span>Push lunge duration</span><input data-setting="pushLungeDuration" type="range" min="0.03" max="0.5" step="0.01"><output></output></label>
+        <label class="control"><span>Knockback stop speed</span><input data-setting="knockbackStopSpeed" type="range" min="0.5" max="60" step="0.5"><output></output></label>
+        <canvas id="forcePreview" class="preview" width="500" height="84"></canvas>
+        <canvas id="pushPreview" class="preview" width="500" height="84"></canvas>
+      </div>
+      <div class="setting-group"><h3>Traffic</h3>
+        <label class="control"><span>Avenue car speed</span><input data-setting="carSpeed" type="range" min="60" max="450" step="5"><output></output></label>
+        <label class="control"><span>Avenue lane spawn interval</span><input data-setting="carSpawnInterval" type="range" min="0.4" max="4" step="0.05"><output></output></label>
+        <label class="control"><span>Corner street car speed</span><input data-setting="cornerCarSpeed" type="range" min="60" max="450" step="5"><output></output></label>
+        <label class="control"><span>Corner street lane spawn interval</span><input data-setting="cornerCarSpawnInterval" type="range" min="0.4" max="4" step="0.05"><output></output></label>
+        <label class="control"><span>Spawn variation</span><input data-setting="carSpawnJitter" type="range" min="0" max="1.5" step="0.05"><output></output></label>
+        <label class="control"><span>Tunnel exit warning</span><input data-setting="carTelegraphLead" type="range" min="0.2" max="1.5" step="0.1"><output></output></label>
+        <label class="control"><span>Truck chance (non-sport lanes)</span><input data-setting="truckChance" type="range" min="0" max="60" step="5"><output></output></label>
+        <label class="control"><span>Sport lane speed</span><input data-setting="sportCarSpeed" type="range" min="1" max="2.5" step="0.05"><output></output></label>
+        <label class="control"><span>Sport lane spawn interval</span><input data-setting="sportSpawnMultiplier" type="range" min="1" max="3" step="0.05"><output></output></label>
+        <canvas id="trafficPreview" class="preview" width="500" height="150" style="height:150px"></canvas>
+        <label class="control"><span>Corner street distance</span><input data-setting="cornerRoadDistance" type="range" min="760" max="1000" step="5"><output></output></label>
+        <canvas id="roadPreview" class="preview" width="500" height="180" style="height:180px"></canvas>
+      </div>
+      <div class="setting-group"><h3>Obstacles</h3>
+        <label class="check"><input data-setting="solidObstacles" type="checkbox"> Solid: posts, kiosks, trees block everything</label>
+        <label class="check"><input data-setting="lowWallObstacles" type="checkbox"> Low walls: benches let throws over</label>
+        <label class="check"><input data-setting="hurdleObstacles" type="checkbox"> Hurdles: hedges and chains let dashes and throws over</label>
+        <label class="control"><span>Obstacle density</span><input data-setting="obstacleDensity" type="range" min="0" max="1" step="1"><output></output></label>
+        <canvas id="obstaclePreview" class="preview" width="500" height="180" style="height:180px"></canvas>
+        <canvas id="obstacleClassPreview" class="preview" width="500" height="112" style="height:112px"></canvas>
+      </div>
+    </div>
+    <div id="jsonBox" class="jsonbox"><textarea id="settingsJson" spellcheck="false"></textarea><div id="jsonError" class="error"></div></div>
+    <div class="actions"><button id="defaultsBtn" class="ghost">Reset Defaults</button><button id="exportSettings" class="ghost">Export JSON</button><button id="importSettings" class="ghost">Import JSON</button><button id="settingsBack" class="primary">Done</button></div>
+  </div></section>
+
+  <section id="game" class="screen"><header class="hud"><div class="timer"><span id="phase" class="phase">Regulation</span><strong id="clock">1:00</strong><span id="roundLabel" class="muted">Round 1</span></div><div id="scorebar" class="scorebar"></div><div class="traffic-key"><div class="lights"><span><span class="light clear">●</span>Alone in the zone: 1 point per second</span><span><span class="light approach">◆</span>Two or more inside: nobody scores</span><span><span class="light danger">●</span>Traffic kills · no lane is safe</span><span><span class="light danger">»</span>Inner avenue lanes are fast sport lanes</span><span><span class="light approach">◆</span>A glowing lane means a vehicle is coming out</span><span id="grabKey"><span class="light clear">●</span>Push a sliding or dazed rival to grab · Push again to throw</span><span><span class="light clear">●</span>Dash over hedges and chains</span></div></div><div class="row hud-actions"><button id="audioBtn">Sound: on</button><button id="quitBtn">Return to lobby</button></div></header><div class="canvas-wrap"><canvas id="arena" width="1800" height="1800"></canvas><div id="banner" class="banner"></div><div id="toast" class="toast"></div></div></section>
+
+  <section id="results" class="screen menu"><div class="card"><div class="eyebrow" id="resultEyebrow">Round complete</div><h2 id="resultTitle">Results</h2><p id="resultSub" class="muted"></p><div id="resultBody"></div><p class="muted">Press Start / Menu on a gamepad to continue.</p><div class="actions"><button id="copyResults" class="ghost">Copy Results JSON</button><button id="resultsLobby" class="ghost">Return to Lobby</button><button id="nextRound" class="primary">Next Round</button></div></div></section>
+
+<script>
+(()=>{'use strict';
+ const W=1800,H=1800,TAU=Math.PI*2,TILE=10,PLAYER_R=17,PLAYER_D=PLAYER_R*2,KNOCKBACK_FRICTION=8,DASH_DURATION=.13,PLAYER_VISUAL_SCALE=1.2,PRIZE_VISUAL_SCALE=1.75,COLLISION_EPS=.01,WALL_SLIDE_EPS=.01,GROUND_EDGE=20;
+const colors=['#49a9ff','#ff5c6c','#62da79','#b57bff'];
+const names=['P1 Azure','P2 Ember','P3 Moss','P4 Violet'];
+const keysets=[
+ {label:'WASD',keys:['KeyW','KeyS','KeyA','KeyD'],move:{up:'KeyW',down:'KeyS',left:'KeyA',right:'KeyD'},push:'KeyF',dash:'KeyG',pretty:['WASD','F Push / Grab / Throw','G Dash']},
+ {label:'Arrow Keys',keys:['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'],move:{up:'ArrowUp',down:'ArrowDown',left:'ArrowLeft',right:'ArrowRight'},push:'Slash',dash:'Period',pretty:['Arrow Keys','/ Push / Grab / Throw','. Dash']}
+];
+ const DEFAULTS=Object.freeze({regulation:60,roundWins:2,respawnDelay:2,zoneRadius:150,moveSpeed:255,acceleration:1040,iceFriction:1.5,dashSpeed:1080,dashCooldown:.5,pushForce:920,pushMomentumScale:.42,pushRecovery:1.1,pushLungeDistance:100,pushLungeDuration:.12,knockbackStopSpeed:5,grabThrowEnabled:true,dazeDuration:.25,grabRange:18,holdMoveScale:.85,holdMaxTime:1.5,throwForce:1400,regrabImmunity:1.5,carSpeed:160,carSpawnInterval:3.2,cornerCarSpeed:160,cornerCarSpawnInterval:3.2,carSpawnJitter:.4,carTelegraphLead:.6,cornerRoadDistance:840,truckChance:20,sportCarSpeed:1.6,sportSpawnMultiplier:1.5,solidObstacles:true,lowWallObstacles:true,hurdleObstacles:true,obstacleDensity:0});
+// zoneScorerId is the lone player in the zone after the last step (-1 when empty or contested); zoneKingId is the last
+// lone occupant, kept while the zone is contested (see updateZone); zoneCount is how many players were inside.
+// overtimeLeaders holds the ids tied at the end of regulation.
+let settings={...DEFAULTS},joined=[],players=[],cars=[],keys=new Set(),phase='lobby',round=1,phaseTime=0,last=0,raf=0,previewRaf=0,roundData=[],audioOn=true,audioCtx=null,roundWinner=null,zoneScorerId=-1,zoneKingId=-1,zoneCount=0,overtimeLeaders=[];
+// Fixed simulation step; frames longer than MAX_FRAME (stalls) drop the excess.
+const STEP=1/120,MAX_FRAME=.1;let stepAccumulator=0,paused=false,resumeTime=0;
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];const canvas=$('#arena'),ctx=canvas.getContext('2d');
+function show(id){$$('.screen').forEach(x=>x.classList.toggle('active',x.id===id))}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}function len(x,y){return Math.hypot(x,y)}function norm(x,y){let l=len(x,y)||1;return{x:x/l,y:y/l}}
+function beep(freq=400,dur=.07,type='square',vol=.04){if(!audioOn)return;try{audioCtx??=new(window.AudioContext||window.webkitAudioContext)();let o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(vol,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+dur);o.connect(g).connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+dur)}catch{}}
+function toast(s,ms=1700){let e=$('#toast');e.textContent=s;e.classList.add('show');clearTimeout(e.t);e.t=setTimeout(()=>e.classList.remove('show'),ms)}
+function renderJoin(){let html='';for(let i=0;i<4;i++){let j=joined.find(x=>x.slot===i),pc=colors[i],controls=j?(j.type==='pad'?['Left stick','A Push / Grab / Throw','B Dash']:keysets[j.keyset].pretty):['Keyboard or gamepad','Move / Push / A to join'];html+=`<article class="join-slot ${j?'joined':''}" style="--pc:${pc}"><div class="pawn"></div><h3>${names[i]}</h3><div class="device">${j?(j.type==='pad'?`Gamepad ${j.pad+1}`:keysets[j.keyset].label):'Open slot'}</div><p class="muted">${j?'Push again to leave':'Press movement, Push, or gamepad A'}</p><div>${controls.map(k=>`<span class="keycap">${k}</span>`).join('')}</div></article>`}$('#joinGrid').innerHTML=html;$('#startBtn').disabled=joined.length<2;$('#startBtn').textContent=`Start with ${joined.length} player${joined.length===1?'':'s'}`}
+function joinKeyboard(set){let existing=joined.find(x=>x.type==='keyboard'&&x.keyset===set);if(existing){joined=joined.filter(x=>x!==existing)}else if(joined.length<4){let slot=[0,1,2,3].find(i=>!joined.some(x=>x.slot===i));joined.push({type:'keyboard',keyset:set,slot})}renderJoin();beep(existing?230:540)}
+function joinPad(pad){let existing=joined.find(x=>x.type==='pad'&&x.pad===pad);if(existing){joined=joined.filter(x=>x!==existing)}else if(joined.length<4){let slot=[0,1,2,3].find(i=>!joined.some(x=>x.slot===i));joined.push({type:'pad',pad,slot})}renderJoin();beep(existing?230:540)}
+// Imported numbers snap to their slider's step and range; wrong types keep the current value.
+function snapToControl(value,control){let min=+control.min,max=+control.max,step=+control.step||1,decimals=(control.step.split('.')[1]||'').length;return clamp(+(min+Math.round((value-min)/step)*step).toFixed(decimals),min,max)}
+// Keys this experiment does not use (such as Prototype 33's prize settings) are ignored and listed.
+function validateSettings(incoming){let next={...settings},adjusted=[],skipped=[],ignored=Object.keys(incoming).filter(k=>!(k in DEFAULTS));for(let [k,v] of Object.entries(DEFAULTS)){if(!(k in incoming))continue;let value=incoming[k];if(typeof v==='boolean'){if(typeof value==='boolean')next[k]=value;else skipped.push(k);continue}if(typeof value!=='number'||!Number.isFinite(value)){skipped.push(k);continue}let snapped=snapToControl(value,$(`[data-setting="${k}"]`));if(snapped!==value)adjusted.push(`${k} ${value}→${snapped}`);next[k]=snapped}return{settings:next,adjusted,skipped,ignored}}
+function bindSettings(){for(let el of $$('[data-setting]')){let k=el.dataset.setting;el.checked=!!settings[k];el.value=settings[k];el.oninput=()=>{settings[k]=el.type==='checkbox'?el.checked:+el.value;updateSettingsUI()}}updateSettingsUI()}
+function fmtSetting(k,v){if(k==='carSpawnJitter')return `±${v}s`;if(k==='truckChance')return `${v}%`;if(k==='obstacleDensity')return v?'Normal':'Sparse';if(k==='holdMoveScale')return `${Math.round(v*100)}%`;if(k==='sportCarSpeed'||k==='sportSpawnMultiplier')return `${v}×`;if(['regulation','respawnDelay','dashCooldown','pushRecovery','pushLungeDuration','carSpawnInterval','cornerCarSpawnInterval','carTelegraphLead','dazeDuration','holdMaxTime','regrabImmunity'].includes(k))return `${v}s`;if(['pushLungeDistance','cornerRoadDistance','zoneRadius','grabRange'].includes(k))return `${v}u`;if(['knockbackStopSpeed','carSpeed','cornerCarSpeed'].includes(k))return `${v}u/s`;if(k==='pushMomentumScale')return `${v}×`;return String(v)}
+function updateSettingsUI(){for(let el of $$('[data-setting]')){let k=el.dataset.setting;if(el.type==='checkbox')el.checked=settings[k];else el.value=settings[k];let o=el.parentElement.querySelector('output');if(o)o.textContent=fmtSetting(k,settings[k])}for(let el of $$('[data-terrain]'))el.hidden=!terrainActive(el.dataset.terrain);for(let el of $$('[data-grab] input'))el.disabled=!settings.grabThrowEnabled;placeLayout();drawPreviews();drawZonePreview();drawGrabPreview();drawRoadPreview();drawObstaclePreview();drawObstacleClassPreview()}
+// The zone sits on the avenue's centre line; the preview counts the lanes it reaches on each side.
+function drawZonePreview(){
+ let x=$('#zonePreview').getContext('2d'),R=settings.zoneRadius,reached=Math.ceil(R/LANE_WIDTH),full=Math.floor(R/LANE_WIDTH);
+ x.clearRect(0,0,500,180);x.fillStyle='#171a1f';x.fillRect(0,0,500,180);
+ x.save();x.translate(8,8);x.scale(164/W,164/H);drawMiniMap(x);x.restore();
+ x.font='bold 13px system-ui';x.fillStyle='#eee';x.fillText(`Zone radius ${R}u at the arena centre`,192,34);
+ x.font='12px system-ui';x.fillStyle='#b8aa8a';
+ [`Reaches ${reached} of 3 lanes each way (${full} fully)`,'Inner lanes through the zone are sport lanes',`Alone inside: 1 point per second`,'Two or more inside: nobody scores',`Round: ${settings.regulation}s · a tie goes to sudden death`].forEach((s,i)=>x.fillText(s,192,58+i*20))
+}
+// Reach around a sliding rival, then the grab window after a standing push and push versus throw distances.
+function knockbackTime(force){let stop=Math.min(settings.knockbackStopSpeed,force-.001);return force>stop?Math.log(force/stop)/KNOCKBACK_FRICTION:0}
+function drawGrabPreview(){
+ let x=$('#grabPreview').getContext('2d'),on=settings.grabThrowEnabled,s=1.4,r=PLAYER_R*PLAYER_VISUAL_SCALE*s,reach=settings.grabRange*s,cy=58,ax=34,bx=ax+2*r+reach;
+ x.clearRect(0,0,500,130);x.fillStyle='#13161a';x.fillRect(0,0,500,130);x.globalAlpha=on?1:.4;
+ x.strokeStyle='#fff5b8';x.setLineDash([4,4]);x.lineWidth=2;x.beginPath();x.arc(bx,cy,r+reach,0,TAU);x.stroke();x.setLineDash([]);
+ x.fillStyle=colors[0];x.beginPath();x.arc(ax,cy,r,0,TAU);x.fill();x.fillStyle=colors[1];x.beginPath();x.arc(bx,cy,r,0,TAU);x.fill();x.strokeStyle='#ff9d7a';x.setLineDash([5,5]);x.beginPath();x.arc(bx,cy,r+8,0,TAU);x.stroke();x.setLineDash([]);
+ x.fillStyle='#eee';x.font='12px sans-serif';x.fillText(`reach ${settings.grabRange}u`,ax-14,112);
+ let slide=knockbackTime(pushForceFor(0)),grabWindow=slide+settings.dazeDuration,push=pushDistanceFor(pushForceFor(0)),thrown=pushDistanceFor(settings.throwForce),bar=(y,w,color)=>{x.strokeStyle=color;x.lineWidth=7;x.beginPath();x.moveTo(170,y);x.lineTo(170+Math.min(200,w),y);x.stroke()};
+ bar(22,slide*120,'#ff9d7a');x.strokeStyle='#b57bff';x.lineWidth=7;x.beginPath();x.moveTo(170+Math.min(200,slide*120),22);x.lineTo(170+Math.min(200,grabWindow*120),22);x.stroke();bar(48,push*.8,'#f6c85f');bar(74,thrown*.8,'#fff3b5');
+ x.fillStyle='#eee';x.fillText(`grab window ${grabWindow.toFixed(2)}s`,380,26);x.fillText(`push ${Math.round(push)}u`,380,52);x.fillText(`throw ${Math.round(thrown)}u`,380,78);
+ x.fillStyle='#b8aa8a';x.fillText(`Orange: sliding (${slide.toFixed(2)}s) · violet: dazed (${settings.dazeDuration}s), after a standing push`,170,100);x.fillText(`Hold ${settings.holdMaxTime}s at ${Math.round(settings.holdMoveScale*100)}% speed, no dash · no re-grab for ${settings.regrabImmunity}s`,170,118);
+ x.globalAlpha=1;if(!on){x.fillStyle='#ffb36b';x.font='bold 13px system-ui';x.fillText('Off',8,20)}
+}
+// The layout preview shows the corner street position and the plaza it leaves around the spawn points.
+function drawRoadPreview(){
+ let x=$('#roadPreview').getContext('2d'),g=roadClearances();
+ x.clearRect(0,0,500,180);x.fillStyle='#171a1f';x.fillRect(0,0,500,180);
+ x.save();x.translate(8,8);x.scale(164/W,164/H);drawMiniMap(x);x.restore();
+ x.font='bold 13px system-ui';x.fillStyle='#eee';x.fillText(`Corner streets · ${settings.cornerRoadDistance}u from centre`,192,34);
+ x.font='12px system-ui';x.fillStyle='#b8aa8a';
+ [`Plaza between street and nearest spawn point: ${Math.round(g.cornerToSpawn)}u`,`Plaza between avenue and nearest spawn point: ${Math.round(g.mainToSpawn)}u`,`Corner triangle beyond the street: ${Math.round(g.triangleLeg)}u legs`,'Avenue: 3 lanes each way, no median, inner lane sport-only','Streets: 1 lane each way',`Obstacles hidden by this street position: ${hiddenObstacles}`].forEach((s,i)=>x.fillText(s,192,58+i*20))
+}
+// The obstacle minimap colours every placed piece by class and counts the pieces this layout hides.
+function drawObstaclePreview(){
+ let x=$('#obstaclePreview').getContext('2d'),count=cls=>obstacles.filter(o=>o.cls===cls).length;
+ x.clearRect(0,0,500,180);x.fillStyle='#171a1f';x.fillRect(0,0,500,180);
+ x.save();x.translate(8,8);x.scale(164/W,164/H);drawMiniMap(x);drawMiniObstacles(x);x.restore();
+ x.font='bold 13px system-ui';x.fillStyle='#eee';x.fillText(`${obstacles.length} pieces · ${settings.obstacleDensity?'Normal':'Sparse'} density`,192,30);
+ x.font='12px system-ui';Object.entries(OBSTACLE_CLASSES).forEach(([cls,c],i)=>{x.fillStyle=OBSTACLE_MAP_COLOR[cls];x.fillRect(192,48+i*22,14,14);x.fillStyle=settings[c.setting]?'#ddd':'#777';x.fillText(`${c.label}: ${settings[c.setting]?count(cls):'off'}`,214,59+i*22)});
+ x.fillStyle='#b8aa8a';x.fillText(`Spawn points: ${Math.round(SPAWN_R)}u radius, kept clear of furniture`,192,130);x.fillStyle=hiddenObstacles?'#ffb36b':'#b8aa8a';x.fillText(hiddenObstacles?`${hiddenObstacles} pieces hidden by the corner street position.`:'Every enabled piece fits this layout.',192,150);
+}
+// Side-on view: each class at its height, with the dash line passing over or stopping.
+function drawObstacleClassPreview(){
+ let x=$('#obstacleClassPreview').getContext('2d'),ground=66,dashY=ground-13,throwY=ground-30;
+ x.clearRect(0,0,500,112);x.fillStyle='#13161a';x.fillRect(0,0,500,112);x.font='12px system-ui';x.textAlign='left';
+ [['solid',44,BLOCK_DASH&SOLID,BLOCK_THROW&SOLID],['low',18,BLOCK_DASH&LOW,BLOCK_THROW&LOW],['hurdle',8,BLOCK_DASH&HURDLE,BLOCK_THROW&HURDLE]].forEach(([cls,height,dashBlocked,throwBlocked],i)=>{
+  let x0=8+i*166,mid=x0+92,on=settings[OBSTACLE_CLASSES[cls].setting];x.globalAlpha=on?1:.4;
+  x.strokeStyle='#5b5750';x.lineWidth=2;x.beginPath();x.moveTo(x0,ground);x.lineTo(x0+150,ground);x.stroke();
+  x.fillStyle=OBSTACLE_MAP_COLOR[cls];x.fillRect(mid-(cls==='low'?20:7),ground-height,cls==='low'?40:14,height);
+  for(let [y,blocked,color] of [[dashY,dashBlocked,'#67d9ff']]){let end=blocked?mid-(cls==='low'?22:9):x0+146;x.strokeStyle=color;x.lineWidth=3;x.beginPath();x.moveTo(x0+8,y);x.lineTo(end,y);x.stroke();x.beginPath();x.moveTo(end-6,y-5);x.lineTo(end,y);x.lineTo(end-6,y+5);x.stroke();if(blocked){x.strokeStyle='#ff8b8b';x.beginPath();x.moveTo(end+3,y-5);x.lineTo(end+9,y+5);x.moveTo(end+9,y-5);x.lineTo(end+3,y+5);x.stroke()}}
+  x.fillStyle='#eee';x.font='bold 12px system-ui';x.fillText(OBSTACLE_CLASSES[cls].label+(on?'':' (off)'),x0,16);x.font='11px system-ui';x.fillStyle='#b8aa8a';x.fillText(`dash ${dashBlocked?'✕':'✓'} · walk ✕ · knockback ✕`,x0,86);x.globalAlpha=1});
+ x.fillStyle='#8f8a7e';x.font='11px system-ui';x.fillText('Blue: dash · Walking, knockback, thrown players and push lunges stop at every class.',8,105);
+}
+// Knockback decays exponentially from the push force until it falls to the stop speed.
+function pushDistanceFor(force){return Math.max(0,(force-Math.min(settings.knockbackStopSpeed,force))/KNOCKBACK_FRICTION)}
+function pushForceFor(momentum){return settings.pushForce+settings.pushMomentumScale*Math.max(0,momentum)}
+function drawPushPreview(){let x=$('#pushPreview').getContext('2d'),rows=[['standing',0,'#f6c85f'],['running',settings.moveSpeed,'#ffa45c'],['dash + push',settings.dashSpeed,'#67d9ff']],base=pushDistanceFor(pushForceFor(0));x.clearRect(0,0,500,84);x.fillStyle='#13161a';x.fillRect(0,0,500,84);x.font='12px sans-serif';rows.forEach(([label,momentum,color],i)=>{let d=pushDistanceFor(pushForceFor(momentum)),y=16+i*25;x.fillStyle='#eee';x.fillText(label,8,y+4);x.strokeStyle=color;x.lineWidth=7;x.beginPath();x.moveTo(96,y);x.lineTo(96+Math.min(300,d*1.2),y);x.stroke();x.fillStyle='#eee';x.fillText(`${Math.round(d)}u · ${base?(d/base).toFixed(2):'—'}×`,404,y+4)})}
+ function drawPreviews(){drawPushPreview();let c=$('#movePreview'),x=c.getContext('2d');if(terrainActive('ice')){x.clearRect(0,0,c.width,c.height);x.fillStyle='#171a1f';x.fillRect(0,0,c.width,c.height);x.fillStyle='#367b91';x.fillRect(250,0,250,84);x.fillStyle='#65717b';for(let i=0;i<500;i+=25)x.fillRect(i,40,15,3);let ice=Math.min(195,settings.moveSpeed/(settings.iceFriction*1.6)),turn=Math.min(34,settings.moveSpeed/settings.acceleration*90);x.strokeStyle='#f5d06f';x.lineWidth=5;x.beginPath();x.moveTo(22,25);x.lineTo(112,25);x.moveTo(112,25);x.lineTo(112,52);x.stroke();x.beginPath();x.moveTo(272,25);x.bezierCurveTo(272+ice*.45,25,272+ice-turn,74,272+ice,74);x.stroke();x.fillStyle='#eee';x.font='12px sans-serif';x.fillText('normal: instant turn / stop',12,75);x.fillText('slip: wide turn / long stop',260,75)}
+ c=$('#forcePreview');x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);x.fillStyle='#13161a';x.fillRect(0,0,500,84);let dashDistance=settings.dashSpeed*DASH_DURATION,dashRead=Math.min(145,dashDistance),lungeRead=Math.min(100,settings.pushLungeDistance*1.5),stop=Math.min(settings.knockbackStopSpeed,settings.pushForce-.001),pushDistance=Math.max(0,(settings.pushForce-stop)/KNOCKBACK_FRICTION),pushRead=Math.min(105,pushDistance),throwDistance=pushDistanceFor(settings.throwForce),throwRead=Math.min(95,throwDistance*.4);x.strokeStyle='#67d9ff';x.lineWidth=5;x.beginPath();x.moveTo(18,24);x.lineTo(18+dashRead,24);x.stroke();x.strokeStyle='#ff8b55';x.lineWidth=5;x.beginPath();x.moveTo(185,24);x.lineTo(185+lungeRead,24);x.stroke();x.strokeStyle='#f6c85f';x.beginPath();x.moveTo(185,53);x.lineTo(185+pushRead,53);x.stroke();x.strokeStyle='#fff3b5';x.beginPath();x.moveTo(390,24);x.lineTo(390+throwRead,24);x.stroke();x.fillStyle='#eee';x.font='12px sans-serif';x.fillText(`dash ${Math.round(dashDistance)}u`,8,76);x.fillText(`lunge ${settings.pushLungeDistance}u/${settings.pushLungeDuration}s · push ${Math.round(pushDistance)}u`,170,76);x.fillText(settings.grabThrowEnabled?`throw ${Math.round(throwDistance)}u`:'throw off',410,76);
+ // Three preview lanes, each a repeating 30-vehicle cycle: an avenue lane with trucks, an avenue sport lane, and a corner street.
+ c=$('#trafficPreview');x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);x.fillStyle='#171a1f';x.fillRect(0,0,500,150);x.fillStyle=PAL.road;x.fillRect(0,6,500,66);x.strokeStyle=PAL.laneMark;x.lineWidth=2;x.setLineDash([12,10]);x.beginPath();for(let y of [28,50]){x.moveTo(0,y);x.lineTo(500,y)}x.stroke();x.setLineDash([]);let now=performance.now()*.001,scale=38/CAR_LENGTH;
+ PREVIEW_LANES.forEach((lane,row)=>{let v=laneSpeed(lane)*.55,emerge=60/v,times=[],cycle=0,soonest=Infinity,y=17+row*22,left=row===2,type=rollVehicle(lane,previewRand(row*97+1));for(let i=0;i<30;i++){let next=rollVehicle(lane,previewRand(row*97+i*3+4));times.push({t:cycle,type});cycle+=nextCarInterval(lane,type,next,previewRand(row*97+i*3+5));type=next}for(let k of times){let e=(((now-k.t)%cycle)+cycle)%cycle,front=e*v,l=VEHICLES[k.type].length*scale;soonest=Math.min(soonest,e<emerge?emerge-e:emerge-e+cycle);if(front-l>540)continue;let cx=front-l/2;drawVehicle(x,{x:left?500-cx:cx,y,angle:left?Math.PI:0,type:k.type},scale)}
+  // Tunnel mouths hide each lane's first 60px; the lane beyond brightens carTelegraphLead before a vehicle emerges.
+  if(soonest<=settings.carTelegraphLead)drawLaneTelegraph(x,{x:left?440:60,y,angle:left?Math.PI:0},1-soonest/settings.carTelegraphLead,.3)});x.fillStyle='#171a1f';x.fillRect(0,6,60,44);x.fillRect(440,50,60,22);x.fillStyle='#eee';x.font='12px sans-serif';
+ let avenue=PREVIEW_LANES[0],sport=PREVIEW_LANES[1],corner=PREVIEW_LANES[2],line=(label,lane,extra)=>`${label}: every ${laneBaseInterval(lane).toFixed(2)}s ±${settings.carSpawnJitter.toFixed(2)}s at ${Math.round(laneSpeed(lane))}u/s${extra}`;
+ x.fillText(line('Avenue lane (top)',avenue,` · ${settings.truckChance}% trucks (2× long)`),8,90);x.fillText(line('Sport lane (middle)',sport,' · sport cars only'),8,107);x.fillText(line('Corner street (bottom)',corner,` · ${settings.truckChance}% trucks`),8,124);x.fillText(`Every lane: tunnel exit warning ${settings.carTelegraphLead.toFixed(1)}s`,8,141);cancelAnimationFrame(previewRaf);previewRaf=requestAnimationFrame(()=>{$('#settings').classList.contains('active')&&drawPreviews()})}
+// Spawn points are circles at the centres of Prototype 33's parallelogram pads (north pad between the lines
+// x+y=953 and x+y=1145, 162u deep, 16u in from the wall's ground edge). Protection lasts until the centre leaves it.
+const PAD_SUM_MID=1049,PAD_WALL_INSET=16,PAD_DEPTH=162,SPAWN_R=2*PLAYER_R*PLAYER_VISUAL_SCALE;
+// The north spawn is authored; the others are its images: N, E (half-turn of W), S (half-turn), W (mirror across NW–SE).
+const BASE_TRANSFORMS=[(x,y)=>({x,y}),(x,y)=>({x:W-y,y:H-x}),(x,y)=>({x:W-x,y:H-y}),(x,y)=>({x:y,y:x})];
+const spawns=[];
+function placeSpawns(){let depth=GROUND_EDGE+PAD_WALL_INSET+PAD_DEPTH/2;BASE_TRANSFORMS.forEach((f,i)=>{spawns[i]=f(PAD_SUM_MID-depth,depth)})}
+function segmentDistance(x,y,ax,ay,bx,by){let dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy,t=l2?clamp(((x-ax)*dx+(y-ay)*dy)/l2,0,1):0;return len(x-ax-dx*t,y-ay-dy*t)}
+// Ice stays in the build and activates only when its list has entries. There is no water in this layout.
+const walls=[],iceZones=[];
+function terrainActive(kind){return kind==='ice'&&iceZones.length>0}
+const CAR_LENGTH=88,TRUCK_LENGTH=CAR_LENGTH*2,CAR_WIDTH=42,CAR_GAP=28;
+// Every lane is 80u wide with an 8u shoulder at each road edge. The avenue has three lanes per carriageway meeting at
+// its centre line, with no median; each corner street has one lane each way either side of its centre line.
+const LANE_WIDTH=80,ROAD_SHOULDER=8,MAIN_LANES=[40,120,200],MAIN_ROAD_HALF=MAIN_LANES.at(-1)+LANE_WIDTH/2+ROAD_SHOULDER;
+const CORNER_LANE=LANE_WIDTH/2,CORNER_ROAD_HALF=LANE_WIDTH+ROAD_SHOULDER;
+const MAIN_TRAFFIC={speedKey:'carSpeed',intervalKey:'carSpawnInterval'},CORNER_TRAFFIC={speedKey:'cornerCarSpeed',intervalKey:'cornerCarSpawnInterval'};
+// Zebra centres along the avenue axis, fixed where Prototype 31's default layout put them. Drawing only.
+const CROSSWALK_ALONG=421;
+const approachDirections=[norm(1,1),norm(-1,1),norm(-1,-1),norm(1,-1)];
+// Corner street centre points on the NW–SE diagonal: NW first, then its half-turn mirror in the SE.
+function cornerRoadCenters(){let d=settings.cornerRoadDistance/Math.SQRT2;return[{x:W/2-d,y:H/2-d},{x:W/2+d,y:H/2+d}]}
+// Along the NW–SE diagonal, NW-corner lines are x+y=s; the SE side mirrors them. The north spawn circle sits between
+// the NW corner street and the avenue, so those gaps set the clearance.
+function roadClearances(){let sum=spawns[0].x+spawns[0].y,streetEdge=W-settings.cornerRoadDistance*Math.SQRT2+CORNER_ROAD_HALF*Math.SQRT2,avenueEdge=W-MAIN_ROAD_HALF*Math.SQRT2,cornerEdge=W-settings.cornerRoadDistance*Math.SQRT2-CORNER_ROAD_HALF*Math.SQRT2;return{cornerToSpawn:(sum-streetEdge)/Math.SQRT2-SPAWN_R,mainToSpawn:(avenueEdge-sum)/Math.SQRT2-SPAWN_R,triangleLeg:cornerEdge}}
+// Street furniture. Each class is a bit, and each kind of motion lists the classes that stop it. Walking, knockback and
+// push lunges (and thrown players, which travel as knockback) stop at every class; dashes pass over Hurdles.
+// BLOCK_THROW is Prototype 33's prize-throw mask, kept for the class preview's reference only.
+const SOLID=1,LOW=2,HURDLE=4,BLOCK_WALK=SOLID|LOW|HURDLE,BLOCK_DASH=SOLID|LOW,BLOCK_THROW=SOLID;
+const OBSTACLE_CLASSES={solid:{bit:SOLID,setting:'solidObstacles',label:'Solid'},low:{bit:LOW,setting:'lowWallObstacles',label:'Low wall'},hurdle:{bit:HURDLE,setting:'hurdleObstacles',label:'Hurdle'}};
+// One quarter of the layout in road coordinates: u runs along the roads toward the NE, v across them (negative on the
+// NW side), both from the arena centre. anchor says what d measures from: 'avenue' outward from the avenue edge,
+// 'street' inward from the corner street's base-side edge, 'triangle' outward from its far edge, 'plaza' from the
+// avenue's centre line. Each piece is a capsule from u0 to u1 of radius r, reflected into all four quarters.
+// Optional pieces appear only at Normal density.
+const OBSTACLE_LAYOUT=[
+ {kind:'lamp',cls:'solid',anchor:'avenue',d:34,u0:160,r:10},
+ {kind:'hedge',cls:'hurdle',anchor:'avenue',d:34,u0:230,u1:340,r:8},
+ {kind:'hedge',cls:'hurdle',anchor:'avenue',d:34,u0:540,u1:680,r:8},
+ {kind:'lamp',cls:'solid',anchor:'avenue',d:34,u0:780,r:10,optional:true},
+ {kind:'lamp',cls:'solid',anchor:'street',d:30,u0:140,r:10},
+ {kind:'chain',cls:'hurdle',anchor:'street',d:30,u0:200,u1:300,r:7},
+ {kind:'bench',cls:'low',anchor:'street',d:36,u0:370,u1:440,r:11,optional:true},
+ {kind:'lamp',cls:'solid',anchor:'triangle',d:30,u0:170,r:10,optional:true},
+ {kind:'tree',cls:'solid',anchor:'plaza',d:531,u0:0,r:22},
+ {kind:'bench',cls:'low',anchor:'plaza',d:600,u0:80,u1:170,r:11},
+ {kind:'bench',cls:'low',anchor:'plaza',d:462,u0:80,u1:170,r:11},
+ {kind:'kiosk',cls:'solid',anchor:'plaza',d:560,u0:300,r:17}
+];
+let obstacles=[],hiddenObstacles=0;
+function roadPoint(u,v){return{x:W/2+(u+v)/Math.SQRT2,y:H/2+(v-u)/Math.SQRT2}}
+function obstacleV(piece){let s=settings.cornerRoadDistance;return piece.anchor==='avenue'?-(MAIN_ROAD_HALF+piece.d):piece.anchor==='street'?-(s-CORNER_ROAD_HALF-piece.d):piece.anchor==='triangle'?-(s+CORNER_ROAD_HALF+piece.d):-piece.d}
+// A piece is hidden when the current layout would put it on a road, within a body's width of a spawn point, or near a
+// wall (which also keeps it clear of the tunnel mouths). The zone lies on the avenue, so the road test covers it.
+const OBSTACLE_PAD_CLEARANCE=PLAYER_D*PLAYER_VISUAL_SCALE+4,OBSTACLE_WALL_CLEARANCE=GROUND_EDGE+40;
+function capsuleSamples(ob){let n=Math.max(1,Math.ceil(len(ob.bx-ob.ax,ob.by-ob.ay)/8)),out=[];for(let i=0;i<=n;i++)out.push({x:ob.ax+(ob.bx-ob.ax)*i/n,y:ob.ay+(ob.by-ob.ay)*i/n});return out}
+function obstacleFits(ob){let v=Math.abs(ob.v),m=OBSTACLE_WALL_CLEARANCE+ob.r;if(v<MAIN_ROAD_HALF+ob.r+4||Math.abs(v-settings.cornerRoadDistance)<CORNER_ROAD_HALF+ob.r+4)return false;
+ for(let p of capsuleSamples(ob)){if(p.x<m||p.y<m||p.x>W-m||p.y>H-m)return false}
+ return spawns.every(s=>segmentDistance(s.x,s.y,ob.ax,ob.ay,ob.bx,ob.by)>=ob.r+SPAWN_R+OBSTACLE_PAD_CLEARANCE)}
+function placeObstacles(){obstacles=[];hiddenObstacles=0;for(let piece of OBSTACLE_LAYOUT){let cls=OBSTACLE_CLASSES[piece.cls];if(!settings[cls.setting]||piece.optional&&!settings.obstacleDensity)continue;let v0=obstacleV(piece),u1=piece.u1??piece.u0,onAxis=piece.u0===0&&u1===0;
+ for(let su of onAxis?[1]:[1,-1])for(let sv of [1,-1]){let v=v0*sv,a=roadPoint(piece.u0*su,v),b=roadPoint(u1*su,v),ob={kind:piece.kind,cls:piece.cls,bit:cls.bit,r:piece.r,v,ax:a.x,ay:a.y,bx:b.x,by:b.y};if(obstacleFits(ob))obstacles.push(ob);else hiddenObstacles++}}}
+function placeLayout(){placeSpawns();placeObstacles()}
+// Penetration of a circle into one capsule, with the normal pointing out of the obstacle, or null when clear.
+function obstacleContact(o,r,ob){let dx=ob.bx-ob.ax,dy=ob.by-ob.ay,l2=dx*dx+dy*dy,t=l2?clamp(((o.x-ob.ax)*dx+(o.y-ob.ay)*dy)/l2,0,1):0,ex=o.x-ob.ax-dx*t,ey=o.y-ob.ay-dy*t,d=len(ex,ey),min=r+ob.r;if(d>=min)return null;return d>.001?{over:min-d,nx:ex/d,ny:ey/d}:{over:min,nx:0,ny:-1}}
+function overlapsObstacle(o,r,mask){return obstacles.some(ob=>ob.bit&mask&&obstacleContact(o,r,ob))}
+// Push a circle out of every obstacle in mask. Returns the last contact (normal away from the obstacle), or null.
+function pushOutOfObstacles(o,r,mask){let hit=null;for(let pass=0;pass<3;pass++){let moved=false;for(let ob of obstacles){if(!(ob.bit&mask))continue;let c=obstacleContact(o,r,ob);if(!c)continue;o.x+=c.nx*(c.over+COLLISION_EPS);o.y+=c.ny*(c.over+COLLISION_EPS);hit={nx:c.nx,ny:c.ny,ob};moved=true}if(!moved)break}return hit}
+// A dash that ends over a Hurdle lands at the nearest clear spot along the dash line, trying ahead before behind.
+function landClearOfHurdle(p){let r=playerWallRadius(p),m=playerWallMargin(p)+r;for(let s=2;s<=260;s+=2)for(let dir of [1,-1]){let q={x:p.x+p.fx*s*dir,y:p.y+p.fy*s*dir};if(q.x<m||q.y<m||q.x>W-m||q.y>H-m)continue;if(!overlapsObstacle(q,r,BLOCK_WALK)){p.x=q.x;p.y=q.y;return}}}
+// The prize fields (prizesBanked, prizesDropped, carrierInterceptions, timeCarrying) are shared across prototypes and
+// stay 0 here: this mode has nothing to carry.
+function freshStats(){return{score:0,prizesBanked:0,prizesDropped:0,deaths:0,pushes:0,pushAttempts:0,pushLungesMissed:0,hits:0,pushesLanded:0,carrierInterceptions:0,timeCarrying:0,dashes:0,distance:0,obstacleSlams:0,truckDeaths:0,sportCarDeaths:0,timeInZone:0,timeScoring:0,timeContested:0,evictions:0,trafficKillsCaused:0,grabs:0,throws:0,throwKills:0,timesGrabbed:0}}
+// Per-life combat state. knockActive marks a knockback in progress (it becomes a daze when it stops); pushedBy and
+// thrownBy name who caused it; holding and heldBy link a grab; deathCredit names who caused the last death.
+const COMBAT_RESET={vx:0,vy:0,kx:0,ky:0,pushedBy:null,thrownBy:null,knockActive:false,daze:0,holding:null,heldBy:null,holdT:0,regrabImmune:0,deathCredit:null,pushLunge:null,dashT:0,slamCounted:false};
+function makePlayer(j,i){return{id:i,slot:j.slot,baseSlot:j.slot,name:names[j.slot],color:colors[j.slot],input:j,x:0,y:0,fx:0,fy:1,r:PLAYER_R,alive:true,respawn:0,protected:true,dashCd:0,pushT:0,pushFlash:0,score:0,zoneProgress:0,roundWins:0,stats:freshStats(),...COMBAT_RESET}}
+function assignRoundBases(){let count=players.length,positions=count===2?(round%2?[0,2]:[1,3]):count===3?[0,2,1,3].filter(v=>v!==(round-1)%4):[0,2,1,3];players.forEach((p,i)=>p.baseSlot=positions[i])}
+function faceCenter(p){let s=spawns[p.baseSlot],n=norm(W/2-s.x,H/2-s.y);p.fx=n.x;p.fy=n.y}
+function startMatch(){if(joined.length<2){toast('At least 2 players must join');return}pressed.clear();players=joined.slice().sort((a,b)=>a.slot-b.slot).map(makePlayer);round=1;roundData=[];startRound()}
+function startRound(){assignRoundBases();placeLayout();for(let p of players){let s=spawns[p.baseSlot];Object.assign(p,{x:s.x,y:s.y,alive:true,protected:true,respawn:0,score:0,zoneProgress:0,dashCd:0,pushT:0,pushFlash:0,blockFlash:0,...COMBAT_RESET});faceCenter(p);p.stats=freshStats()}seedTraffic();phase='countdown';phaseTime=3;roundWinner=null;zoneScorerId=-1;zoneKingId=-1;zoneCount=0;overtimeLeaders=[];$('#grabKey').hidden=!settings.grabThrowEnabled;clearPause();consumeInputEdges();show('game');updateHUD();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);banner(`ROUND ${round}`,2200);beep(440,.09)}
+function inputFor(p){let x=0,y=0,push=false,dash=false;if(p.input.type==='keyboard'){let k=keysets[p.input.keyset],m=k.move;x=(keys.has(m.right)?1:0)-(keys.has(m.left)?1:0);y=(keys.has(m.down)?1:0)-(keys.has(m.up)?1:0);push=pressed.has(k.push);dash=pressed.has(k.dash)}else{let g=navigator.getGamepads?.()[p.input.pad];if(g){x=Math.abs(g.axes[0]||0)>.18?g.axes[0]:0;y=Math.abs(g.axes[1]||0)>.18?g.axes[1]:0;let b=padEdges[p.input.pad]||[];push=!!b[0];dash=!!b[1]}}let l=len(x,y);if(l>1){x/=l;y/=l}return{x,y,push,dash}}
+// Button edges accumulate across frames until a simulation step consumes them.
+let pressed=new Set(),padPrev={};function updatePadEdges(){for(let g of navigator.getGamepads?.()||[]){if(!g)continue;let now=g.buttons.map(b=>b.pressed),prev=padPrev[g.index]||[],pending=padEdges[g.index]||[];padEdges[g.index]=now.map((v,i)=>!!pending[i]||v&&!prev[i]);padPrev[g.index]=now}}let padEdges={};
+function consumeInputEdges(){pressed.clear();padEdges={}}
+function anyInputEdge(){return pressed.size>0||Object.values(padEdges).some(buttons=>buttons.some(Boolean))}
+function pointRect(x,y,r,q){return x+r>q.x&&x-r<q.x+q.w&&y+r>q.y&&y-r<q.y+q.h}
+function pointInside(x,y,q){return x>=q.x&&x<=q.x+q.w&&y>=q.y&&y<=q.y+q.h}
+function onIce(p){return iceZones.length>0&&iceZones.some(z=>pointInside(p.x,p.y,z))}
+function knockbackSpeed(p){return len(p.kx,p.ky)}
+function isKnockedBack(p){return knockbackSpeed(p)>settings.knockbackStopSpeed}
+function settleKnockback(p){if(knockbackSpeed(p)<=settings.knockbackStopSpeed){p.kx=0;p.ky=0;return true}return false}
+function playerWallRadius(p){return p.r*PLAYER_VISUAL_SCALE}
+// Keep outer-wall contact a body's width inside the arena edge.
+function playerWallMargin(p){return GROUND_EDGE+p.r-playerWallRadius(p)}
+// Recover objects that another collision has already placed inside a wall.
+function pushOutOfWalls(o,r,margin=15){let originalX=o.x,originalY=o.y,moved=false;o.x=clamp(o.x,margin+r,W-margin-r);o.y=clamp(o.y,margin+r,H-margin-r);moved=Math.abs(o.x-originalX)>.001||Math.abs(o.y-originalY)>.001;for(let pass=0;pass<8;pass++){let overlap=walls.find(w=>pointRect(o.x,o.y,r,w));if(!overlap)break;let exits=[{axis:'x',value:overlap.x-r-COLLISION_EPS,distance:o.x-(overlap.x-r)},{axis:'x',value:overlap.x+overlap.w+r+COLLISION_EPS,distance:overlap.x+overlap.w+r-o.x},{axis:'y',value:overlap.y-r-COLLISION_EPS,distance:o.y-(overlap.y-r)},{axis:'y',value:overlap.y+overlap.h+r+COLLISION_EPS,distance:overlap.y+overlap.h+r-o.y}].sort((a,b)=>a.distance-b.distance);let exit=exits[0];o[exit.axis]=exit.value;moved=true;o.x=clamp(o.x,margin+r,W-margin-r);o.y=clamp(o.y,margin+r,H-margin-r)}return moved}
+
+// Move to exact wall contact and keep the unblocked axis free for sliding.
+function moveBodyAgainstWalls(o,dx,dy,r,margin=15){
+ let startX=o.x,startY=o.y,recovered=pushOutOfWalls(o,r,margin),targetX=clamp(o.x+dx,margin+r,W-margin-r),targetY,hitX=Math.abs(targetX-(o.x+dx))>.001,hitY=false;
+ if(dx>0){for(let w of walls)if(o.y+r>w.y&&o.y-r<w.y+w.h&&o.x<=w.x-r&&targetX>w.x-r){targetX=Math.min(targetX,w.x-r-COLLISION_EPS);hitX=true}}else if(dx<0){for(let w of walls)if(o.y+r>w.y&&o.y-r<w.y+w.h&&o.x>=w.x+w.w+r&&targetX<w.x+w.w+r){targetX=Math.max(targetX,w.x+w.w+r+COLLISION_EPS);hitX=true}}
+ o.x=targetX;targetY=clamp(o.y+dy,margin+r,H-margin-r);hitY=Math.abs(targetY-(o.y+dy))>.001;
+ if(dy>0){for(let w of walls)if(o.x+r>w.x&&o.x-r<w.x+w.w&&o.y<=w.y-r&&targetY>w.y-r){targetY=Math.min(targetY,w.y-r-COLLISION_EPS);hitY=true}}else if(dy<0){for(let w of walls)if(o.x+r>w.x&&o.x-r<w.x+w.w&&o.y>=w.y+w.h+r&&targetY<w.y+w.h+r){targetY=Math.max(targetY,w.y+w.h+r+COLLISION_EPS);hitY=true}}
+ o.y=targetY;recovered=pushOutOfWalls(o,r,margin)||recovered;return{hitX,hitY,recovered,movedX:o.x-startX,movedY:o.y-startY}
+}
+// Keep dashes active at wall contact so the free axis continues sliding. Dashes slide around Solids and Low walls and
+// pass over Hurdles; p.obstacleHit records Solid or Low-wall contact for dash-pushes.
+function movePlayer(p,dt){let tx=p.vx+p.kx,ty=p.vy+p.ky,result=moveBodyAgainstWalls(p,tx*dt,ty*dt,playerWallRadius(p),playerWallMargin(p)),dashHit=result.hitX||result.hitY||result.recovered;if(result.hitX){p.vx=0;p.kx=0}if(result.hitY){p.vy=0;p.ky=0}p.obstacleHit=!!pushOutOfObstacles(p,playerWallRadius(p),BLOCK_DASH);p.stats.distance+=len(result.movedX,result.movedY);return dashHit}
+// Own movement first, then knockback, each sliding along walls and every obstacle. Knockback into an obstacle loses
+// its component into it, and the first such contact in a knockback counts as a slam.
+function moveWalkingPlayer(p,dt){let r=playerWallRadius(p),own=moveBodyAgainstWalls(p,p.vx*dt,p.vy*dt,r,playerWallMargin(p));if(own.hitX)p.vx=0;if(own.hitY)p.vy=0;pushOutOfObstacles(p,r,BLOCK_WALK);let knocked=isKnockedBack(p),knock=moveBodyAgainstWalls(p,p.kx*dt,p.ky*dt,r,playerWallMargin(p));if(knock.hitX)p.kx=0;if(knock.hitY)p.ky=0;let hit=pushOutOfObstacles(p,r,BLOCK_WALK);if(hit){removeKnockbackInto(p,-hit.nx,-hit.ny);if(knocked&&!p.slamCounted){p.slamCounted=true;p.stats.obstacleSlams++;beep(90,.09,'square')}}p.stats.distance+=len(own.movedX,own.movedY)+len(knock.movedX,knock.movedY)}
+
+// Every dash is a straight burst along the facing. A player holding someone cannot dash.
+function beginDash(p){p.dashCd=settings.dashCooldown+DASH_DURATION;p.dashT=DASH_DURATION;p.stats.dashes++;setDashVelocity(p);beep(310,.06,'sawtooth')}
+function setDashVelocity(p){p.vx=p.fx*settings.dashSpeed;p.vy=p.fy*settings.dashSpeed}
+function stepDash(p,dt){p.obstacleHit=false;p.dashT=Math.max(0,p.dashT-dt);if(p.dashT<=0)return;setDashVelocity(p);if(movePlayer(p,dt)&&len(p.vx,p.vy)<=WALL_SLIDE_EPS)p.dashT=0}
+function cancelMotionForPush(p){p.vx=0;p.vy=0;p.dashT=0;p.pushLunge=null}
+// Push strength comes from pre-lunge velocity along the facing; the lunge's own speed adds no force.
+function beginPushLunge(p){let usingDash=p.dashT>0,force=pushForceFor(p.vx*p.fx+p.vy*p.fy);if(!usingDash){p.vx=0;p.vy=0}p.pushLunge={x:p.fx,y:p.fy,time:Math.max(.001,settings.pushLungeDuration),ending:false,usingDash,force}}
+function finishPushLunge(p,hit){if(!p.pushLunge)return;if(!hit)p.stats.pushLungesMissed++;p.pushLunge=null;p.vx=0;p.vy=0}
+function movePushLunge(p,dt){let l=p.pushLunge,step=Math.min(dt,l.time),speed=settings.pushLungeDistance/Math.max(.001,settings.pushLungeDuration),result=moveBodyAgainstWalls(p,l.x*speed*step,l.y*speed*step,playerWallRadius(p),playerWallMargin(p)),slideX=result.hitX?0:l.x,slideY=result.hitY?0:l.y;p.stats.distance+=len(result.movedX,result.movedY);l.time=Math.max(0,l.time-step);if((result.hitX||result.hitY)&&len(slideX,slideY)<=WALL_SLIDE_EPS)l.ending=true;if(pushOutOfObstacles(p,playerWallRadius(p),BLOCK_WALK))l.ending=true;if(l.time<=.0001)l.ending=true}
+function sweptPlayerContact(p,q){let sx=p.frameStartX-q.frameStartX,sy=p.frameStartY-q.frameStartY,vx=(p.x-p.frameStartX)-(q.x-q.frameStartX),vy=(p.y-p.frameStartY)-(q.y-q.frameStartY),radius=p.r+q.r,c=sx*sx+sy*sy-radius*radius;if(c<=0)return 0;let a=vx*vx+vy*vy;if(a<.000001)return null;let b=2*(sx*vx+sy*vy),disc=b*b-4*a*c;if(disc<0)return null;let time=(-b-Math.sqrt(disc))/(2*a);return time>=0&&time<=1?time:null}
+function resolvePushLungeContacts(){let contacts=[];for(let p of players){if(!p.alive||!p.pushLunge)continue;let contact=null;for(let q of players){if(q===p||!q.alive||!q.frameContactEligible)continue;let time=sweptPlayerContact(p,q);if(time==null)continue;let px=p.frameStartX+(p.x-p.frameStartX)*time,py=p.frameStartY+(p.y-p.frameStartY)*time,qx=q.frameStartX+(q.x-q.frameStartX)*time,qy=q.frameStartY+(q.y-q.frameStartY)*time,forward=(qx-px)*p.pushLunge.x+(qy-py)*p.pushLunge.y;if(forward<=.01)continue;if(!contact||time<contact.time)contact={attacker:p,target:q,time,x:p.pushLunge.x,y:p.pushLunge.y,force:p.pushLunge.force,immune:isKnockedBack(q)}}if(contact)contacts.push(contact)}for(let c of contacts){let p=c.attacker;p.x=p.frameStartX+(p.x-p.frameStartX)*c.time;p.y=p.frameStartY+(p.y-p.frameStartY)*c.time;finishPushLunge(p,!c.immune);if(c.immune){stopDashAtPlayer(p);c.target.blockFlash=.3}}
+ // Knocked-back targets are immune: the lunge stops against them like a wall and counts as a miss.
+ let landed=contacts.filter(c=>!c.immune);if(landed.length<contacts.length)beep(150,.07,'triangle');let impacts=new Map();for(let c of landed){c.attacker.stats.hits++;c.attacker.stats.pushesLanded++;let impact=impacts.get(c.target)||{x:0,y:0,attackers:[]};impact.x+=c.x*c.force;impact.y+=c.y*c.force;impact.attackers.push(c.attacker);impacts.set(c.target,impact)}for(let [target,impact] of impacts){cancelMotionForPush(target);if(target.holding)releaseHeld(target);target.pushedBy=impact.attackers;target.thrownBy=null;target.daze=0;target.slamCounted=false;target.knockActive=true;target.kx=impact.x;target.ky=impact.y}if(landed.length)beep(105,.1,'square');for(let p of players)if(p.pushLunge?.ending)finishPushLunge(p,false)}
+// Push throws a held player, grabs a grabbable rival in reach, or lunges. Grabbing ignores push recovery so a pusher can
+// follow up on their own push; a throw starts it.
+function pushAction(p){if(p.protected||isKnockedBack(p)||p.pushLunge||p.daze>0)return;if(p.holding){throwHeld(p);return}let target=grabTarget(p);if(target){grab(p,target);return}if(p.pushT>0)return;p.pushT=settings.pushRecovery;p.pushFlash=.22;p.stats.pushes++;p.stats.pushAttempts++;beginPushLunge(p);beep(190,.05,'sawtooth')}
+// A rival is grabbable while sliding from knockback or dazed after it, unless protected, already held, or recently
+// released. Reach is grabRange beyond both bodies' drawn edges.
+function isGrabbable(q){return settings.grabThrowEnabled&&q.alive&&!q.protected&&!q.heldBy&&q.regrabImmune<=0&&(isKnockedBack(q)||q.daze>0)}
+function grabTarget(p){let best=null,bestD=Infinity;for(let q of players){if(q===p||!isGrabbable(q))continue;let d=len(q.x-p.x,q.y-p.y);if(d<=playerWallRadius(p)+playerWallRadius(q)+settings.grabRange&&d<bestD){best=q;bestD=d}}return best}
+// Grabbing stops the target's slide or daze and carries them in front of the holder.
+function grab(p,q){Object.assign(q,{vx:0,vy:0,kx:0,ky:0,dashT:0,pushLunge:null,daze:0,knockActive:false,thrownBy:null,heldBy:p});p.holding=q;p.holdT=settings.holdMaxTime;if(p.dashT>0)stopDashAtPlayer(p);p.stats.grabs++;q.stats.timesGrabbed++;placeHeld(p);beep(260,.08,'square')}
+function placeHeld(p){let q=p.holding,r=playerWallRadius(q),at={x:p.x,y:p.y},d=playerWallRadius(p)+r+2;moveBodyAgainstWalls(at,p.fx*d,p.fy*d,r,playerWallMargin(q));pushOutOfObstacles(at,r,BLOCK_WALK);pushOutOfWalls(at,r,playerWallMargin(q));Object.assign(q,{x:at.x,y:at.y,vx:0,vy:0,kx:0,ky:0,fx:-p.fx,fy:-p.fy})}
+// Letting go (timeout, a push on the holder, or the holder's death) leaves the held player standing where they were.
+function releaseHeld(p){let q=p.holding;if(!q)return;p.holding=null;p.holdT=0;q.heldBy=null;q.regrabImmune=settings.regrabImmunity}
+// A throw is knockback at throwForce along the holder's facing, with the usual slides, slams and immunity.
+function throwHeld(p){let q=p.holding;placeHeld(p);releaseHeld(p);Object.assign(q,{kx:p.fx*settings.throwForce,ky:p.fy*settings.throwForce,knockActive:true,pushedBy:[p],thrownBy:p,slamCounted:false});p.pushT=settings.pushRecovery;p.pushFlash=.22;p.stats.throws++;beep(150,.12,'sawtooth')}
+// Deaths during a knockback credit whoever caused it; deaths while held credit the holder.
+function die(p,cause,vehicle){if(!p.alive)return;if(vehicle==='truck')p.stats.truckDeaths++;else if(vehicle==='sport')p.stats.sportCarDeaths++;let credit=(p.heldBy?[p.heldBy]:p.knockActive&&p.pushedBy?p.pushedBy:[]).filter(a=>a!==p);for(let a of credit)a.stats.trafficKillsCaused++;if(p.knockActive&&p.thrownBy&&p.thrownBy!==p)p.thrownBy.stats.throwKills++;if(p.holding)releaseHeld(p);if(p.heldBy)releaseHeld(p.heldBy);Object.assign(p,COMBAT_RESET,{deathCredit:credit,alive:false,respawn:settings.respawnDelay});p.stats.deaths++;beep(70,.3,'sawtooth');toast(`${p.name} fell to ${cause}`)}
+function respawn(p){let s=spawns[p.baseSlot];Object.assign(p,COMBAT_RESET,{x:s.x,y:s.y,alive:true,protected:true,respawn:0});faceCenter(p);beep(620,.12,'sine')}
+// Normal ground maps input straight to velocity. Only the marked slip area uses momentum.
+// Held players take no input and are placed by their holder after everyone has moved.
+function updatePlayers(dt){
+ for(let p of players){p.frameStartX=p.x;p.frameStartY=p.y;p.frameContactEligible=p.alive&&!p.heldBy;p.frameDashing=p.dashT>0}
+ for(let p of players){
+  p.dashCd=Math.max(0,p.dashCd-dt);p.pushT=Math.max(0,p.pushT-dt);p.pushFlash=Math.max(0,p.pushFlash-dt);p.blockFlash=Math.max(0,(p.blockFlash||0)-dt);p.regrabImmune=Math.max(0,p.regrabImmune-dt);
+  if(!p.alive){p.respawn-=dt;if(p.respawn<=0)respawn(p);continue}
+  if(p.heldBy)continue;
+  if(p.holding){p.holdT-=dt;if(p.holdT<=0)releaseHeld(p)}
+  settleKnockback(p);let i=inputFor(p),knocked=isKnockedBack(p),il=len(i.x,i.y),scale=p.holding?settings.holdMoveScale:1,max=settings.moveSpeed*scale;
+  if(knocked){p.vx=0;p.vy=0;let knockFriction=onIce(p)?settings.iceFriction:KNOCKBACK_FRICTION,knockDecay=Math.exp(-knockFriction*dt);p.kx*=knockDecay;p.ky*=knockDecay;moveWalkingPlayer(p,dt);settleKnockback(p);continue}
+  if(p.daze>0){p.daze=Math.max(0,p.daze-dt);p.vx=0;p.vy=0;continue}
+  // Current input sets facing before actions so Dash and Push use the pressed direction.
+  if(p.dashT<=0&&!p.pushLunge&&il>.1){p.fx=i.x/il;p.fy=i.y/il}
+  if(i.dash&&p.dashCd<=0&&!p.pushLunge&&!p.holding)beginDash(p);if(i.push)pushAction(p);
+  if(p.pushLunge?.usingDash){stepDash(p,dt);if(p.obstacleHit)stopDashAtPlayer(p);if(p.dashT<=0)p.pushLunge.ending=true}else if(p.pushLunge)movePushLunge(p,dt);else if(p.dashT>0)stepDash(p,dt);else{if(onIce(p)){if(il>.05){p.vx+=i.x*settings.acceleration*scale*dt;p.vy+=i.y*settings.acceleration*scale*dt}else{let slipDecay=Math.exp(-settings.iceFriction*dt);p.vx*=slipDecay;p.vy*=slipDecay}let speed=len(p.vx,p.vy);if(speed>max){p.vx=p.vx/speed*max;p.vy=p.vy/speed*max}}else{p.vx=i.x*max;p.vy=i.y*max}moveWalkingPlayer(p,dt)}
+ }
+ resolvePushLungeContacts();resolvePlayers();settleObstacleOverlaps();
+ for(let p of players)if(p.alive)settleKnockback(p);
+ // A knockback that has stopped becomes a daze while grabbing is on.
+ for(let p of players){if(!p.alive)continue;if(p.knockActive&&!isKnockedBack(p)){p.knockActive=false;p.thrownBy=null;if(settings.grabThrowEnabled)p.daze=settings.dazeDuration}if(p.holding)placeHeld(p);let s=spawns[p.baseSlot];if(p.protected&&len(p.x-s.x,p.y-s.y)>SPAWN_R)p.protected=false}
+}
+function stopDashAtPlayer(p){p.dashT=0;p.vx=0;p.vy=0}
+// After all movement: a dash that ended over a Hurdle lands clear of it, and anything shoved into furniture by a
+// player collision is pushed back out.
+function settleObstacleOverlaps(){for(let p of players){if(!p.alive||p.dashT>0)continue;let r=playerWallRadius(p);if(p.frameDashing&&overlapsObstacle(p,r,HURDLE))landClearOfHurdle(p);if(pushOutOfObstacles(p,r,BLOCK_WALK))pushOutOfWalls(p,r,playerWallMargin(p))}}
+function removeKnockbackInto(p,nx,ny){let amount=p.kx*nx+p.ky*ny;if(amount>0){p.kx-=nx*amount;p.ky-=ny*amount}}
+function resolvePlayers(){for(let pass=0;pass<3;pass++)for(let a=0;a<players.length;a++)for(let b=a+1;b<players.length;b++){let p=players[a],q=players[b];if(!p.alive||!q.alive||p.heldBy||q.heldBy)continue;let dx=q.x-p.x,dy=q.y-p.y,d=len(dx,dy),min=p.r+q.r;if(d>=min)continue;let n=d>.001?{x:dx/d,y:dy/d}:{x:(a+b)%2?1:-1,y:0},over=min-d,pKnocked=isKnockedBack(p),qKnocked=isKnockedBack(q),pDashing=p.dashT>0,qDashing=q.dashT>0,pForced=pKnocked||pDashing,qForced=qKnocked||qDashing;if(pDashing)stopDashAtPlayer(p);if(qDashing)stopDashAtPlayer(q);if(pForced&&!qForced){moveBodyAgainstWalls(p,-n.x*over,-n.y*over,playerWallRadius(p),playerWallMargin(p))}else if(qForced&&!pForced){moveBodyAgainstWalls(q,n.x*over,n.y*over,playerWallRadius(q),playerWallMargin(q))}else{moveBodyAgainstWalls(p,-n.x*over*.5,-n.y*over*.5,playerWallRadius(p),playerWallMargin(p));moveBodyAgainstWalls(q,n.x*over*.5,n.y*over*.5,playerWallRadius(q),playerWallMargin(q))}if(pKnocked)removeKnockbackInto(p,n.x,n.y);if(qKnocked)removeKnockbackInto(q,-n.x,-n.y);dx=q.x-p.x;dy=q.y-p.y;let remaining=Math.max(0,min-len(dx,dy));if(remaining>0){if(pForced&&!qForced)moveBodyAgainstWalls(p,-n.x*remaining,-n.y*remaining,playerWallRadius(p),playerWallMargin(p));else moveBodyAgainstWalls(q,n.x*remaining,n.y*remaining,playerWallRadius(q),playerWallMargin(q))}}for(let p of players)if(p.alive)pushOutOfWalls(p,playerWallRadius(p),playerWallMargin(p))}
+function addRoutePoint(points,x,y){let last=points.at(-1),s=last?last.s+len(x-last.x,y-last.y):0;points.push({x,y,s})}
+// A straight lane through center, offset to the right of its travel direction, reaching half units either way.
+function buildRoute(approach,offset,center={x:W/2,y:H/2},half=1296){let d=approachDirections[approach],right={x:-d.y,y:d.x},points=[];for(let i=0;i<=120;i++){let dist=half-2*half*i/120;addRoutePoint(points,center.x-d.x*dist+right.x*offset,center.y-d.y*dist+right.y*offset)}return{points,total:points.at(-1).s}}
+// A corner street lane runs a truck length past each arena edge, so every vehicle starts and ends hidden in a tunnel.
+function cornerRouteHalf(center,approach){let d=approachDirections[approach],s=center.x+center.y+(-d.y+d.x)*CORNER_LANE;return Math.min(s,2*W-s)/Math.SQRT2+TRUCK_LENGTH}
+function pointOnRoute(route,s){let points=route.points;if(s<=0)return{...points[0],angle:Math.atan2(points[1].y-points[0].y,points[1].x-points[0].x)};if(s>=route.total){let a=points.at(-2),b=points.at(-1);return{...b,angle:Math.atan2(b.y-a.y,b.x-a.x)}}let hi=points.findIndex(p=>p.s>=s),a=points[hi-1],b=points[hi],t=(s-a.s)/(b.s-a.s||1);return{x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,angle:Math.atan2(b.y-a.y,b.x-a.x)}}
+// Without signals, each lane releases vehicles at its own jittered interval; every vehicle in a lane moves at that
+// lane's speed, so gaps never close. kind is MAIN_TRAFFIC (avenue) or CORNER_TRAFFIC (corner streets). The avenue's
+// inner lanes, either side of the centre line and through the zone, are sport lanes: faster, sparser, and sport cars only. Elsewhere truckChance of vehicles are
+// trucks, twice a car's length.
+const VEHICLES={car:{length:CAR_LENGTH,cause:'traffic'},truck:{length:TRUCK_LENGTH,cause:'a truck'},sport:{length:CAR_LENGTH,cause:'a sports car'}};
+const PREVIEW_LANES=[{kind:MAIN_TRAFFIC,sport:false},{kind:MAIN_TRAFFIC,sport:true},{kind:CORNER_TRAFFIC,sport:false}];
+let trafficLanes=[];
+function previewRand(i){let v=Math.sin(i*12.9898+78.233)*43758.5453;return v-Math.floor(v)}
+function laneSpeed(lane){return settings[lane.kind.speedKey]*(lane.sport?settings.sportCarSpeed:1)}
+function laneBaseInterval(lane){return settings[lane.kind.intervalKey]*(lane.sport?settings.sportSpawnMultiplier:1)}
+function rollVehicle(lane,r=Math.random()){return lane.sport?'sport':r<settings.truckChance/100?'truck':'car'}
+// Centre-to-centre spacing keeps CAR_GAP between the two vehicles' bumpers, whatever their lengths.
+function nextCarInterval(lane,type,next,r=Math.random()){let clear=(VEHICLES[type].length+VEHICLES[next].length)/2+CAR_GAP;return Math.max(clear/laneSpeed(lane),laneBaseInterval(lane)+(r*2-1)*settings.carSpawnJitter)}
+function makeCar(lane,progress,type){return{approach:lane.approach,lane,route:lane.route,progress,type,length:VEHICLES[type].length,...pointOnRoute(lane.route,progress)}}
+function buildTrafficLanes(){let main=[1,3].flatMap(approach=>MAIN_LANES.map(offset=>({approach,kind:MAIN_TRAFFIC,sport:offset===MAIN_LANES[0],route:buildRoute(approach,offset),timer:0}))),corner=cornerRoadCenters().flatMap(center=>[1,3].map(approach=>({approach,kind:CORNER_TRAFFIC,sport:false,route:buildRoute(approach,CORNER_LANE,center,cornerRouteHalf(center,approach)),timer:0})));return[...main,...corner]}
+// lane.next is the type of the vehicle the lane releases when its timer runs out.
+function seedTraffic(){cars=[];trafficLanes=buildTrafficLanes();for(let lane of trafficLanes){let speed=laneSpeed(lane),s=lane.route.total-Math.random()*speed*laneBaseInterval(lane),type=rollVehicle(lane);while(s>0){cars.push(makeCar(lane,s,type));let next=rollVehicle(lane);s-=nextCarInterval(lane,type,next)*speed;type=next}lane.next=type;lane.timer=-s/speed}}
+function updateTraffic(dt){for(let lane of trafficLanes){lane.timer-=dt;while(lane.timer<=0){cars.push(makeCar(lane,-lane.timer*laneSpeed(lane),lane.next));let next=rollVehicle(lane);lane.timer+=nextCarInterval(lane,lane.next,next);lane.next=next}}for(let car of cars){car.progress+=laneSpeed(car.lane)*dt;Object.assign(car,pointOnRoute(car.route,car.progress))}cars=cars.filter(c=>c.progress<=c.route.total)}
+// Vehicles still in the tunnels are off the arena, where nobody can stand.
+function checkTrafficHits(){for(let p of players){if(!p.alive||p.protected)continue;for(let car of cars){let dx=p.x-car.x,dy=p.y-car.y,ca=Math.cos(car.angle),sa=Math.sin(car.angle),along=dx*ca+dy*sa,across=-dx*sa+dy*ca;if(Math.abs(along)<car.length/2+p.r*.75&&Math.abs(across)<CAR_WIDTH/2+p.r*.75){die(p,VEHICLES[car.type].cause,car.type);break}}}}
+// A player is in the zone when alive, not held, and their centre is inside the circle.
+function inZone(p){return p.alive&&!p.heldBy&&len(p.x-W/2,p.y-H/2)<=settings.zoneRadius}
+// Only a lone player scores: one point per completed second, with the fraction kept between visits. In sudden death only
+// the tied leaders score, and their first point ends the round.
+// The king is the last player to hold the zone alone; they stay king while others contest it, until they leave, the
+// zone empties, or someone else holds it alone. A king who leaves because of a push, throw, grab, or a death during
+// someone's knockback gives each player responsible an eviction.
+function updateZone(dt){
+ let present=players.filter(inZone),sole=present.length===1?present[0]:null,king=players.find(p=>p.id===zoneKingId);
+ if(king&&!present.includes(king)){let by=king.heldBy?[king.heldBy]:!king.alive?king.deathCredit||[]:king.knockActive&&king.pushedBy?king.pushedBy:[];for(let a of by)if(a!==king)a.stats.evictions++;zoneKingId=-1}
+ if(sole)zoneKingId=sole.id;else if(!present.length)zoneKingId=-1;
+ zoneScorerId=sole?sole.id:-1;zoneCount=present.length;
+ for(let p of present){p.stats.timeInZone+=dt;if(present.length>1)p.stats.timeContested+=dt}
+ if(!sole||!canScore(sole))return;
+ sole.stats.timeScoring+=dt;sole.zoneProgress+=dt;
+ if(sole.zoneProgress>=1-1e-9){sole.zoneProgress=Math.max(0,sole.zoneProgress-1);sole.score++;sole.stats.score++;beep(660,.07,'triangle');if(phase==='overtime')endRound(sole)}
+}
+function canScore(p){return phase==='regulation'||phase==='overtime'&&overtimeLeaders.includes(p.id)}
+function updateFlow(dt){if(phase==='countdown'){phaseTime-=dt;if(phaseTime<=0){phase='regulation';phaseTime=settings.regulation;banner('GO!',700);beep(720,.13)}}else if(phase==='regulation'){phaseTime-=dt;if(phaseTime<=0){phaseTime=0;finishRegulation()}}}
+// A tie at the top starts sudden death: everyone keeps playing, and the next point by a tied leader wins.
+function finishRegulation(){let max=Math.max(...players.map(p=>p.score)),tied=players.filter(p=>p.score===max);if(tied.length===1){endRound(tied[0]);return}overtimeLeaders=tied.map(p=>p.id);phase='overtime';banner(`SUDDEN DEATH<small style="display:block;font:600 18px system-ui;margin-top:12px">Next point by ${tied.map(p=>p.name.split(' ')[0]).join(' or ')} wins</small>`,2400);beep(220,.4,'sawtooth')}
+function roundResultPlayers(){return players.map(p=>({name:p.name,baseSlot:p.baseSlot,score:p.score,...p.stats}))}
+function endRound(winner){if(roundWinner)return;let overtime=phase==='overtime';roundWinner=winner;winner.roundWins++;roundData.push({round,winner:winner.name,suddenDeath:overtime,tiedLeaders:overtime?players.filter(p=>overtimeLeaders.includes(p.id)).map(p=>p.name):[],players:roundResultPlayers()});phase='roundEnd';setTimeout(showResults,900);banner(`${winner.name} WINS ROUND ${round}`,1600);beep(880,.35,'triangle')}
+function showResults(){if(phase!=='roundEnd')return;cancelAnimationFrame(raf);let match=roundWinner.roundWins>=settings.roundWins,last=roundData.at(-1),byScore=players.slice().sort((a,b)=>b.score-a.score),t=v=>`${v.toFixed(1)}s`;show('results');$('#resultEyebrow').textContent=match?'Match complete':'Round complete';$('#resultTitle').textContent=match?`${roundWinner.name} wins the match!`:`${roundWinner.name} wins Round ${round}`;$('#resultSub').textContent=(last.suddenDeath?`Won in sudden death (${last.tiedLeaders.join(' vs ')}). `:'')+(match?`First to ${settings.roundWins} round win${settings.roundWins===1?'':'s'}.`:`Round wins: ${players.map(p=>`${p.name} ${p.roundWins}`).join(' · ')}`);
+ let rows=byScore.map(p=>`<tr class="${p===roundWinner?'winner':''}"><td><b>${p.name}</b><br><span class="round-pips">${'◆'.repeat(p.roundWins)}${'◇'.repeat(settings.roundWins-p.roundWins)}</span></td><td>${p.score}</td><td>${p.stats.pushesLanded}/${p.stats.pushAttempts}</td><td>${p.stats.deaths}</td><td>${p.stats.prizesBanked}/${p.stats.prizesDropped}</td><td>${p.stats.carrierInterceptions}</td><td>${t(p.stats.timeCarrying)}</td></tr>`).join(''),
+  hillRows=byScore.map(p=>`<tr><td><b>${p.name}</b></td><td>${t(p.stats.timeInZone)}</td><td>${t(p.stats.timeScoring)}</td><td>${t(p.stats.timeContested)}</td><td>${p.stats.evictions}</td><td>${p.stats.trafficKillsCaused}</td><td>${p.stats.grabs}/${p.stats.throws}/${p.stats.throwKills}</td><td>${p.stats.timesGrabbed}</td></tr>`).join(''),
+  cityRows=byScore.map(p=>`<tr><td><b>${p.name}</b></td><td>${p.stats.obstacleSlams}</td><td>${p.stats.truckDeaths}</td><td>${p.stats.sportCarDeaths}</td></tr>`).join('');
+ $('#resultBody').innerHTML=`<table class="results-table"><thead><tr><th>Player</th><th>Score</th><th>Pushes landed / tried</th><th>Deaths</th><th>Prizes banked / dropped</th><th>Interceptions</th><th>Carry time</th></tr></thead><tbody>${rows}</tbody></table><h3>King of the Hill</h3><table class="results-table"><thead><tr><th>Player</th><th>In zone</th><th>Scoring</th><th>Contested</th><th>Evictions</th><th>Traffic kills caused</th><th>Grabs / throws / throw kills</th><th>Times grabbed</th></tr></thead><tbody>${hillRows}</tbody></table><h3>City</h3><table class="results-table"><thead><tr><th>Player</th><th>Obstacle slams</th><th>Truck deaths</th><th>Sport-car deaths</th></tr></thead><tbody>${cityRows}</tbody></table><p class="muted">Prize columns are shared across prototypes and stay 0 in this mode.</p>`;$('#nextRound').textContent=match?'Play Again':'Next Round';$('#nextRound').dataset.match=match?'1':'0'}
+function nextRound(){if($('#nextRound').dataset.match==='1'){for(let p of players)p.roundWins=0;round=1;roundData=[]}else round++;startRound()}
+function resultsJSON(){return JSON.stringify({prototype:'33-experiment-01-king-of-the-hill',exportedAt:new Date().toISOString(),settings:{...settings},match:{requiredRoundWins:settings.roundWins,completedRounds:roundData}},null,2)}
+// Cartographic palette: lightness carries rules (light land is safe, the dark road kills), hue carries place.
+// Gold is reserved for prizes (none in this mode); saturated colour belongs to players, their spawns, and the zone
+// they hold. The zone is otherwise neutral white.
+// City street detail stays inside those rules: pale paving and sidewalks, dark asphalt, muted building roofs.
+const PAL={land:'#d9d5ca',kerb:'#c2bdb0',slab:'rgba(90,82,66,.08)',sidewalk:'#e3dfd5',sidewalkJoint:'rgba(90,82,66,.12)',kerbStone:'#aaa497',median:'#b4c79b',medianEdge:'#e1e9d2',road:'#474c53',roadEdge:'#c9c6bd',laneMark:'#8a8f96',zebra:'#5c6269',sportTint:'rgba(150,70,60,.14)',manhole:'#3b4046',prize:'#ffc93c',prizeInk:'#2b2111',ink:'#15171a',car:'#ece8de',carGlass:'#39414a',truckBox:'#d6d0c2',fence:'#3a3f45',fenceLight:'#d4cfc2',shadow:'rgba(20,24,28,.22)',
+ roofs:['#8c8478','#9a9083','#7d858c','#a39b8c','#857b70','#727a80'],awnings:['#9c7b6c','#7c8f8d','#948c6c','#8a7f93'],glass:'#5d6870',
+ lamp:'#3a3f45',lampHead:'#ece6d2',kiosk:'#6f767d',kioskTop:'#c9cdd0',planter:'#a39a8a',canopy:'#83a070',canopyEdge:'#566d49',benchFrame:'#5a4a3a',benchSlat:'#b18b5f',hedge:'#8ca873',hedgeEdge:'#5f7a4c',chain:'#4d5359'};
+// Height reads from the shadow: Solids cast long shadows, Low walls short ones, Hurdles barely any.
+const OBSTACLE_SHADOW={solid:[12,16],low:[5,7],hurdle:[2,3]},OBSTACLE_MAP_COLOR={solid:'#2a2e33',low:'#a4773f',hurdle:'#5f9a4a'};
+// Vehicles are drawn before the tunnel shadows so they fade in at the arena edge. The zone's tint lies on the asphalt
+// under traffic; its ring is drawn over traffic so it always reads.
+function draw(){ctx.clearRect(0,0,W,H);ctx.drawImage(streetLayer(),0,0);drawZoneFloor();for(let car of cars)drawVehicle(ctx,car);drawPortals(false);drawCarTelegraphs();drawPortals(true);drawZoneRing();for(let i=0;i<4;i++)drawSpawn(i);for(let p of players)drawPlayer(p)}
+// Zone states: empty (white), one player inside (their colour), contested (moving white and grey stripes).
+function zoneOwner(){return zoneScorerId>=0?players.find(p=>p.id===zoneScorerId):null}
+function drawZoneFloor(){let R=settings.zoneRadius,owner=zoneOwner();ctx.save();ctx.beginPath();ctx.arc(W/2,H/2,R,0,TAU);ctx.fillStyle=owner?owner.color+'48':'rgba(255,255,255,.1)';ctx.fill();if(zoneCount>1){ctx.clip();let t=performance.now()*.001,a=.16+.1*Math.sin(t*8);ctx.translate(W/2,H/2);ctx.rotate(Math.PI/4);for(let s=-R-60+(t*40)%60;s<R;s+=60){ctx.fillStyle=`rgba(255,255,255,${a})`;ctx.fillRect(s,-R,30,2*R);ctx.fillStyle=`rgba(40,44,50,${a})`;ctx.fillRect(s+30,-R,30,2*R)}}ctx.restore()}
+function drawZoneRing(){let R=settings.zoneRadius,owner=zoneOwner(),contested=zoneCount>1;ctx.save();ctx.lineWidth=16;ctx.strokeStyle=PAL.ink+'88';ctx.beginPath();ctx.arc(W/2,H/2,R,0,TAU);ctx.stroke();ctx.lineWidth=10;ctx.strokeStyle=owner?owner.color:'#f4f2ec';if(contested){ctx.setLineDash([22,16]);ctx.lineDashOffset=-performance.now()*.05}ctx.stroke();ctx.setLineDash([]);
+ // A scoring owner shows an arc filling toward their next point.
+ if(owner&&canScore(owner)){ctx.lineWidth=6;ctx.lineCap='round';ctx.strokeStyle='#fff';ctx.beginPath();ctx.arc(W/2,H/2,R+16,-Math.PI/2,-Math.PI/2+TAU*clamp(owner.zoneProgress,0,1));ctx.stroke()}ctx.restore()}
+// Spawn points are small circles in the owner's colour; empty slots show a faint dashed ring.
+function drawSpawn(i){let s=spawns[i],p=players.find(q=>q.baseSlot===i),out=norm(s.x-W/2,s.y-H/2),lx=s.x+out.x*(SPAWN_R+26),ly=s.y+out.y*(SPAWN_R+26);ctx.save();ctx.beginPath();ctx.arc(s.x,s.y,SPAWN_R,0,TAU);if(p){ctx.fillStyle=p.color+'4d';ctx.fill();ctx.strokeStyle=p.color;ctx.lineWidth=6;ctx.stroke();ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='900 32px system-ui,sans-serif';ctx.strokeStyle=PAL.ink;ctx.lineWidth=6;ctx.strokeText(p.name.split(' ')[0],lx,ly);ctx.fillStyle='#fff';ctx.fillText(p.name.split(' ')[0],lx,ly)}else{ctx.strokeStyle='#a19c90';ctx.lineWidth=4;ctx.setLineDash([8,8]);ctx.stroke()}ctx.restore()}
+// The static street (ground, frontages, roads, markings and furniture) is drawn once and rebuilt when the layout changes.
+let streetCanvas=null,streetKey='';
+function streetLayer(){let key=JSON.stringify([settings.cornerRoadDistance,obstacles.map(o=>[o.kind,o.ax|0,o.ay|0])]);if(!streetCanvas){streetCanvas=document.createElement('canvas');streetCanvas.width=W;streetCanvas.height=H}if(key!==streetKey){streetKey=key;drawStreet(streetCanvas.getContext('2d'))}return streetCanvas}
+function drawStreet(x){let roads=roadStrips();drawGround(x);drawFrontages(x);for(let road of roads)drawSidewalks(x,road);for(let road of roads)drawRoad(x,road);for(let road of roads)drawPedestrianCrossings(x,road);drawSportMarkings(x);for(let ob of obstacles)drawObstacle(x,ob)}
+// Paving slabs follow the road grid; a few worn slabs break up the plaza.
+function drawGround(x){x.fillStyle=PAL.land;x.fillRect(0,0,W,H);x.save();x.translate(W/2,H/2);x.rotate(ROAD_ANGLE);for(let i=0;i<340;i++){let a=Math.floor(previewRand(i*2+11)*44-22)*60,c=Math.floor(previewRand(i*2+12)*44-22)*60;x.fillStyle=`rgba(90,82,66,${.03+previewRand(i+900)*.04})`;x.fillRect(a,c,60,60)}x.strokeStyle=PAL.slab;x.lineWidth=2;x.beginPath();for(let a=-1320;a<=1320;a+=60){x.moveTo(a,-1320);x.lineTo(a,1320);x.moveTo(-1320,a);x.lineTo(1320,a)}x.stroke();x.restore()}
+// Building frontages seen from above line the arena edge: roofs, then an awning or shop glass on the plaza side, and a
+// short shadow on the paving. One wall's run is authored and turned onto all four; the roads' tunnels cut through later.
+const FRONTAGE=(()=>{let out=[],at=0,i=0;while(at<W){let w=90+Math.floor(previewRand(i*5+300)*130);out.push({at,w:Math.min(w,W-at),roof:PAL.roofs[i%PAL.roofs.length],awning:previewRand(i*5+301)<.55?PAL.awnings[i%PAL.awnings.length]:null});at+=w;i++}return out})();
+function drawFrontages(x){for(let turn=0;turn<4;turn++){x.save();x.translate(W/2,H/2);x.rotate(turn*Math.PI/2);x.translate(-W/2,-H/2);let g=x.createLinearGradient(0,GROUND_EDGE,0,GROUND_EDGE+16);g.addColorStop(0,'rgba(20,24,28,.2)');g.addColorStop(1,'rgba(20,24,28,0)');x.fillStyle=g;x.fillRect(0,GROUND_EDGE,W,16);
+ for(let b of FRONTAGE){x.fillStyle=b.roof;x.fillRect(b.at,0,b.w,GROUND_EDGE-6);x.fillStyle='rgba(255,255,255,.12)';x.fillRect(b.at,0,b.w,3);if(b.awning){x.fillStyle=b.awning;x.fillRect(b.at+6,GROUND_EDGE-7,b.w-12,8);x.fillStyle='rgba(255,255,255,.35)';for(let s=b.at+6;s<b.at+b.w-12;s+=14)x.fillRect(s,GROUND_EDGE-7,7,8)}else{x.fillStyle=PAL.glass;x.fillRect(b.at+8,GROUND_EDGE-6,b.w-16,5);x.fillStyle=PAL.land;for(let s=b.at+30;s<b.at+b.w-20;s+=48)x.fillRect(s,GROUND_EDGE-6,3,5)}x.strokeStyle='rgba(21,23,26,.45)';x.lineWidth=2;x.strokeRect(b.at,0,b.w,GROUND_EDGE-6)}x.restore()}}
+// A sidewalk band with its own joints runs along both edges of every road, finished with a kerb stone at the road edge.
+const SIDEWALK=42;
+function drawSidewalks(x,road){let R=ROAD_REACH;x.save();x.translate(road.x,road.y);x.rotate(ROAD_ANGLE);for(let side of [-1,1]){let inner=side*road.half,outer=side*(road.half+SIDEWALK);x.fillStyle=PAL.sidewalk;x.fillRect(-R,Math.min(inner,outer),2*R,SIDEWALK);x.strokeStyle=PAL.sidewalkJoint;x.lineWidth=2;x.beginPath();for(let a=-R;a<=R;a+=42){x.moveTo(a,inner);x.lineTo(a,outer)}x.moveTo(-R,outer);x.lineTo(R,outer);x.stroke();x.fillStyle=PAL.kerbStone;x.fillRect(-R,inner+(side>0?0:-7),2*R,7)}x.restore()}
+// Every road runs parallel to the NE–SW diagonal. dividers are the dashed lines' offsets across the road; the avenue's
+// two carriageways meet at a solid double centre line.
+const ROAD_ANGLE=-Math.PI/4,ROAD_REACH=1400;
+function roadStrips(){let mainDividers=[];for(let i=1;i<MAIN_LANES.length;i++){let d=(MAIN_LANES[i-1]+MAIN_LANES[i])/2;mainDividers.push(-d,d)}return[{x:W/2,y:H/2,half:MAIN_ROAD_HALF,dividers:mainDividers,crossings:[-CROSSWALK_ALONG,CROSSWALK_ALONG],main:true},...cornerRoadCenters().map(c=>({x:c.x,y:c.y,half:CORNER_ROAD_HALF,dividers:[0],crossings:[0],main:false}))]}
+function roadPath(x,road){x.save();x.translate(road.x,road.y);x.rotate(ROAD_ANGLE);x.rect(-ROAD_REACH,-road.half,2*ROAD_REACH,2*road.half);x.restore()}
+// Minimap for settings previews: roads, the spawn points and the zone.
+function drawMiniMap(x){x.beginPath();x.rect(0,0,W,H);x.clip();x.fillStyle=PAL.land;x.fillRect(0,0,W,H);x.fillStyle=PAL.road;for(let road of roadStrips()){x.beginPath();roadPath(x,road);x.fill()}x.strokeStyle='#8f8a7e';x.lineWidth=24;for(let s of spawns){x.beginPath();x.arc(s.x,s.y,SPAWN_R,0,TAU);x.stroke()}x.strokeStyle='#fff';x.lineWidth=20;x.beginPath();x.arc(W/2,H/2,settings.zoneRadius,0,TAU);x.stroke()}
+// Obstacles on a minimap, coloured by class and drawn thick enough to read at preview scale.
+function drawMiniObstacles(x){x.lineCap='round';for(let ob of obstacles){x.strokeStyle=OBSTACLE_MAP_COLOR[ob.cls];x.lineWidth=Math.max(26,ob.r*2+14);x.beginPath();x.moveTo(ob.ax,ob.ay);x.lineTo(ob.bx+.01,ob.by);x.stroke()}}
+// Every road's tunnels open at the arena edge: shadows darken cars as they come out, and a dark lip marks each mouth.
+// Clipping to the road keeps both to the stretch of edge the road crosses.
+const TUNNEL_LIP=7;
+function drawPortals(lips){for(let road of roadStrips()){ctx.save();ctx.beginPath();roadPath(ctx,road);ctx.clip();if(lips){ctx.lineJoin='round';ctx.strokeStyle=PAL.fence;ctx.lineWidth=14;ctx.strokeRect(TUNNEL_LIP,TUNNEL_LIP,W-2*TUNNEL_LIP,H-2*TUNNEL_LIP);ctx.strokeStyle=PAL.fenceLight;ctx.lineWidth=3;ctx.strokeRect(TUNNEL_LIP,TUNNEL_LIP,W-2*TUNNEL_LIP,H-2*TUNNEL_LIP)}else{for(let [x0,y0,x1,y1,rx,ry,rw,rh] of [[0,0,0,100,0,0,W,100],[0,H,0,H-100,0,H-100,W,100],[0,0,100,0,0,0,100,H],[W,0,W-100,0,W-100,0,100,H]]){let g=ctx.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,'rgba(6,8,10,.7)');g.addColorStop(1,'rgba(6,8,10,0)');ctx.fillStyle=g;ctx.fillRect(rx,ry,rw,rh)}}ctx.restore()}}
+// A dash is centred on each road's centre point, so both halves of a road, and both corner streets, match. Asphalt
+// grain, worn paint, manholes and kerb drains are laid out symmetrically in the road's own frame.
+function drawRoad(x,road){let R=ROAD_REACH;x.save();x.translate(road.x,road.y);x.rotate(ROAD_ANGLE);x.fillStyle=PAL.road;x.fillRect(-R,-road.half,2*R,2*road.half);
+ for(let i=0;i<road.half*9;i++){let a=(previewRand(i*3+1)*2-1)*R,c=(previewRand(i*3+2)*2-1)*road.half;x.fillStyle=previewRand(i*3+3)<.5?'rgba(255,255,255,.05)':'rgba(0,0,0,.08)';x.fillRect(a,c,4,4)}
+ x.fillStyle=PAL.roadEdge;for(let side of [-1,1])x.fillRect(-R,side*(road.half-6)-2,2*R,4);
+ let k0=Math.ceil(-R/62);for(let d of road.dividers)for(let k=k0;k*62-17<R;k++){x.fillStyle=`rgba(138,143,150,${.55+previewRand(k*7+d)*.4})`;x.fillRect(k*62-17,d-1.5,34,3)}
+ if(road.main){x.fillStyle='rgba(236,230,214,.8)';x.fillRect(-R,-6,2*R,3);x.fillRect(-R,3,2*R,3)}
+ for(let [a,c] of road.main?[[250,120],[700,120],[480,200]]:[[300,40]])for(let sa of [-1,1])for(let sc of [-1,1]){x.fillStyle=PAL.manhole;x.beginPath();x.arc(a*sa,c*sc,15,0,TAU);x.fill();x.strokeStyle='rgba(255,255,255,.12)';x.lineWidth=2;x.beginPath();x.arc(a*sa,c*sc,10,0,TAU);x.stroke()}
+ for(let a of [200,650,1050])for(let sa of [-1,1])for(let sc of [-1,1]){x.fillStyle=PAL.manhole;x.fillRect(a*sa-14,sc*(road.half-17)-5,28,10);x.fillStyle='rgba(255,255,255,.1)';for(let s=-10;s<=10;s+=5)x.fillRect(a*sa+s-1,sc*(road.half-17)-4,2,8)}
+ x.restore()}
+// Sport lanes carry a warm tint and chevrons pointing the way the traffic runs.
+function drawSportMarkings(x){x.save();x.translate(W/2,H/2);x.rotate(ROAD_ANGLE);let c=MAIN_LANES[0];for(let side of [-1,1]){let dir=side;x.fillStyle=PAL.sportTint;x.fillRect(-ROAD_REACH,side*c-LANE_WIDTH/2,2*ROAD_REACH,LANE_WIDTH);x.strokeStyle='rgba(236,230,214,.38)';x.lineWidth=5;x.lineJoin='round';x.lineCap='round';for(let a=-1120;a<=1120;a+=160)for(let o of [0,22]){let tip=a+dir*(o+12);x.beginPath();x.moveTo(tip-dir*16,side*c-16);x.lineTo(tip,side*c);x.lineTo(tip-dir*16,side*c+16);x.stroke()}}x.restore()}
+// Furniture in top-down silhouette. Capsules are drawn in their own frame: a runs along the piece, c across it.
+function drawObstacle(x,ob){let [sx,sy]=OBSTACLE_SHADOW[ob.cls],L=len(ob.bx-ob.ax,ob.by-ob.ay),angle=L>.01?Math.atan2(ob.by-ob.ay,ob.bx-ob.ax):ROAD_ANGLE,r=ob.r;x.save();x.translate((ob.ax+ob.bx)/2,(ob.ay+ob.by)/2);
+ x.fillStyle=PAL.shadow;x.lineCap='round';if(ob.kind==='tree'){x.beginPath();x.arc(sx,sy,r+10,0,TAU);x.fill()}else{x.strokeStyle=PAL.shadow;x.lineWidth=2*r;x.save();x.translate(sx,sy);x.rotate(angle);x.beginPath();x.moveTo(-L/2,0);x.lineTo(L/2+.01,0);x.stroke();x.restore()}
+ x.rotate(angle);x.strokeStyle=PAL.ink;x.lineWidth=2.5;
+ if(ob.kind==='lamp'){x.fillStyle=PAL.lamp;x.beginPath();x.arc(0,0,r,0,TAU);x.fill();x.stroke();x.fillStyle=PAL.lampHead;x.beginPath();x.arc(0,0,r*.5,0,TAU);x.fill()}
+ else if(ob.kind==='kiosk'){let h=r*.76;x.fillStyle=PAL.kiosk;x.beginPath();x.roundRect(-h,-h,2*h,2*h,4);x.fill();x.stroke();x.fillStyle=PAL.kioskTop;x.fillRect(-h+4,-h+4,2*h-8,5)}
+ else if(ob.kind==='tree'){x.fillStyle=PAL.planter;x.beginPath();x.arc(0,0,r,0,TAU);x.fill();x.stroke();x.fillStyle=PAL.canopy;x.strokeStyle=PAL.canopyEdge;x.lineWidth=3;x.beginPath();x.arc(0,0,r+7,0,TAU);x.fill();x.stroke();x.fillStyle='rgba(255,255,255,.14)';for(let [a,c,s] of [[-8,-7,9],[7,-3,7],[-2,9,6]]){x.beginPath();x.arc(a,c,s,0,TAU);x.fill()}}
+ else if(ob.kind==='bench'){x.fillStyle=PAL.benchFrame;x.beginPath();x.roundRect(-L/2-r,-r,L+2*r,2*r,4);x.fill();x.stroke();x.fillStyle=PAL.benchSlat;for(let c of [-r+3,-2,r-7])x.fillRect(-L/2-r+4,c,L+2*r-8,4)}
+ else if(ob.kind==='hedge'){x.fillStyle=PAL.hedge;x.strokeStyle=PAL.hedgeEdge;x.lineWidth=2;x.beginPath();x.roundRect(-L/2-r,-r,L+2*r,2*r,r);x.fill();x.stroke();x.fillStyle='rgba(255,255,255,.16)';for(let a=-L/2;a<=L/2;a+=14){x.beginPath();x.arc(a,-2,3,0,TAU);x.fill()}}
+ else if(ob.kind==='chain'){x.strokeStyle=PAL.chain;x.lineWidth=3;x.setLineDash([5,3]);x.beginPath();x.moveTo(-L/2,0);x.lineTo(L/2,0);x.stroke();x.setLineDash([]);x.fillStyle=PAL.chain;x.strokeStyle=PAL.ink;x.lineWidth=1.5;for(let a of [-L/2,0,L/2]){x.beginPath();x.arc(a,0,r-1,0,TAU);x.fill();x.stroke()}}
+ x.restore()}
+// Crosswalks are faint zebra marks laid out symmetrically either side of each road's centre line. Visual only; cars
+// never stop for them.
+const ZEBRA_PITCH=27,ZEBRA_STRIPE=13,ZEBRA_LENGTH=122,ZEBRA_EDGE=14;
+function zebraStripeCentres(road){let out=[];for(let a=ZEBRA_PITCH/2;a+ZEBRA_STRIPE/2<=road.half-ZEBRA_EDGE;a+=ZEBRA_PITCH)out.push(-a,a);return out}
+function drawPedestrianCrossings(x,road){x.save();x.translate(road.x,road.y);x.rotate(ROAD_ANGLE);x.fillStyle=PAL.zebra;let stripes=zebraStripeCentres(road);for(let along of road.crossings)for(let a of stripes)x.fillRect(along-ZEBRA_LENGTH/2,a-ZEBRA_STRIPE/2,ZEBRA_LENGTH,ZEBRA_STRIPE);x.restore()}
+// Route distance where a lane crosses the arena edge (the tunnel mouth).
+function tunnelExit(route){for(let s=0;s<route.total;s+=4){let q=pointOnRoute(route,s);if(q.x>=0&&q.y>=0&&q.x<=W&&q.y<=H)return s}return 0}
+// Seconds until the next vehicle in a lane shows its nose at the tunnel mouth, counting the one still to be released.
+function nextEmergence(lane){lane.exitS??=tunnelExit(lane.route);let speed=laneSpeed(lane),best=lane.timer+(lane.exitS-VEHICLES[lane.next].length/2)/speed;for(let car of cars)if(car.route===lane.route&&car.progress+car.length/2<lane.exitS)best=Math.min(best,(lane.exitS-car.progress-car.length/2)/speed);return best}
+// The lane just outside each tunnel brightens carTelegraphLead seconds before a car emerges. The glow starts inside
+// the tunnel, off the arena, and is drawn over the tunnel shadow.
+function drawLaneTelegraph(x,pose,k,scale=1){x.save();x.translate(pose.x,pose.y);x.rotate(pose.angle);x.scale(scale,scale);let g=x.createLinearGradient(0,0,190,0);g.addColorStop(0,`rgba(255,226,196,${.6*k})`);g.addColorStop(1,'rgba(255,226,196,0)');x.fillStyle=g;x.fillRect(-160,-CAR_WIDTH/2-8,350,CAR_WIDTH+16);x.strokeStyle=`rgba(255,244,230,${.9*k})`;x.lineWidth=5;x.lineCap='round';x.lineJoin='round';for(let a of [26,58]){x.beginPath();x.moveTo(a,-11);x.lineTo(a+12,0);x.lineTo(a,11);x.stroke()}x.restore()}
+function drawCarTelegraphs(){for(let lane of trafficLanes){let t=nextEmergence(lane);if(t<0||t>settings.carTelegraphLead)continue;drawLaneTelegraph(ctx,pointOnRoute(lane.route,lane.exitS),1-t/settings.carTelegraphLead)}}
+// Light, simplified vehicles stand out against the dark road; windscreens sit at the front. Trucks have a cab and a
+// ribbed cargo box; sport cars are wedge-shaped with dark racing stripes and a rear spoiler.
+function drawVehicle(x,car,scale=1){let type=car.type||'car',L=VEHICLES[type].length,w=CAR_WIDTH;x.save();x.translate(car.x,car.y);x.rotate(car.angle);x.scale(scale,scale);x.fillStyle=PAL.shadow;x.beginPath();x.roundRect(-L/2+4,-w/2+6,L,w,10);x.fill();x.strokeStyle=PAL.ink;x.lineWidth=3;
+ if(type==='truck'){x.fillStyle=PAL.truckBox;x.beginPath();x.roundRect(-L/2,-w/2,L-36,w,4);x.fill();x.stroke();x.strokeStyle='rgba(21,23,26,.25)';x.lineWidth=2;x.beginPath();for(let a=-L/2+16;a<L/2-40;a+=16){x.moveTo(a,-w/2+3);x.lineTo(a,w/2-3)}x.stroke();x.strokeStyle=PAL.ink;x.lineWidth=3;x.fillStyle=PAL.car;x.beginPath();x.roundRect(L/2-33,-w/2+2,33,w-4,8);x.fill();x.stroke();x.fillStyle=PAL.carGlass;x.fillRect(L/2-14,-w/2+7,8,w-14)}
+ else if(type==='sport'){let h=w/2-3;x.fillStyle=PAL.car;x.beginPath();x.moveTo(-L/2,-h);x.lineTo(L/2-22,-h);x.quadraticCurveTo(L/2,-h*.6,L/2,0);x.quadraticCurveTo(L/2,h*.6,L/2-22,h);x.lineTo(-L/2,h);x.closePath();x.fill();x.stroke();x.fillStyle=PAL.ink;x.fillRect(-L/2+2,-7,L-8,4);x.fillRect(-L/2+2,3,L-8,4);x.fillStyle=PAL.carGlass;x.fillRect(L/2-40,-h+5,12,2*h-10);x.fillStyle=PAL.ink;x.fillRect(-L/2-3,-h-2,7,2*h+4)}
+ else{x.fillStyle=PAL.car;x.beginPath();x.roundRect(-L/2,-w/2,L,w,10);x.fill();x.stroke();x.fillStyle=PAL.carGlass;x.fillRect(L/2-30,-w/2+5,15,w-10);x.fillRect(-L/2+9,-w/2+7,8,w-14)}
+ x.restore()}
+// Players: dark outline and a white facing notch. Knockback shows an orange dashed ring, a daze circling dots, a held
+// player a white dashed ring, and a holder a white arc draining over the hold time.
+function drawPlayer(p){if(!p.alive){let s=spawns[p.baseSlot];ctx.save();ctx.font='900 24px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=5;ctx.strokeStyle=PAL.ink;ctx.strokeText(p.respawn.toFixed(1),s.x,s.y);ctx.fillStyle=p.color;ctx.fillText(p.respawn.toFixed(1),s.x,s.y);ctx.restore();return}ctx.save();ctx.translate(p.x,p.y);ctx.scale(PLAYER_VISUAL_SCALE,PLAYER_VISUAL_SCALE);ctx.fillStyle=PAL.shadow;ctx.beginPath();ctx.arc(3,5,p.r,0,TAU);ctx.fill();if(isKnockedBack(p)){ctx.strokeStyle='#ff9d7a';ctx.lineWidth=4;ctx.setLineDash([5,5]);ctx.beginPath();ctx.arc(0,0,p.r+12,0,TAU);ctx.stroke();ctx.setLineDash([])}if(p.blockFlash>0){ctx.strokeStyle=`rgba(255,255,255,${Math.min(1,p.blockFlash/.15)})`;ctx.lineWidth=6;ctx.beginPath();ctx.arc(0,0,p.r+15,0,TAU);ctx.stroke()}if(p.protected){ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.setLineDash([5,4]);ctx.beginPath();ctx.arc(0,0,p.r+9,0,TAU);ctx.stroke();ctx.setLineDash([])}if(p.heldBy){ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.setLineDash([3,4]);ctx.beginPath();ctx.arc(0,0,p.r+7,0,TAU);ctx.stroke();ctx.setLineDash([])}if(p.holding){ctx.strokeStyle=PAL.ink+'88';ctx.lineWidth=7;ctx.beginPath();ctx.arc(0,0,p.r+8,0,TAU);ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.beginPath();ctx.arc(0,0,p.r+8,-Math.PI/2,-Math.PI/2+TAU*clamp(p.holdT/settings.holdMaxTime,0,1));ctx.stroke()}ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(0,0,p.r,0,TAU);ctx.fill();ctx.strokeStyle=PAL.ink;ctx.lineWidth=3.5;ctx.stroke();ctx.save();ctx.rotate(Math.atan2(p.fy,p.fx));ctx.fillStyle='#fff';ctx.strokeStyle=PAL.ink;ctx.lineWidth=2;ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(p.r+8,0);ctx.lineTo(p.r-4,-8);ctx.lineTo(p.r-4,8);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();if(p.pushFlash>0){ctx.save();ctx.rotate(Math.atan2(p.fy,p.fx));ctx.strokeStyle='#fff5b8';ctx.lineWidth=7;ctx.beginPath();ctx.arc(26,0,19,-1.1,1.1);ctx.stroke();ctx.restore()}if(p.daze>0){let a=performance.now()*.008;ctx.fillStyle='#fff';ctx.strokeStyle=PAL.ink;ctx.lineWidth=1.5;for(let k=0;k<3;k++){let t=a+k*TAU/3;ctx.beginPath();ctx.arc(Math.cos(t)*13,-p.r-8+Math.sin(t)*4,4,0,TAU);ctx.fill();ctx.stroke()}}ctx.restore()}
+let hudCache={};function setHud(selector,prop,value){if(hudCache[selector]===value)return;hudCache[selector]=value;$(selector)[prop]=value}
+function playerStatus(p){if(!p.alive)return 'Respawning';if(p.heldBy)return '✋ HELD';if(p.holding)return '✋ HOLDING · Push = Throw';if(isKnockedBack(p))return '⚠ KNOCKBACK';if(p.daze>0)return '✦ DAZED';if(p.id===zoneScorerId&&canScore(p))return '● SCORING';if(inZone(p)&&zoneCount>1)return '◆ CONTESTED';return '◆'.repeat(p.roundWins)+'◇'.repeat(settings.roundWins-p.roundWins)}
+function updateHUD(){let chips=players.map(p=>`<div class="scorechip ${p.alive?'':'dead'}" style="--pc:${p.color}"><b>${p.name.split(' ')[0]} · ${p.score}</b><br><span>${playerStatus(p)}</span></div>`).join('');setHud('#scorebar','innerHTML',chips);setHud('#phase','textContent',paused||resumeTime>0?'Paused':phase==='countdown'?'Get ready':phase==='regulation'?'Regulation':phase==='overtime'?'Sudden death':'Round over');let t=Math.max(0,Math.ceil(phaseTime));setHud('#clock','textContent',phase==='overtime'?'SD':`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`);setHud('#roundLabel','textContent',`Round ${round} · first to ${settings.roundWins}`)}
+// A null duration keeps the banner up until the next banner call or hideBanner().
+function banner(html,ms){let b=$('#banner');b.innerHTML=html;b.classList.add('show');clearTimeout(b.t);if(ms!=null)b.t=setTimeout(()=>b.classList.remove('show'),ms)}
+function hideBanner(){let b=$('#banner');clearTimeout(b.t);b.classList.remove('show')}
+function inMatchPlay(){return phase==='countdown'||phase==='regulation'||phase==='overtime'}
+// updateFlow runs first so a round that ends in this step receives no further simulation.
+function simulate(dt){updateFlow(dt);if(!inMatchPlay())return;updateTraffic(dt);if(phase==='countdown')return;updatePlayers(dt);checkTrafficHits();updateZone(dt)}
+function pauseMatch(){if(!inMatchPlay()||paused)return;paused=true;resumeTime=0;stepAccumulator=0;keys.clear();consumeInputEdges();banner('PAUSED<small style="display:block;font:600 18px system-ui;margin-top:12px">Press any key or gamepad button to resume</small>',null)}
+function clearPause(){paused=false;resumeTime=0;stepAccumulator=0}
+// Returns true while the pause or resume countdown holds the simulation.
+function updatePause(frame){if(paused){if(anyInputEdge()){paused=false;resumeTime=3;banner('3',null);beep(440,.07)}consumeInputEdges();return true}if(resumeTime<=0)return false;let shown=Math.ceil(resumeTime);resumeTime-=frame;consumeInputEdges();if(resumeTime<=0){resumeTime=0;banner('GO!',600);beep(720,.13)}else if(Math.ceil(resumeTime)!==shown){banner(String(Math.ceil(resumeTime)),null);beep(440,.07)}return true}
+function loop(now){let frame=clamp((now-last)/1000||0,0,MAX_FRAME);last=now;updatePadEdges();if(inMatchPlay()&&!updatePause(frame)){stepAccumulator+=frame;while(stepAccumulator>=STEP&&inMatchPlay()){simulate(STEP);stepAccumulator-=STEP;consumeInputEdges()}}draw();updateHUD();if(phase!=='roundEnd')raf=requestAnimationFrame(loop)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseMatch()});
+// Form fields keep their own keys; gameplay keys have no default action on buttons, so buttons stay game-ready.
+function isFormField(t){return t instanceof Element&&!!t.closest('input,textarea,select,[contenteditable]')}
+window.addEventListener('keydown',e=>{if(isFormField(e.target))return;let keyboardSet=keysets.findIndex(k=>k.keys.includes(e.code)||e.code===k.push||e.code===k.dash);if(keyboardSet>=0)e.preventDefault();if(!keys.has(e.code))pressed.add(e.code);keys.add(e.code);if($('#join').classList.contains('active')&&!e.repeat&&keyboardSet>=0){let set=keysets[keyboardSet],alreadyJoined=joined.some(x=>x.type==='keyboard'&&x.keyset===keyboardSet);if(e.code===set.push||set.keys.includes(e.code)&&!alreadyJoined)joinKeyboard(keyboardSet)}});window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>{keys.clear();pressed.clear()});
+window.addEventListener('gamepadconnected',e=>toast(`Gamepad ${e.gamepad.index+1} connected`));setInterval(()=>{let inJoin=$('#join').classList.contains('active'),inSettings=$('#settings').classList.contains('active'),inResults=$('#results').classList.contains('active');if(!inJoin&&!inSettings&&!inResults)return;let startPressed=false;for(let g of navigator.getGamepads?.()||[]){if(!g)continue;let prev=padPrev[g.index]||[],now=g.buttons.map(b=>b.pressed);if(inJoin&&now[0]&&!prev[0])joinPad(g.index);if(now[9]&&!prev[9])startPressed=true;padPrev[g.index]=now}if(startPressed){if(inJoin||inSettings)startMatch();else if(inResults)nextRound()}},80);
+$('#joinSettings').onclick=()=>{show('settings');bindSettings()};$('#settingsBack').onclick=()=>{show('join');renderJoin()};$('#startBtn').onclick=startMatch;$('#defaultsBtn').onclick=()=>{settings={...DEFAULTS};updateSettingsUI()};$('#exportSettings').onclick=async()=>{let s=JSON.stringify(settings,null,2);$('#jsonBox').classList.add('open');$('#settingsJson').value=s;try{await navigator.clipboard.writeText(s);toast('Settings JSON copied')}catch{toast('JSON ready to copy')}};$('#importSettings').onclick=()=>{let box=$('#jsonBox'),err=$('#jsonError');if(!box.classList.contains('open')){box.classList.add('open');$('#settingsJson').value='';$('#settingsJson').placeholder='Paste settings JSON here, then click Import JSON again.';$('#settingsJson').focus();return}err.textContent='';err.style.color='';try{let incoming=JSON.parse($('#settingsJson').value);if(!incoming||typeof incoming!=='object'||Array.isArray(incoming))throw Error('expected a JSON object of settings');let result=validateSettings(incoming);settings=result.settings;updateSettingsUI();let notes=[...result.adjusted.length?[`Adjusted: ${result.adjusted.join(', ')}`]:[],...result.skipped.length?[`Kept current: ${result.skipped.join(', ')}`]:[],...result.ignored.length?[`Ignored (not used in this experiment): ${result.ignored.join(', ')}`]:[]];err.textContent=notes.join(' · ');err.style.color='var(--gold)';toast(notes.length?'Settings imported with notes (see below)':'Settings imported',notes.length?3500:1700)}catch(e){err.textContent=`Could not import: ${e.message}`}};$('#audioBtn').onclick=()=>{audioOn=!audioOn;$('#audioBtn').textContent=`Sound: ${audioOn?'on':'off'}`};$('#quitBtn').onclick=()=>{if(confirm('Return to lobby? Current match progress will be lost.')){cancelAnimationFrame(raf);phase='lobby';players=[];clearPause();hideBanner();show('join');renderJoin()}};$('#resultsLobby').onclick=()=>{phase='lobby';players=[];show('join');renderJoin()};$('#nextRound').onclick=nextRound;$('#copyResults').onclick=async()=>{let s=resultsJSON();try{await navigator.clipboard.writeText(s);toast('Results JSON copied')}catch{prompt('Copy results JSON',s)}};
+renderJoin();bindSettings();
+})();
+</script>
+</body>
+</html>
