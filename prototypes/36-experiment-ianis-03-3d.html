@@ -1,0 +1,1208 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Frogxel3D — 36 Experiment Ianis 03 3D</title>
+  <style>
+    /* City-matched arcade UI: dark slate panels, player colours as the only strong accents, light primary buttons. */
+    :root{--bg:#0d1116;--bg2:#131920;--panel:#182029;--panel2:#1f2833;--line:#28323d;--line2:#3a4654;--text:#e9eef3;--muted:#8d99a7;--ink:#0f1318;--hi:#eef2f6;--warn:#ffb36b;--danger:#ff4f5e}
+    *{box-sizing:border-box}[hidden]{display:none!important}
+    html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font:15px/1.4 system-ui,"Segoe UI",sans-serif}
+    body{background:radial-gradient(ellipse at 50% -10%,#1b2633 0,var(--bg) 62%)}
+    button,input,select,textarea{font:inherit;color:inherit}
+    button{border:0;border-radius:11px;background:var(--panel2);color:var(--text);padding:.7rem 1.15rem;font-weight:800;letter-spacing:.03em;cursor:pointer;box-shadow:inset 0 0 0 1px var(--line2),0 3px 0 #06080b;transition:transform .08s,box-shadow .12s,background .12s}
+    button:hover,button:focus-visible{background:#263241;outline:none;box-shadow:inset 0 0 0 2px var(--hi),0 3px 0 #06080b}
+    button:active{transform:translateY(2px);box-shadow:inset 0 0 0 1px var(--line2),0 1px 0 #06080b}
+    button.primary{background:var(--hi);color:var(--ink);box-shadow:0 3px 0 #7d8894}
+    button.primary:hover,button.primary:focus-visible{background:#fff;box-shadow:inset 0 0 0 2px #49a9ff,0 3px 0 #7d8894}
+    button:disabled,button:disabled:hover{opacity:.4;cursor:not-allowed;transform:none;background:var(--panel2);color:var(--text);box-shadow:inset 0 0 0 1px var(--line2)}
+    button.small{padding:.5rem .85rem;font-size:13px}
+    .screen{position:absolute;inset:0;display:none}.screen.active{display:flex}
+    .menu{align-items:center;justify-content:center;padding:18px}
+    .card{width:min(1180px,96vw);max-height:96vh;overflow:auto;background:var(--bg2);border-radius:22px;padding:22px 28px;box-shadow:0 24px 80px #000a,inset 0 0 0 1px var(--line)}
+    h1,h2,h3,p{margin:0}
+    .eyebrow{font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+    .muted{color:var(--muted)}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.spacer{flex:1}
+    .pill{display:inline-flex;align-items:center;gap:8px;padding:6px 16px;border-radius:999px;background:var(--panel2);box-shadow:inset 0 0 0 1px var(--line2);font-weight:900;font-size:13px;letter-spacing:.16em;text-transform:uppercase}
+    .key{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 6px;border-radius:7px;background:var(--hi);color:var(--ink);font:900 12px/1 system-ui;font-style:normal;box-shadow:0 3px 0 #7d8894}
+    .key.round{border-radius:50%;width:26px;padding:0}.key.wide{padding:0 9px}
+    .cta{font-weight:900;letter-spacing:.14em;text-transform:uppercase;font-size:13px}
+    .pulse{animation:pulse 1.1s ease-in-out infinite}
+    @keyframes pulse{50%{opacity:.4}}
+    @keyframes pop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+    @keyframes bump{0%{transform:scale(1)}35%{transform:scale(1.28)}100%{transform:scale(1)}}
+    @keyframes stripes{to{background-position:28px 0}}
+
+    /* Join */
+    #join .card{display:flex;flex-direction:column;gap:18px}
+    .brand{display:flex;flex-direction:column;align-items:center;gap:4px}
+    #logo{width:min(720px,88%);height:auto;display:block}
+    .join-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+    .slot{--pc:#fff;position:relative;border-radius:18px;padding:14px 14px 16px;background:var(--panel);box-shadow:inset 0 0 0 2px var(--line);display:flex;flex-direction:column;align-items:center;gap:6px;min-height:224px;text-align:center;transition:background .2s,box-shadow .2s}
+    .slot .ptag{position:absolute;top:12px;left:14px;font-weight:900;font-size:14px;color:var(--pc)}
+    .slot .pawn{width:64px;height:64px;border-radius:50%;border:3px dashed var(--line2);margin:8px 0 4px}
+    .slot .pname{font-weight:900;font-size:20px;letter-spacing:.06em;text-transform:uppercase}
+    .slot .device{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+    .slot.joined{background:linear-gradient(180deg,color-mix(in srgb,var(--pc) 24%,var(--panel)),var(--panel) 75%);box-shadow:inset 0 0 0 2px var(--pc)}
+    .slot.joined .pawn{background:var(--pc);border:4px solid var(--ink);box-shadow:0 0 0 3px var(--pc),0 8px 22px color-mix(in srgb,var(--pc) 45%,transparent);animation:pop .3s}
+    .slot.joined .device{color:var(--pc)}
+    .controls{display:grid;grid-template-columns:auto 1fr;gap:7px 10px;align-items:center;text-align:left;font-size:12px;font-weight:700;color:var(--muted);margin-top:auto;width:100%}
+    .controls .keys{display:flex;gap:4px;justify-content:flex-end}
+    .slot .open-hint{margin-top:auto;font-size:12px;color:var(--muted)}
+    .rules{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+    .rule{display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:14px;background:var(--panel)}
+    .rule svg{flex:none;width:46px;height:46px}.rule b{display:block;font-size:14px}.rule span{font-size:12px;color:var(--muted)}
+
+    /* Settings */
+    #settings .card{display:flex;flex-direction:column;gap:14px;height:min(720px,96vh);padding:20px 24px}
+    .set-head{display:flex;align-items:flex-end;gap:14px}.set-head h2{font:900 30px/1 system-ui;letter-spacing:.02em}
+    .set-body{flex:1;min-height:0;display:grid;grid-template-columns:200px minmax(0,1fr);gap:20px}
+    .cats{display:flex;flex-direction:column;gap:4px}
+    .cats button{text-align:left;background:transparent;box-shadow:none;padding:.7rem .95rem;color:var(--muted)}
+    .cats button:hover{background:var(--panel);box-shadow:none;color:var(--text)}
+    .cats button.active{background:var(--panel2);color:var(--text);box-shadow:inset 4px 0 0 var(--hi)}
+    .cat{display:none;min-height:0;grid-template-columns:minmax(0,1fr) minmax(0,480px);gap:20px}.cat.active{display:grid}.cat:has(.cat-previews:empty){grid-template-columns:minmax(0,640px)}.cat-previews:empty{display:none}
+    .cat-controls,.cat-previews{overflow:auto;min-height:0;padding-right:6px}
+    .cat h3{font-size:12px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:14px 0 2px}.cat h3:first-child{margin-top:0}
+    .control{display:grid;grid-template-columns:1.4fr 1fr 72px;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+    .control output{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+    .control input[type=range]{width:100%;accent-color:var(--hi)}
+    .check{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}.check input{accent-color:var(--hi);width:18px;height:18px}
+    .preview{width:100%;height:auto;display:block;border-radius:12px;background:#0b0e12;margin-bottom:12px}
+    .jsonbox{display:none}.jsonbox.open{display:block}
+    .jsonbox textarea{width:100%;height:110px;color:var(--text);background:#0a0d11;border:1px solid var(--line2);border-radius:10px;padding:10px;resize:vertical;font:12px/1.4 ui-monospace,Consolas,monospace}
+    .error{color:#ff8b8b;min-height:18px;font-size:13px}
+
+    /* Game: the 3D world fills the window. layout() fits the camera so the arena's projected bounding box (--arena-w by
+       --arena, its height) leaves each side column at least 170px. Every HUD size is in --u, a hundredth of the arena height clamped for readability, so the layout keeps
+       its proportions at any size. Cards hug the arena edge at their spawn's height (positionCards). */
+    :root{--arena:680px;--arena-w:866px;--u:clamp(6.5px,calc(var(--arena)/100),16px);--gap:16px}
+    #world{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}
+    #labels{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+    .wtag{--pc:#fff;position:absolute;transform:translate(-50%,-100%);padding:3px 8px;border-radius:7px;background:var(--pc);color:var(--ink);font:900 13px/1 system-ui;letter-spacing:.08em;box-shadow:0 2px 0 #0009;white-space:nowrap}
+    .wtag.count{background:#0f1318e8;color:var(--pc);font-size:22px;padding:5px 10px;box-shadow:inset 0 0 0 2px var(--pc),0 3px 10px #0008;font-variant-numeric:tabular-nums}
+    .glfail{position:fixed;z-index:20;inset:0;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;text-align:center;background:#0d1116f2;padding:24px;font-size:16px}.glfail b{font-size:26px}
+    .screen{z-index:1}.menu{background:rgba(8,11,15,.58);backdrop-filter:blur(6px)}
+    .center{position:absolute;left:50%;top:50%;width:var(--arena-w);height:var(--arena);transform:translate(-50%,-50%)}
+    .side{position:absolute;top:calc(50% - var(--arena)/2);height:var(--arena);width:calc(50% - var(--arena-w)/2 - 2*var(--gap))}
+    .side.left{left:var(--gap)}.side.right{right:var(--gap)}
+    .side>*{position:absolute;width:min(calc(24*var(--u)),100%)}.side.left>*{right:0}.side.right>*{left:0}
+    .clock-block{top:0;display:flex;flex-direction:column;align-items:stretch;gap:calc(.9*var(--u))}
+    .timer{height:calc(6*var(--u));border-radius:calc(1.4*var(--u));background:var(--hi);color:var(--ink);display:grid;place-items:center;font:900 calc(4.2*var(--u))/1 system-ui;font-variant-numeric:tabular-nums;box-shadow:0 calc(.4*var(--u)) 0 #7d8894;transition:background .2s,color .2s}
+    .round-info{text-align:center;font-size:calc(1.2*var(--u));font-weight:800;letter-spacing:.16em;color:var(--muted)}.round-info b{color:var(--text);font-weight:900}
+    .zone-badge{--zc:#e9eef3;--p:0;display:flex;align-items:center;gap:calc(1*var(--u));height:calc(4.4*var(--u));padding:0 calc(1.4*var(--u)) 0 calc(.5*var(--u));border-radius:999px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line2);font-weight:900;letter-spacing:.12em;font-size:calc(1.3*var(--u));transition:box-shadow .2s}
+    .zone-ring{flex:none;width:calc(3.4*var(--u));height:calc(3.4*var(--u));border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--zc) calc(var(--p)*1turn),#2c3743 0)}
+    .zone-ring::after{content:'';width:62%;height:62%;border-radius:50%;background:#3a4654}
+    .zone-badge.owned{box-shadow:inset 0 0 0 2px var(--zc)}.zone-badge.owned .zone-ring::after{background:var(--zc)}.zone-badge.owned #zoneLabel{color:var(--zc)}
+    .zone-badge.contested .zone-ring{background:repeating-linear-gradient(45deg,#e9eef3 0 7px,#3a4654 7px 14px);background-size:28px 28px;animation:stripes .6s linear infinite}
+    .zone-badge.contested .zone-ring::after{background:#182029}
+    .canvas-wrap{position:relative;width:100%;height:100%}
+    .pcard{--pc:#fff;--p:0;border-radius:calc(1.6*var(--u));padding:calc(1*var(--u)) calc(1.3*var(--u)) calc(1.1*var(--u));background:var(--pc);color:var(--ink);box-shadow:0 calc(.5*var(--u)) 0 color-mix(in srgb,var(--pc) 50%,#000),0 calc(1.2*var(--u)) calc(3*var(--u)) #0008;transition:filter .25s,box-shadow .2s,top .2s}
+    .pcard .head{display:flex;align-items:center;gap:calc(.7*var(--u));font-weight:900;letter-spacing:.08em}
+    .pcard .ptag{background:var(--ink);color:var(--pc);border-radius:calc(.6*var(--u));padding:calc(.1*var(--u)) calc(.6*var(--u));font-size:calc(1.35*var(--u))}.pcard .pname{font-size:calc(1.15*var(--u));text-transform:uppercase;opacity:.8}
+    .pips{margin-left:auto;display:flex;gap:calc(.6*var(--u));padding-right:2px}.pip{width:calc(1*var(--u));height:calc(1*var(--u));min-width:7px;min-height:7px;border:2px solid var(--ink);transform:rotate(45deg);border-radius:2px}.pip.won{background:var(--ink)}
+    .pcard .mid{display:flex;align-items:center;gap:calc(1*var(--u));margin:calc(.4*var(--u)) 0 calc(.2*var(--u))}
+    .pcard .score{font:900 calc(4.4*var(--u))/1 system-ui;font-variant-numeric:tabular-nums;transform-origin:left center;min-width:2.2em;white-space:nowrap}.pcard .score small{font-size:calc(1.5*var(--u));opacity:.6;margin-left:calc(.3*var(--u))}.pcard .score.bump{animation:bump .35s}
+    .pcard .status{flex:1;min-width:0;height:calc(2.8*var(--u));display:flex;align-items:center;gap:calc(.5*var(--u));font-weight:900;letter-spacing:.08em;font-size:calc(1.3*var(--u));border-radius:calc(.6*var(--u));padding:0 calc(.6*var(--u));white-space:nowrap;overflow:hidden}
+    .pcard .status svg{width:calc(2*var(--u));height:calc(2*var(--u));flex:none}
+    .pcard .bar{height:calc(.7*var(--u));min-height:5px;border-radius:99px;background:color-mix(in srgb,var(--ink) 18%,transparent);overflow:hidden}
+    .pcard .bar i{display:block;height:100%;width:calc(var(--p)*100%);background:var(--ink);opacity:.3}
+    .pcard.scoring{box-shadow:0 calc(.5*var(--u)) 0 color-mix(in srgb,var(--pc) 50%,#000),0 0 0 calc(.35*var(--u)) #fff,0 0 calc(3.5*var(--u)) var(--pc)}.pcard.scoring .bar i{opacity:1}
+    .pcard.contested .status{color:#fff;background:repeating-linear-gradient(45deg,var(--ink) 0 7px,#3a4654 7px 14px);background-size:28px 28px;animation:stripes .6s linear infinite}
+    .pcard.draining .score b{opacity:.55}.pcard.draining .bar i{opacity:.16}
+    .pcard.dead{filter:grayscale(.85) brightness(.6)}
+    /* Block stamina: a thin white bar that shows only below full, grey and cracked during a lockout. Its space is always
+       reserved so the card never changes height. */
+    .pcard .stam{height:calc(.5*var(--u));min-height:4px;margin-top:calc(.4*var(--u));border-radius:99px;background:rgba(15,19,24,.35);box-shadow:inset 0 0 0 1px rgba(15,19,24,.5);overflow:hidden;opacity:0;transition:opacity .2s}
+    .pcard .stam.show{opacity:1}.pcard .stam i{display:block;height:100%;width:calc(var(--s)*100%);background:#fff}
+    .pcard .stam.locked{background:repeating-linear-gradient(120deg,#8a929b 0 7px,#4a525b 7px 9px)}
+    .pcard.blocking .status{background:#fff;color:var(--ink)}.pcard.broken .status{color:#4a525b}
+    .dbg{margin:calc(.8*var(--u)) 0 0;padding:calc(.5*var(--u)) calc(.7*var(--u));border-radius:calc(.6*var(--u));background:#0f1318e6;color:#cfe3f5;font:max(10px,calc(1.05*var(--u)))/1.35 ui-monospace,Consolas,monospace;white-space:pre;overflow:hidden;max-width:100%}
+    .brand-block{bottom:0;display:flex;flex-direction:column;gap:calc(.8*var(--u))}
+    .hud-brand{display:flex;flex-direction:column;gap:calc(.3*var(--u))}.hud-brand b{font:900 calc(1.8*var(--u))/1 system-ui;letter-spacing:.08em}.hud-brand span{font-size:calc(1.05*var(--u));font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+    .hud-brand .hint{margin-top:calc(.4*var(--u));display:flex;gap:6px;align-items:center}
+    .callout{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;text-align:center;opacity:0;transition:opacity .15s;--cc:#fff}
+    .callout.show{opacity:1}
+    .callout .sub{font:900 calc(var(--arena)*.034)/1.1 system-ui;letter-spacing:.14em;color:#fff;text-shadow:0 3px 0 var(--ink),0 0 18px #000a}
+    .callout .big{font:900 calc(var(--arena)*.085)/1 system-ui;letter-spacing:.04em;color:var(--cc);margin:8px 0;text-shadow:0 5px 0 var(--ink),3px 0 0 var(--ink),-3px 0 0 var(--ink),0 -3px 0 var(--ink),0 0 30px #000b;animation:pop .38s cubic-bezier(.2,1.5,.4,1)}
+    .callout .big.count{font-size:calc(var(--arena)*.2)}
+    .callout .note{font:800 calc(var(--arena)*.026)/1.2 system-ui;letter-spacing:.06em;color:#fff;text-shadow:0 2px 0 var(--ink),0 0 12px #000}
+    .overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;border-radius:10px;background:rgba(8,11,15,.62);backdrop-filter:blur(3px)}.overlay.show{display:flex}
+    .pause-panel{width:min(340px,82%);background:var(--bg2);border-radius:20px;padding:22px;box-shadow:0 20px 60px #000c,inset 0 0 0 1px var(--line2);display:flex;flex-direction:column;gap:8px;text-align:center}
+    .pause-panel h2{font:900 34px/1 system-ui;letter-spacing:.1em}.pause-panel p{margin-bottom:8px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;font-size:12px}
+    .pause-panel button{width:100%}.pause-panel button.sel{background:var(--hi);color:var(--ink);box-shadow:0 3px 0 #7d8894}.pause-panel button.warn.sel{background:var(--danger);color:#fff}
+    .toast{position:fixed;z-index:5;bottom:18px;left:50%;transform:translateX(-50%);background:#0f1318ee;border-radius:999px;padding:7px 16px;font-weight:800;font-size:13px;letter-spacing:.04em;opacity:0;transition:.2s;pointer-events:none;white-space:nowrap}.toast.show{opacity:1}
+
+    /* Results */
+    #results .card{width:min(1000px,96vw);display:flex;flex-direction:column;gap:16px}
+    .win-card{--pc:#fff;background:var(--pc);color:var(--ink);border-radius:20px;padding:20px 26px;display:flex;align-items:center;gap:22px;box-shadow:0 6px 0 color-mix(in srgb,var(--pc) 50%,#000)}
+    .win-card .pawn{flex:none;width:72px;height:72px;border-radius:50%;background:var(--ink);display:grid;place-items:center;color:var(--pc);font:900 26px/1 system-ui}
+    .win-card .eyebrow{color:var(--ink);opacity:.7}.win-card h2{font:900 40px/1.05 system-ui;text-transform:uppercase;letter-spacing:.01em;margin:4px 0}.win-card p{font-weight:700}
+    .win-card .pips{margin-left:auto}.win-card .pip{width:16px;height:16px}
+    .score-rows{display:flex;flex-direction:column;gap:8px}
+    .srow{--pc:#fff;display:grid;grid-template-columns:52px 1fr auto 70px;align-items:center;gap:16px;padding:9px 16px;border-radius:14px;background:var(--panel);box-shadow:inset 5px 0 0 var(--pc)}
+    .srow .ptag{justify-self:start;background:var(--pc);color:var(--ink);border-radius:8px;padding:2px 8px;font-weight:900}
+    .srow b{font-size:16px;text-transform:uppercase;letter-spacing:.06em}.srow small{display:block;color:var(--muted);font-size:12px}
+    .srow .pips{--ink:var(--text)}.srow .num{font:900 30px/1 system-ui;text-align:right;font-variant-numeric:tabular-nums}
+    .srow.top{background:linear-gradient(90deg,color-mix(in srgb,var(--pc) 18%,var(--panel)),var(--panel))}
+    details.stats{background:var(--panel);border-radius:14px;padding:4px 16px}
+    details.stats summary{cursor:pointer;padding:10px 0;font-weight:900;letter-spacing:.14em;text-transform:uppercase;font-size:12px;color:var(--muted)}
+    details.stats h3{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-top:10px}
+    .results-table{width:100%;border-collapse:collapse;margin:8px 0 12px;font-size:13px}.results-table th,.results-table td{padding:7px;border-bottom:1px solid var(--line);text-align:right}.results-table th{color:var(--muted);font-weight:700}.results-table th:first-child,.results-table td:first-child{text-align:left}
+    .results-table td:first-child b{color:var(--pc)}
+    @media(max-width:1100px){.join-grid,.rules{grid-template-columns:1fr 1fr}.set-body{grid-template-columns:160px minmax(0,1fr)}.cat{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <canvas id="world" aria-hidden="true"></canvas><div id="labels" hidden></div>
+  <section id="join" class="screen menu active"><div class="card">
+    <div class="brand"><canvas id="logo" width="720" height="150" aria-label="Frogxel3D"></canvas><div class="pill">Prototype 36 · Experiment Ianis 03 · 3D Avenue</div></div>
+    <div id="joinGrid" class="join-grid"></div>
+    <div class="rules">
+      <div class="rule"><svg viewBox="0 0 46 46"><circle cx="23" cy="23" r="19" fill="#39434f" stroke="#e9eef3" stroke-width="2.5"/><circle cx="23" cy="28" r="7" fill="#49a9ff" stroke="#0f1318" stroke-width="2"/><path d="M23 7a9 9 0 0 1 9 9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg><div><b>Alone in the zone</b><span>Your timer fills · first to fill wins</span></div></div>
+      <div class="rule"><svg viewBox="0 0 46 46"><circle cx="23" cy="23" r="19" fill="#39434f" stroke="#e9eef3" stroke-width="2.5" stroke-dasharray="6 4"/><circle cx="16" cy="24" r="7" fill="#ff5c6c" stroke="#0f1318" stroke-width="2"/><circle cx="30" cy="24" r="7" fill="#62da79" stroke="#0f1318" stroke-width="2"/></svg><div><b>Two inside</b><span>Timers pause · outside, they drain</span></div></div>
+      <div class="rule"><svg viewBox="0 0 46 46"><rect x="1" y="3" width="44" height="40" rx="4" fill="#474c53"/><rect x="4" y="6" width="18" height="9" rx="2.5" fill="#ffd23f" stroke="#0f1318" stroke-width="1.2"/><path d="M6 13.4h14" stroke="#0f1318" stroke-width="1.4" stroke-dasharray="1.6 1.6"/><rect x="11" y="7.3" width="3" height="6.4" rx=".6" fill="#fbfaf6" stroke="#0f1318" stroke-width=".8"/><rect x="4" y="18" width="21" height="9" rx="1.5" fill="#ff8a1e" stroke="#0f1318" stroke-width="1.2"/><rect x="25" y="21.5" width="2" height="2" fill="#0f1318"/><rect x="27" y="18.5" width="8" height="8" rx="2" fill="#f07412" stroke="#0f1318" stroke-width="1.2"/><path d="M4 35q0-4 3-4.3q3-.5 5 .3q4 .8 8 0q2-.8 5-.3q3 .3 3 4.3q0 4-3 4.3q-3 .5-5-.3q-4-.8-8 0q-2 .8-5 .3q-3-.3-3-4.3z" fill="#fbfaf6" stroke="#0f1318" stroke-width="1.2"/><path d="M4.5 33.9h23M4.5 36.1h23" stroke="#15171a" stroke-width="1"/><path d="M33 31.5l4 3.5-4 3.5M38 31.5l4 3.5-4 3.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>Traffic kills</b><span>Yellow taxi · orange truck · white = fastest · glow warns</span></div></div>
+      <div class="rule"><svg viewBox="0 0 46 46"><rect x="12" y="30" width="22" height="10" rx="5" fill="#8ca873" stroke="#5f7a4c" stroke-width="2"/><path d="M5 34C10 8 36 8 41 30" fill="none" stroke="#67d9ff" stroke-width="3" stroke-linecap="round"/><path d="M35 27l6 4 1-7" fill="none" stroke="#67d9ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>Dash over</b><span>Hedges and bike racks</span></div></div>
+      <div class="rule"><svg viewBox="0 0 46 46"><circle cx="23" cy="23" r="19" fill="rgba(255,255,255,.14)" stroke="#fff" stroke-width="2.5"/><circle cx="23" cy="23" r="9" fill="#b57bff" stroke="#0f1318" stroke-width="2"/><path d="M4 23h5M37 23h5" stroke="#ff9d7a" stroke-width="3" stroke-linecap="round"/></svg><div><b>Hold to block</b><span>Unpushable · bubble shrinks</span></div></div>
+    </div>
+    <div class="row"><button id="joinSettings">Settings</button><button id="joinSound" class="small">Sound: on</button><span class="spacer"></span><span id="startPrompt" class="cta pulse" hidden>Press Start or Enter</span><button id="startBtn" class="primary" disabled>Need 2+ players</button></div>
+  </div></section>
+
+  <section id="settings" class="screen menu"><div class="card">
+    <div class="set-head"><div><div class="eyebrow">No persistence · defaults reset on reload</div><h2>Match Settings</h2></div><span class="spacer"></span><button id="defaultsBtn" class="small">Reset Defaults</button><button id="exportSettings" class="small">Export JSON</button><button id="importSettings" class="small">Import JSON</button><button id="settingsBack" class="primary">Done</button></div>
+    <div id="jsonBox" class="jsonbox"><textarea id="settingsJson" spellcheck="false"></textarea><div id="jsonError" class="error"></div></div>
+    <div class="set-body">
+      <nav class="cats" id="cats"><button data-cat="round" class="active">Round &amp; Zone</button><button data-cat="move">Movement &amp; Push</button><button data-cat="block">Block</button><button data-cat="traffic">Traffic</button><button data-cat="streets">Streets &amp; Furniture</button><button data-cat="camera">Camera &amp; Graphics</button><button data-cat="display">Display</button></nav>
+      <section class="cat active" data-cat="round"><div class="cat-controls">
+        <h3>Round flow</h3>
+        <label class="control"><span>Round wins to match</span><input data-setting="roundWins" type="range" min="1" max="5" step="1"><output></output></label>
+        <label class="control"><span>Respawn delay</span><input data-setting="respawnDelay" type="range" min="0.25" max="8" step="0.25"><output></output></label>
+        <h3>King of the Hill</h3>
+        <label class="control"><span>Zone radius</span><input data-setting="zoneRadius" type="range" min="90" max="240" step="5"><output></output></label>
+        <label class="control"><span>Time to fill</span><input data-setting="zoneFillTime" type="range" min="5" max="60" step="1"><output></output></label>
+        <label class="control"><span>Drain outside the zone</span><input data-setting="zoneDrainRate" type="range" min="0" max="2" step="0.05"><output></output></label>
+      </div><div class="cat-previews"><canvas id="zonePreview" class="preview" width="500" height="180"></canvas></div></section>
+      <section class="cat" data-cat="move"><div class="cat-controls">
+        <h3>Arcade movement</h3>
+        <label class="control"><span>Top speed</span><input data-setting="moveSpeed" type="range" min="100" max="400" step="5"><output></output></label>
+        <label class="control" data-terrain="ice"><span>Slip acceleration</span><input data-setting="acceleration" type="range" min="200" max="2200" step="10"><output></output></label>
+        <label class="control" data-terrain="ice"><span>Slip friction</span><input data-setting="iceFriction" type="range" min="0.25" max="8" step="0.25"><output></output></label>
+        <h3>Dash &amp; push</h3>
+        <label class="control"><span>Dash speed</span><input data-setting="dashSpeed" type="range" min="200" max="2000" step="10"><output></output></label>
+        <label class="control"><span>Dash cooldown</span><input data-setting="dashCooldown" type="range" min="0.15" max="2.5" step="0.05"><output></output></label>
+        <label class="control"><span>Push force</span><input data-setting="pushForce" type="range" min="300" max="2000" step="20"><output></output></label>
+        <label class="control"><span>Push momentum bonus</span><input data-setting="pushMomentumScale" type="range" min="0" max="1.5" step="0.01"><output></output></label>
+        <label class="control"><span>Push recovery</span><input data-setting="pushRecovery" type="range" min="0.15" max="3" step="0.05"><output></output></label>
+        <label class="control"><span>Push lunge distance</span><input data-setting="pushLungeDistance" type="range" min="5" max="200" step="5"><output></output></label>
+        <label class="control"><span>Push lunge duration</span><input data-setting="pushLungeDuration" type="range" min="0.03" max="0.5" step="0.01"><output></output></label>
+        <label class="control"><span>Knockback stop speed</span><input data-setting="knockbackStopSpeed" type="range" min="0.5" max="60" step="0.5"><output></output></label>
+        <label class="control"><span>Knockback steering</span><input data-setting="knockbackSteerRate" type="range" min="0" max="360" step="5"><output></output></label>
+      </div><div class="cat-previews"><canvas id="movePreview" class="preview" width="500" height="84" data-terrain="ice"></canvas><canvas id="forcePreview" class="preview" width="500" height="84"></canvas><canvas id="pushPreview" class="preview" width="500" height="84"></canvas><canvas id="steerPreview" class="preview" width="500" height="150"></canvas></div></section>
+      <section class="cat" data-cat="block"><div class="cat-controls">
+        <h3>Stamina</h3>
+        <label class="control"><span>Hold to empty</span><input data-setting="blockDuration" type="range" min="0.5" max="6" step="0.1"><output></output></label>
+        <label class="control"><span>Refill from empty</span><input data-setting="blockRegenTime" type="range" min="0.5" max="8" step="0.1"><output></output></label>
+        <label class="control"><span>Refill delay after release</span><input data-setting="blockRegenDelay" type="range" min="0" max="2" step="0.05"><output></output></label>
+        <label class="control"><span>Cost to raise</span><input data-setting="blockStartCost" type="range" min="0" max="0.5" step="0.05"><output></output></label>
+        <label class="control"><span>Cost per push absorbed</span><input data-setting="blockHitCost" type="range" min="0" max="1" step="0.05"><output></output></label>
+        <label class="control"><span>Break lockout</span><input data-setting="blockBreakTime" type="range" min="0.25" max="5" step="0.25"><output></output></label>
+        <h3>Braking</h3>
+        <label class="control"><span>Slide friction while blocking</span><input data-setting="blockSlideFriction" type="range" min="1" max="8" step="0.25"><output></output></label>
+        <label class="control"><span>Dash &amp; lunge speed while blocking</span><input data-setting="blockMotionScale" type="range" min="0" max="1" step="0.05"><output></output></label>
+        <h3>Bubble</h3>
+        <label class="control"><span>Bubble radius at full</span><input data-setting="blockBubbleRadius" type="range" min="1.2" max="3" step="0.1"><output></output></label>
+      </div><div class="cat-previews"><canvas id="blockPreview" class="preview" width="500" height="206"></canvas></div></section>
+      <section class="cat" data-cat="traffic"><div class="cat-controls">
+        <label class="control"><span>Avenue car speed</span><input data-setting="carSpeed" type="range" min="60" max="450" step="5"><output></output></label>
+        <label class="control"><span>Avenue lane spawn interval</span><input data-setting="carSpawnInterval" type="range" min="0.4" max="4" step="0.05"><output></output></label>
+        <label class="control"><span>Spawn variation</span><input data-setting="carSpawnJitter" type="range" min="0" max="1.5" step="0.05"><output></output></label>
+        <label class="control"><span>Tunnel exit warning</span><input data-setting="carTelegraphLead" type="range" min="0.2" max="1.5" step="0.1"><output></output></label>
+        <label class="control"><span>Truck chance (non-sport lanes)</span><input data-setting="truckChance" type="range" min="0" max="60" step="5"><output></output></label>
+        <label class="control"><span>Sport lane speed</span><input data-setting="sportCarSpeed" type="range" min="1" max="2.5" step="0.05"><output></output></label>
+        <label class="control"><span>Sport lane spawn interval</span><input data-setting="sportSpawnMultiplier" type="range" min="1" max="3" step="0.05"><output></output></label>
+      </div><div class="cat-previews"><canvas id="trafficPreview" class="preview" width="500" height="190"></canvas></div></section>
+      <section class="cat" data-cat="streets"><div class="cat-controls">
+        <h3>Obstacles</h3>
+        <label class="check"><input data-setting="solidObstacles" type="checkbox"> Solid: lamps, bollards, bins, kiosks, trees block everything</label>
+        <label class="check"><input data-setting="lowWallObstacles" type="checkbox"> Low walls: benches, planters, café tables block walking and dashes</label>
+        <label class="check"><input data-setting="hurdleObstacles" type="checkbox"> Hurdles: hedges and bike racks let dashes over</label>
+        <label class="control"><span>Obstacle density</span><input data-setting="obstacleDensity" type="range" min="0" max="1" step="1"><output></output></label>
+      </div><div class="cat-previews"><canvas id="roadPreview" class="preview" width="500" height="180"></canvas><canvas id="obstaclePreview" class="preview" width="500" height="180"></canvas><canvas id="obstacleClassPreview" class="preview" width="500" height="112"></canvas></div></section>
+      <section class="cat" data-cat="camera"><div class="cat-controls">
+        <h3>Camera</h3>
+        <label class="control"><span>Pitch below the horizon</span><input data-setting="cameraPitch" type="range" min="35" max="85" step="1"><output></output></label>
+        <label class="control"><span>Field of view</span><input data-setting="cameraFov" type="range" min="12" max="60" step="1"><output></output></label>
+        <label class="control"><span>Framing margin around the arena</span><input data-setting="cameraMargin" type="range" min="0" max="300" step="10"><output></output></label>
+        <h3>Graphics</h3>
+        <label class="control"><span>Render scale</span><input data-setting="renderScale" type="range" min="0.5" max="1" step="0.05"><output></output></label>
+        <label class="check"><input data-setting="shadows" type="checkbox"> Sun shadows</label>
+        <label class="check"><input data-setting="outlines" type="checkbox"> Ink outlines</label>
+        <label class="check"><input data-setting="nameTags" type="checkbox"> Name tags above the rats</label>
+      </div><div class="cat-previews"><canvas id="cameraPreview" class="preview" width="480" height="270"></canvas></div></section>
+      <section class="cat" data-cat="display"><div class="cat-controls">
+        <label class="check"><input data-setting="debugOverlay" type="checkbox"> Debug overlay (toggle with F3 during play)</label>
+        <label class="check"><input data-setting="screenShake" type="checkbox"> Screen shake when a vehicle hits a player</label>
+      </div><div class="cat-previews"></div></section>
+    </div>
+  </div></section>
+
+  <section id="game" class="screen">
+    <div class="side left" id="sideL"><div class="clock-block" id="clockBlock"><div id="timer" class="timer">0:00</div><div class="round-info"><b id="roundLabel">ROUND 1</b> · <span id="roundSub">FIRST TO 2</span></div><div id="zoneBadge" class="zone-badge"><i class="zone-ring"></i><span id="zoneLabel">OPEN</span></div></div></div>
+    <div class="center"><div class="canvas-wrap"><div id="callout" class="callout"></div><div id="pauseMenu" class="overlay"><div class="pause-panel"><h2>PAUSED</h2><p id="pausedBy" class="muted"></p><div id="pauseButtons" class="row" style="flex-direction:column;gap:8px"></div></div></div></div></div>
+    <div class="side right" id="sideR"><div class="brand-block" id="brandBlock"><pre id="debugGlobal" class="dbg" hidden></pre><div class="hud-brand"><b>FROGXEL3D</b><span>36 · Ianis 03 · 3D</span><span class="hint"><i class="key wide">Esc</i><i class="key wide">Start</i> <span>Pause</span></span></div></div></div>
+  </section>
+
+  <section id="results" class="screen menu"><div class="card">
+    <div id="winCard" class="win-card"></div>
+    <div id="scoreRows" class="score-rows"></div>
+    <details class="stats"><summary>Detailed stats</summary><div id="resultBody"></div></details>
+    <div class="row"><button id="copyResults" class="small">Copy Results JSON</button><button id="resultsLobby">Return to Lobby</button><span class="spacer"></span><span class="cta muted"><i class="key wide">Start</i> <span id="nextHint">Next round</span></span><button id="nextRound" class="primary">Next Round</button></div>
+  </div></section>
+  <div id="toast" class="toast"></div>
+
+<script>
+(()=>{'use strict';
+ const W=2200,H=1800,TAU=Math.PI*2,TILE=10,PLAYER_R=17,PLAYER_D=PLAYER_R*2,KNOCKBACK_FRICTION=8,DASH_DURATION=.13,PLAYER_VISUAL_SCALE=1.2,PRIZE_VISUAL_SCALE=1.75,COLLISION_EPS=.01,WALL_SLIDE_EPS=.01,GROUND_EDGE=20;
+const colors=['#49a9ff','#ff5c6c','#62da79','#b57bff'];
+const names=['P1 Azure','P2 Ember','P3 Moss','P4 Violet'];
+const keysets=[
+ {label:'Keyboard · WASD',keys:['KeyW','KeyS','KeyA','KeyD'],move:{up:'KeyW',down:'KeyS',left:'KeyA',right:'KeyD'},push:'KeyF',dash:'KeyG',block:'KeyH',glyphs:{move:['W','A','S','D'],push:['F'],dash:['G'],block:['H']}},
+ {label:'Keyboard · Arrows',keys:['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'],move:{up:'ArrowUp',down:'ArrowDown',left:'ArrowLeft',right:'ArrowRight'},push:'Slash',dash:'Period',block:'Comma',glyphs:{move:['↑','←','↓','→'],push:['/'],dash:['.'],block:[',']}}
+];
+// Standard gamepad mapping: A is button 0, B is 1, R1 (right bumper) is 5.
+const PAD_GLYPHS={move:['L-Stick'],push:['A'],dash:['B'],block:['R1']},PAD_BLOCK=5;
+// Spawn index (top-left, top-right, bottom-right, bottom-left) to the HUD column beside the arena on that spawn's side.
+const SIDE_FOR_BASE=['#sideL','#sideR','#sideR','#sideL'];
+ const DEFAULTS=Object.freeze({debugOverlay:false,screenShake:true,roundWins:2,respawnDelay:2,zoneRadius:150,zoneFillTime:20,zoneDrainRate:.25,moveSpeed:255,acceleration:1040,iceFriction:1.5,dashSpeed:1080,dashCooldown:.5,pushForce:920,pushMomentumScale:.42,pushRecovery:1.1,pushLungeDistance:100,pushLungeDuration:.12,knockbackStopSpeed:5,knockbackSteerRate:120,blockDuration:2,blockRegenTime:3,blockRegenDelay:.4,blockStartCost:.1,blockHitCost:.35,blockBreakTime:2,blockSlideFriction:3,blockMotionScale:.4,blockBubbleRadius:1.8,carSpeed:160,carSpawnInterval:3.2,carSpawnJitter:.4,carTelegraphLead:.6,truckChance:20,sportCarSpeed:1.6,sportSpawnMultiplier:1.5,solidObstacles:true,lowWallObstacles:true,hurdleObstacles:true,obstacleDensity:0,cameraPitch:58,cameraFov:30,cameraMargin:40,renderScale:1,shadows:true,outlines:true,nameTags:false});
+// zoneScorerId is the lone player in the zone after the last step (-1 when empty or contested); zoneKingId is the last
+// lone occupant, kept while the zone is contested (see updateZone); zoneCount is how many players were inside.
+let settings={...DEFAULTS},joined=[],players=[],cars=[],keys=new Set(),phase='lobby',round=1,phaseTime=0,last=0,raf=0,previewRaf=0,roundData=[],audioOn=true,audioCtx=null,roundWinner=null,zoneScorerId=-1,zoneKingId=-1,zoneCount=0,roundRestarts=0;
+// Presentation-only state: the zone's fill pulse, screen shake, and the countdown number last shown.
+let zonePulse=null,shakeT=0,shownCount=0,frameMs=0;
+// Fixed simulation step; frames longer than MAX_FRAME (stalls) drop the excess.
+const STEP=1/120,MAX_FRAME=.1;let stepAccumulator=0,paused=false,resumeTime=0;
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];let ctx=null;
+function show(id){$$('.screen').forEach(x=>x.classList.toggle('active',x.id===id));if(id==='join')startLogo();if(id==='join'||id==='settings')drawBackdrop()}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}function len(x,y){return Math.hypot(x,y)}function norm(x,y){let l=len(x,y)||1;return{x:x/l,y:y/l}}
+function beep(freq=400,dur=.07,type='square',vol=.04,delay=0){if(!audioOn)return;try{audioCtx??=new(window.AudioContext||window.webkitAudioContext)();let o=audioCtx.createOscillator(),g=audioCtx.createGain(),t=audioCtx.currentTime+delay;o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(audioCtx.destination);o.start(t);o.stop(t+dur)}catch{}}
+// UI cues: rising blip to join, falling to leave.
+function joinBlip(joining){if(joining){beep(520,.07,'triangle',.05);beep(780,.09,'triangle',.05,.07)}else{beep(520,.07,'triangle',.04);beep(330,.1,'triangle',.04,.07)}}
+function toast(s,ms=1700){let e=$('#toast');e.textContent=s;e.classList.add('show');clearTimeout(e.t);e.t=setTimeout(()=>e.classList.remove('show'),ms)}
+function keycaps(list){return list.map(k=>`<i class="key${k.length>1?' wide':''}${k==='A'||k==='B'?' round':''}">${k}</i>`).join('')}
+function renderJoin(){let html='';for(let i=0;i<4;i++){let j=joined.find(x=>x.slot===i),pc=colors[i],[tag,name]=names[i].split(' ');if(j){let g=j.type==='pad'?PAD_GLYPHS:keysets[j.keyset].glyphs;html+=`<article class="slot joined" style="--pc:${pc}"><span class="ptag">${tag}</span><div class="pawn"></div><div class="pname">${name}</div><div class="device">${j.type==='pad'?`Gamepad ${j.pad+1}`:keysets[j.keyset].label}</div><div class="controls"><span class="keys">${keycaps(g.move)}</span><span>Move</span><span class="keys">${keycaps(g.push)}</span><span>Push</span><span class="keys">${keycaps(g.dash)}</span><span>Dash</span><span class="keys">${keycaps(g.block)}</span><span>Block</span></div></article>`}else html+=`<article class="slot" style="--pc:${pc}"><span class="ptag">${tag}</span><div class="pawn"></div><div class="pname muted">${name}</div><div class="cta pulse">Press to join</div><div class="open-hint">WASD · Arrows · Gamepad <i class="key round">A</i></div></article>`}$('#joinGrid').innerHTML=html;let n=joined.length;$('#startBtn').disabled=n<2;$('#startBtn').textContent=n<2?'Need 2+ players':`Start · ${n} players`;$('#startPrompt').hidden=n<2}
+function joinKeyboard(set){let existing=joined.find(x=>x.type==='keyboard'&&x.keyset===set);if(existing){joined=joined.filter(x=>x!==existing)}else if(joined.length<4){let slot=[0,1,2,3].find(i=>!joined.some(x=>x.slot===i));joined.push({type:'keyboard',keyset:set,slot})}renderJoin();joinBlip(!existing)}
+function joinPad(pad){let existing=joined.find(x=>x.type==='pad'&&x.pad===pad);if(existing){joined=joined.filter(x=>x!==existing)}else if(joined.length<4){let slot=[0,1,2,3].find(i=>!joined.some(x=>x.slot===i));joined.push({type:'pad',pad,slot})}renderJoin();joinBlip(!existing)}
+// Frogxel3D wordmark: chunky 5×7 pixel letters in the player colours, bobbing gently, with a pixel frog that hops
+// beside them. It animates only while the join screen is showing.
+const LOGO_FONT={F:'11111100001000011110100001000010000',R:'11110100011000111110101001001010001',O:'01110100011000110001100011000101110',G:'01110100011000010111100011000101111',X:'10001100010101000100010101000110001',E:'11111100001000011110100001000011111',L:'10000100001000010000100001000011111','3':'11110000010000101110000010000111110',D:'11110100011000110001100011000111110'};
+const FROG=['..GG...GG..','.GWKG.GWKG.','.GGGGGGGGG.','GGGGGGGGGGG','GLLLLLLLLLG','GGMMMMMMMGG','.GGGGGGGGG.','GG.G...G.GG'],FROG_PAL={G:'#5fcf5a',W:'#fff',K:'#0f1318',L:'#b8f09a',M:'#2f7a3a'};
+let logoRaf=0;
+function startLogo(){cancelAnimationFrame(logoRaf);let c=$('#logo'),x=c.getContext('2d'),px=11,word='FROGXEL3D',letterW=6*px,wordW=word.length*letterW-px,frogPx=7,frogW=11*frogPx,left=(c.width-wordW-frogW-28)/2;
+ function block(bx,by,s,color){x.fillStyle='#06080b';x.fillRect(bx+3,by+4,s,s);x.fillStyle=color;x.fillRect(bx,by,s,s);x.fillStyle='rgba(255,255,255,.28)';x.fillRect(bx,by,s,2)}
+ function frame(now){if(!$('#join').classList.contains('active'))return;let t=now*.001;x.clearRect(0,0,c.width,c.height);
+  let hop=(t%2.4)/.5,jump=hop<1?Math.sin(hop*Math.PI)*22:0,fy=c.height-26-FROG.length*frogPx-jump;FROG.forEach((row,r)=>[...row].forEach((ch,k)=>{if(ch!=='.')block(left+k*frogPx,fy+r*frogPx,frogPx,FROG_PAL[ch])}));
+  [...word].forEach((ch,i)=>{let bits=LOGO_FONT[ch],ox=left+frogW+28+i*letterW,oy=(c.height-7*px)/2-4+Math.sin(t*2.2+i*.6)*4,color=i>=7?'#eef2f6':colors[i%4];for(let b=0;b<35;b++)if(bits[b]==='1')block(ox+(b%5)*px,oy+Math.floor(b/5)*px,px,color)});
+  logoRaf=requestAnimationFrame(frame)}
+ logoRaf=requestAnimationFrame(frame)}
+// Imported numbers snap to their slider's step and range; wrong types keep the current value.
+function snapToControl(value,control){let min=+control.min,max=+control.max,step=+control.step||1,decimals=(control.step.split('.')[1]||'').length;return clamp(+(min+Math.round((value-min)/step)*step).toFixed(decimals),min,max)}
+// Keys this prototype does not use (such as Prototype 33's prize settings) are ignored and listed.
+function validateSettings(incoming){let next={...settings},adjusted=[],skipped=[],ignored=Object.keys(incoming).filter(k=>!(k in DEFAULTS));for(let [k,v] of Object.entries(DEFAULTS)){if(!(k in incoming))continue;let value=incoming[k];if(typeof v==='boolean'){if(typeof value==='boolean')next[k]=value;else skipped.push(k);continue}if(typeof value!=='number'||!Number.isFinite(value)){skipped.push(k);continue}let snapped=snapToControl(value,$(`[data-setting="${k}"]`));if(snapped!==value)adjusted.push(`${k} ${value}→${snapped}`);next[k]=snapped}return{settings:next,adjusted,skipped,ignored}}
+function bindSettings(){for(let el of $$('[data-setting]')){let k=el.dataset.setting;el.checked=!!settings[k];el.value=settings[k];el.oninput=()=>{settings[k]=el.type==='checkbox'?el.checked:+el.value;updateSettingsUI()}}updateSettingsUI()}
+function fmtSetting(k,v){if(k==='cameraPitch'||k==='cameraFov')return `${v}°`;if(k==='cameraMargin')return `${v}u`;if(k==='renderScale')return `${v}×`;if(k==='carSpawnJitter')return `±${v}s`;if(k==='truckChance')return `${v}%`;if(k==='obstacleDensity')return v?'Normal':'Sparse';if(k==='zoneDrainRate')return `${v}s/s`;if(k==='knockbackSteerRate')return `${v}°/s`;if(['sportCarSpeed','sportSpawnMultiplier','blockSlideFriction','blockMotionScale','blockBubbleRadius'].includes(k))return `${v}×`;if(k==='blockStartCost'||k==='blockHitCost')return `${Math.round(v*100)}%`;if(['blockDuration','blockRegenTime','blockRegenDelay','blockBreakTime','zoneFillTime','respawnDelay','dashCooldown','pushRecovery','pushLungeDuration','carSpawnInterval','carTelegraphLead'].includes(k))return `${v}s`;if(['pushLungeDistance','zoneRadius'].includes(k))return `${v}u`;if(['knockbackStopSpeed','carSpeed'].includes(k))return `${v}u/s`;if(k==='pushMomentumScale')return `${v}×`;return String(v)}
+function updateSettingsUI(){for(let el of $$('[data-setting]')){let k=el.dataset.setting;if(el.type==='checkbox')el.checked=settings[k];else el.value=settings[k];let o=el.parentElement.querySelector('output');if(o)o.textContent=fmtSetting(k,settings[k])}for(let el of $$('[data-terrain]'))el.hidden=!terrainActive(el.dataset.terrain);placeLayout();drawPreviews();drawZonePreview();drawSteerPreview();drawRoadPreview();drawObstaclePreview();drawObstacleClassPreview();layout();drawCameraPreview()}
+// The zone sits on the avenue's centre line; the preview counts the lanes it reaches on each side.
+function drawZonePreview(){
+ let x=$('#zonePreview').getContext('2d'),R=settings.zoneRadius,reached=Math.ceil(R/LANE_WIDTH),full=Math.floor(R/LANE_WIDTH);
+ x.clearRect(0,0,500,180);x.fillStyle='#171a1f';x.fillRect(0,0,500,180);
+ x.save();miniMapFrame(x);drawMiniMap(x);x.restore();
+ x.font='bold 13px system-ui';x.fillStyle='#eee';x.fillText(`Zone radius ${R}u at the arena centre`,192,34);
+ x.font='12px system-ui';x.fillStyle='#8d99a7';
+ [`Reaches ${reached} of 3 lanes each way (${full} fully)`,'Inner lanes through the zone are sport lanes',`Alone inside: your timer fills · first to ${settings.zoneFillTime}s wins`,'Two or more inside: their timers pause',`Outside or dead: lose ${settings.zoneDrainRate}s of fill per second`].forEach((s,i)=>x.fillText(s,192,58+i*20))
+}
+// Block stamina runs from 1 (full) to 0. Holding block drains it over blockDuration; each raise costs blockStartCost
+// and each push absorbed costs blockHitCost. Reaching 0 breaks the block: a blockBreakTime lockout, after which it
+// refills from empty and needs a fresh press. After a release, refilling waits blockRegenDelay, then takes
+// blockRegenTime from empty to full. The game and the settings preview both step this state.
+const BLOCK_HIT_FX=.25,BLOCK_BREAK_FX=.45;
+function freshBlock(){return{stamina:1,blocking:false,lock:0,wait:0,needsRelease:false}}
+function breakBlockState(b){b.blocking=false;b.stamina=0;b.lock=settings.blockBreakTime;b.wait=0;b.needsRelease=true}
+function stepBlock(b,held,dt){let started=false,broke=false;if(!held)b.needsRelease=false;
+ if(b.blocking&&!held){b.blocking=false;b.wait=settings.blockRegenDelay}
+ if(!b.blocking&&held&&!b.needsRelease&&b.lock<=0){b.blocking=started=true;b.stamina-=settings.blockStartCost}
+ if(b.blocking){b.stamina-=dt/settings.blockDuration;if(b.stamina<=1e-9){breakBlockState(b);broke=true}}
+ else if(b.lock>0)b.lock=Math.max(0,b.lock-dt);else if(b.wait>0)b.wait=Math.max(0,b.wait-dt);else b.stamina=Math.min(1,b.stamina+dt/settings.blockRegenTime);
+ return{started,broke}}
+// Returns true when the hit broke the block.
+function absorbBlockHit(b){if(!b.blocking)return false;b.stamina-=settings.blockHitCost;if(b.stamina<=1e-9){breakBlockState(b);return true}return false}
+// Scripted preview: raise and release early, refill, then hold and absorb a push until the block breaks,
+// sit out the lockout and refill to full. The trace is rebuilt only when a block setting changes.
+let blockTraceCache={key:'',trace:null};
+function blockTrace(){let key=Object.keys(DEFAULTS).filter(k=>k.startsWith('block')).map(k=>settings[k]).join();if(blockTraceCache.key===key)return blockTraceCache.trace;
+ let b=freshBlock(),dt=1/60,pts=[],marks=[],phase=0,pt=0,hitDone=false,fullT=0,t=0;
+ for(;t<40;t+=dt,pt+=dt){
+  if(phase===0&&pt>=.5){phase=1;pt=0;hitDone=false}
+  else if(phase===1&&(pt>=Math.min(1,settings.blockDuration*.4)||!b.blocking&&pt>0)){phase=2;pt=0;marks.push({t,type:'release'})}
+  else if(phase===2&&pt>=1.3){phase=3;pt=0;hitDone=false}
+  else if(phase===3&&(b.lock>0||pt>12)){phase=4;pt=0}
+  else if(phase===4){if(b.stamina>=1&&b.lock<=0)fullT+=dt;if(fullT>.6)break}
+  let held=phase===1||phase===3,ev=stepBlock(b,held,dt);if(ev.started)marks.push({t,type:'press'});
+  if(phase===3&&!hitDone&&pt>=.45&&b.blocking){hitDone=true;marks.push({t,type:'hit'});if(absorbBlockHit(b))ev.broke=true}
+  if(ev.broke)marks.push({t,type:'break'});
+  pts.push({t,s:b.stamina,blocking:b.blocking,lock:b.lock>0,wait:!b.blocking&&b.lock<=0&&b.wait>0})}
+ blockTraceCache={key,trace:{pts,marks,total:t}};return blockTraceCache.trace}
+function drawBlockBubble(x,r,stamina,flash){let R=Math.max(.5,r*settings.blockBubbleRadius*stamina),g=x.createRadialGradient(0,0,R*.35,0,0,R);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.7,`rgba(255,255,255,${.16+.3*flash})`);g.addColorStop(1,`rgba(255,255,255,${.5+.45*flash})`);x.save();x.fillStyle=g;x.beginPath();x.arc(0,0,R,0,TAU);x.fill();x.shadowColor='#fff';x.shadowBlur=10+14*flash;x.strokeStyle='rgba(255,255,255,.92)';x.lineWidth=2.5+3*flash;x.stroke();x.restore()}
+function drawBlockShards(x,r,k){x.save();x.strokeStyle=`rgba(255,255,255,${k})`;x.lineWidth=3;x.lineCap='round';for(let i=0;i<9;i++){let a=i/9*TAU+.3,d=r*1.1+(1-k)*r*2.2;x.beginPath();x.moveTo(Math.cos(a)*d,Math.sin(a)*d);x.lineTo(Math.cos(a+.18)*(d+9),Math.sin(a+.18)*(d+9));x.stroke()}x.restore()}
+function drawBlockPreview(){
+ let x=$('#blockPreview').getContext('2d'),{pts,marks,total}=blockTrace(),now=(performance.now()*.001)%total,cur=pts[Math.min(pts.length-1,Math.floor(now*60))],gx=150,gw=336,gy=18,gh=100,tx=t=>gx+t/total*gw,sy=s=>gy+gh-clamp(s,0,1)*gh;
+ x.clearRect(0,0,500,206);x.fillStyle='#13161a';x.fillRect(0,0,500,206);
+ // Graph: blocking spans in white, lockout in grey, then the stamina line with push and break marks and a playhead.
+ for(let p of pts){if(p.blocking||p.lock){x.fillStyle=p.blocking?'rgba(255,255,255,.1)':'rgba(138,146,155,.22)';x.fillRect(tx(p.t),gy,gw/pts.length+.6,gh)}}
+ x.strokeStyle='#3a4654';x.lineWidth=1;x.strokeRect(gx,gy,gw,gh);x.strokeStyle='#fff';x.lineWidth=2.5;x.beginPath();pts.forEach((p,i)=>i?x.lineTo(tx(p.t),sy(p.s)):x.moveTo(tx(p.t),sy(p.s)));x.stroke();
+ for(let m of marks){let mx=tx(m.t);if(m.type==='hit'){x.fillStyle='#ff9d7a';x.beginPath();x.moveTo(mx,gy-2);x.lineTo(mx-5,gy-10);x.lineTo(mx+5,gy-10);x.fill()}else if(m.type==='break'){x.strokeStyle='#ff4f5e';x.lineWidth=3;x.beginPath();x.moveTo(mx-5,gy+gh-10);x.lineTo(mx+5,gy+gh);x.moveTo(mx+5,gy+gh-10);x.lineTo(mx-5,gy+gh);x.stroke()}}
+ x.strokeStyle='#67d9ff';x.lineWidth=2;x.beginPath();x.moveTo(tx(now),gy);x.lineTo(tx(now),gy+gh);x.stroke();
+ x.fillStyle='#8d99a7';x.font='11px system-ui';x.fillText('stamina',gx,gy+gh+13);x.textAlign='right';x.fillText(`${total.toFixed(1)}s loop`,gx+gw,gy+gh+13);x.textAlign='left';
+ // Player at the playhead: bubble while blocking, a flash after each absorbed push, shards after the break.
+ let since=type=>{let m=marks.filter(m=>m.type===type&&m.t<=now).at(-1);return m?now-m.t:Infinity},hit=clamp(1-since('hit')/BLOCK_HIT_FX,0,1),brk=clamp(1-since('break')/BLOCK_BREAK_FX,0,1),r=16*PLAYER_VISUAL_SCALE;
+ x.save();x.translate(68,70);if(cur.blocking)drawBlockBubble(x,r,cur.s,hit);x.fillStyle=colors[3];x.beginPath();x.arc(0,0,r,0,TAU);x.fill();x.strokeStyle=PAL.ink;x.lineWidth=3;x.stroke();if(brk>0)drawBlockShards(x,r,brk);x.restore();
+ x.fillStyle=cur.lock?'#ff8b8b':cur.blocking?'#fff':'#8d99a7';x.font='bold 12px system-ui';x.textAlign='center';x.fillText(cur.lock?'LOCKED OUT':cur.blocking?'BLOCKING':cur.wait?'REFILL DELAY':cur.s<1?'REFILLING':'READY',68,138);x.textAlign='left';
+ let slide=pushDistanceFor(pushForceFor(0)),slideBraked=Math.max(0,(pushForceFor(0)-Math.min(settings.knockbackStopSpeed,pushForceFor(0)))/(KNOCKBACK_FRICTION*settings.blockSlideFriction)),dash=settings.dashSpeed*DASH_DURATION;
+ x.fillStyle='#ddd';x.font='12px system-ui';
+ [`Empties in ${settings.blockDuration}s held · refills in ${settings.blockRegenTime}s after ${settings.blockRegenDelay}s · raise −${Math.round(settings.blockStartCost*100)}% · push −${Math.round(settings.blockHitCost*100)}%`,`Break: ${settings.blockBreakTime}s lockout, refill from empty, press again to block`,`Blocking at once: push slide ${Math.round(slide)}u → ${Math.round(slideBraked)}u · dash ${Math.round(dash)}u → ${Math.round(dash*settings.blockMotionScale)}u`].forEach((s,i)=>x.fillText(s,8,160+i*18));
+ x.fillStyle='#8d99a7';x.font='11px system-ui';x.fillText('▼ push absorbed · ✕ breaks · white: blocking · grey: lockout',150,146)
+}
+function knockbackTime(force){let stop=Math.min(settings.knockbackStopSpeed,force-.001);return force>stop?Math.log(force/stop)/KNOCKBACK_FRICTION:0}
+// A standing push's slide from above: straight (no input), and held fully to either side, turning at most
+// knockbackSteerRate toward the input. Steering bends the slide without adding speed.
+function steerPath(side){let kx=pushForceFor(0),ky=0,x=0,y=0,dt=STEP,pts=[{x,y}],ix=0,iy=side;for(let t=0;t<5&&len(kx,ky)>settings.knockbackStopSpeed;t+=dt){if(side){let r=turnToward(kx,ky,ix,iy,settings.knockbackSteerRate*Math.PI/180*dt);kx=r.x;ky=r.y}let d=Math.exp(-KNOCKBACK_FRICTION*dt);kx*=d;ky*=d;x+=kx*dt;y+=ky*dt;pts.push({x,y})}return pts}
+function drawSteerPreview(){
+ let x=$('#steerPreview').getContext('2d'),paths=[[0,'#f6c85f'],[-1,'#67d9ff'],[1,'#67d9ff']].map(([side,color])=>({pts:steerPath(side),color})),straight=paths[0].pts.at(-1).x||1,sc=Math.min(1.1,300/straight),ox=40,oy=75;
+ x.clearRect(0,0,500,150);x.fillStyle='#13161a';x.fillRect(0,0,500,150);
+ for(let {pts,color} of paths){x.strokeStyle=color;x.lineWidth=4;x.beginPath();pts.forEach((p,i)=>i?x.lineTo(ox+p.x*sc,oy+p.y*sc):x.moveTo(ox+p.x*sc,oy+p.y*sc));x.stroke();let e=pts.at(-1);x.fillStyle=color;x.beginPath();x.arc(ox+e.x*sc,oy+e.y*sc,5,0,TAU);x.fill()}
+ x.fillStyle=colors[1];x.beginPath();x.arc(ox,oy,PLAYER_R*sc,0,TAU);x.fill();
+ let end=paths[1].pts.at(-1),prev=paths[1].pts.at(-2)||end,bend=Math.round(Math.abs(Math.atan2(end.y-prev.y,end.x-prev.x))*180/Math.PI),dist=Math.round(len(end.x,end.y));
+ x.fillStyle='#eee';x.font='12px sans-serif';x.fillText(`standing push · ${knockbackTime(pushForceFor(0)).toFixed(2)}s slide · ${Math.round(straight)}u straight`,8,16);
+ x.fillStyle='#8d99a7';x.fillText(settings.knockbackSteerRate?`Gold: no input · blue: held fully sideways · bends up to ${bend}°, ends ${dist}u away`:'Steering off: the slide cannot be bent',8,140)
+}
+// The layout preview shows the fixed horizontal avenue and the plazas it leaves above and below it.
+function drawRoadPreview(){
+ let x=$('#roadPreview').getContext('2d'),g=roadClearances();
+ x.clearRect(0,0,500,180);x.fillStyle='#171a1f';x.fillRect(0,0,500,180);
+ x.save();miniMapFrame(x);drawMiniMap(x);x.restore();
+ x.font='bold 13px system-ui';x.fillStyle='#eee';x.fillText(`Avenue across the centre · arena ${W}×${H}u`,192,34);
+ x.font='12px system-ui';x.fillStyle='#8d99a7';
+ [`Plaza from kerb to wall: ${Math.round(g.plazaDepth)}u each side`,`Spawn point edge to avenue kerb: ${Math.round(g.spawnToRoad)}u`,`Spawn point centre to zone edge: ${Math.round(g.spawnToZone)}u`,'Avenue: 3 lanes each way, inner lane sport-only','Two spawn points per plaza, mirrored'].forEach((s,i)=>x.fillText(s,192,58+i*20))
+}
+// Previews show the whole arena at one scale, centred in a 164px box.
+function miniMapFrame(x){let s=164/Math.max(W,H);x.translate(8+(164-W*s)/2,8+(164-H*s)/2);x.scale(s,s)}
+// The obstacle minimap colours every placed piece by class and counts the pieces this layout hides.
+function drawObstaclePreview(){
+ let x=$('#obstaclePreview').getContext('2d'),count=cls=>obstacles.filter(o=>o.cls===cls).length;
+ x.clearRect(0,0,500,180);x.fillStyle='#171a1f';x.fillRect(0,0,500,180);
+ x.save();miniMapFrame(x);drawMiniMap(x);drawMiniObstacles(x);x.restore();
+ x.font='bold 13px system-ui';x.fillStyle='#eee';x.fillText(`${obstacles.length} pieces · ${settings.obstacleDensity?'Normal':'Sparse'} density`,192,30);
+ x.font='12px system-ui';Object.entries(OBSTACLE_CLASSES).forEach(([cls,c],i)=>{x.fillStyle=OBSTACLE_MAP_COLOR[cls];x.fillRect(192,48+i*22,14,14);x.fillStyle=settings[c.setting]?'#ddd':'#777';x.fillText(`${c.label}: ${settings[c.setting]?count(cls):'off'}`,214,59+i*22)});
+ x.fillStyle='#8d99a7';x.fillText(`Spawn points: ${Math.round(SPAWN_R)}u radius, kept clear of furniture`,192,130);x.fillStyle=hiddenObstacles?'#ffb36b':'#8d99a7';x.fillText(hiddenObstacles?`${hiddenObstacles} pieces hidden by this layout.`:'Every enabled piece fits this layout.',192,150);
+}
+// Side-on view: each class at its height, with the dash line passing over or stopping.
+function drawObstacleClassPreview(){
+ let x=$('#obstacleClassPreview').getContext('2d'),ground=66,dashY=ground-13;
+ x.clearRect(0,0,500,112);x.fillStyle='#13161a';x.fillRect(0,0,500,112);x.font='12px system-ui';x.textAlign='left';
+ [['solid',44,BLOCK_DASH&SOLID],['low',18,BLOCK_DASH&LOW],['hurdle',8,BLOCK_DASH&HURDLE]].forEach(([cls,height,dashBlocked],i)=>{
+  let x0=8+i*166,mid=x0+92,on=settings[OBSTACLE_CLASSES[cls].setting];x.globalAlpha=on?1:.4;
+  x.strokeStyle='#5b5750';x.lineWidth=2;x.beginPath();x.moveTo(x0,ground);x.lineTo(x0+150,ground);x.stroke();
+  x.fillStyle=OBSTACLE_MAP_COLOR[cls];x.fillRect(mid-(cls==='low'?20:7),ground-height,cls==='low'?40:14,height);
+  for(let [y,blocked,color] of [[dashY,dashBlocked,'#67d9ff']]){let end=blocked?mid-(cls==='low'?22:9):x0+146;x.strokeStyle=color;x.lineWidth=3;x.beginPath();x.moveTo(x0+8,y);x.lineTo(end,y);x.stroke();x.beginPath();x.moveTo(end-6,y-5);x.lineTo(end,y);x.lineTo(end-6,y+5);x.stroke();if(blocked){x.strokeStyle='#ff8b8b';x.beginPath();x.moveTo(end+3,y-5);x.lineTo(end+9,y+5);x.moveTo(end+9,y-5);x.lineTo(end+3,y+5);x.stroke()}}
+  x.fillStyle='#eee';x.font='bold 12px system-ui';x.fillText(OBSTACLE_CLASSES[cls].label+(on?'':' (off)'),x0,16);x.font='11px system-ui';x.fillStyle='#8d99a7';x.fillText(`dash ${dashBlocked?'✕':'✓'} · walk ✕ · knockback ✕`,x0,86);x.globalAlpha=1});
+ x.fillStyle='#8f8a7e';x.font='11px system-ui';x.fillText('Blue: dash · Walking, knockback and push lunges stop at every class.',8,105);
+}
+// Knockback decays exponentially from the push force until it falls to the stop speed.
+function pushDistanceFor(force){return Math.max(0,(force-Math.min(settings.knockbackStopSpeed,force))/KNOCKBACK_FRICTION)}
+function pushForceFor(momentum){return settings.pushForce+settings.pushMomentumScale*Math.max(0,momentum)}
+function drawPushPreview(){let x=$('#pushPreview').getContext('2d'),rows=[['standing',0,'#f6c85f'],['running',settings.moveSpeed,'#ffa45c'],['dash + push',settings.dashSpeed,'#67d9ff']],base=pushDistanceFor(pushForceFor(0));x.clearRect(0,0,500,84);x.fillStyle='#13161a';x.fillRect(0,0,500,84);x.font='12px sans-serif';rows.forEach(([label,momentum,color],i)=>{let d=pushDistanceFor(pushForceFor(momentum)),y=16+i*25;x.fillStyle='#eee';x.fillText(label,8,y+4);x.strokeStyle=color;x.lineWidth=7;x.beginPath();x.moveTo(96,y);x.lineTo(96+Math.min(300,d*1.2),y);x.stroke();x.fillStyle='#eee';x.fillText(`${Math.round(d)}u · ${base?(d/base).toFixed(2):'—'}×`,404,y+4)})}
+ function drawPreviews(){drawPushPreview();drawBlockPreview();let c=$('#movePreview'),x=c.getContext('2d');if(terrainActive('ice')){x.clearRect(0,0,c.width,c.height);x.fillStyle='#171a1f';x.fillRect(0,0,c.width,c.height);x.fillStyle='#367b91';x.fillRect(250,0,250,84);x.fillStyle='#65717b';for(let i=0;i<500;i+=25)x.fillRect(i,40,15,3);let ice=Math.min(195,settings.moveSpeed/(settings.iceFriction*1.6)),turn=Math.min(34,settings.moveSpeed/settings.acceleration*90);x.strokeStyle='#f5d06f';x.lineWidth=5;x.beginPath();x.moveTo(22,25);x.lineTo(112,25);x.moveTo(112,25);x.lineTo(112,52);x.stroke();x.beginPath();x.moveTo(272,25);x.bezierCurveTo(272+ice*.45,25,272+ice-turn,74,272+ice,74);x.stroke();x.fillStyle='#eee';x.font='12px sans-serif';x.fillText('normal: instant turn / stop',12,75);x.fillText('slip: wide turn / long stop',260,75)}
+ c=$('#forcePreview');x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);x.fillStyle='#13161a';x.fillRect(0,0,500,84);let dashDistance=settings.dashSpeed*DASH_DURATION,dashRead=Math.min(145,dashDistance),lungeRead=Math.min(100,settings.pushLungeDistance*1.5),stop=Math.min(settings.knockbackStopSpeed,settings.pushForce-.001),pushDistance=Math.max(0,(settings.pushForce-stop)/KNOCKBACK_FRICTION),pushRead=Math.min(105,pushDistance);x.strokeStyle='#67d9ff';x.lineWidth=5;x.beginPath();x.moveTo(18,24);x.lineTo(18+dashRead,24);x.stroke();x.strokeStyle='#ff8b55';x.lineWidth=5;x.beginPath();x.moveTo(185,24);x.lineTo(185+lungeRead,24);x.stroke();x.strokeStyle='#f6c85f';x.beginPath();x.moveTo(185,53);x.lineTo(185+pushRead,53);x.stroke();x.fillStyle='#eee';x.font='12px sans-serif';x.fillText(`dash ${Math.round(dashDistance)}u`,8,76);x.fillText(`lunge ${settings.pushLungeDistance}u/${settings.pushLungeDuration}s · push ${Math.round(pushDistance)}u`,170,76);
+ // Three preview lanes, each a repeating 30-vehicle cycle: an avenue lane with trucks, a sport lane, and an avenue lane
+ // running the other way. Below the road, a legend names each vehicle colour.
+ c=$('#trafficPreview');x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);x.fillStyle='#171a1f';x.fillRect(0,0,500,190);x.fillStyle=PAL.road;x.fillRect(0,6,500,66);x.strokeStyle=PAL.laneMark;x.lineWidth=2;x.setLineDash([12,10]);x.beginPath();for(let y of [28,50]){x.moveTo(0,y);x.lineTo(500,y)}x.stroke();x.setLineDash([]);let now=performance.now()*.001,scale=38/CAR_LENGTH;
+ PREVIEW_LANES.forEach((lane,row)=>{let v=laneSpeed(lane)*.55,emerge=60/v,times=[],cycle=0,soonest=Infinity,soonType=null,y=17+row*22,left=row===2,type=rollVehicle(lane,previewRand(row*97+1));for(let i=0;i<30;i++){let next=rollVehicle(lane,previewRand(row*97+i*3+4));times.push({t:cycle,type});cycle+=nextCarInterval(lane,type,next,previewRand(row*97+i*3+5));type=next}for(let k of times){let e=(((now-k.t)%cycle)+cycle)%cycle,front=e*v,l=VEHICLES[k.type].length*scale,wait=e<emerge?emerge-e:emerge-e+cycle;if(wait<soonest){soonest=wait;soonType=k.type}if(front-l>540)continue;let cx=front-l/2;drawVehicle(x,{x:left?500-cx:cx,y,angle:left?Math.PI:0,type:k.type},scale)}
+  // Tunnel mouths hide each lane's first 60px; the lane beyond glows in the coming vehicle's colour carTelegraphLead before it emerges.
+  if(soonest<=settings.carTelegraphLead)drawLaneTelegraph(x,{x:left?440:60,y,angle:left?Math.PI:0},1-soonest/settings.carTelegraphLead,.3,soonType)});x.fillStyle='#171a1f';x.fillRect(0,6,60,44);x.fillRect(440,50,60,22);
+ [['car','Taxi · baseline',8],['truck','Truck · 2× long',150],['sport','Sport · fastest',352]].forEach(([type,label,lx])=>{let l=VEHICLES[type].length*scale;x.fillStyle=PAL.road;x.fillRect(lx,80,l+12,20);drawVehicle(x,{x:lx+6+l/2,y:90,angle:0,type},scale);x.fillStyle='#ddd';x.font='bold 12px sans-serif';x.fillText(label,lx+l+20,94)});
+ x.fillStyle='#eee';x.font='12px sans-serif';
+ let avenue=PREVIEW_LANES[0],sport=PREVIEW_LANES[1],line=(label,lane,extra)=>`${label}: every ${laneBaseInterval(lane).toFixed(2)}s ±${settings.carSpawnJitter.toFixed(2)}s at ${Math.round(laneSpeed(lane))}u/s${extra}`;
+ x.fillText(line('Avenue lanes',avenue,` · ${settings.truckChance}% trucks`),8,124);x.fillText(line('Sport lanes (inner)',sport,' · sport cars only'),8,142);x.fillText('Each way: 2 avenue lanes and 1 sport lane',8,160);x.fillText(`Every lane: tunnel exit warning ${settings.carTelegraphLead.toFixed(1)}s, glowing in the coming vehicle's colour`,8,178);cancelAnimationFrame(previewRaf);previewRaf=requestAnimationFrame(()=>{$('#settings').classList.contains('active')&&drawPreviews()})}
+// Spawn points sit two in each plaza, SPAWN_ALONG either side of the arena's centre line and SPAWN_ACROSS from the
+// avenue's centre line, which keeps Prototype 36's spawn-to-zone distance (about 783u). Protection lasts until the
+// centre leaves the circle.
+const SPAWN_ALONG=400,SPAWN_ACROSS=673,SPAWN_R=2*PLAYER_R*PLAYER_VISUAL_SCALE;
+// The top-left spawn is authored; the others are its mirrors, clockwise: top-left, top-right, bottom-right, bottom-left.
+// Opposite indices (0 and 2, 1 and 3) sit diagonally across the avenue.
+const BASE_TRANSFORMS=[(x,y)=>({x,y}),(x,y)=>({x:W-x,y}),(x,y)=>({x:W-x,y:H-y}),(x,y)=>({x,y:H-y})];
+const spawns=[];
+function placeSpawns(){BASE_TRANSFORMS.forEach((f,i)=>{spawns[i]=f(W/2-SPAWN_ALONG,H/2-SPAWN_ACROSS)})}
+function segmentDistance(x,y,ax,ay,bx,by){let dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy,t=l2?clamp(((x-ax)*dx+(y-ay)*dy)/l2,0,1):0;return len(x-ax-dx*t,y-ay-dy*t)}
+// Ice stays in the build and activates only when its list has entries. There is no water in this layout.
+const walls=[],iceZones=[];
+function terrainActive(kind){return kind==='ice'&&iceZones.length>0}
+const CAR_LENGTH=88,TRUCK_LENGTH=CAR_LENGTH*2,CAR_WIDTH=42,CAR_GAP=28;
+// Every lane is 80u wide with an 8u shoulder at each road edge. The avenue has three lanes per carriageway meeting at
+// its centre line, with no median. It is the only road: it runs west–east through the arena centre.
+const LANE_WIDTH=80,ROAD_SHOULDER=8,MAIN_LANES=[40,120,200],MAIN_ROAD_HALF=MAIN_LANES.at(-1)+LANE_WIDTH/2+ROAD_SHOULDER;
+const MAIN_TRAFFIC={speedKey:'carSpeed',intervalKey:'carSpawnInterval'};
+// Zebra centres along the avenue axis, fixed where Prototype 31's default layout put them. Drawing only.
+const CROSSWALK_ALONG=421;
+// Traffic keeps right: eastbound lanes lie below the centre line, westbound above.
+const approachDirections=[{x:1,y:0},{x:-1,y:0}];
+// Gaps the top-left spawn leaves: the plaza between kerb and wall, and the spawn circle's distance to the kerb and zone.
+function roadClearances(){let s=spawns[0],kerb=H/2-MAIN_ROAD_HALF;return{plazaDepth:kerb-GROUND_EDGE,spawnToRoad:kerb-s.y-SPAWN_R,spawnToZone:len(W/2-s.x,H/2-s.y)-settings.zoneRadius}}
+// Street furniture. Each class is a bit, and each kind of motion lists the classes that stop it. Walking, knockback and
+// push lunges stop at every class; dashes pass over Hurdles.
+const SOLID=1,LOW=2,HURDLE=4,BLOCK_WALK=SOLID|LOW|HURDLE,BLOCK_DASH=SOLID|LOW;
+const OBSTACLE_CLASSES={solid:{bit:SOLID,setting:'solidObstacles',label:'Solid'},low:{bit:LOW,setting:'lowWallObstacles',label:'Low wall'},hurdle:{bit:HURDLE,setting:'hurdleObstacles',label:'Hurdle'}};
+// One quarter of the layout in road coordinates: u runs along the avenue toward the east, v across it (negative on the
+// north side), both from the arena centre. anchor says what d measures from: 'avenue' outward from the avenue edge,
+// 'plaza' from the avenue's centre line. Each piece is a capsule from (u0,d) to (u1,d1) of radius r, reflected into all
+// four quarters. Prototype 36's avenue and plaza pieces keep their original values; its corner-street pieces are gone
+// with the streets. Street clutter (bins, bollards, planters, cafe tables, bike racks) fills the back of each plaza and
+// its corners. Optional pieces appear only at Normal density.
+const OBSTACLE_LAYOUT=[
+ {kind:'lamp',cls:'solid',anchor:'avenue',d:34,u0:160,r:10},
+ {kind:'hedge',cls:'hurdle',anchor:'avenue',d:34,u0:230,u1:340,r:8},
+ {kind:'hedge',cls:'hurdle',anchor:'avenue',d:34,u0:540,u1:680,r:8},
+ {kind:'lamp',cls:'solid',anchor:'avenue',d:34,u0:780,r:10,optional:true},
+ {kind:'tree',cls:'solid',anchor:'plaza',d:531,u0:0,r:22},
+ {kind:'bench',cls:'low',anchor:'plaza',d:600,u0:80,u1:170,r:11},
+ {kind:'bench',cls:'low',anchor:'plaza',d:462,u0:80,u1:170,r:11},
+ {kind:'kiosk',cls:'solid',anchor:'plaza',d:560,u0:300,r:17},
+ {kind:'planter',cls:'low',anchor:'plaza',d:800,u0:60,u1:200,r:14},
+ {kind:'bin',cls:'solid',anchor:'plaza',d:806,u0:250,r:9},
+ {kind:'bollard',cls:'solid',anchor:'plaza',d:795,u0:340,r:7},
+ {kind:'bollard',cls:'solid',anchor:'plaza',d:795,u0:400,r:7,optional:true},
+ {kind:'bollard',cls:'solid',anchor:'plaza',d:795,u0:460,r:7},
+ {kind:'bikerack',cls:'hurdle',anchor:'plaza',d:800,u0:550,u1:660,r:10},
+ {kind:'cafe',cls:'low',anchor:'plaza',d:770,u0:790,r:24},
+ {kind:'cafe',cls:'low',anchor:'plaza',d:660,u0:930,r:24,optional:true},
+ {kind:'cafe',cls:'low',anchor:'plaza',d:560,u0:620,r:24,optional:true},
+ {kind:'bikerack',cls:'hurdle',anchor:'plaza',d:420,d1:520,u0:860,r:10},
+ {kind:'planter',cls:'low',anchor:'plaza',d:500,d1:620,u0:1010,r:14,optional:true},
+ {kind:'bin',cls:'solid',anchor:'plaza',d:400,u0:1000,r:9,optional:true}
+];
+// Flat ground detail: drain covers, painted bike bays and fallen leaves. Drawing only; nothing collides with it. Each
+// entry is reflected into all four quarters like the furniture.
+const GROUND_DECOR=[{kind:'drain',u:500,d:450},{kind:'drain',u:150,d:700},{kind:'drain',u:950,d:780},{kind:'bikebay',u:605,d:740},{kind:'bikebay',u:930,d:470},{kind:'leaves',u:0,d:531,spread:95},{kind:'leaves',u:130,d:800,spread:70},{kind:'leaves',u:790,d:770,spread:55},{kind:'leaves',u:1010,d:560,spread:60}];
+let obstacles=[],hiddenObstacles=0;
+function roadPoint(u,v){return{x:W/2+u,y:H/2+v}}
+function obstacleV(piece,d=piece.d){return piece.anchor==='avenue'?-(MAIN_ROAD_HALF+d):-d}
+// A piece is hidden when the current layout would put it on a road, within a body's width of a spawn point, or near a
+// wall (which also keeps it clear of the tunnel mouths). The zone lies on the avenue, so the road test covers it.
+const OBSTACLE_PAD_CLEARANCE=PLAYER_D*PLAYER_VISUAL_SCALE+4,OBSTACLE_WALL_CLEARANCE=GROUND_EDGE+40;
+function capsuleSamples(ob){let n=Math.max(1,Math.ceil(len(ob.bx-ob.ax,ob.by-ob.ay)/8)),out=[];for(let i=0;i<=n;i++)out.push({x:ob.ax+(ob.bx-ob.ax)*i/n,y:ob.ay+(ob.by-ob.ay)*i/n});return out}
+function obstacleFits(ob){let v=Math.abs(ob.v),m=OBSTACLE_WALL_CLEARANCE+ob.r;if(v<MAIN_ROAD_HALF+ob.r+4)return false;
+ for(let p of capsuleSamples(ob)){if(p.x<m||p.y<m||p.x>W-m||p.y>H-m)return false}
+ return spawns.every(s=>segmentDistance(s.x,s.y,ob.ax,ob.ay,ob.bx,ob.by)>=ob.r+SPAWN_R+OBSTACLE_PAD_CLEARANCE)}
+function placeObstacles(){obstacles=[];hiddenObstacles=0;for(let piece of OBSTACLE_LAYOUT){let cls=OBSTACLE_CLASSES[piece.cls];if(!settings[cls.setting]||piece.optional&&!settings.obstacleDensity)continue;let v0=obstacleV(piece),v1=obstacleV(piece,piece.d1??piece.d),u1=piece.u1??piece.u0,onAxis=piece.u0===0&&u1===0;
+ for(let su of onAxis?[1]:[1,-1])for(let sv of [1,-1]){let a=roadPoint(piece.u0*su,v0*sv),b=roadPoint(u1*su,v1*sv),ob={kind:piece.kind,cls:piece.cls,bit:cls.bit,r:piece.r,v:Math.min(Math.abs(v0),Math.abs(v1))*sv,ax:a.x,ay:a.y,bx:b.x,by:b.y};if(obstacleFits(ob))obstacles.push(ob);else hiddenObstacles++}}}
+function placeLayout(){placeSpawns();placeObstacles()}
+// Penetration of a circle into one capsule, with the normal pointing out of the obstacle, or null when clear.
+function obstacleContact(o,r,ob){let dx=ob.bx-ob.ax,dy=ob.by-ob.ay,l2=dx*dx+dy*dy,t=l2?clamp(((o.x-ob.ax)*dx+(o.y-ob.ay)*dy)/l2,0,1):0,ex=o.x-ob.ax-dx*t,ey=o.y-ob.ay-dy*t,d=len(ex,ey),min=r+ob.r;if(d>=min)return null;return d>.001?{over:min-d,nx:ex/d,ny:ey/d}:{over:min,nx:0,ny:-1}}
+function overlapsObstacle(o,r,mask){return obstacles.some(ob=>ob.bit&mask&&obstacleContact(o,r,ob))}
+// Push a circle out of every obstacle in mask. Returns the last contact (normal away from the obstacle), or null.
+function pushOutOfObstacles(o,r,mask){let hit=null;for(let pass=0;pass<3;pass++){let moved=false;for(let ob of obstacles){if(!(ob.bit&mask))continue;let c=obstacleContact(o,r,ob);if(!c)continue;o.x+=c.nx*(c.over+COLLISION_EPS);o.y+=c.ny*(c.over+COLLISION_EPS);hit={nx:c.nx,ny:c.ny,ob};moved=true}if(!moved)break}return hit}
+// A dash that ends over a Hurdle lands at the nearest clear spot along the dash line, trying ahead before behind.
+function landClearOfHurdle(p){let r=playerWallRadius(p),m=playerWallMargin(p)+r;for(let s=2;s<=260;s+=2)for(let dir of [1,-1]){let q={x:p.x+p.fx*s*dir,y:p.y+p.fy*s*dir};if(q.x<m||q.y<m||q.x>W-m||q.y>H-m)continue;if(!overlapsObstacle(q,r,BLOCK_WALK)){p.x=q.x;p.y=q.y;return}}}
+// The prize fields (prizesBanked, prizesDropped, carrierInterceptions, timeCarrying) are shared across prototypes and
+// stay 0 here: this mode has nothing to carry.
+function freshStats(){return{score:0,prizesBanked:0,prizesDropped:0,deaths:0,pushes:0,pushAttempts:0,pushLungesMissed:0,hits:0,pushesLanded:0,carrierInterceptions:0,timeCarrying:0,dashes:0,distance:0,obstacleSlams:0,carDeaths:0,truckDeaths:0,sportCarDeaths:0,timeInZone:0,timeScoring:0,timeContested:0,evictions:0,trafficKillsCaused:0,timeDrained:0,pushesBlocked:0,blocksBroken:0,timeBlocking:0}}
+// Per-life combat state. knockActive marks a knockback in progress; pushedBy names who caused it; deathCredit names
+// who caused the last death.
+const COMBAT_RESET={vx:0,vy:0,kx:0,ky:0,pushedBy:null,knockActive:false,deathCredit:null,pushLunge:null,dashT:0,dashBraked:false,slamCounted:false};
+function makePlayer(j,i){return{id:i,slot:j.slot,baseSlot:j.slot,name:names[j.slot],color:colors[j.slot],input:j,x:0,y:0,fx:0,fy:1,r:PLAYER_R,alive:true,respawn:0,protected:true,dashCd:0,pushT:0,pushFlash:0,score:0,fill:0,fillState:'idle',roundWins:0,stats:freshStats(),...COMBAT_RESET}}
+function assignRoundBases(){let count=players.length,positions=count===2?(round%2?[0,2]:[1,3]):count===3?[0,2,1,3].filter(v=>v!==(round-1)%4):[0,2,1,3];players.forEach((p,i)=>p.baseSlot=positions[i])}
+function faceCenter(p){let s=spawns[p.baseSlot],n=norm(W/2-s.x,H/2-s.y);p.fx=n.x;p.fy=n.y}
+function startMatch(){if(joined.length<2){toast('At least 2 players must join');return}pressed.clear();players=joined.slice().sort((a,b)=>a.slot-b.slot).map(makePlayer);round=1;roundData=[];roundRestarts=0;startRound()}
+function startRound(){roundSerial++;assignRoundBases();placeLayout();for(let p of players){let s=spawns[p.baseSlot];Object.assign(p,{x:s.x,y:s.y,alive:true,protected:true,respawn:0,score:0,fill:0,fillState:'idle',dashCd:0,pushT:0,pushFlash:0,immuneFlash:0,blockHitFx:0,blockBreakFx:0,...COMBAT_RESET,block:freshBlock()});faceCenter(p);p.stats=freshStats()}seedTraffic();phase='countdown';phaseTime=3;roundWinner=null;zoneScorerId=-1;zoneKingId=-1;zoneCount=0;zonePulse=null;shakeT=0;shownCount=0;clearPause();hidePauseMenu();consumeInputEdges();show('game');buildHUD();updateHUD();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
+function inputFor(p){let x=0,y=0,push=false,dash=false,block=false;if(p.input.type==='keyboard'){let k=keysets[p.input.keyset],m=k.move;x=(keys.has(m.right)?1:0)-(keys.has(m.left)?1:0);y=(keys.has(m.down)?1:0)-(keys.has(m.up)?1:0);push=pressed.has(k.push);dash=pressed.has(k.dash);block=keys.has(k.block)}else{let g=navigator.getGamepads?.()[p.input.pad];if(g){x=Math.abs(g.axes[0]||0)>.18?g.axes[0]:0;y=Math.abs(g.axes[1]||0)>.18?g.axes[1]:0;let b=padEdges[p.input.pad]||[];push=!!b[0];dash=!!b[1];block=!!g.buttons[PAD_BLOCK]?.pressed}}let l=len(x,y);if(l>1){x/=l;y/=l}return{x,y,push,dash,block}}
+// Button edges accumulate across frames until a simulation step consumes them.
+let pressed=new Set(),padPrev={};function updatePadEdges(){for(let g of navigator.getGamepads?.()||[]){if(!g)continue;let now=g.buttons.map(b=>b.pressed),prev=padPrev[g.index]||[],pending=padEdges[g.index]||[];padEdges[g.index]=now.map((v,i)=>!!pending[i]||v&&!prev[i]);padPrev[g.index]=now}}let padEdges={};
+function consumeInputEdges(){pressed.clear();padEdges={}}
+function anyInputEdge(){return pressed.size>0||Object.values(padEdges).some(buttons=>buttons.some(Boolean))}
+function pointRect(x,y,r,q){return x+r>q.x&&x-r<q.x+q.w&&y+r>q.y&&y-r<q.y+q.h}
+function pointInside(x,y,q){return x>=q.x&&x<=q.x+q.w&&y>=q.y&&y<=q.y+q.h}
+function onIce(p){return iceZones.length>0&&iceZones.some(z=>pointInside(p.x,p.y,z))}
+function knockbackSpeed(p){return len(p.kx,p.ky)}
+function isKnockedBack(p){return knockbackSpeed(p)>settings.knockbackStopSpeed}
+function settleKnockback(p){if(knockbackSpeed(p)<=settings.knockbackStopSpeed){p.kx=0;p.ky=0;return true}return false}
+function playerWallRadius(p){return p.r*PLAYER_VISUAL_SCALE}
+// Keep outer-wall contact a body's width inside the arena edge.
+function playerWallMargin(p){return GROUND_EDGE+p.r-playerWallRadius(p)}
+// Recover objects that another collision has already placed inside a wall.
+function pushOutOfWalls(o,r,margin=15){let originalX=o.x,originalY=o.y,moved=false;o.x=clamp(o.x,margin+r,W-margin-r);o.y=clamp(o.y,margin+r,H-margin-r);moved=Math.abs(o.x-originalX)>.001||Math.abs(o.y-originalY)>.001;for(let pass=0;pass<8;pass++){let overlap=walls.find(w=>pointRect(o.x,o.y,r,w));if(!overlap)break;let exits=[{axis:'x',value:overlap.x-r-COLLISION_EPS,distance:o.x-(overlap.x-r)},{axis:'x',value:overlap.x+overlap.w+r+COLLISION_EPS,distance:overlap.x+overlap.w+r-o.x},{axis:'y',value:overlap.y-r-COLLISION_EPS,distance:o.y-(overlap.y-r)},{axis:'y',value:overlap.y+overlap.h+r+COLLISION_EPS,distance:overlap.y+overlap.h+r-o.y}].sort((a,b)=>a.distance-b.distance);let exit=exits[0];o[exit.axis]=exit.value;moved=true;o.x=clamp(o.x,margin+r,W-margin-r);o.y=clamp(o.y,margin+r,H-margin-r)}return moved}
+
+// Move to exact wall contact and keep the unblocked axis free for sliding.
+function moveBodyAgainstWalls(o,dx,dy,r,margin=15){
+ let startX=o.x,startY=o.y,recovered=pushOutOfWalls(o,r,margin),targetX=clamp(o.x+dx,margin+r,W-margin-r),targetY,hitX=Math.abs(targetX-(o.x+dx))>.001,hitY=false;
+ if(dx>0){for(let w of walls)if(o.y+r>w.y&&o.y-r<w.y+w.h&&o.x<=w.x-r&&targetX>w.x-r){targetX=Math.min(targetX,w.x-r-COLLISION_EPS);hitX=true}}else if(dx<0){for(let w of walls)if(o.y+r>w.y&&o.y-r<w.y+w.h&&o.x>=w.x+w.w+r&&targetX<w.x+w.w+r){targetX=Math.max(targetX,w.x+w.w+r+COLLISION_EPS);hitX=true}}
+ o.x=targetX;targetY=clamp(o.y+dy,margin+r,H-margin-r);hitY=Math.abs(targetY-(o.y+dy))>.001;
+ if(dy>0){for(let w of walls)if(o.x+r>w.x&&o.x-r<w.x+w.w&&o.y<=w.y-r&&targetY>w.y-r){targetY=Math.min(targetY,w.y-r-COLLISION_EPS);hitY=true}}else if(dy<0){for(let w of walls)if(o.x+r>w.x&&o.x-r<w.x+w.w&&o.y>=w.y+w.h+r&&targetY<w.y+w.h+r){targetY=Math.max(targetY,w.y+w.h+r+COLLISION_EPS);hitY=true}}
+ o.y=targetY;recovered=pushOutOfWalls(o,r,margin)||recovered;return{hitX,hitY,recovered,movedX:o.x-startX,movedY:o.y-startY}
+}
+// Keep dashes active at wall contact so the free axis continues sliding. Dashes slide around Solids and Low walls and
+// pass over Hurdles; p.obstacleHit records Solid or Low-wall contact for dash-pushes.
+function movePlayer(p,dt){let tx=p.vx+p.kx,ty=p.vy+p.ky,result=moveBodyAgainstWalls(p,tx*dt,ty*dt,playerWallRadius(p),playerWallMargin(p)),dashHit=result.hitX||result.hitY||result.recovered;if(result.hitX){p.vx=0;p.kx=0}if(result.hitY){p.vy=0;p.ky=0}p.obstacleHit=!!pushOutOfObstacles(p,playerWallRadius(p),BLOCK_DASH);p.stats.distance+=len(result.movedX,result.movedY);return dashHit}
+// Own movement first, then knockback, each sliding along walls and every obstacle. Knockback into an obstacle loses
+// its component into it, and the first such contact in a knockback counts as a slam.
+function moveWalkingPlayer(p,dt){let r=playerWallRadius(p),own=moveBodyAgainstWalls(p,p.vx*dt,p.vy*dt,r,playerWallMargin(p));if(own.hitX)p.vx=0;if(own.hitY)p.vy=0;pushOutOfObstacles(p,r,BLOCK_WALK);let knocked=isKnockedBack(p),knock=moveBodyAgainstWalls(p,p.kx*dt,p.ky*dt,r,playerWallMargin(p));if(knock.hitX)p.kx=0;if(knock.hitY)p.ky=0;let hit=pushOutOfObstacles(p,r,BLOCK_WALK);if(hit){removeKnockbackInto(p,-hit.nx,-hit.ny);if(knocked&&!p.slamCounted){p.slamCounted=true;p.stats.obstacleSlams++;beep(90,.09,'square')}}p.stats.distance+=len(own.movedX,own.movedY)+len(knock.movedX,knock.movedY)}
+
+// Every dash is a straight burst along the facing.
+function beginDash(p){p.dashCd=settings.dashCooldown+DASH_DURATION;p.dashT=DASH_DURATION;p.dashBraked=false;p.stats.dashes++;setDashVelocity(p);beep(310,.06,'sawtooth')}
+// Raising block mid-dash brakes the rest of the dash to blockMotionScale of its speed.
+function setDashVelocity(p){let v=settings.dashSpeed*(p.dashBraked?settings.blockMotionScale:1);p.vx=p.fx*v;p.vy=p.fy*v}
+function stepDash(p,dt){p.obstacleHit=false;p.dashT=Math.max(0,p.dashT-dt);if(p.dashT<=0)return;setDashVelocity(p);if(movePlayer(p,dt)&&len(p.vx,p.vy)<=WALL_SLIDE_EPS)p.dashT=0}
+function cancelMotionForPush(p){p.vx=0;p.vy=0;p.dashT=0;p.pushLunge=null}
+// Push strength comes from pre-lunge velocity along the facing; the lunge's own speed adds no force.
+function beginPushLunge(p){let usingDash=p.dashT>0,force=pushForceFor(p.vx*p.fx+p.vy*p.fy);if(!usingDash){p.vx=0;p.vy=0}p.pushLunge={x:p.fx,y:p.fy,time:Math.max(.001,settings.pushLungeDuration),ending:false,usingDash,force}}
+function finishPushLunge(p,hit){if(!p.pushLunge)return;if(!hit)p.stats.pushLungesMissed++;p.pushLunge=null;p.vx=0;p.vy=0}
+function movePushLunge(p,dt){let l=p.pushLunge,step=Math.min(dt,l.time),speed=settings.pushLungeDistance/Math.max(.001,settings.pushLungeDuration)*(l.cancelled?settings.blockMotionScale:1),result=moveBodyAgainstWalls(p,l.x*speed*step,l.y*speed*step,playerWallRadius(p),playerWallMargin(p)),slideX=result.hitX?0:l.x,slideY=result.hitY?0:l.y;p.stats.distance+=len(result.movedX,result.movedY);l.time=Math.max(0,l.time-step);if((result.hitX||result.hitY)&&len(slideX,slideY)<=WALL_SLIDE_EPS)l.ending=true;if(pushOutOfObstacles(p,playerWallRadius(p),BLOCK_WALK))l.ending=true;if(l.time<=.0001)l.ending=true}
+function sweptPlayerContact(p,q){let sx=p.frameStartX-q.frameStartX,sy=p.frameStartY-q.frameStartY,vx=(p.x-p.frameStartX)-(q.x-q.frameStartX),vy=(p.y-p.frameStartY)-(q.y-q.frameStartY),radius=p.r+q.r,c=sx*sx+sy*sy-radius*radius;if(c<=0)return 0;let a=vx*vx+vy*vy;if(a<.000001)return null;let b=2*(sx*vx+sy*vy),disc=b*b-4*a*c;if(disc<0)return null;let time=(-b-Math.sqrt(disc))/(2*a);return time>=0&&time<=1?time:null}
+function resolvePushLungeContacts(){let contacts=[];for(let p of players){if(!p.alive||!p.pushLunge)continue;let contact=null;for(let q of players){if(q===p||!q.alive||!q.frameContactEligible)continue;let time=sweptPlayerContact(p,q);if(time==null)continue;let px=p.frameStartX+(p.x-p.frameStartX)*time,py=p.frameStartY+(p.y-p.frameStartY)*time,qx=q.frameStartX+(q.x-q.frameStartX)*time,qy=q.frameStartY+(q.y-q.frameStartY)*time,forward=(qx-px)*p.pushLunge.x+(qy-py)*p.pushLunge.y;if(forward<=.01)continue;if(!contact||time<contact.time)contact={attacker:p,target:q,time,x:p.pushLunge.x,y:p.pushLunge.y,force:p.pushLunge.force,kind:p.pushLunge.cancelled?'cancelled':q.block.blocking?'blocked':isKnockedBack(q)?'immune':'hit'}}if(contact)contacts.push(contact)}
+ // Every contact but a hit stops the lunge against the target like a wall and counts as a miss: a lunge its own attacker
+ // cancelled by blocking, a blocking target (whose bubble pays blockHitCost), or a knocked-back target (immune).
+ for(let c of contacts){let p=c.attacker,hit=c.kind==='hit';p.x=p.frameStartX+(p.x-p.frameStartX)*c.time;p.y=p.frameStartY+(p.y-p.frameStartY)*c.time;finishPushLunge(p,hit);if(!hit)stopDashAtPlayer(p);if(c.kind==='immune')c.target.immuneFlash=.3;else if(c.kind==='blocked')absorbPush(c.target)}
+ let landed=contacts.filter(c=>c.kind==='hit');if(contacts.some(c=>c.kind==='immune'))beep(150,.07,'triangle');let impacts=new Map();for(let c of landed){c.attacker.stats.hits++;c.attacker.stats.pushesLanded++;let impact=impacts.get(c.target)||{x:0,y:0,attackers:[]};impact.x+=c.x*c.force;impact.y+=c.y*c.force;impact.attackers.push(c.attacker);impacts.set(c.target,impact)}for(let [target,impact] of impacts){cancelMotionForPush(target);target.pushedBy=impact.attackers;target.slamCounted=false;target.knockActive=true;target.kx=impact.x;target.ky=impact.y}if(landed.length)beep(105,.1,'square');for(let p of players)if(p.pushLunge?.ending)finishPushLunge(p,false)}
+function absorbPush(q){q.stats.pushesBlocked++;q.blockHitFx=BLOCK_HIT_FX;beep(140,.09,'triangle',.06);beep(95,.12,'sine',.05);if(absorbBlockHit(q.block))blockBroken(q)}
+function blockBroken(p){p.stats.blocksBroken++;p.blockBreakFx=BLOCK_BREAK_FX;beep(1650,.04,'square',.035);beep(980,.07,'sawtooth',.04,.02);beep(420,.14,'triangle',.04,.05)}
+function pushAction(p){if(p.protected||isKnockedBack(p)||p.pushLunge||p.pushT>0)return;p.pushT=settings.pushRecovery;p.pushFlash=.22;p.stats.pushes++;p.stats.pushAttempts++;beginPushLunge(p);beep(190,.05,'sawtooth')}
+// Steering turns a knockback toward the held direction by at most maxTurn radians, keeping its speed.
+function turnToward(kx,ky,ix,iy,maxTurn){let speed=len(kx,ky),cur=Math.atan2(ky,kx),d=Math.atan2(iy,ix)-cur;d=Math.atan2(Math.sin(d),Math.cos(d));let a=cur+clamp(d,-maxTurn,maxTurn);return{x:Math.cos(a)*speed,y:Math.sin(a)*speed}}
+function steerKnockback(p,i,il,dt){if(il<=.1||settings.knockbackSteerRate<=0)return;let r=turnToward(p.kx,p.ky,i.x,i.y,settings.knockbackSteerRate*Math.PI/180*dt);p.kx=r.x;p.ky=r.y}
+// Deaths during a knockback credit whoever caused it.
+function die(p,cause,vehicle){if(!p.alive)return;if(vehicle==='truck')p.stats.truckDeaths++;else if(vehicle==='sport')p.stats.sportCarDeaths++;else if(vehicle==='car')p.stats.carDeaths++;let credit=(p.knockActive&&p.pushedBy?p.pushedBy:[]).filter(a=>a!==p);for(let a of credit)a.stats.trafficKillsCaused++;Object.assign(p,COMBAT_RESET,{deathCredit:credit,alive:false,respawn:settings.respawnDelay});p.block.blocking=false;p.stats.deaths++;beep(70,.3,'sawtooth');shakeT=SHAKE_TIME;toast(`${p.name.split(' ')[0]} hit by ${cause}`)}
+function respawn(p){let s=spawns[p.baseSlot];Object.assign(p,COMBAT_RESET,{x:s.x,y:s.y,alive:true,protected:true,respawn:0,block:freshBlock()});faceCenter(p);beep(620,.12,'sine')}
+// Normal ground maps input straight to velocity. Only the marked slip area uses momentum. A knocked-back player can
+// only steer the slide (steerKnockback); facing, Dash and Push wait until it ends.
+// Block can be raised at any time. A blocker is planted: no walking, steering, Dash or Push, but facing still follows
+// input. Raising it brakes a slide (blockSlideFriction), the rest of a dash, and a push lunge, whose push is cancelled.
+function updatePlayers(dt){
+ for(let p of players){p.frameStartX=p.x;p.frameStartY=p.y;p.frameContactEligible=p.alive;p.frameDashing=p.dashT>0}
+ for(let p of players){
+  p.dashCd=Math.max(0,p.dashCd-dt);p.pushT=Math.max(0,p.pushT-dt);p.pushFlash=Math.max(0,p.pushFlash-dt);p.immuneFlash=Math.max(0,(p.immuneFlash||0)-dt);p.blockHitFx=Math.max(0,p.blockHitFx-dt);p.blockBreakFx=Math.max(0,p.blockBreakFx-dt);
+  if(!p.alive){p.respawn-=dt;if(p.respawn<=0)respawn(p);continue}
+  settleKnockback(p);let i=inputFor(p),knocked=isKnockedBack(p),il=len(i.x,i.y),max=settings.moveSpeed,guard=stepBlock(p.block,i.block,dt),blocking=p.block.blocking;
+  if(guard.started){beep(560,.06,'sine',.035);if(p.dashT>0)p.dashBraked=true;if(p.pushLunge)p.pushLunge.cancelled=true}
+  if(guard.broke)blockBroken(p);if(blocking)p.stats.timeBlocking+=dt;
+  if(knocked){p.vx=0;p.vy=0;if(!blocking)steerKnockback(p,i,il,dt);let knockFriction=(onIce(p)?settings.iceFriction:KNOCKBACK_FRICTION)*(blocking?settings.blockSlideFriction:1),knockDecay=Math.exp(-knockFriction*dt);p.kx*=knockDecay;p.ky*=knockDecay;moveWalkingPlayer(p,dt);settleKnockback(p);continue}
+  // Current input sets facing before actions so Dash and Push use the pressed direction.
+  if(p.dashT<=0&&!p.pushLunge&&il>.1){p.fx=i.x/il;p.fy=i.y/il}
+  if(!blocking){if(i.dash&&p.dashCd<=0&&!p.pushLunge)beginDash(p);if(i.push)pushAction(p)}
+  if(p.pushLunge?.usingDash){stepDash(p,dt);if(p.obstacleHit)stopDashAtPlayer(p);if(p.dashT<=0)p.pushLunge.ending=true}else if(p.pushLunge)movePushLunge(p,dt);else if(p.dashT>0)stepDash(p,dt);else{if(onIce(p)){if(il>.05){p.vx+=i.x*settings.acceleration*dt;p.vy+=i.y*settings.acceleration*dt}else{let slipDecay=Math.exp(-settings.iceFriction*dt);p.vx*=slipDecay;p.vy*=slipDecay}let speed=len(p.vx,p.vy);if(speed>max){p.vx=p.vx/speed*max;p.vy=p.vy/speed*max}}else{p.vx=i.x*max;p.vy=i.y*max}if(blocking){p.vx=0;p.vy=0}moveWalkingPlayer(p,dt)}
+ }
+ resolvePushLungeContacts();resolvePlayers();settleObstacleOverlaps();
+ for(let p of players)if(p.alive)settleKnockback(p);
+ for(let p of players){if(!p.alive)continue;if(p.knockActive&&!isKnockedBack(p))p.knockActive=false;let s=spawns[p.baseSlot];if(p.protected&&len(p.x-s.x,p.y-s.y)>SPAWN_R)p.protected=false}
+}
+function stopDashAtPlayer(p){p.dashT=0;p.vx=0;p.vy=0}
+// After all movement: a dash that ended over a Hurdle lands clear of it, and anything shoved into furniture by a
+// player collision is pushed back out.
+function settleObstacleOverlaps(){for(let p of players){if(!p.alive||p.dashT>0)continue;let r=playerWallRadius(p);if(p.frameDashing&&overlapsObstacle(p,r,HURDLE))landClearOfHurdle(p);if(pushOutOfObstacles(p,r,BLOCK_WALK))pushOutOfWalls(p,r,playerWallMargin(p))}}
+function removeKnockbackInto(p,nx,ny){let amount=p.kx*nx+p.ky*ny;if(amount>0){p.kx-=nx*amount;p.ky-=ny*amount}}
+// A planted blocker is anchored: walking bodies that meet one take the whole separation. Dashing and knocked-back bodies
+// still yield to everyone, as before.
+function resolvePlayers(){for(let pass=0;pass<3;pass++)for(let a=0;a<players.length;a++)for(let b=a+1;b<players.length;b++){let p=players[a],q=players[b];if(!p.alive||!q.alive)continue;let dx=q.x-p.x,dy=q.y-p.y,d=len(dx,dy),min=p.r+q.r;if(d>=min)continue;let n=d>.001?{x:dx/d,y:dy/d}:{x:(a+b)%2?1:-1,y:0},over=min-d,pKnocked=isKnockedBack(p),qKnocked=isKnockedBack(q),pDashing=p.dashT>0,qDashing=q.dashT>0,pForced=pKnocked||pDashing,qForced=qKnocked||qDashing,pAnchored=p.block.blocking&&!pForced,qAnchored=q.block.blocking&&!qForced,pMoves=pForced&&!qForced||qAnchored&&!pAnchored&&!pForced&&!qForced;if(pDashing)stopDashAtPlayer(p);if(qDashing)stopDashAtPlayer(q);if(pMoves){moveBodyAgainstWalls(p,-n.x*over,-n.y*over,playerWallRadius(p),playerWallMargin(p))}else if(qForced&&!pForced||pAnchored&&!qAnchored){moveBodyAgainstWalls(q,n.x*over,n.y*over,playerWallRadius(q),playerWallMargin(q))}else{moveBodyAgainstWalls(p,-n.x*over*.5,-n.y*over*.5,playerWallRadius(p),playerWallMargin(p));moveBodyAgainstWalls(q,n.x*over*.5,n.y*over*.5,playerWallRadius(q),playerWallMargin(q))}if(pKnocked)removeKnockbackInto(p,n.x,n.y);if(qKnocked)removeKnockbackInto(q,-n.x,-n.y);dx=q.x-p.x;dy=q.y-p.y;let remaining=Math.max(0,min-len(dx,dy));if(remaining>0){if(pMoves)moveBodyAgainstWalls(p,-n.x*remaining,-n.y*remaining,playerWallRadius(p),playerWallMargin(p));else moveBodyAgainstWalls(q,n.x*remaining,n.y*remaining,playerWallRadius(q),playerWallMargin(q))}}for(let p of players)if(p.alive)pushOutOfWalls(p,playerWallRadius(p),playerWallMargin(p))}
+function addRoutePoint(points,x,y){let last=points.at(-1),s=last?last.s+len(x-last.x,y-last.y):0;points.push({x,y,s})}
+// A straight lane through center, offset to the right of its travel direction, reaching half units either way: a truck
+// length past each side wall, so every vehicle starts and ends hidden in a tunnel.
+function buildRoute(approach,offset,center={x:W/2,y:H/2},half=W/2+TRUCK_LENGTH){let d=approachDirections[approach],right={x:-d.y,y:d.x},points=[];for(let i=0;i<=120;i++){let dist=half-2*half*i/120;addRoutePoint(points,center.x-d.x*dist+right.x*offset,center.y-d.y*dist+right.y*offset)}return{points,total:points.at(-1).s}}
+function pointOnRoute(route,s){let points=route.points;if(s<=0)return{...points[0],angle:Math.atan2(points[1].y-points[0].y,points[1].x-points[0].x)};if(s>=route.total){let a=points.at(-2),b=points.at(-1);return{...b,angle:Math.atan2(b.y-a.y,b.x-a.x)}}let hi=points.findIndex(p=>p.s>=s),a=points[hi-1],b=points[hi],t=(s-a.s)/(b.s-a.s||1);return{x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,angle:Math.atan2(b.y-a.y,b.x-a.x)}}
+// Without signals, each lane releases vehicles at its own jittered interval; every vehicle in a lane moves at that
+// lane's speed, so gaps never close. kind is MAIN_TRAFFIC (the avenue, the only road). The avenue's inner lanes, either
+// side of the centre line and through the zone, are sport lanes: faster, sparser, and sport cars only. Elsewhere
+// truckChance of vehicles are trucks, twice a car's length.
+const VEHICLES={car:{length:CAR_LENGTH,cause:'a taxi'},truck:{length:TRUCK_LENGTH,cause:'a truck'},sport:{length:CAR_LENGTH,cause:'a sports car'}};
+const PREVIEW_LANES=[{kind:MAIN_TRAFFIC,sport:false},{kind:MAIN_TRAFFIC,sport:true},{kind:MAIN_TRAFFIC,sport:false}];
+let trafficLanes=[];
+function previewRand(i){let v=Math.sin(i*12.9898+78.233)*43758.5453;return v-Math.floor(v)}
+function laneSpeed(lane){return settings[lane.kind.speedKey]*(lane.sport?settings.sportCarSpeed:1)}
+function laneBaseInterval(lane){return settings[lane.kind.intervalKey]*(lane.sport?settings.sportSpawnMultiplier:1)}
+function rollVehicle(lane,r=Math.random()){return lane.sport?'sport':r<settings.truckChance/100?'truck':'car'}
+// Centre-to-centre spacing keeps CAR_GAP between the two vehicles' bumpers, whatever their lengths.
+function nextCarInterval(lane,type,next,r=Math.random()){let clear=(VEHICLES[type].length+VEHICLES[next].length)/2+CAR_GAP;return Math.max(clear/laneSpeed(lane),laneBaseInterval(lane)+(r*2-1)*settings.carSpawnJitter)}
+function makeCar(lane,progress,type){return{approach:lane.approach,lane,route:lane.route,progress,type,length:VEHICLES[type].length,...pointOnRoute(lane.route,progress)}}
+function buildTrafficLanes(){return[0,1].flatMap(approach=>MAIN_LANES.map(offset=>({approach,kind:MAIN_TRAFFIC,sport:offset===MAIN_LANES[0],route:buildRoute(approach,offset),timer:0})))}
+// lane.next is the type of the vehicle the lane releases when its timer runs out.
+function seedTraffic(){cars=[];trafficLanes=buildTrafficLanes();for(let lane of trafficLanes){let speed=laneSpeed(lane),s=lane.route.total-Math.random()*speed*laneBaseInterval(lane),type=rollVehicle(lane);while(s>0){cars.push(makeCar(lane,s,type));let next=rollVehicle(lane);s-=nextCarInterval(lane,type,next)*speed;type=next}lane.next=type;lane.timer=-s/speed}}
+function updateTraffic(dt){for(let lane of trafficLanes){lane.timer-=dt;while(lane.timer<=0){cars.push(makeCar(lane,-lane.timer*laneSpeed(lane),lane.next));let next=rollVehicle(lane);lane.timer+=nextCarInterval(lane,lane.next,next);lane.next=next}}for(let car of cars){car.progress+=laneSpeed(car.lane)*dt;Object.assign(car,pointOnRoute(car.route,car.progress))}cars=cars.filter(c=>c.progress<=c.route.total)}
+// Vehicles still in the tunnels are off the arena, where nobody can stand.
+function checkTrafficHits(){for(let p of players){if(!p.alive||p.protected)continue;for(let car of cars){let dx=p.x-car.x,dy=p.y-car.y,ca=Math.cos(car.angle),sa=Math.sin(car.angle),along=dx*ca+dy*sa,across=-dx*sa+dy*ca;if(Math.abs(along)<car.length/2+p.r*.75&&Math.abs(across)<CAR_WIDTH/2+p.r*.75){die(p,VEHICLES[car.type].cause,car.type);break}}}}
+// A player is in the zone when alive and their centre is inside the circle.
+function inZone(p){return p.alive&&len(p.x-W/2,p.y-H/2)<=settings.zoneRadius}
+// Each player has a fill timer. A lone player in the zone fills theirs; a contested player's pauses; anyone outside,
+// including the dead, drains at zoneDrainRate, never below 0. Reaching zoneFillTime wins the round at once.
+// The king is the last player to hold the zone alone; they stay king while others contest it, until they leave, the
+// zone empties, or someone else holds it alone. A king who leaves because of a push, or a death during someone's
+// knockback, gives each player responsible an eviction.
+const FILL_MILESTONE=5,FINAL_TICKS=3;
+function updateZone(dt){
+ let present=players.filter(inZone),sole=present.length===1?present[0]:null,king=players.find(p=>p.id===zoneKingId);
+ if(king&&!present.includes(king)){let by=!king.alive?king.deathCredit||[]:king.knockActive&&king.pushedBy?king.pushedBy:[];for(let a of by)if(a!==king)a.stats.evictions++;zoneKingId=-1}
+ if(sole)zoneKingId=sole.id;else if(!present.length)zoneKingId=-1;
+ if(present.length>1&&zoneCount<=1)beep(118,.14,'sawtooth',.025);
+ zoneScorerId=sole?sole.id:-1;zoneCount=present.length;
+ for(let p of present){p.stats.timeInZone+=dt;if(present.length>1)p.stats.timeContested+=dt}
+ for(let p of players){let state=p===sole?'fill':present.includes(p)?'paused':p.fill>0&&settings.zoneDrainRate>0?'drain':'idle';
+  if(state==='drain'){if(p.fillState!=='drain')beep(260,.16,'triangle',.03);p.fill=Math.max(0,p.fill-settings.zoneDrainRate*dt);p.stats.timeDrained+=dt}
+  p.fillState=state}
+ if(!sole)return;
+ let goal=settings.zoneFillTime,before=sole.fill;sole.fill=Math.min(goal,sole.fill+dt);sole.stats.timeScoring+=dt;
+ if(sole.fill>=goal-1e-9){sole.fill=goal;endRound(sole);return}
+ // Cues: a pulse and soft tick at every FILL_MILESTONE seconds, then a tick for each of the last FINAL_TICKS seconds.
+ let crossed=v=>Math.floor(before/v+1e-9)<Math.floor(sole.fill/v+1e-9);
+ if(sole.fill>=goal-FINAL_TICKS-1e-9&&crossed(1)){beep(1320,.06,'sine',.045);zonePulse={color:sole.color,t:ZONE_PULSE_TIME}}
+ else if(crossed(FILL_MILESTONE)){beep(1180,.05,'sine',.035);zonePulse={color:sole.color,t:ZONE_PULSE_TIME}}
+}
+function updateFlow(dt){if(phase==='countdown'){phaseTime-=dt;if(phaseTime<=0){phase='play';phaseTime=0;callout({big:'GO!'},700);beep(720,.13)}}else if(phase==='play')phaseTime+=dt}
+// score is the fill in seconds at the round's end, to one decimal.
+function roundResultPlayers(){return players.map(p=>({name:p.name,baseSlot:p.baseSlot,...p.stats,score:p.score}))}
+function endRound(winner){if(roundWinner)return;for(let p of players){p.score=Math.round(p.fill*10)/10;p.stats.score=p.score}roundWinner=winner;winner.roundWins++;roundData.push({round,winner:winner.name,duration:Math.round(phaseTime*10)/10,players:roundResultPlayers()});phase='roundEnd';setTimeout(showResults,1800);let match=winner.roundWins>=settings.roundWins;callout({sub:`ROUND ${round}`,big:`${winner.name.split(' ')[0]} WINS`,color:winner.color,note:match?'THE MATCH':'THE ROUND'},null);beep(660,.12,'triangle',.05);beep(880,.3,'triangle',.05,.12)}
+function pipsHTML(wins){let out='';for(let i=0;i<settings.roundWins;i++)out+=`<i class="pip${i<wins?' won':''}"></i>`;return `<span class="pips">${out}</span>`}
+// Results lead with the winner, then one compact row per player; the full tables sit in a collapsed section.
+function showResults(){if(phase!=='roundEnd')return;cancelAnimationFrame(raf);hideCallout();let match=roundWinner.roundWins>=settings.roundWins,last=roundData.at(-1),byScore=players.slice().sort((a,b)=>b.score-a.score),t=v=>`${v.toFixed(1)}s`,[wTag,wName]=roundWinner.name.split(' ');show('results');
+ $('#winCard').style.setProperty('--pc',roundWinner.color);
+ $('#winCard').innerHTML=`<div class="pawn">${wTag}</div><div><div class="eyebrow">${match?'Match complete':`Round ${round} complete`}</div><h2>${wTag} ${wName} wins ${match?'the match':'the round'}</h2><p>Filled ${roundWinner.score}s in ${fmtClock(Math.floor(last.duration))} · ${match?`first to ${settings.roundWins} round win${settings.roundWins===1?'':'s'}`:`first to ${settings.roundWins} wins the match`}</p></div>${pipsHTML(roundWinner.roundWins)}`;
+ $('#scoreRows').innerHTML=byScore.map(p=>{let [tag,name]=p.name.split(' ');return `<div class="srow${p===roundWinner?' top':''}" style="--pc:${p.color}"><span class="ptag">${tag}</span><div><b>${name}</b><small>In zone ${t(p.stats.timeInZone)} · evictions ${p.stats.evictions} · deaths ${p.stats.deaths}</small></div>${pipsHTML(p.roundWins)}<span class="num">${p.score.toFixed(1)}s</span></div>`}).join('');
+ let nameCell=p=>`<td style="--pc:${p.color}"><b>${p.name}</b></td>`,
+  rows=byScore.map(p=>`<tr>${nameCell(p)}<td>${p.score}</td><td>${p.stats.pushesLanded}/${p.stats.pushAttempts}</td><td>${p.stats.deaths}</td><td>${p.stats.prizesBanked}/${p.stats.prizesDropped}</td><td>${p.stats.carrierInterceptions}</td><td>${t(p.stats.timeCarrying)}</td></tr>`).join(''),
+  hillRows=byScore.map(p=>`<tr>${nameCell(p)}<td>${t(p.stats.timeInZone)}</td><td>${t(p.stats.timeScoring)}</td><td>${t(p.stats.timeContested)}</td><td>${p.stats.evictions}</td><td>${p.stats.trafficKillsCaused}</td><td>${t(p.stats.timeDrained)}</td></tr>`).join(''),
+  blockRows=byScore.map(p=>`<tr>${nameCell(p)}<td>${p.stats.pushesBlocked}</td><td>${p.stats.blocksBroken}</td><td>${t(p.stats.timeBlocking)}</td></tr>`).join(''),
+  cityRows=byScore.map(p=>`<tr>${nameCell(p)}<td>${p.stats.obstacleSlams}</td><td>${p.stats.carDeaths}</td><td>${p.stats.truckDeaths}</td><td>${p.stats.sportCarDeaths}</td></tr>`).join('');
+ $('#resultBody').innerHTML=`<h3>Shared</h3><table class="results-table"><thead><tr><th>Player</th><th>Fill</th><th>Pushes landed / tried</th><th>Deaths</th><th>Prizes banked / dropped</th><th>Interceptions</th><th>Carry time</th></tr></thead><tbody>${rows}</tbody></table><h3>King of the Hill</h3><table class="results-table"><thead><tr><th>Player</th><th>In zone</th><th>Filling</th><th>Contested</th><th>Evictions</th><th>Traffic kills caused</th><th>Draining</th></tr></thead><tbody>${hillRows}</tbody></table><h3>Block</h3><table class="results-table"><thead><tr><th>Player</th><th>Pushes blocked</th><th>Blocks broken</th><th>Time blocking</th></tr></thead><tbody>${blockRows}</tbody></table><h3>City</h3><table class="results-table"><thead><tr><th>Player</th><th>Obstacle slams</th><th>Taxi deaths</th><th>Truck deaths</th><th>Sport-car deaths</th></tr></thead><tbody>${cityRows}</tbody></table><p class="muted" style="font-size:12px;margin-bottom:10px">Prize columns are shared across prototypes and stay 0 in this mode.${roundRestarts?` Rounds restarted this match: ${roundRestarts}.`:''}</p>`;
+ $('#nextRound').textContent=match?'Play Again':'Next Round';$('#nextHint').textContent=match?'Play again':'Next round';$('#nextRound').dataset.match=match?'1':'0';$('#nextRound').focus({preventScroll:true})}
+function nextRound(){if($('#nextRound').dataset.match==='1'){for(let p of players)p.roundWins=0;round=1;roundData=[];roundRestarts=0}else round++;startRound()}
+function resultsJSON(){return JSON.stringify({prototype:'36-experiment-ianis-03-3d',exportedAt:new Date().toISOString(),settings:{...settings},match:{requiredRoundWins:settings.roundWins,roundRestarts,completedRounds:roundData}},null,2)}
+// Cartographic palette: lightness carries rules (light land is safe, the dark road kills), hue carries place.
+// Gold is reserved for prizes (none in this mode); saturated colour belongs to players, their spawns, and the zone
+// they hold. The zone is otherwise neutral white. Vehicles carry a danger code outside the player hues: yellow cars,
+// orange trucks (long), white sport cars with black stripes (fastest).
+// City street detail stays inside those rules: pale paving and sidewalks, dark asphalt, muted building roofs.
+const PAL={land:'#d9d5ca',kerb:'#c2bdb0',slab:'rgba(90,82,66,.08)',sidewalk:'#e3dfd5',sidewalkJoint:'rgba(90,82,66,.12)',kerbStone:'#aaa497',median:'#b4c79b',medianEdge:'#e1e9d2',road:'#474c53',roadEdge:'#c9c6bd',laneMark:'#8a8f96',zebra:'#5c6269',sportTint:'rgba(150,70,60,.14)',manhole:'#3b4046',prize:'#ffc93c',prizeInk:'#2b2111',ink:'#15171a',car:'#ffd23f',carGlass:'#39414a',truckBox:'#ff8a1e',truckCab:'#f07412',sport:'#fbfaf6',sportStripe:'#15171a',tyre:'#23272c',truckFairing:'#ffac5e',bumper:'#5b6168',headlight:'#fff3b0',taxiSign:'#fbfaf6',fence:'#3a3f45',fenceLight:'#d4cfc2',shadow:'rgba(20,24,28,.22)',
+ roofs:['#8c8478','#9a9083','#7d858c','#a39b8c','#857b70','#727a80'],awnings:['#9c7b6c','#7c8f8d','#948c6c','#8a7f93'],glass:'#5d6870',
+ lamp:'#3a3f45',lampHead:'#ece6d2',kiosk:'#6f767d',kioskTop:'#c9cdd0',planter:'#a39a8a',canopy:'#83a070',canopyEdge:'#566d49',benchFrame:'#5a4a3a',benchSlat:'#b18b5f',hedge:'#8ca873',hedgeEdge:'#5f7a4c',bin:'#4f6b5a',binLid:'#6d8a78',bollard:'#3a3f45',bollardTop:'#d4cfc2',planterBox:'#8d7a66',soil:'#6b5a47',shrub:'#7fa06a',shrubEdge:'#566d49',parasol:['#c98f6c','#e8dcc6'],cafeTable:'#5a4a3a',chair:'#7d858c',rack:'#5b6168',bike:'#3a3f45',leaves:['#c9954f','#b8733f','#d4ae5c']};
+// Height reads from the shadow: Solids cast long shadows, Low walls short ones, Hurdles barely any.
+const OBSTACLE_SHADOW={solid:[12,16],low:[5,7],hurdle:[2,3]},OBSTACLE_MAP_COLOR={solid:'#2a2e33',low:'#a4773f',hurdle:'#5f9a4a'};
+// The zone lies on the asphalt under traffic like road paint, drawn into the floor-decal layer; ownership and progress
+// live in the HUD. A vehicle kill shakes the camera briefly.
+const SHAKE_TIME=.22,SHAKE_PX=4,ZONE_PULSE_TIME=.45;
+// Zone states: empty (neutral), one player inside (a soft tint of their colour), contested (slow faint stripes). Each
+// fill cue (see updateZone) sends a short pulse of the filler's colour through the tint.
+function zoneOwner(){return zoneScorerId>=0?players.find(p=>p.id===zoneScorerId):null}
+function drawZoneFloor(){let R=settings.zoneRadius,owner=zoneOwner();ctx.save();ctx.beginPath();ctx.arc(W/2,H/2,R,0,TAU);ctx.fillStyle=owner?owner.color+'38':'rgba(255,255,255,.06)';ctx.fill();
+ if(zonePulse){ctx.globalAlpha=.4*clamp(zonePulse.t/ZONE_PULSE_TIME,0,1);ctx.fillStyle=zonePulse.color;ctx.fill();ctx.globalAlpha=1}
+ ctx.lineWidth=6;ctx.strokeStyle='rgba(236,230,214,.5)';ctx.setLineDash([34,14]);ctx.stroke();ctx.setLineDash([]);
+ if(zoneCount>1){ctx.clip();let t=performance.now()*.001,a=.07+.04*Math.sin(t*4);ctx.translate(W/2,H/2);ctx.rotate(Math.PI/4);for(let s=-R-60+(t*20)%60;s<R;s+=60){ctx.fillStyle=`rgba(255,255,255,${a})`;ctx.fillRect(s,-R,30,2*R)}}ctx.restore()}
+// Spawn rings are small circles in the owner's colour around the manhole the rat pops out of; empty slots show a faint
+// dashed ring. The respawn countdown floats above the manhole (updateLabels).
+function drawSpawn(i){let s=spawns[i],p=players.find(q=>q.baseSlot===i);ctx.save();ctx.beginPath();ctx.arc(s.x,s.y,SPAWN_R,0,TAU);if(p){ctx.fillStyle=p.color+'40';ctx.fill();ctx.strokeStyle=p.color;ctx.lineWidth=5;ctx.stroke();}else{ctx.strokeStyle='#a19c90';ctx.lineWidth=4;ctx.setLineDash([8,8]);ctx.stroke()}ctx.restore()}
+// Debug overlay: dash and push cooldowns, block stamina and lockout under each player.
+function drawDebugLabels(){ctx.save();ctx.font='700 26px ui-monospace,Consolas,monospace';ctx.textAlign='center';ctx.textBaseline='top';ctx.lineWidth=5;ctx.strokeStyle=PAL.ink;ctx.fillStyle='#fff';for(let p of players){if(!p.alive)continue;let s=`D${p.dashCd.toFixed(1)} P${p.pushT.toFixed(1)} B${Math.round(p.block.stamina*100)}${p.block.lock>0?' L'+p.block.lock.toFixed(1):''}`,y=p.y+p.r*PLAYER_VISUAL_SCALE+16;ctx.strokeText(s,p.x,y);ctx.fillText(s,p.x,y)}ctx.restore()}
+// Ground detail sits flat on the paving: square drain grates, a painted bike bay, and small leaves in warm autumn tones.
+function drawGroundDecor(x){for(let item of GROUND_DECOR)for(let su of item.u?[1,-1]:[1])for(let sv of [1,-1]){let p=roadPoint(item.u*su,-item.d*sv);x.save();x.translate(p.x,p.y);
+ if(item.kind==='drain'){x.fillStyle=PAL.manhole;x.fillRect(-13,-13,26,26);x.fillStyle='rgba(255,255,255,.12)';for(let s=-9;s<=9;s+=6)x.fillRect(s-1,-10,2,20)}
+ else if(item.kind==='bikebay'){x.strokeStyle='rgba(236,230,214,.9)';x.lineWidth=3;x.strokeRect(-46,-26,92,52);x.lineWidth=3.5;x.beginPath();x.arc(-15,6,10,0,TAU);x.moveTo(25,6);x.arc(15,6,10,0,TAU);x.moveTo(-15,6);x.lineTo(-3,-9);x.lineTo(12,-9);x.lineTo(15,6);x.moveTo(-3,-9);x.lineTo(2,6);x.lineTo(12,-9);x.moveTo(-6,-13);x.lineTo(0,-13);x.stroke()}
+ else{for(let i=0;i<14;i++){let k=item.u*7+item.d*3+su*11+sv*5+i*13,a=previewRand(k)*TAU,rr=Math.sqrt(previewRand(k+1))*item.spread;x.save();x.translate(Math.cos(a)*rr,Math.sin(a)*rr);x.rotate(previewRand(k+2)*TAU);x.fillStyle=PAL.leaves[i%PAL.leaves.length];x.beginPath();x.ellipse(0,0,5,2.6,0,0,TAU);x.fill();x.restore()}}
+ x.restore()}}
+// Paving slabs follow the road grid; a few worn slabs break up the plaza.
+function drawGround(x){x.fillStyle=PAL.land;x.fillRect(0,0,W,H);x.save();x.translate(W/2,H/2);x.rotate(ROAD_ANGLE);for(let i=0;i<340;i++){let a=Math.floor(previewRand(i*2+11)*44-22)*60,c=Math.floor(previewRand(i*2+12)*44-22)*60;x.fillStyle=`rgba(90,82,66,${.03+previewRand(i+900)*.04})`;x.fillRect(a,c,60,60)}x.strokeStyle=PAL.slab;x.lineWidth=2;x.beginPath();for(let a=-1320;a<=1320;a+=60){x.moveTo(a,-1320);x.lineTo(a,1320);x.moveTo(-1320,a);x.lineTo(1320,a)}x.stroke();x.restore()}
+// Building frontages line the arena edge. One wall's run of widths, wall colours and awnings is authored and laid along
+// each walled edge, cut to its length (see buildCity).
+const FRONTAGE=(()=>{let out=[],at=0,i=0,L=Math.max(W,H);while(at<L){let w=90+Math.floor(previewRand(i*5+300)*130);out.push({at,w:Math.min(w,L-at),roof:PAL.roofs[i%PAL.roofs.length],awning:previewRand(i*5+301)<.55?PAL.awnings[i%PAL.awnings.length]:null});at+=w;i++}return out})();
+// A sidewalk band with its own joints runs along both edges of every road, finished with a kerb stone at the road edge.
+const SIDEWALK=42;
+function drawSidewalks(x,road,R=ROAD_REACH){x.save();x.translate(road.x,road.y);x.rotate(ROAD_ANGLE);for(let side of [-1,1]){let inner=side*road.half,outer=side*(road.half+SIDEWALK);x.fillStyle=PAL.sidewalk;x.fillRect(-R,Math.min(inner,outer),2*R,SIDEWALK);x.strokeStyle=PAL.sidewalkJoint;x.lineWidth=2;x.beginPath();for(let a=-R;a<=R;a+=42){x.moveTo(a,inner);x.lineTo(a,outer)}x.moveTo(-R,outer);x.lineTo(R,outer);x.stroke();x.fillStyle=PAL.kerbStone;x.fillRect(-R,inner+(side>0?0:-7),2*R,7)}x.restore()}
+// The avenue runs west–east across the arena centre. dividers are the dashed lines' offsets across the road; its two
+// carriageways meet at a solid double centre line.
+const ROAD_ANGLE=0,ROAD_REACH=1400;
+function roadStrips(){let mainDividers=[];for(let i=1;i<MAIN_LANES.length;i++){let d=(MAIN_LANES[i-1]+MAIN_LANES[i])/2;mainDividers.push(-d,d)}return[{x:W/2,y:H/2,half:MAIN_ROAD_HALF,dividers:mainDividers,crossings:[-CROSSWALK_ALONG,CROSSWALK_ALONG],main:true}]}
+function roadPath(x,road){x.save();x.translate(road.x,road.y);x.rotate(ROAD_ANGLE);x.rect(-ROAD_REACH,-road.half,2*ROAD_REACH,2*road.half);x.restore()}
+// Minimap for settings previews: roads, the spawn points and the zone.
+function drawMiniMap(x){x.beginPath();x.rect(0,0,W,H);x.clip();x.fillStyle=PAL.land;x.fillRect(0,0,W,H);x.fillStyle=PAL.road;for(let road of roadStrips()){x.beginPath();roadPath(x,road);x.fill()}x.strokeStyle='#8f8a7e';x.lineWidth=24;for(let s of spawns){x.beginPath();x.arc(s.x,s.y,SPAWN_R,0,TAU);x.stroke()}x.strokeStyle='#fff';x.lineWidth=20;x.beginPath();x.arc(W/2,H/2,settings.zoneRadius,0,TAU);x.stroke()}
+// Obstacles on a minimap, coloured by class and drawn thick enough to read at preview scale.
+function drawMiniObstacles(x){x.lineCap='round';for(let ob of obstacles){x.strokeStyle=OBSTACLE_MAP_COLOR[ob.cls];x.lineWidth=Math.max(26,ob.r*2+14);x.beginPath();x.moveTo(ob.ax,ob.ay);x.lineTo(ob.bx+.01,ob.by);x.stroke()}}
+// A dash is centred on each road's centre point, so both halves of a road match. Asphalt
+// grain, worn paint, manholes and kerb drains are laid out symmetrically in the road's own frame.
+function drawRoad(x,road,R=ROAD_REACH){x.save();x.translate(road.x,road.y);x.rotate(ROAD_ANGLE);x.fillStyle=PAL.road;x.fillRect(-R,-road.half,2*R,2*road.half);
+ for(let i=0;i<road.half*9;i++){let a=(previewRand(i*3+1)*2-1)*R,c=(previewRand(i*3+2)*2-1)*road.half;x.fillStyle=previewRand(i*3+3)<.5?'rgba(255,255,255,.05)':'rgba(0,0,0,.08)';x.fillRect(a,c,4,4)}
+ x.fillStyle=PAL.roadEdge;for(let side of [-1,1])x.fillRect(-R,side*(road.half-6)-2,2*R,4);
+ let k0=Math.ceil(-R/62);for(let d of road.dividers)for(let k=k0;k*62-17<R;k++){x.fillStyle=`rgba(138,143,150,${.55+previewRand(k*7+d)*.4})`;x.fillRect(k*62-17,d-1.5,34,3)}
+ if(road.main){x.fillStyle='rgba(236,230,214,.8)';x.fillRect(-R,-6,2*R,3);x.fillRect(-R,3,2*R,3)}
+ for(let [a,c] of road.main?[[250,120],[700,120],[480,200]]:[[300,40]])for(let sa of [-1,1])for(let sc of [-1,1]){x.fillStyle=PAL.manhole;x.beginPath();x.arc(a*sa,c*sc,15,0,TAU);x.fill();x.strokeStyle='rgba(255,255,255,.12)';x.lineWidth=2;x.beginPath();x.arc(a*sa,c*sc,10,0,TAU);x.stroke()}
+ for(let a of [200,650,1050])for(let sa of [-1,1])for(let sc of [-1,1]){x.fillStyle=PAL.manhole;x.fillRect(a*sa-14,sc*(road.half-17)-5,28,10);x.fillStyle='rgba(255,255,255,.1)';for(let s=-10;s<=10;s+=5)x.fillRect(a*sa+s-1,sc*(road.half-17)-4,2,8)}
+ x.restore()}
+// Sport lanes carry a warm tint and chevrons pointing the way the traffic runs.
+function drawSportMarkings(x){x.save();x.translate(W/2,H/2);x.rotate(ROAD_ANGLE);let c=MAIN_LANES[0];for(let side of [-1,1]){let dir=side;x.fillStyle=PAL.sportTint;x.fillRect(-ROAD_REACH,side*c-LANE_WIDTH/2,2*ROAD_REACH,LANE_WIDTH);x.strokeStyle='rgba(236,230,214,.38)';x.lineWidth=5;x.lineJoin='round';x.lineCap='round';for(let a=-1120;a<=1120;a+=160)for(let o of [0,22]){let tip=a+dir*(o+12);x.beginPath();x.moveTo(tip-dir*16,side*c-16);x.lineTo(tip,side*c);x.lineTo(tip-dir*16,side*c+16);x.stroke()}}x.restore()}
+// Furniture in top-down silhouette. Capsules are drawn in their own frame: a runs along the piece, c across it.
+function drawObstacle(x,ob){let [sx,sy]=OBSTACLE_SHADOW[ob.cls],L=len(ob.bx-ob.ax,ob.by-ob.ay),angle=L>.01?Math.atan2(ob.by-ob.ay,ob.bx-ob.ax):ROAD_ANGLE,r=ob.r;x.save();x.translate((ob.ax+ob.bx)/2,(ob.ay+ob.by)/2);
+ x.fillStyle=PAL.shadow;x.lineCap='round';if(ob.kind==='tree'){x.beginPath();x.arc(sx,sy,r+10,0,TAU);x.fill()}else{x.strokeStyle=PAL.shadow;x.lineWidth=2*r;x.save();x.translate(sx,sy);x.rotate(angle);x.beginPath();x.moveTo(-L/2,0);x.lineTo(L/2+.01,0);x.stroke();x.restore()}
+ x.rotate(angle);x.strokeStyle=PAL.ink;x.lineWidth=2.5;
+ if(ob.kind==='lamp'){x.fillStyle=PAL.lamp;x.beginPath();x.arc(0,0,r,0,TAU);x.fill();x.stroke();x.fillStyle=PAL.lampHead;x.beginPath();x.arc(0,0,r*.5,0,TAU);x.fill()}
+ else if(ob.kind==='kiosk'){let h=r*.76;x.fillStyle=PAL.kiosk;x.beginPath();x.roundRect(-h,-h,2*h,2*h,4);x.fill();x.stroke();x.fillStyle=PAL.kioskTop;x.fillRect(-h+4,-h+4,2*h-8,5)}
+ else if(ob.kind==='tree'){x.fillStyle=PAL.planter;x.beginPath();x.arc(0,0,r,0,TAU);x.fill();x.stroke();x.fillStyle=PAL.canopy;x.strokeStyle=PAL.canopyEdge;x.lineWidth=3;x.beginPath();x.arc(0,0,r+7,0,TAU);x.fill();x.stroke();x.fillStyle='rgba(255,255,255,.14)';for(let [a,c,s] of [[-8,-7,9],[7,-3,7],[-2,9,6]]){x.beginPath();x.arc(a,c,s,0,TAU);x.fill()}}
+ else if(ob.kind==='bench'){x.fillStyle=PAL.benchFrame;x.beginPath();x.roundRect(-L/2-r,-r,L+2*r,2*r,4);x.fill();x.stroke();x.fillStyle=PAL.benchSlat;for(let c of [-r+3,-2,r-7])x.fillRect(-L/2-r+4,c,L+2*r-8,4)}
+ else if(ob.kind==='hedge'){x.fillStyle=PAL.hedge;x.strokeStyle=PAL.hedgeEdge;x.lineWidth=2;x.beginPath();x.roundRect(-L/2-r,-r,L+2*r,2*r,r);x.fill();x.stroke();x.fillStyle='rgba(255,255,255,.16)';for(let a=-L/2;a<=L/2;a+=14){x.beginPath();x.arc(a,-2,3,0,TAU);x.fill()}}
+ else if(ob.kind==='bin'){x.fillStyle=PAL.bin;x.beginPath();x.arc(0,0,r,0,TAU);x.fill();x.stroke();x.fillStyle=PAL.binLid;x.beginPath();x.arc(0,0,r*.62,0,TAU);x.fill()}
+ else if(ob.kind==='bollard'){x.fillStyle=PAL.bollard;x.beginPath();x.arc(0,0,r,0,TAU);x.fill();x.stroke();x.fillStyle=PAL.bollardTop;x.beginPath();x.arc(0,0,r*.45,0,TAU);x.fill()}
+ else if(ob.kind==='planter'){x.fillStyle=PAL.planterBox;x.beginPath();x.roundRect(-L/2-r,-r,L+2*r,2*r,5);x.fill();x.stroke();x.fillStyle=PAL.soil;x.fillRect(-L/2-r+4,-r+4,L+2*r-8,2*r-8);x.fillStyle=PAL.shrub;x.strokeStyle=PAL.shrubEdge;x.lineWidth=1.5;for(let a=-L/2-r+11;a<=L/2+r-10;a+=17){x.beginPath();x.arc(a,0,7,0,TAU);x.fill();x.stroke()}}
+ else if(ob.kind==='cafe'){x.fillStyle=PAL.chair;x.strokeStyle=PAL.ink;x.lineWidth=1.5;for(let k=0;k<4;k++){let a=k*Math.PI/2+Math.PI/4;x.beginPath();x.roundRect(Math.cos(a)*(r-2)-5,Math.sin(a)*(r-2)-5,10,10,3);x.fill();x.stroke()}x.lineWidth=2.5;for(let k=0;k<8;k++){x.fillStyle=PAL.parasol[k%2];x.beginPath();x.moveTo(0,0);x.arc(0,0,r-4,k*TAU/8,(k+1)*TAU/8);x.closePath();x.fill()}x.beginPath();x.arc(0,0,r-4,0,TAU);x.stroke();x.fillStyle=PAL.cafeTable;x.beginPath();x.arc(0,0,3,0,TAU);x.fill()}
+ else if(ob.kind==='bikerack'){x.strokeStyle=PAL.rack;x.lineWidth=3;x.beginPath();x.moveTo(-L/2,0);x.lineTo(L/2,0);x.stroke();let n=Math.max(2,Math.round(L/22)+1);for(let i=0;i<n;i++){let a=-L/2+L*i/(n-1);x.strokeStyle=PAL.rack;x.lineWidth=2.5;x.beginPath();x.moveTo(a,-r);x.lineTo(a,r);x.stroke();if(i%2===0){x.strokeStyle=PAL.bike;x.lineWidth=2;x.beginPath();x.arc(a+4,-r+2,4.5,0,TAU);x.moveTo(a+8.5,r-2);x.arc(a+4,r-2,4.5,0,TAU);x.moveTo(a+4,-r+2);x.lineTo(a+4,r-2);x.stroke()}}}
+ x.restore()}
+// Crosswalks are faint zebra marks laid out symmetrically either side of each road's centre line. Visual only; cars
+// never stop for them.
+const ZEBRA_PITCH=27,ZEBRA_STRIPE=13,ZEBRA_LENGTH=122,ZEBRA_EDGE=14;
+function zebraStripeCentres(road){let out=[];for(let a=ZEBRA_PITCH/2;a+ZEBRA_STRIPE/2<=road.half-ZEBRA_EDGE;a+=ZEBRA_PITCH)out.push(-a,a);return out}
+function drawPedestrianCrossings(x,road){x.save();x.translate(road.x,road.y);x.rotate(ROAD_ANGLE);x.fillStyle=PAL.zebra;let stripes=zebraStripeCentres(road);for(let along of road.crossings)for(let a of stripes)x.fillRect(along-ZEBRA_LENGTH/2,a-ZEBRA_STRIPE/2,ZEBRA_LENGTH,ZEBRA_STRIPE);x.restore()}
+// Route distance where a lane crosses the arena edge (the tunnel mouth).
+function tunnelExit(route){for(let s=0;s<route.total;s+=4){let q=pointOnRoute(route,s);if(q.x>=0&&q.y>=0&&q.x<=W&&q.y<=H)return s}return 0}
+// Seconds until the next vehicle in a lane shows its nose at the tunnel mouth, counting the one still to be released,
+// and that vehicle's type.
+function nextEmergence(lane){return nextEmerging(lane).t}
+function nextEmerging(lane){lane.exitS??=tunnelExit(lane.route);let speed=laneSpeed(lane),best={t:lane.timer+(lane.exitS-VEHICLES[lane.next].length/2)/speed,type:lane.next};for(let car of cars)if(car.route===lane.route&&car.progress+car.length/2<lane.exitS){let t=(lane.exitS-car.progress-car.length/2)/speed;if(t<best.t)best={t,type:car.type}}return best}
+// The lane just outside each tunnel brightens carTelegraphLead seconds before a vehicle emerges, in that vehicle's
+// colour. The glow starts inside the tunnel, off the arena, and is drawn over the tunnel shadow.
+const TELEGRAPH_RGB={car:'255,210,63',truck:'255,138,30',sport:'255,255,255'};
+function drawLaneTelegraph(x,pose,k,scale=1,type='car'){let rgb=TELEGRAPH_RGB[type]||TELEGRAPH_RGB.car;x.save();x.translate(pose.x,pose.y);x.rotate(pose.angle);x.scale(scale,scale);let g=x.createLinearGradient(0,0,190,0);g.addColorStop(0,`rgba(${rgb},${.6*k})`);g.addColorStop(1,`rgba(${rgb},0)`);x.fillStyle=g;x.fillRect(-160,-CAR_WIDTH/2-8,350,CAR_WIDTH+16);x.strokeStyle=`rgba(${rgb},${.9*k})`;x.lineWidth=5;x.lineCap='round';x.lineJoin='round';for(let a of [26,58]){x.beginPath();x.moveTo(a,-11);x.lineTo(a+12,0);x.lineTo(a,11);x.stroke()}x.restore()}
+function drawCarTelegraphs(){for(let lane of trafficLanes){let {t,type}=nextEmerging(lane);if(t<0||t>settings.carTelegraphLead)continue;drawLaneTelegraph(ctx,pointOnRoute(lane.route,lane.exitS),1-t/settings.carTelegraphLead,1,type)}}
+// Bright, simplified vehicles stand out against the dark road; the front is +x. Colour codes the danger: yellow taxis
+// with a roof sign and checker strips; orange semi-trucks (a cab with mirrors and a roof fairing, a hitch, and a ribbed
+// trailer on visible wheels); white 1960s GT sports cars with bulging fenders, a set-back cabin, round headlights, and
+// black stripes from nose to tail. Every drawing stays inside the vehicle's hitbox except wheels and mirrors.
+function drawVehicle(x,car,scale=1){let type=car.type||'car',L=VEHICLES[type].length,w=CAR_WIDTH,h=w/2;x.save();x.translate(car.x,car.y);x.rotate(car.angle);x.scale(scale,scale);x.fillStyle=PAL.shadow;x.beginPath();x.roundRect(-L/2+4,-h+6,L,w,10);x.fill();x.strokeStyle=PAL.ink;x.lineWidth=3;x.lineJoin='round';
+ if(type==='truck'){let cab=40,gap=6,tl=L-cab-gap;x.fillStyle=PAL.tyre;for(let a of [L/2-13,-L/2+tl-12,-L/2+14,-L/2+32])for(let s of [-1,1])x.fillRect(a-8,s*(h+1)-3,16,6);
+  x.fillStyle=PAL.truckBox;x.beginPath();x.roundRect(-L/2,-h,tl,w,3);x.fill();x.stroke();x.fillStyle='rgba(255,255,255,.18)';x.fillRect(-L/2+3,-h+3,tl-6,5);x.strokeStyle='rgba(21,23,26,.28)';x.lineWidth=2;x.beginPath();for(let a=-L/2+13;a<-L/2+tl-6;a+=13){x.moveTo(a,-h+3);x.lineTo(a,h-3)}x.stroke();x.fillStyle='rgba(21,23,26,.35)';x.fillRect(-L/2+2,-h+3,5,w-6);x.fillStyle=PAL.ink;x.fillRect(-L/2+2,-1,5,2);
+  x.fillRect(-L/2+tl,-5,gap,10);x.strokeStyle=PAL.ink;x.lineWidth=3;x.fillStyle=PAL.truckCab;x.beginPath();x.roundRect(L/2-cab,-h+1,cab,w-2,7);x.fill();x.stroke();x.fillStyle=PAL.truckFairing;x.beginPath();x.roundRect(L/2-cab+3,-h+5,15,w-10,5);x.fill();x.fillStyle=PAL.carGlass;x.fillRect(L/2-15,-h+5,7,w-10);x.fillStyle=PAL.bumper;x.fillRect(L/2-5,-h+3,5,w-6);x.fillStyle=PAL.ink;for(let s of [-1,1])x.fillRect(L/2-17,s>0?h-1:-h-4,5,5)}
+ else if(type==='sport'){let body=()=>{x.beginPath();x.moveTo(-L/2,0);x.quadraticCurveTo(-L/2,-h+3,-L/2+8,-h+1);x.quadraticCurveTo(-L/2+17,-h-1,-L/2+27,-h+2);x.quadraticCurveTo(0,-h+7,L/2-30,-h+2);x.quadraticCurveTo(L/2-19,-h-1,L/2-9,-h+2);x.quadraticCurveTo(L/2+1,-h+7,L/2,0);x.quadraticCurveTo(L/2+1,h-7,L/2-9,h-2);x.quadraticCurveTo(L/2-19,h+1,L/2-30,h-2);x.quadraticCurveTo(0,h-7,-L/2+27,h-2);x.quadraticCurveTo(-L/2+17,h+1,-L/2+8,h-1);x.quadraticCurveTo(-L/2,h-3,-L/2,0);x.closePath()};
+  body();x.fillStyle=PAL.sport;x.fill();x.save();x.clip();x.fillStyle=PAL.sportStripe;x.fillRect(-L/2,-7.5,L,5);x.fillRect(-L/2,2.5,L,5);x.restore();body();x.stroke();
+  x.fillStyle=PAL.carGlass;x.beginPath();x.moveTo(-2,-h+9);x.lineTo(7,-h+11);x.lineTo(7,h-11);x.lineTo(-2,h-9);x.closePath();x.fill();x.beginPath();x.roundRect(-L/2+20,-h+11,6,w-22,2);x.fill();x.strokeStyle=PAL.ink;x.lineWidth=1.5;x.beginPath();x.roundRect(-L/2+18,-h+8,L/2-9,w-16,7);x.stroke();
+  x.fillStyle=PAL.headlight;x.lineWidth=1.5;for(let s of [-1,1]){x.beginPath();x.arc(L/2-7,s*(h-9),3.5,0,TAU);x.fill();x.stroke()}}
+ else{x.fillStyle=PAL.car;x.beginPath();x.roundRect(-L/2,-h,L,w,10);x.fill();x.stroke();x.fillStyle=PAL.carGlass;x.fillRect(L/2-30,-h+5,15,w-10);x.fillRect(-L/2+9,-h+7,8,w-14);
+  for(let s of [-1,1])for(let i=0,a=-L/2+12;a<L/2-14;i++,a+=4)for(let row=0;row<2;row++){x.fillStyle=(i+row)%2?'#fff':PAL.ink;x.fillRect(a,s>0?h-7+row*2.5:-h+2+row*2.5,4,2.5)}
+  x.fillStyle=PAL.taxiSign;x.lineWidth=2;x.beginPath();x.roundRect(-11,-12,9,24,2);x.fill();x.stroke();x.save();x.translate(-6.5,0);x.rotate(-Math.PI/2);x.fillStyle=PAL.ink;x.font='900 7px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('TAXI',0,.5);x.restore()}
+ x.restore()}
+// HUD: one card per player beside the arena at their spawn's side and height. Values are written to the
+// DOM only when they change; the debug readouts refresh ten times a second.
+const ICONS={skull:'<svg viewBox="0 0 24 24"><path d="M12 2a9 9 0 0 0-9 9c0 3 1.5 5.4 4 6.8V21h10v-3.2c2.5-1.4 4-3.8 4-6.8a9 9 0 0 0-9-9z" fill="currentColor"/><circle cx="8.5" cy="11" r="2.4" fill="var(--pc)"/><circle cx="15.5" cy="11" r="2.4" fill="var(--pc)"/><path d="M10 21v-3M14 21v-3" stroke="var(--pc)" stroke-width="1.6"/></svg>',
+ shield:'<svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.4 9.2-8 11-4.6-1.8-8-6-8-11V5z" fill="currentColor"/></svg>',
+ shieldBroken:'<svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.4 9.2-8 11-4.6-1.8-8-6-8-11V5z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M13 3l-3 6 4 3-3 5 1 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
+ drain:'<svg viewBox="0 0 24 24"><path d="M12 3v14M5 11l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'};
+let hudEls=new Map(),hudLast={},debugNext=0;
+function put(cache,key,value,apply){if(cache[key]===value)return;cache[key]=value;apply(value)}
+function buildHUD(){for(let el of $$('.pcard'))el.remove();hudEls.clear();hudLast={};for(let p of players){let [tag,name]=p.name.split(' '),el=document.createElement('div');el.className='pcard';el.style.setProperty('--pc',p.color);el.innerHTML=`<div class="head"><span class="ptag">${tag}</span><span class="pname">${name}</span>${pipsHTML(p.roundWins)}</div><div class="mid"><div class="score"><b>0.0</b><small>/ ${settings.zoneFillTime}</small></div><div class="status"></div></div><div class="bar"><i></i></div><div class="stam"><i></i></div><pre class="dbg" hidden></pre>`;$(SIDE_FOR_BASE[p.baseSlot]).append(el);hudEls.set(p.id,{card:el,score:el.querySelector('.score'),fill:el.querySelector('.score b'),status:el.querySelector('.status'),stam:el.querySelector('.stam'),dbg:el.querySelector('.dbg'),last:{}})}$('#roundLabel').textContent=`ROUND ${round}`;$('#roundSub').textContent=`FIRST TO ${settings.roundWins}`;positionCards()}
+// One status icon, only when it matters; filling shows as the card's glow instead. Block outranks the zone states.
+function cardStatus(p){if(!p.alive)return ICONS.skull+p.respawn.toFixed(1);if(p.block.blocking)return ICONS.shield+'BLOCK';if(p.block.lock>0)return ICONS.shieldBroken+'BROKEN';if(inZone(p)&&zoneCount>1)return 'CONTESTED';if(p.fillState==='drain')return ICONS.drain+'DRAIN';return ''}
+function fmtClock(t){return `${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`}
+function debugText(p){let s=p.stats,b=p.block,state=!p.alive?`DEAD ${p.respawn.toFixed(1)}s`:isKnockedBack(p)?`KNOCKBACK ${Math.round(knockbackSpeed(p))}u/s`:p.protected?'PROTECTED':'free';
+ return `${state}\ndash ${p.dashCd.toFixed(2)} push ${p.pushT.toFixed(2)}\nfill ${p.fill.toFixed(2)} ${p.fillState}${inZone(p)?' IN':''}\npush ${s.pushesLanded}/${s.pushAttempts} evict ${s.evictions}\nkills ${s.trafficKillsCaused} drained ${s.timeDrained.toFixed(1)}s\nin zone ${s.timeInZone.toFixed(1)}s\nblock ${(b.stamina*100).toFixed(0)}%${b.blocking?' ON':''} lock ${b.lock.toFixed(2)} wait ${b.wait.toFixed(2)}\nblocked ${s.pushesBlocked} broken ${s.blocksBroken} ${s.timeBlocking.toFixed(1)}s`}
+function updateHUD(){let now=performance.now(),debug=settings.debugOverlay,debugDue=debug&&now>=debugNext;if(debugDue)debugNext=now+100;
+ for(let p of players){let h=hudEls.get(p.id);if(!h)continue;let c=h.last,scoring=p.fillState==='fill',contested=inZone(p)&&zoneCount>1,draining=p.fillState==='drain';
+  put(c,'fill',p.fill.toFixed(1),v=>h.fill.textContent=v);
+  put(c,'milestone',Math.floor(p.fill/FILL_MILESTONE+1e-9),v=>{if(v>0&&scoring){h.score.classList.remove('bump');void h.score.offsetWidth;h.score.classList.add('bump')}});
+  put(c,'cls',[p.alive?'':'dead',scoring?'scoring':'',contested?'contested':'',draining?'draining':'',p.alive&&p.block.blocking?'blocking':'',p.alive&&p.block.lock>0?'broken':''].join(' '),v=>h.card.className='pcard '+v);
+  put(c,'stamShow',p.alive&&(p.block.stamina<.999||p.block.lock>0),v=>h.stam.classList.toggle('show',v));put(c,'stamLocked',p.block.lock>0,v=>h.stam.classList.toggle('locked',v));put(c,'stam',Math.round(clamp(p.block.stamina,0,1)*100)/100,v=>h.stam.style.setProperty('--s',v));
+  put(c,'status',cardStatus(p),v=>h.status.innerHTML=v);
+  put(c,'p',Math.round(clamp(p.fill/settings.zoneFillTime,0,1)*200)/200,v=>h.card.style.setProperty('--p',v));
+  put(c,'dbg',debug,v=>h.dbg.hidden=!v);if(debugDue)h.dbg.textContent=debugText(p)}
+ // The clock counts the round's elapsed time up; rounds have no time limit.
+ put(hudLast,'clock',fmtClock(phase==='countdown'?0:Math.floor(phaseTime)),v=>$('#timer').textContent=v);
+ let owner=zoneOwner();
+ put(hudLast,'zoneCls',zoneCount>1?'contested':owner?'owned':'',v=>$('#zoneBadge').className='zone-badge '+v);
+ put(hudLast,'zoneLabel',zoneCount>1?'CONTESTED':owner?`${owner.name.split(' ')[0]} HOLDS`:'OPEN',v=>$('#zoneLabel').textContent=v);
+ put(hudLast,'zoneColor',owner?owner.color:'#e9eef3',v=>$('#zoneBadge').style.setProperty('--zc',v));
+ put(hudLast,'zoneP',owner?Math.round(clamp(owner.fill/settings.zoneFillTime,0,1)*200)/200:0,v=>$('#zoneBadge').style.setProperty('--p',v));
+ put(hudLast,'debug',debug,v=>{$('#debugGlobal').hidden=!v;document.body.classList.toggle('debug',v);positionCards()});
+ if(debugDue){let soon=Infinity,lit=0;for(let lane of trafficLanes){let e=nextEmergence(lane);if(e>=0){soon=Math.min(soon,e);if(e<=settings.carTelegraphLead)lit++}}let king=players.find(p=>p.id===zoneKingId);
+  $('#debugGlobal').textContent=`DEBUG · F3\nframe ${frameMs.toFixed(1)}ms  step 1/120s\n${phase} ${phaseTime.toFixed(1)}s  restarts ${roundRestarts}\nzone ${zoneCount} inside  king ${king?king.name.split(' ')[0]:'-'}\ncars ${cars.length}  lanes lit ${lit}\nnext vehicle ${soon===Infinity?'-':soon.toFixed(2)+'s'}  warn ${settings.carTelegraphLead}s`}}
+// Layout: the camera frames the arena inside the region that leaves each side column SIDE_MIN wide (fitCamera). Cards
+// sit against the arena edge centred on their spawn's projected height, kept clear of the clock and brand blocks.
+const SIDE_MIN=170,SIDE_GAP=16;let arenaW=866,arenaH=680,arenaLeft=0,arenaTop=0;
+function layout(){let w=innerWidth,h=innerHeight;resizeWorld();cam=fitCamera(w,h,Math.max(320,w-2*(SIDE_MIN+2*SIDE_GAP)),Math.max(240,h-24));arenaW=Math.round(cam.bw);arenaH=Math.round(cam.bh);arenaLeft=(w-arenaW)/2;arenaTop=(h-arenaH)/2;document.documentElement.style.setProperty('--arena',arenaH+'px');document.documentElement.style.setProperty('--arena-w',arenaW+'px');positionCards();if(!$('#game').classList.contains('active'))drawBackdrop()}
+function positionCards(){let gap=12,clockH=$('#clockBlock').offsetHeight,brandH=$('#brandBlock').offsetHeight;for(let p of players){let h=hudEls.get(p.id);if(!h)continue;let left=SIDE_FOR_BASE[p.baseSlot]==='#sideL',ch=h.card.offsetHeight,min=left?clockH+gap:0,max=Math.max(min,arenaH-ch-(left?0:brandH+gap));let s=spawns[p.baseSlot];h.card.style.top=clamp(project(s.x,0,s.y).y-arenaTop-ch/2,min,max)+'px'}}
+window.addEventListener('resize',layout);
+// Centre-screen callouts: countdown numbers, GO, and round winners. A null duration keeps it up.
+function callout({sub='',big='',note='',color='#fff',count=false},ms){let c=$('#callout');c.style.setProperty('--cc',color);c.innerHTML=`${sub?`<div class="sub">${sub}</div>`:''}<div class="big${count?' count':''}">${big}</div>${note?`<div class="note">${note}</div>`:''}`;c.classList.add('show');clearTimeout(c.t);if(ms!=null)c.t=setTimeout(()=>c.classList.remove('show'),ms)}
+function hideCallout(){let c=$('#callout');clearTimeout(c.t);c.classList.remove('show')}
+function updateCountdownCallout(){if(phase!=='countdown'||paused||resumeTime>0)return;let n=Math.ceil(phaseTime);if(n>0&&n!==shownCount){shownCount=n;callout({sub:`ROUND ${round}`,big:String(n),count:true},null);beep(440,.08,'square',.04)}}
+function inMatchPlay(){return phase==='countdown'||phase==='play'}
+// updateFlow runs first so a round that ends in this step receives no further simulation.
+function simulate(dt){updateFlow(dt);if(!inMatchPlay())return;updateTraffic(dt);if(phase==='countdown')return;updatePlayers(dt);checkTrafficHits();updateZone(dt)}
+// Pause menu: any joined player opens it (Esc, or Start on their gamepad), and hiding the tab opens it too. Navigate with
+// the D-pad or left stick and A, arrows or W/S and Enter, Space or a Push key, or the mouse. B or Start resumes.
+// Resuming runs the 3-2-1 countdown. Leaving the match needs a second press.
+const PAUSE_ITEMS=[{id:'resume',label:()=>'Resume'},{id:'sound',label:()=>`Sound: ${audioOn?'on':'off'}`},{id:'debug',label:()=>`Debug overlay: ${settings.debugOverlay?'on':'off'}`},{id:'restart',label:()=>'Restart round'},{id:'lobby',label:()=>lobbyArmed?'Press again to leave':'Return to lobby'}];
+let pauseSel=0,lobbyArmed=false,stickPrev={};
+function renderPauseMenu(){$('#pauseButtons').innerHTML=PAUSE_ITEMS.map((it,i)=>`<button data-i="${i}" class="${i===pauseSel?'sel':''}${it.id==='lobby'&&lobbyArmed?' warn':''}">${it.label()}</button>`).join('');for(let b of $$('#pauseButtons button')){b.onmousedown=e=>e.preventDefault();b.onmouseenter=()=>selectPauseItem(+b.dataset.i);b.onclick=()=>{selectPauseItem(+b.dataset.i);pauseAction(PAUSE_ITEMS[pauseSel].id)}}}
+function selectPauseItem(i){if(i===pauseSel)return;pauseSel=i;if(lobbyArmed){lobbyArmed=false;renderPauseMenu()}else $$('#pauseButtons button').forEach((b,k)=>b.classList.toggle('sel',k===i))}
+function stickDir(g){let y=g.axes[1]||0;return y<-.55?-1:y>.55?1:0}
+function pauseMatch(by){if(!inMatchPlay()||paused)return;paused=true;resumeTime=0;stepAccumulator=0;keys.clear();consumeInputEdges();pauseSel=0;lobbyArmed=false;for(let g of navigator.getGamepads?.()||[])if(g)stickPrev[g.index]=stickDir(g);hideCallout();$('#pausedBy').textContent=by?`Paused by ${by}`:'';renderPauseMenu();$('#pauseMenu').classList.add('show');beep(330,.08,'triangle',.04)}
+function hidePauseMenu(){$('#pauseMenu').classList.remove('show')}
+function clearPause(){paused=false;resumeTime=0;stepAccumulator=0}
+function resumeMatch(){if(!paused)return;paused=false;resumeTime=3;hidePauseMenu();callout({sub:'RESUMING',big:'3',count:true},null);beep(440,.08)}
+// Restart and lobby run after the current frame so the game loop never runs twice.
+function pauseAction(id){if(id==='resume')resumeMatch();else if(id==='sound'){audioOn=!audioOn;syncSoundLabels();renderPauseMenu()}else if(id==='debug'){settings.debugOverlay=!settings.debugOverlay;renderPauseMenu()}else if(id==='restart')queueMicrotask(()=>{roundRestarts++;startRound()});else if(id==='lobby'){if(!lobbyArmed){lobbyArmed=true;renderPauseMenu();return}queueMicrotask(returnToLobby)}}
+function returnToLobby(){cancelAnimationFrame(raf);phase='lobby';players=[];clearPause();hidePauseMenu();hideCallout();show('join');renderJoin()}
+function syncSoundLabels(){$('#joinSound').textContent=`Sound: ${audioOn?'on':'off'}`}
+function menuInput(){let up=false,down=false,act=false,back=false;for(let c of pressed){if(c==='ArrowUp'||c==='KeyW')up=true;else if(c==='ArrowDown'||c==='KeyS')down=true;else if(['Enter','NumpadEnter','Space','KeyF','Slash'].includes(c))act=true}
+ for(let b of Object.values(padEdges)){if(b[12])up=true;if(b[13])down=true;if(b[0])act=true;if(b[1]||b[9])back=true}
+ for(let g of navigator.getGamepads?.()||[]){if(!g)continue;let dir=stickDir(g);if(dir&&dir!==(stickPrev[g.index]||0)){if(dir<0)up=true;else down=true}stickPrev[g.index]=dir}return{up,down,act,back}}
+// Returns true while the pause menu or resume countdown holds the simulation.
+function updatePause(frame){if(paused){let m=menuInput();consumeInputEdges();if(m.back){resumeMatch();return true}if(m.up||m.down)selectPauseItem((pauseSel+(m.down?1:-1)+PAUSE_ITEMS.length)%PAUSE_ITEMS.length);if(m.act)pauseAction(PAUSE_ITEMS[pauseSel].id);return true}
+ if(resumeTime<=0)return false;let shown=Math.ceil(resumeTime);resumeTime-=frame;consumeInputEdges();if(resumeTime<=0){resumeTime=0;if(phase==='countdown'){shownCount=0;hideCallout()}else{callout({big:'GO!'},600);beep(720,.13)}}else if(Math.ceil(resumeTime)!==shown){callout({sub:'RESUMING',big:String(Math.ceil(resumeTime)),count:true},null);beep(440,.07)}return true}
+function loop(now){let frame=clamp((now-last)/1000||0,0,MAX_FRAME);frameMs=frameMs*.9+(now-last)*.1;last=now;updatePadEdges();
+ if(inMatchPlay()&&!paused&&resumeTime<=0)for(let p of players)if(p.input.type==='pad'&&padEdges[p.input.pad]?.[9]){pauseMatch(p.name.split(' ')[0]);break}
+ if(inMatchPlay()&&!updatePause(frame)){stepAccumulator+=frame;while(stepAccumulator>=STEP&&inMatchPlay()){simulate(STEP);stepAccumulator-=STEP;consumeInputEdges()}}
+ updateCountdownCallout();shakeT=Math.max(0,shakeT-frame);if(zonePulse&&(zonePulse.t-=frame)<=0)zonePulse=null;
+ draw();updateHUD();if(phase!=='roundEnd')raf=requestAnimationFrame(loop)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseMatch('')});
+// Form fields keep their own keys; gameplay keys have no default action on buttons, so buttons stay game-ready.
+function isFormField(t){return t instanceof Element&&!!t.closest('input,textarea,select,[contenteditable]')}
+window.addEventListener('keydown',e=>{if(isFormField(e.target))return;
+ if(e.code==='F3'){e.preventDefault();if(!e.repeat){settings.debugOverlay=!settings.debugOverlay;if($('#settings').classList.contains('active'))updateSettingsUI();if(paused)renderPauseMenu();toast(`Debug overlay ${settings.debugOverlay?'on':'off'}`)}return}
+ if(e.code==='Escape'){if($('#game').classList.contains('active')&&inMatchPlay()){e.preventDefault();if(paused)resumeMatch();else if(resumeTime<=0)pauseMatch('keyboard')}else if($('#settings').classList.contains('active')){show('join');renderJoin();drawBackdrop()}return}
+ if(paused&&['Enter','NumpadEnter','Space'].includes(e.code))e.preventDefault();
+ if(e.code==='Enter'&&!e.repeat&&$('#join').classList.contains('active')&&joined.length>=2){e.preventDefault();startMatch();return}
+ let keyboardSet=keysets.findIndex(k=>k.keys.includes(e.code)||e.code===k.push||e.code===k.dash||e.code===k.block);if(keyboardSet>=0)e.preventDefault();if(!keys.has(e.code))pressed.add(e.code);keys.add(e.code);if($('#join').classList.contains('active')&&!e.repeat&&keyboardSet>=0){let set=keysets[keyboardSet],alreadyJoined=joined.some(x=>x.type==='keyboard'&&x.keyset===keyboardSet);if(e.code===set.push||set.keys.includes(e.code)&&!alreadyJoined)joinKeyboard(keyboardSet)}});window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>{keys.clear();pressed.clear()});
+window.addEventListener('gamepadconnected',e=>toast(`Gamepad ${e.gamepad.index+1} connected`));setInterval(()=>{let inJoin=$('#join').classList.contains('active'),inSettings=$('#settings').classList.contains('active'),inResults=$('#results').classList.contains('active');if(!inJoin&&!inSettings&&!inResults)return;let startPressed=false;for(let g of navigator.getGamepads?.()||[]){if(!g)continue;let prev=padPrev[g.index]||[],now=g.buttons.map(b=>b.pressed);if(inJoin&&now[0]&&!prev[0])joinPad(g.index);if(now[9]&&!prev[9])startPressed=true;padPrev[g.index]=now}if(startPressed){if(inJoin||inSettings)startMatch();else if(inResults)nextRound()}},80);
+$('#joinSettings').onclick=()=>{show('settings');bindSettings()};$('#settingsBack').onclick=()=>{show('join');renderJoin();drawBackdrop()};$('#startBtn').onclick=startMatch;$('#joinSound').onclick=()=>{audioOn=!audioOn;syncSoundLabels()};
+for(let b of $$('#cats button'))b.onclick=()=>{for(let x of $$('#cats button'))x.classList.toggle('active',x===b);for(let s of $$('.cat'))s.classList.toggle('active',s.dataset.cat===b.dataset.cat)};
+$('#defaultsBtn').onclick=()=>{settings={...DEFAULTS};updateSettingsUI()};$('#exportSettings').onclick=async()=>{let s=JSON.stringify(settings,null,2);$('#jsonBox').classList.add('open');$('#settingsJson').value=s;try{await navigator.clipboard.writeText(s);toast('Settings JSON copied')}catch{toast('JSON ready to copy')}};$('#importSettings').onclick=()=>{let box=$('#jsonBox'),err=$('#jsonError');if(!box.classList.contains('open')){box.classList.add('open');$('#settingsJson').value='';$('#settingsJson').placeholder='Paste settings JSON here, then click Import JSON again.';$('#settingsJson').focus();return}err.textContent='';err.style.color='';try{let incoming=JSON.parse($('#settingsJson').value);if(!incoming||typeof incoming!=='object'||Array.isArray(incoming))throw Error('expected a JSON object of settings');let result=validateSettings(incoming);settings=result.settings;updateSettingsUI();let notes=[...result.adjusted.length?[`Adjusted: ${result.adjusted.join(', ')}`]:[],...result.skipped.length?[`Kept current: ${result.skipped.join(', ')}`]:[],...result.ignored.length?[`Ignored (not used in this prototype): ${result.ignored.join(', ')}`]:[]];err.textContent=notes.join(' · ');err.style.color='var(--warn)';toast(notes.length?'Settings imported with notes (see below)':'Settings imported',notes.length?3500:1700)}catch(e){err.textContent=`Could not import: ${e.message}`}};
+$('#resultsLobby').onclick=()=>{phase='lobby';players=[];show('join');renderJoin()};$('#nextRound').onclick=nextRound;$('#copyResults').onclick=async()=>{let s=resultsJSON();try{await navigator.clipboard.writeText(s);toast('Results JSON copied')}catch{prompt('Copy results JSON',s)}};
+// ================================================================================================================
+// 3D presentation (hand-written WebGL2). The simulation is untouched and stays on its 2D plane: game x is world x,
+// game y is world z (south, toward the camera) and world y is height. Everything below only reads game state.
+// One directional sun casts a shadow map; surfaces use a soft two-band toon ramp; ink outlines are inverted hulls
+// (each convex part redrawn slightly larger with front faces culled). Floor markings come from the 2D street code,
+// drawn once into a texture; live floor cues (zone, spawn rings, telegraphs, player rings) are redrawn each frame
+// into a decal texture. The city outside the arena fades into haze.
+const world=$('#world'),gl=world.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'});
+const sub3=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],add3=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],cross3=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dot3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],nrm3=a=>{let l=Math.hypot(a[0],a[1],a[2])||1;return[a[0]/l,a[1]/l,a[2]/l]};
+// Column-major 4×4 matrices. ry(a) turns +x toward -z, so a game facing (fx,fy) is ry(atan2(-fy,fx)).
+const M4={
+ id(){let m=new Float32Array(16);m[0]=m[5]=m[10]=m[15]=1;return m},
+ mul(a,b){let o=new Float32Array(16);for(let c=0;c<4;c++){let b0=b[c*4],b1=b[c*4+1],b2=b[c*4+2],b3=b[c*4+3];for(let r=0;r<4;r++)o[c*4+r]=a[r]*b0+a[4+r]*b1+a[8+r]*b2+a[12+r]*b3}return o},
+ ch(...ms){return ms.reduce((a,b)=>M4.mul(a,b))},
+ t(x,y,z){let m=M4.id();m[12]=x;m[13]=y;m[14]=z;return m},
+ s(x,y=x,z=x){let m=M4.id();m[0]=x;m[5]=y;m[10]=z;return m},
+ rx(a){let c=Math.cos(a),s=Math.sin(a),m=M4.id();m[5]=c;m[6]=s;m[9]=-s;m[10]=c;return m},
+ ry(a){let c=Math.cos(a),s=Math.sin(a),m=M4.id();m[0]=c;m[2]=-s;m[8]=s;m[10]=c;return m},
+ rz(a){let c=Math.cos(a),s=Math.sin(a),m=M4.id();m[0]=c;m[1]=s;m[4]=-s;m[5]=c;return m},
+ axis(x,y,z,a){let l=Math.hypot(x,y,z)||1;x/=l;y/=l;z/=l;let c=Math.cos(a),s=Math.sin(a),t=1-c,m=M4.id();m[0]=t*x*x+c;m[1]=t*x*y+s*z;m[2]=t*x*z-s*y;m[4]=t*x*y-s*z;m[5]=t*y*y+c;m[6]=t*y*z+s*x;m[8]=t*x*z+s*y;m[9]=t*y*z-s*x;m[10]=t*z*z+c;return m},
+ persp(f,asp,n,fa){let t=1/Math.tan(f/2),m=new Float32Array(16);m[0]=t/asp;m[5]=t;m[10]=(fa+n)/(n-fa);m[11]=-1;m[14]=2*fa*n/(n-fa);return m},
+ ortho(l,r,b,t,n,f){let m=M4.id();m[0]=2/(r-l);m[5]=2/(t-b);m[10]=-2/(f-n);m[12]=-(r+l)/(r-l);m[13]=-(t+b)/(t-b);m[14]=-(f+n)/(f-n);return m},
+ look(e,c,u){let z=nrm3(sub3(e,c)),x=nrm3(cross3(u,z)),y=cross3(z,x),m=M4.id();m[0]=x[0];m[4]=x[1];m[8]=x[2];m[1]=y[0];m[5]=y[1];m[9]=y[2];m[2]=z[0];m[6]=z[1];m[10]=z[2];m[12]=-dot3(x,e);m[13]=-dot3(y,e);m[14]=-dot3(z,e);return m},
+ basis(o,x,y,z){let m=M4.id();m.set([x[0],x[1],x[2],0,y[0],y[1],y[2],0,z[0],z[1],z[2],0,o[0],o[1],o[2],1]);return m},
+ ap(m,x,y,z){return[m[0]*x+m[4]*y+m[8]*z+m[12],m[1]*x+m[5]*y+m[9]*z+m[13],m[2]*x+m[6]*y+m[10]*z+m[14],m[3]*x+m[7]*y+m[11]*z+m[15]]}
+};
+function rgb(hex){let n=parseInt(hex.slice(1,7),16);return[(n>>16&255)/255,(n>>8&255)/255,(n&255)/255]}
+function mixc(a,b,t){return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]}
+function toward(a,b,k){return a+(b-a)*Math.min(1,k)}
+function wrapAngle(a){return Math.atan2(Math.sin(a),Math.cos(a))}
+const INK=rgb(PAL.ink),GLASS=rgb(PAL.glass);
+// Unit shapes, counter-clockwise outward. box spans ±.5; sphere and ball have radius 1; cylinders and cones have
+// radius 1 and height 1 centred on the origin (cone apex up). grow is how much each axis of an outline hull grows per
+// unit of outline width: full sizes grow on both sides, radii on one.
+const SHAPE=(()=>{
+ const box={p:[],n:[],i:[],grow:[2,2,2]};
+ for(let [n,u,v] of [[[1,0,0],[0,1,0],[0,0,1]],[[-1,0,0],[0,0,1],[0,1,0]],[[0,1,0],[0,0,1],[1,0,0]],[[0,-1,0],[1,0,0],[0,0,1]],[[0,0,1],[1,0,0],[0,1,0]],[[0,0,-1],[0,1,0],[1,0,0]]]){let b=box.p.length/3;for(let [su,sv] of [[-1,-1],[1,-1],[1,1],[-1,1]]){for(let k=0;k<3;k++)box.p.push((n[k]+u[k]*su+v[k]*sv)*.5);box.n.push(...n)}box.i.push(b,b+1,b+2,b,b+2,b+3)}
+ function sphere(S,R){let g={p:[],n:[],i:[],grow:[1,1,1]};for(let i=0;i<=R;i++){let th=i/R*Math.PI;for(let j=0;j<=S;j++){let ph=j/S*TAU,x=Math.sin(th)*Math.cos(ph),y=Math.cos(th),z=Math.sin(th)*Math.sin(ph);g.p.push(x,y,z);g.n.push(x,y,z)}}for(let i=0;i<R;i++)for(let j=0;j<S;j++){let a=i*(S+1)+j,b=a+S+1,c=b+1,d=a+1;g.i.push(a,d,c,a,c,b)}return g}
+ function cyl(S,caps,cone){let g={p:[],n:[],i:[],grow:[1,2,1]},k=cone?Math.SQRT1_2:1,ny=cone?Math.SQRT1_2:0;for(let j=0;j<=S;j++){let ph=j/S*TAU,c=Math.cos(ph),s=Math.sin(ph);g.p.push(cone?0:c,.5,cone?0:s,c,-.5,s);g.n.push(c*k,ny,s*k,c*k,ny,s*k)}for(let j=0;j<S;j++){let a=j*2,b=a+1,c=a+3,d=a+2;g.i.push(a,d,c,a,c,b)}
+  if(caps)for(let [y,n] of cone?[[-.5,-1]]:[[.5,1],[-.5,-1]]){let b=g.p.length/3;g.p.push(0,y,0);g.n.push(0,n,0);for(let j=0;j<=S;j++){let ph=j/S*TAU;g.p.push(Math.cos(ph),y,Math.sin(ph));g.n.push(0,n,0)}for(let j=0;j<S;j++)n>0?g.i.push(b,b+j+2,b+j+1):g.i.push(b,b+j+1,b+j+2)}return g}
+ return{box,sphere:sphere(20,14),ball:sphere(10,7),cyl:cyl(20,true),tube:cyl(64,false),cone:cyl(16,true,true)}})();
+// CPU geometry: positions, normals, colours and ground UVs. geoAdd bakes a shape through a matrix; normals use the
+// cofactor of the matrix so non-uniform scales keep them perpendicular.
+function geo(){return{p:[],n:[],c:[],uv:[],i:[]}}
+function geoAdd(g,sh,m,col,uvf){let b=g.p.length/3,c0=[m[0],m[1],m[2]],c1=[m[4],m[5],m[6]],c2=[m[8],m[9],m[10]],n0=cross3(c1,c2),n1=cross3(c2,c0),n2=cross3(c0,c1),sg=Math.sign(dot3(c0,n0))||1;
+ for(let k=0;k<sh.p.length;k+=3){let x=sh.p[k],y=sh.p[k+1],z=sh.p[k+2],wx=m[0]*x+m[4]*y+m[8]*z+m[12],wy=m[1]*x+m[5]*y+m[9]*z+m[13],wz=m[2]*x+m[6]*y+m[10]*z+m[14],a=sh.n[k],bb=sh.n[k+1],c=sh.n[k+2],nx=(n0[0]*a+n1[0]*bb+n2[0]*c)*sg,ny=(n0[1]*a+n1[1]*bb+n2[1]*c)*sg,nz=(n0[2]*a+n1[2]*bb+n2[2]*c)*sg,l=Math.hypot(nx,ny,nz)||1;
+  g.p.push(wx,wy,wz);g.n.push(nx/l,ny/l,nz/l);g.c.push(col[0],col[1],col[2]);let uv=uvf?uvf(wx,wz):[0,0];g.uv.push(uv[0],uv[1])}
+ for(let k of sh.i)g.i.push(b+k)}
+// Bake one part and, when ow>0, its outline hull into a second geometry.
+function bake(g,hull,sh,m,d,col,ow=2){geoAdd(g,sh,M4.mul(m,M4.s(d[0],d[1],d[2])),col);if(ow>0&&hull)geoAdd(hull,sh,M4.mul(m,M4.s(d[0]+sh.grow[0]*ow,d[1]+sh.grow[1]*ow,d[2]+sh.grow[2]*ow)),INK)}
+function upload(g){let vao=gl.createVertexArray(),bufs=[];gl.bindVertexArray(vao);for(let [data,loc,size] of [[g.p,0,3],[g.n,1,3],[g.c,2,3],[g.uv,3,2]]){let b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,size,gl.FLOAT,false,0,0);bufs.push(b)}let ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(g.i),gl.STATIC_DRAW);bufs.push(ib);gl.bindVertexArray(null);return{vao,count:g.i.length,bufs}}
+function freeMesh(m){if(!m)return;gl.deleteVertexArray(m.vao);for(let b of m.bufs)gl.deleteBuffer(b)}
+function shapeMesh(sh){let g=geo();geoAdd(g,sh,M4.id(),[1,1,1]);return upload(g)}
+
+const MAIN_VS=`#version 300 es
+layout(location=0)in vec3 aPos;layout(location=1)in vec3 aNor;layout(location=2)in vec3 aCol;layout(location=3)in vec2 aUV;
+uniform mat4 uVP,uModel,uLightVP;out vec3 vNor,vWorld,vCol;out vec2 vUV;out vec4 vLight;
+void main(){vec4 w=uModel*vec4(aPos,1.);vNor=transpose(inverse(mat3(uModel)))*aNor;vWorld=w.xyz;vCol=aCol;vUV=aUV;vLight=uLightVP*w;gl_Position=uVP*w;}`;
+// Modes: 0 lit, 1 flat (outlines, glows, silhouettes), 2 textured ground (lit, plus the decal layer when uDecalOn),
+// 3 fresnel glass (the block dome). Haze grows with distance from the arena rectangle, so the arena stays clear.
+const MAIN_FS=`#version 300 es
+precision highp float;precision highp sampler2DShadow;
+in vec3 vNor,vWorld,vCol;in vec2 vUV;in vec4 vLight;
+uniform vec4 uColor;uniform int uMode;uniform sampler2D uTex,uDecal;uniform sampler2DShadow uShadow;
+uniform float uShadowOn,uTexel,uDecalOn;uniform vec3 uSun,uSunCol,uSky,uGnd,uFog,uCam;uniform vec4 uArena;uniform vec2 uFogRange;
+out vec4 o;
+float shade(){if(uShadowOn<.5)return 1.;vec3 p=vLight.xyz/vLight.w*.5+.5;if(p.x<0.||p.y<0.||p.x>1.||p.y>1.||p.z>1.)return 1.;float s=0.;for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)s+=texture(uShadow,vec3(p.xy+vec2(x,y)*uTexel,p.z-.0007));return s/9.;}
+void main(){vec3 base=vCol*uColor.rgb;float a=uColor.a;
+ if(uMode==2){base=texture(uTex,vUV).rgb;if(uDecalOn>.5){vec4 d=texture(uDecal,vUV);base=mix(base,d.rgb,d.a);}}
+ vec3 c=base;
+ if(uMode==0||uMode==2||uMode==3){vec3 n=normalize(vNor);if(!gl_FrontFacing)n=-n;float lit=smoothstep(.0,.16,dot(n,uSun))*shade();vec3 hemi=mix(uGnd,uSky,n.y*.5+.5);c=base*(hemi+uSunCol*lit);
+  if(uMode==3){vec3 v=normalize(uCam-vWorld);float f=pow(1.-abs(dot(n,v)),2.);a*=mix(.22,1.,f);c=mix(c,vec3(1),.55);}}
+ vec2 q=max(max(uArena.xy-vWorld.xz,vWorld.xz-uArena.zw),0.);c=mix(c,uFog,smoothstep(uFogRange.x,uFogRange.y,length(q))*.9);
+ o=vec4(c,a);}`;
+const SHADOW_VS=`#version 300 es
+layout(location=0)in vec3 aPos;uniform mat4 uLightVP,uModel;void main(){gl_Position=uLightVP*uModel*vec4(aPos,1.);}`;
+const SHADOW_FS=`#version 300 es
+precision mediump float;void main(){}`;
+function program(vs,fs){let p=gl.createProgram();for(let [type,src] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){let s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));gl.attachShader(p,s)}gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));let u={},n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);for(let i=0;i<n;i++){let info=gl.getActiveUniform(p,i);u[info.name]=gl.getUniformLocation(p,info.name)}return{p,u}}
+
+// Light: a warm afternoon sun from the north-west, so shadows fall south-east toward the camera.
+const SUN=nrm3([-.55,1,-.62]),LIGHT={sun:[.44,.41,.36],sky:[.62,.64,.68],gnd:[.5,.47,.43]},FOG=[.8,.79,.76],FOG_RANGE=[240,1500],SHADOW_SIZE=2048;
+const OUT={x0:-2600,z0:-2300,x1:W+2600,z1:H+2100,s:.2},LOT=170,FRONT_DEPTH=380,FACADE=GROUND_EDGE-6,TUNNEL_H=100;
+let R3=null,cam=null,visMap=new WeakMap(),effects=[],lastRender=0,roundSerial=0,furnKey='';
+function initRenderer(){if(!gl){document.body.insertAdjacentHTML('beforeend','<div class="glfail"><b>WebGL2 is not available</b><span>This 3D experiment needs WebGL2 in current desktop Chrome. The 2D original, 36-experiment-ianis-01, plays without it.</span></div>');return}
+ let main=program(MAIN_VS,MAIN_FS),shadow=program(SHADOW_VS,SHADOW_FS),meshes={};for(let k in SHAPE)meshes[k]=shapeMesh(SHAPE[k]);
+ let depth=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,depth);gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,SHADOW_SIZE,SHADOW_SIZE);for(let [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE],[gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL]])gl.texParameteri(gl.TEXTURE_2D,k,v);
+ let fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,depth,0);gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+ let aniso=gl.getExtension('EXT_texture_filter_anisotropic'),tex=(src,mip)=>{let t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);if(mip){gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);if(aniso)gl.texParameterf(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(8,gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)))}else gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);return t};
+ let decalCanvas=document.createElement('canvas');decalCanvas.width=Math.round(W*DECAL_S);decalCanvas.height=Math.round(H*DECAL_S);
+ // Light space covers the arena, its frontages and tunnels; the hazy city beyond is unshadowed.
+ let C=[W/2,0,H/2],lv=M4.look(add3(C,SUN.map(v=>v*3000)),C,[0,1,0]),lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(let x of [-500,W+500])for(let y of [0,340])for(let z of [-400,H+150]){let q=M4.ap(lv,x,y,z);for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],q[k]);hi[k]=Math.max(hi[k],q[k])}}
+ R3={main,shadow,meshes,depth,fb,decalCanvas,dctx:decalCanvas.getContext('2d'),floorTex:tex(buildFloorCanvas(),true),outerTex:tex(buildOuterCanvas(),true),decalTex:tex(decalCanvas,false),lightVP:M4.mul(M4.ortho(lo[0],hi[0],lo[1],hi[1],-hi[2]-50,-lo[2]+50),lv),vehicles:Object.fromEntries(['car','truck','sport'].map(t=>[t,bakeVehicle(t)])),furn:null};
+ let ground=geo(),outer=geo();geoAdd(ground,{p:[0,0,0,1,0,0,1,0,1,0,0,1],n:[0,1,0,0,1,0,0,1,0,0,1,0],i:[0,2,1,0,3,2]},M4.s(W,1,H),[1,1,1],(x,z)=>[x/W,z/H]);
+ geoAdd(outer,{p:[0,0,0,1,0,0,1,0,1,0,0,1],n:[0,1,0,0,1,0,0,1,0,0,1,0],i:[0,2,1,0,3,2]},M4.ch(M4.t(OUT.x0,-.6,OUT.z0),M4.s(OUT.x1-OUT.x0,1,OUT.z1-OUT.z0)),[1,1,1],(x,z)=>[(x-OUT.x0)/(OUT.x1-OUT.x0),(z-OUT.z0)/(OUT.z1-OUT.z0)]);
+ R3.ground=upload(ground);R3.outer=upload(outer);let city=buildCity();R3.city=upload(city.g);R3.cityHull=upload(city.h)}
+const DECAL_S=.5;
+
+// ---------- Static floor textures ----------
+// The arena floor reuses the 2D street drawing (paving, sidewalks, avenue, crossings, sport lanes, ground detail).
+// The asphalt darkens into each tunnel mouth.
+function buildFloorCanvas(){let c=document.createElement('canvas');c.width=W;c.height=H;let x=c.getContext('2d'),roads=roadStrips();drawGround(x);for(let r of roads)drawSidewalks(x,r);for(let r of roads)drawRoad(x,r);for(let r of roads)drawPedestrianCrossings(x,r);drawSportMarkings(x);drawGroundDecor(x);
+ for(let [a,b] of [[0,130],[W,W-130]]){let g=x.createLinearGradient(a,0,b,0);g.addColorStop(0,'rgba(6,8,10,.6)');g.addColorStop(1,'rgba(6,8,10,0)');x.fillStyle=g;x.fillRect(Math.min(a,b),H/2-MAIN_ROAD_HALF,130,2*MAIN_ROAD_HALF)}return c}
+// City lots outside the arena: side streets every fourth lot, the avenue running on past both tunnels, a few parks.
+function lotKind(ix,iz){let x0=ix*LOT,z0=iz*LOT,x1=x0+LOT,z1=z0+LOT;if(x1>-FRONT_DEPTH-20&&x0<W+FRONT_DEPTH+20&&z1>-FRONT_DEPTH-10&&z0<H+70)return'skip';if(z1>H/2-MAIN_ROAD_HALF-60&&z0<H/2+MAIN_ROAD_HALF+60)return'street';if((ix%4+4)%4===0||(iz%4+4)%4===0)return'street';return previewRand(Math.abs(ix*31+iz*977)+5)<.1?'park':'build'}
+function lotRange(){return{ix0:Math.floor(-1900/LOT),ix1:Math.ceil((W+1900)/LOT),iz0:Math.floor(-1700/LOT),iz1:Math.ceil((H+1200)/LOT)}}
+function buildOuterCanvas(){let c=document.createElement('canvas');c.width=Math.round((OUT.x1-OUT.x0)*OUT.s);c.height=Math.round((OUT.z1-OUT.z0)*OUT.s);let x=c.getContext('2d');x.scale(OUT.s,OUT.s);x.translate(-OUT.x0,-OUT.z0);x.fillStyle=PAL.land;x.fillRect(OUT.x0,OUT.z0,OUT.x1-OUT.x0,OUT.z1-OUT.z0);
+ let {ix0,ix1,iz0,iz1}=lotRange();for(let ix=ix0;ix<=ix1;ix++)for(let iz=iz0;iz<=iz1;iz++){let k=lotKind(ix,iz),x0=ix*LOT,z0=iz*LOT;if(k==='street'){x.fillStyle=PAL.sidewalk;x.fillRect(x0,z0,LOT,LOT);x.fillStyle=PAL.road;x.fillRect(x0+28,z0+28,LOT-56,LOT-56)}else if(k==='park'){x.fillStyle='#a9bf93';x.fillRect(x0+12,z0+12,LOT-24,LOT-24)}}
+ // Crossing side streets join up: paint road across the gaps between street lots.
+ x.fillStyle=PAL.road;for(let ix=ix0;ix<=ix1;ix++)for(let iz=iz0;iz<=iz1;iz++){if(lotKind(ix,iz)!=='street')continue;let x0=ix*LOT,z0=iz*LOT;if(lotKind(ix+1,iz)==='street')x.fillRect(x0+28,z0+28,LOT,LOT-56);if(lotKind(ix,iz+1)==='street')x.fillRect(x0+28,z0+28,LOT-56,LOT)}
+ for(let road of roadStrips()){drawSidewalks(x,road,6000);drawRoad(x,road,6000)}return c}
+
+// ---------- Static city: frontages, tunnels, the south kerb and the hazy blocks beyond ----------
+function buildCity(){let g=geo(),h=geo(),B=(sh,m,d,col,ow=2)=>bake(g,h,sh,m,d,col,ow),
+  box=(x0,y0,z0,x1,y1,z1,col,ow=2)=>B(SHAPE.box,M4.t((x0+x1)/2,(y0+y1)/2,(z0+z1)/2),[Math.abs(x1-x0),Math.abs(y1-y0),Math.abs(z1-z0)],col,ow),
+  // Edge frames: a runs along the wall, o outward from the facade (positive into the building, negative into the arena).
+  edges={N:(a,o)=>[a,FACADE-o],S:(a,o)=>[a,H-FACADE+o],W:(a,o)=>[FACADE-o,a],E:(a,o)=>[W-FACADE+o,a]},
+  ebox=(e,a0,a1,o0,o1,y0,y1,col,ow=2)=>{let p=edges[e](a0,o0),q=edges[e](a1,o1);box(Math.min(p[0],q[0]),y0,Math.min(p[1],q[1]),Math.max(p[0],q[0]),y1,Math.max(p[1],q[1]),col,ow)};
+ let band=[H/2-MAIN_ROAD_HALF,H/2+MAIN_ROAD_HALF],fence=rgb(PAL.fence);
+ for(let e of ['N','W','E']){let L=e==='N'?W:H;FRONTAGE.forEach((f,i)=>{if(f.at>=L)return;let a0=f.at,a1=Math.min(f.at+f.w,L),r=previewRand(i*7+(e==='N'?11:e==='W'?13:17)),wall=rgb(f.roof),cap=mixc(wall,[1,1,1],.22),
+   hgt=e==='N'?190+r*120:220+(70-220)*((a0+a1)/2/H)+r*45;
+   // Pieces of the building: full height outside the avenue band; over the band, a bridge above the tunnel.
+   let pieces=[];if(e==='N'||a1<=band[0]||a0>=band[1])pieces.push([a0,a1,0]);else{if(a0<band[0])pieces.push([a0,band[0],0]);if(a1>band[1])pieces.push([band[1],a1,0]);pieces.push([Math.max(a0,band[0]),Math.min(a1,band[1]),TUNNEL_H]);hgt=Math.max(hgt,TUNNEL_H+60)}
+   for(let [p0,p1,y0] of pieces){ebox(e,p0,p1,0,FRONT_DEPTH,y0,hgt,wall);
+    for(let y=Math.max(46,y0+24);y+18<hgt-14;y+=34)for(let a=p0+18;a+16<p1-10;a+=30)ebox(e,a,a+15,-1.5,0,y,y+17,GLASS,0);
+    if(y0===0){if(f.awning){ebox(e,p0+6,p1-6,-17,0,29,34,rgb(f.awning),1.5);ebox(e,p0+10,p1-10,-1.5,0,5,27,GLASS,0)}else ebox(e,p0+8,p1-8,-1.5,0,4,30,GLASS,0)}}
+   ebox(e,a0,a1,-2,FRONT_DEPTH+2,hgt,hgt+5,cap,1.5)})}
+ // Tunnel mouths: a dark frame where the avenue enters each side building.
+ for(let e of ['W','E']){ebox(e,band[0]-12,band[0],-4,0,0,TUNNEL_H+8,fence);ebox(e,band[1],band[1]+12,-4,0,0,TUNNEL_H+8,fence);ebox(e,band[0]-12,band[1]+12,-4,0,TUNNEL_H,TUNNEL_H+10,fence)}
+ // Corner blocks behind the north corners.
+ box(-FRONT_DEPTH,0,-300,FACADE,250,FACADE,rgb(PAL.roofs[1]));box(W-FACADE,0,-300,W+FRONT_DEPTH,250,FACADE,rgb(PAL.roofs[4]));
+ // South: only a low kerb with planters, so nothing near the camera hides the play.
+ box(0,0,H-FACADE,W,8,H+6,rgb(PAL.kerbStone),1.5);for(let a=110;a<W-60;a+=240){box(a-40,0,H-FACADE+2,a+40,14,H+4,rgb(PAL.planterBox),1.5);for(let s=-28;s<=28;s+=14)B(SHAPE.ball,M4.t(a+s,15,H-2),[8,6,7],rgb(PAL.shrub),0)}
+ // City blocks beyond: tall to the north, low to the south (camera side), with roof caps and plant boxes.
+ let {ix0,ix1,iz0,iz1}=lotRange();for(let ix=ix0;ix<=ix1;ix++)for(let iz=iz0;iz<=iz1;iz++){let k=lotKind(ix,iz);if(k==='skip'||k==='street')continue;let x0=ix*LOT,z0=iz*LOT,x1=x0+LOT,z1=z0+LOT,r=previewRand(Math.abs(ix*7919+iz*104729)+3),r2=previewRand(Math.abs(ix*31+iz*57)+9);
+  if(k==='park'){for(let t=0;t<3;t++){let tx=x0+40+previewRand(ix*3+iz*5+t)*90,tz=z0+40+previewRand(ix*5+iz*3+t+7)*90;box(tx-4,0,tz-4,tx+4,50,tz+4,rgb(PAL.soil),1.5);B(SHAPE.sphere,M4.t(tx,62,tz),[30,26,30],rgb(t%2?'#c9954f':PAL.canopy),2)}continue}
+  let m=14,hh=z1<0?140+r*260:z0>H?Math.min(30+r*80,(z0-H)*.5+10):90+r*200,wall=rgb(PAL.roofs[Math.abs(ix*3+iz)%PAL.roofs.length]);
+  box(x0+m,0,z0+m,x1-m,hh,z1-m,wall);box(x0+m-2,hh,z0+m-2,x1-m+2,hh+5,z1-m+2,mixc(wall,[1,1,1],.22),1.5);if(r2<.45)box(x0+50,hh+5,z0+50,x0+90,hh+22,z0+80,mixc(wall,INK,.25),1.5)}
+ return{g,h}}
+
+// ---------- Furniture: each obstacle at the height of its class (Solid tall, Low waist-high, Hurdle ankle-high) ----------
+function buildFurniture(){let g=geo(),h=geo();for(let ob of obstacles){let L=len(ob.bx-ob.ax,ob.by-ob.ay),ang=L>.01?Math.atan2(ob.by-ob.ay,ob.bx-ob.ax):ROAD_ANGLE,r=ob.r,M=M4.ch(M4.t((ob.ax+ob.bx)/2,0,(ob.ay+ob.by)/2),M4.ry(-ang)),B=(sh,x,y,z,d,col,ow=1.8,rot)=>bake(g,h,sh,rot?M4.ch(M,M4.t(x,y,z),rot):M4.mul(M,M4.t(x,y,z)),d,rgb(col),ow),Lr=L+2*r,seed=previewRand(Math.abs(ob.ax*.37+ob.ay*.71));
+  switch(ob.kind){
+   case'lamp':B(SHAPE.cyl,0,5,0,[r,10,r],PAL.lamp);B(SHAPE.cyl,0,62,0,[3.4,110,3.4],PAL.lamp);B(SHAPE.box,8,115,0,[18,3.5,3.5],PAL.lamp);B(SHAPE.box,16,111,0,[13,5,9],PAL.lampHead,1.5);break;
+   case'tree':B(SHAPE.cyl,0,7,0,[r,14,r],PAL.planter);B(SHAPE.cyl,0,44,0,[5,64,5],PAL.soil);{let leaf=seed<.5?PAL.canopy:'#c9954f';B(SHAPE.sphere,0,92,0,[32,27,32],leaf,2);B(SHAPE.sphere,-14,80,10,[21,18,21],leaf,2);B(SHAPE.sphere,13,82,-9,[22,19,22],leaf,2)}break;
+   case'kiosk':{let s=r*1.52;B(SHAPE.box,0,26,0,[s,52,s],PAL.kiosk);B(SHAPE.box,0,54.5,0,[s+8,5,s+8],PAL.kioskTop);B(SHAPE.box,0,32,s/2+.6,[s-8,16,1.2],PAL.glass,0)}break;
+   case'bench':{let d=2*r*.8;B(SHAPE.box,0,13,0,[Lr-4,4,d],PAL.benchSlat);for(let s of [-1,1])B(SHAPE.box,s*(Lr/2-8),5.5,0,[4,11,d],PAL.benchFrame);B(SHAPE.box,0,22,-d/2+1.5,[Lr-4,9,3],PAL.benchSlat)}break;
+   case'hedge':B(SHAPE.box,0,6,0,[Lr,12,2*r],PAL.hedge,1.6);for(let a=-L/2;a<=L/2+.1;a+=14)B(SHAPE.ball,a,11.5,0,[8,4.5,r*.8],PAL.hedge,0);break;
+   case'bin':B(SHAPE.cyl,0,13,0,[r,26,r],PAL.bin);B(SHAPE.cyl,0,27.5,0,[r+.8,3,r+.8],PAL.binLid,1.5);break;
+   case'bollard':B(SHAPE.cyl,0,15,0,[r-1.2,30,r-1.2],PAL.bollard);B(SHAPE.cyl,0,24,0,[r-.9,4,r-.9],PAL.bollardTop,0);B(SHAPE.ball,0,30,0,[r-1.2,3,r-1.2],PAL.bollard,0);break;
+   case'planter':B(SHAPE.box,0,8,0,[Lr,16,2*r],PAL.planterBox);B(SHAPE.box,0,16.3,0,[Lr-6,1,2*r-6],PAL.soil,0);for(let a=-Lr/2+11;a<=Lr/2-10;a+=17)B(SHAPE.ball,a,19,0,[8,7,8],PAL.shrub,1);break;
+   case'cafe':B(SHAPE.cyl,0,9,0,[3,18,3],PAL.cafeTable,0);B(SHAPE.cyl,0,18,0,[9,2,9],PAL.cafeTable,1.2);for(let k=0;k<4;k++){let a=k*Math.PI/2+Math.PI/4;B(SHAPE.box,Math.cos(a)*(r-3),6,Math.sin(a)*(r-3),[9,12,9],PAL.chair,1.2)}B(SHAPE.cyl,0,24,0,[1.5,46,1.5],PAL.cafeTable,0);B(SHAPE.cone,0,49,0,[r,9,r],PAL.parasol[0],1.5);B(SHAPE.cone,0,52.5,0,[r*.45,4,r*.45],PAL.parasol[1],0);break;
+   case'bikerack':{let n=Math.max(2,Math.round(L/22)+1);B(SHAPE.box,0,1.2,0,[L+4,2.4,3],PAL.rack,0);for(let i=0;i<n;i++){let a=-L/2+L*i/(n-1);for(let s of [-1,1])B(SHAPE.box,a,6,s*(r-2),[2.4,12,2.4],PAL.rack,1);B(SHAPE.box,a,12,0,[2.4,2.4,2*r-2],PAL.rack,1);if(i%2===0){for(let s of [-1,1])B(SHAPE.cyl,a+5,7,s*(r-3),[6.5,1.6,6.5],PAL.bike,0,M4.rz(Math.PI/2));B(SHAPE.box,a+5,9,0,[1.4,1.4,2*r-6],PAL.bike,0)}}}break}}
+ return{g,h}}
+function refreshFurniture(){let key=JSON.stringify(obstacles.map(o=>[o.kind,o.ax|0,o.ay|0]));if(key===furnKey&&R3.furn)return;furnKey=key;if(R3.furn){freeMesh(R3.furn.m);freeMesh(R3.furn.h)}let f=buildFurniture();R3.furn={m:upload(f.g),h:upload(f.h)}}
+
+// ---------- Vehicles: front is +x, length along x, the hitbox width across z ----------
+function vehicleParts(type,P){let L=VEHICLES[type].length,w=CAR_WIDTH,tyre=rgb(PAL.tyre),wheel=(x,z)=>P(SHAPE.cyl,M4.ch(M4.t(x,8,z),M4.rx(Math.PI/2)),[8,6,8],tyre,1.2),lights=(x,y,col)=>{for(let s of [-1,1])P(SHAPE.box,M4.t(x,y,s*(w/2-7)),[2,4,8],rgb(col),0)};
+ if(type==='truck'){let cab=40,trailer=L-cab-6,cx=L/2-cab/2;for(let x of [L/2-13,L/2-32,-L/2+14,-L/2+32])for(let s of [-1,1])wheel(x,s*(w/2-2));
+  P(SHAPE.box,M4.t(cx,26,0),[cab,36,w-2],rgb(PAL.truckCab));P(SHAPE.box,M4.t(cx-4,48,0),[22,8,w-8],rgb(PAL.truckFairing),1.5);P(SHAPE.box,M4.t(L/2+.4,32,0),[1.6,13,w-10],GLASS,0);P(SHAPE.box,M4.t(L/2-2,12,0),[4,7,w-4],rgb(PAL.bumper),1);lights(L/2+.6,16,PAL.headlight);for(let s of [-1,1])P(SHAPE.box,M4.t(L/2-14,36,s*(w/2+2)),[3,8,3],INK,0);
+  P(SHAPE.box,M4.t(-L/2+trailer/2,32,0),[trailer,44,w],rgb(PAL.truckBox));P(SHAPE.box,M4.t(-L/2+trailer/2,8,0),[trailer-6,5,w-6],INK,0);for(let a=-L/2+13;a<-L/2+trailer-6;a+=13)for(let s of [-1,1])P(SHAPE.box,M4.t(a,32,s*(w/2+.3)),[1.6,40,.8],mixc(rgb(PAL.truckBox),INK,.3),0);lights(-L/2-.6,14,'#c94a3a');P(SHAPE.box,M4.t(-L/2+trailer+3,11,0),[6,4,10],INK,0)}
+ else if(type==='sport'){for(let x of [L/2-17,-L/2+17])for(let s of [-1,1])wheel(x,s*(w/2-3));let white=rgb(PAL.sport),stripe=rgb(PAL.sportStripe);
+  P(SHAPE.box,M4.t(0,11,0),[L,12,w],white);P(SHAPE.box,M4.ch(M4.t(L/2-17,17,0),M4.rz(-.14)),[32,5,w-4],white,1.6);P(SHAPE.box,M4.t(-L/2+13,17.5,0),[26,5,w-4],white,1.6);P(SHAPE.box,M4.t(-6,22,0),[30,11,w-10],GLASS,1.5);P(SHAPE.box,M4.t(-7,28,0),[24,2.4,w-12],white,1.2);
+  for(let s of [-1,1]){P(SHAPE.box,M4.t(0,17.2,s*5),[L+.4,.6,4],stripe,0);P(SHAPE.box,M4.ch(M4.t(L/2-17,19.6,s*5),M4.rz(-.14)),[32.4,.6,4],stripe,0);P(SHAPE.box,M4.t(-L/2+13,20.1,s*5),[26.4,.6,4],stripe,0);P(SHAPE.box,M4.t(-7,29.3,s*5),[24.4,.6,4],stripe,0);P(SHAPE.cyl,M4.ch(M4.t(L/2-1,14,s*(w/2-9)),M4.rz(Math.PI/2)),[3.6,3,3.6],rgb(PAL.headlight),0)}lights(-L/2-.6,13,'#c94a3a')}
+ else{for(let x of [L/2-18,-L/2+18])for(let s of [-1,1])wheel(x,s*(w/2-3));let body=rgb(PAL.car);
+  P(SHAPE.box,M4.t(0,13,0),[L,15,w],body);P(SHAPE.box,M4.t(-4,26,0),[46,13,w-6],GLASS,1.5);P(SHAPE.box,M4.t(-4,33.5,0),[42,3,w-8],body,1.5);P(SHAPE.box,M4.t(-6,38.5,0),[9,7,22],rgb(PAL.taxiSign),1.2);P(SHAPE.box,M4.t(-1.4,38.5,0),[.6,4,16],INK,0);
+  for(let s of [-1,1])for(let i=0,a=-L/2+12;a<L/2-14;i++,a+=4)for(let row=0;row<2;row++)P(SHAPE.box,M4.t(a+2,16+row*2.5,s*(w/2+.3)),[4,2.5,.6],(i+row)%2?[1,1,1]:INK,0);
+  P(SHAPE.box,M4.t(L/2-1,8,0),[3,5,w-2],rgb(PAL.bumper),1);P(SHAPE.box,M4.t(-L/2+1,8,0),[3,5,w-2],rgb(PAL.bumper),1);lights(L/2+.6,15,PAL.headlight);lights(-L/2-.6,15,'#c94a3a')}}
+function bakeVehicle(type){let g=geo(),h=geo();vehicleParts(type,(sh,m,d,col,ow=2)=>bake(g,h,sh,m,d,col,ow));return{m:upload(g),h:upload(h)}}
+
+// ---------- Rats ----------
+// A chunky toy rat in the player's colour, built in its own frame (+x forward, units of a 20u body radius) and centred
+// on the hitbox. Each slot wears an accessory so silhouettes differ: cap, crown, headphones, bandana.
+const RAT_S=PLAYER_R*PLAYER_VISUAL_SCALE/20,PINK=rgb('#f2a7b5'),TAIL=rgb('#e3909f'),ACCENT=rgb('#f4f1ea'),GOLD=rgb('#f2c14e'),TAIL_N=9,TAIL_SEG=6.5*RAT_S,POP_TIME=.45,PANCAKE_TIME=.75;
+function easeOutBack(t){let c=1.9;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)}
+function ratVis(p){let v=visMap.get(p);if(!v){v={yaw:Math.atan2(-p.fy,p.fx),px:p.x,py:p.y,speed:0,phase:0,stretch:0,curl:0,squash:0,tilt:0,kdx:1,kdy:0,sniff:0,wasAlive:p.alive,spawnT:9,deathT:9,dx:0,dy:0,dyaw:0,poofed:true,pushF:0,brk:0,landed:p.stats?.pushesLanded||0,tail:null,serial:-1};visMap.set(p,v)}return v}
+// Per-frame animation state, from the simulation's state only.
+function animateRat(p,v,dt){
+ if(v.serial!==roundSerial){v.serial=roundSerial;v.spawnT=0;v.tail=null;v.deathT=9;v.px=p.x;v.py=p.y;v.yaw=Math.atan2(-p.fy,p.fx)}
+ if(p.alive&&!v.wasAlive){v.spawnT=0;v.tail=null;v.px=p.x;v.py=p.y;v.yaw=Math.atan2(-p.fy,p.fx)}
+ if(!p.alive&&v.wasAlive){v.deathT=0;v.dx=p.x;v.dy=p.y;v.dyaw=v.yaw;v.poofed=false}
+ v.wasAlive=p.alive;v.spawnT+=dt;v.deathT+=dt;
+ if(v.deathT>=PANCAKE_TIME&&!v.poofed){v.poofed=true;effects.push({kind:'poof',x:v.dx,z:v.dy,t:0,bits:Array.from({length:9},(_,i)=>({a:i/9*TAU+Math.random()*.5,s:60+Math.random()*60,r:6+Math.random()*5}))})}
+ if(!p.alive)return;
+ if(p.pushFlash>v.pushF+.01)effects.push({kind:'push',x:p.x,z:p.y,dx:p.fx,dy:p.fy,t:0,R:p.r*PLAYER_VISUAL_SCALE});v.pushF=p.pushFlash;
+ if(p.blockBreakFx>v.brk+.01)effects.push({kind:'shards',x:p.x,z:p.y,t:0,bits:Array.from({length:12},(_,i)=>({a:i/12*TAU+Math.random()*.3,s:110+Math.random()*90,vy:120+Math.random()*80,rot:Math.random()*TAU}))});v.brk=p.blockBreakFx;
+ let sp=dt>0?len(p.x-v.px,p.y-v.py)/dt:0;if(sp>4000)sp=0;v.px=p.x;v.py=p.y;v.speed=toward(v.speed,sp,dt*12);
+ let move=Math.min(1,v.speed/Math.max(1,settings.moveSpeed)),knock=isKnockedBack(p)?knockbackSpeed(p):0;
+ v.yaw+=wrapAngle(Math.atan2(-p.fy,p.fx)-v.yaw)*Math.min(1,dt*16);v.phase+=dt*(3+v.speed*.06);
+ v.stretch=toward(v.stretch,p.dashT>0?1:0,dt*16);v.curl=toward(v.curl,p.block.blocking?1:0,dt*10);
+ if(p.stats.pushesLanded>v.landed)v.squash=1;v.landed=p.stats.pushesLanded;v.squash=Math.max(0,v.squash-dt*4.5);
+ if(knock>0){v.kdx=p.kx/knock;v.kdy=p.ky/knock}v.tilt=toward(v.tilt,knock>0?Math.min(.6,.22+knock/1600):0,dt*10);
+ v.sniff=move<.08&&!p.block.blocking&&!knock?v.sniff+dt:0;v.move=move}
+// Draw-list entries: mesh, model matrix, colour, outline matrix (mo) or baked hull, pass ('o' opaque, 'r' rats,
+// 't' transparent), and whether the part casts a shadow or shows as a silhouette when hidden.
+function P(list,sh,m,d,col,o={}){let mesh=R3.meshes[o.mesh||shKey(sh)],ow=o.ow??1.6;list.push({mesh,m:M4.mul(m,M4.s(d[0],d[1],d[2])),mo:ow>0?M4.mul(m,M4.s(d[0]+sh.grow[0]*ow,d[1]+sh.grow[1]*ow,d[2]+sh.grow[2]*ow)):null,col:col.length===4?col:[...col,1],pass:o.pass||'o',cast:o.cast??true,sil:o.sil,mode:o.mode??0})}
+function shKey(sh){for(let k in SHAPE)if(SHAPE[k]===sh)return k}
+function drawRat(list,p,v,time){let col=rgb(p.color),belly=mixc(col,[1,1,1],.55),move=v.move||0,curl=v.curl,st=v.stretch,lunge=p.pushLunge?1:clamp(p.pushFlash/.22,0,1),
+  wig=Math.sin(v.phase*2)*.14*move*(1-curl),bob=Math.abs(Math.sin(v.phase*2))*3*move*(1-st),pop=clamp(v.spawnT/POP_TIME,0,1),lift=-40*(1-Math.min(1,pop*1.25))+Math.sin(pop*Math.PI)*8,popS=1+.22*Math.sin(pop*Math.PI),
+  sniffing=v.sniff>1.2&&(v.sniff%2.6)>1.9,twitch=sniffing?Math.sin(time*42):0,
+  sx=(1+.34*st+.18*lunge+.14*v.squash)*(1-.04*curl),sy=(1-.24*st-.2*v.squash-.14*curl)*popS,sz=(1-.1*st+.1*v.squash+.08*curl),
+  root=M4.ch(M4.t(p.x,bob+lift,p.y),v.tilt>.002?M4.axis(v.kdy,0,-v.kdx,v.tilt):M4.id(),M4.ry(v.yaw+wig),M4.rz(-.16*lunge-.06*st),M4.s(sx*RAT_S,sy*RAT_S,sz*RAT_S),M4.t(-6,0,0)),
+  R=(sh,x,y,z,d,c,o={})=>P(list,sh,M4.ch(root,M4.t(x,y,z),o.rot||M4.id()),d,c,{pass:'r',...o}),sil=pop>=1;
+ R(SHAPE.sphere,-2,17,0,[22,16,17],col,{sil});R(SHAPE.sphere,7,12.5,0,[15,10.5,12.5],belly,{ow:1.2});
+ // Feet: diagonal pairs step together; a knockback flails them.
+ [[12,9,0],[12,-9,Math.PI],[-14,11,Math.PI],[-14,-11,0]].forEach(([fx0,fz,ph],k)=>{let s=Math.sin(v.phase*2+ph),fl=v.tilt>.05?Math.sin(time*34+k*1.7)*7:0;R(SHAPE.ball,fx0+s*5*move+fl,3+Math.max(0,Math.cos(v.phase*2+ph))*3*move+Math.abs(fl)*.4,fz,[5.5,3,4.2],PINK,{ow:1})});
+ // Head: tucked while blocking, nodding while sniffing.
+ let H=M4.ch(root,M4.t(19-6*curl,23-6*curl+(sniffing?Math.abs(twitch)*.8:0),0),M4.rz(-.3*curl+twitch*.04)),Hd=(sh,x,y,z,d,c,o={})=>P(list,sh,M4.ch(H,M4.t(x,y,z),o.rot||M4.id()),d,c,{pass:'r',...o});
+ Hd(SHAPE.sphere,0,0,0,[13,11.5,11.5],col,{sil});Hd(SHAPE.sphere,11,-2.5,0,[8.5,6,6.5],belly,{ow:1.2});Hd(SHAPE.ball,18.8,-1.5,0,[3.2*(1+.15*Math.abs(twitch)),3*(1+.15*Math.abs(twitch)),3.2],PINK,{ow:0});
+ for(let s of [-1,1]){Hd(SHAPE.ball,7.5,4.5,s*6.6,[2.9,3.1,2.6],INK,{ow:0});Hd(SHAPE.ball,9,5.8,s*6.4,[1,1,1],[1,1,1],{ow:0,cast:false});
+  Hd(SHAPE.sphere,-3,11,s*10,[3,9,8],col,{rot:M4.rx(s*.38)});Hd(SHAPE.sphere,-1.4,11,s*10,[1.6,6.5,5.6],PINK,{rot:M4.rx(s*.38),ow:0});
+  for(let k of [-1,1])Hd(SHAPE.box,13,-2,s*5,[16,.7,.7],[.25,.26,.28],{rot:M4.ch(M4.ry(-s*(.42+k*.14)+twitch*.08),M4.rz(k*.08),M4.t(8,0,0)),ow:0,cast:false})}
+ // Accessories, all on the head.
+ let slot=p.slot??0;
+ if(slot===0){Hd(SHAPE.sphere,-1,10,0,[11.5,7,10],ACCENT,{ow:1.4});Hd(SHAPE.cyl,7,10.5,0,[9,1.6,9],ACCENT,{rot:M4.rz(-.18),ow:1.2});Hd(SHAPE.ball,-1,17,0,[2,1.6,2],INK,{ow:0})}
+ else if(slot===1){Hd(SHAPE.cyl,-1,13,0,[7,6,7],GOLD,{ow:1.2});for(let k=0;k<5;k++){let a=k/5*TAU;Hd(SHAPE.cone,-1+Math.cos(a)*5.6,18.4,Math.sin(a)*5.6,[2,5,2],GOLD,{ow:0})}Hd(SHAPE.ball,-1+6.6,13,0,[1.4,1.6,1.6],rgb('#ff5c6c'),{ow:0})}
+ else if(slot===2){for(let k=0;k<7;k++){let a=Math.PI*(.12+.76*k/6);Hd(SHAPE.box,-2,1+Math.sin(a)*14,Math.cos(a)*14,[3,2.6,7],rgb('#2a2e33'),{rot:M4.rx(a-Math.PI/2),ow:1})}for(let s of [-1,1])Hd(SHAPE.cyl,-2,1,s*13,[6,5,6],rgb('#2a2e33'),{rot:M4.rx(Math.PI/2),ow:1.2})}
+ else{let nk=M4.ch(root,M4.t(11-5*curl,20-6*curl,0),M4.rz(Math.PI/2-.3));P(list,SHAPE.cyl,nk,[15.5,5,16.5],ACCENT,{pass:'r',ow:1.3});for(let s of [-1,1])P(list,SHAPE.cone,M4.ch(nk,M4.t(17,3,s*3),M4.rx(s*.6),M4.rz(-Math.PI/2)),[3.4,9,2.6],ACCENT,{pass:'r',ow:1})}
+ // Tail: a rope trailing the body that droops to the ground; blocking wraps it around the body.
+ let base=M4.ap(root,-23,12,0);base=[base[0],base[1],base[2]];let fwd=[Math.cos(v.yaw),0,-Math.sin(v.yaw)],right=[Math.sin(v.yaw),0,Math.cos(v.yaw)];
+ if(!v.tail)v.tail=Array.from({length:TAIL_N},(_,i)=>[base[0]-fwd[0]*i*TAIL_SEG,Math.max(2,base[1]-i*1.5),base[2]-fwd[2]*i*TAIL_SEG]);
+ let T=v.tail,dtl=v.tailDt||0;T[0]=base;for(let i=1;i<TAIL_N;i++){let a=T[i-1],b=T[i],d=nrm3(sub3(b,a));let nb=[a[0]+d[0]*TAIL_SEG,a[1]+d[1]*TAIL_SEG,a[2]+d[2]*TAIL_SEG];nb[1]=toward(nb[1],2.4,dtl*8);if(curl>.01){let ang=v.yaw+Math.PI-i*TAIL_SEG/(24*RAT_S),tgt=[p.x+Math.cos(ang)*24*RAT_S,3,p.y-Math.sin(ang)*24*RAT_S];nb=mixc(nb,tgt,curl*Math.min(1,dtl*14))}T[i]=nb}
+ for(let i=0;i<TAIL_N-1;i++){let sw=Math.sin(v.phase*2-i*.8)*i*.55*move*RAT_S*(1-curl),a=add3(T[i],right.map(c=>c*sw)),sw2=Math.sin(v.phase*2-(i+1)*.8)*(i+1)*.55*move*RAT_S*(1-curl),b=add3(T[i+1],right.map(c=>c*sw2)),d=sub3(b,a),l=Math.hypot(d[0],d[1],d[2])||1,y=d.map(c=>c/l),x=nrm3(cross3(y,Math.abs(y[1])>.9?[1,0,0]:[0,1,0])),z=cross3(x,y),r=(3.8-i*.36)*RAT_S;
+  P(list,SHAPE.cyl,M4.basis([(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2],x,y,z),[r,l+r*.6,r],TAIL,{pass:'r',ow:1.1})}}
+// A flattened rat, briefly, where a vehicle hit it; then it poofs.
+function drawPancake(list,p,v){let k=clamp(v.deathT/.08,0,1),col=rgb(p.color),root=M4.ch(M4.t(v.dx,0,v.dy),M4.ry(v.dyaw),M4.s(RAT_S*(1+.5*k),RAT_S*(1-.86*k),RAT_S*(1+.5*k)),M4.t(-6,0,0));
+ for(let [x,y,d,c] of [[-2,17,[22,16,17],col],[19,23,[13,11.5,11.5],col],[30,20.5,[8.5,6,6.5],mixc(col,[1,1,1],.55)]])P(list,SHAPE.sphere,M4.mul(root,M4.t(x,y,0)),d,c,{pass:'r',ow:1.2});
+ for(let s of [-1,1])P(list,SHAPE.ball,M4.mul(root,M4.t(27,28,s*6.5)),[3,1.5,3],INK,{pass:'r',ow:0})}
+
+const DOME_SCALE=1.3;function domeRadius(p){return Math.max(.5,p.r*PLAYER_VISUAL_SCALE*settings.blockBubbleRadius*p.block.stamina*DOME_SCALE)}
+// ---------- Floor decals ----------
+function drawDecals(ps,live){let c=R3.decalCanvas;ctx=R3.dctx;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,c.width,c.height);ctx.setTransform(DECAL_S,0,0,DECAL_S,0,0);
+ drawZoneFloor();if(live)drawCarTelegraphs();for(let i=0;i<4;i++)drawSpawn(i);
+ for(let p of ps){let v=visMap.get(p);if(v&&v.deathT<1.6){ctx.fillStyle=p.color;ctx.globalAlpha=.3*(1-v.deathT/1.6);ctx.beginPath();ctx.ellipse(v.dx,v.dy,34,30,0,0,TAU);ctx.fill();ctx.globalAlpha=1}if(p.alive)drawPlayerDecal(p,v)}
+ for(let f of effects)if(f.kind==='push'){let k=1-f.t/.3;ctx.save();ctx.translate(f.x,f.z);ctx.rotate(Math.atan2(f.dy,f.dx));ctx.strokeStyle=`rgba(255,245,184,${k})`;ctx.lineWidth=9;ctx.lineCap='round';ctx.beginPath();ctx.arc(f.R+12,0,23,-1.1,1.1);ctx.stroke();ctx.strokeStyle=`rgba(255,255,255,${.55*k})`;ctx.lineWidth=4;ctx.beginPath();ctx.arc(0,0,f.R+8+(1-k)*44,0,TAU);ctx.stroke();ctx.restore()}
+ if(live&&settings.debugOverlay)drawDebugLabels();ctx=null;
+ gl.bindTexture(gl.TEXTURE_2D,R3.decalTex);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,c)}
+// Under each rat: a soft contact shadow, then the knockback (dashed orange), immunity (white flash) and spawn
+// protection (dashed white) rings.
+function drawPlayerDecal(p,v){let R=p.r*PLAYER_VISUAL_SCALE,pop=v?clamp(v.spawnT/POP_TIME,0,1):1;ctx.save();ctx.translate(p.x,p.y);let g=ctx.createRadialGradient(0,0,R*.25,0,0,R*1.25);g.addColorStop(0,`rgba(20,24,28,${.34*pop})`);g.addColorStop(1,'rgba(20,24,28,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,R*1.25,0,TAU);ctx.fill();
+ if(isKnockedBack(p)){ctx.strokeStyle='#ff9d7a';ctx.lineWidth=4;ctx.setLineDash([8,7]);ctx.beginPath();ctx.arc(0,0,R+16,0,TAU);ctx.stroke();ctx.setLineDash([])}
+ if(p.immuneFlash>0){ctx.strokeStyle=`rgba(255,255,255,${Math.min(1,p.immuneFlash/.15)})`;ctx.lineWidth=8;ctx.beginPath();ctx.arc(0,0,R+19,0,TAU);ctx.stroke()}
+ if(p.block.blocking){let br=domeRadius(p),f=p.blockHitFx/BLOCK_HIT_FX;ctx.strokeStyle=`rgba(255,255,255,${.75+.25*f})`;ctx.lineWidth=5+5*f;ctx.beginPath();ctx.arc(0,0,br,0,TAU);ctx.stroke()}
+ if(p.protected){ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=3.5;ctx.setLineDash([8,6]);ctx.beginPath();ctx.arc(0,0,R+11,0,TAU);ctx.stroke();ctx.setLineDash([])}ctx.restore()}
+
+// ---------- Effects ----------
+function tickFx(dt){for(let f of effects)f.t+=dt;effects=effects.filter(f=>f.t<(f.kind==='push'?.3:f.kind==='poof'?.45:.6))}
+function drawFx(list){for(let f of effects){
+ if(f.kind==='poof'){let k=f.t/.45;for(let b of f.bits){let d=b.s*Math.sqrt(k),r=b.r*(1+k)*(1-k*.6);P(list,SHAPE.ball,M4.t(f.x+Math.cos(b.a)*d,10+k*26,f.z+Math.sin(b.a)*d),[r,r,r],[.96,.95,.92,.85*(1-k)],{pass:'t',ow:0,cast:false})}}
+ else if(f.kind==='shards'){let k=f.t/.6;for(let b of f.bits){let x=f.x+Math.cos(b.a)*b.s*f.t,z=f.z+Math.sin(b.a)*b.s*f.t,y=Math.max(2,20+b.vy*f.t-420*f.t*f.t);P(list,SHAPE.box,M4.ch(M4.t(x,y,z),M4.ry(b.rot+f.t*9),M4.rz(f.t*7)),[7,1.4,4],[1,1,1,1-k],{pass:'t',ow:0,cast:false})}}
+ else if(f.kind==='push'){let k=1-f.t/.3,yaw=Math.atan2(-f.dy,f.dx);P(list,SHAPE.cone,M4.ch(M4.t(f.x,15,f.z),M4.ry(yaw),M4.t(f.R+14+(1-k)*10,0,0),M4.rz(Math.PI/2)),[14+8*(1-k),24,11+6*(1-k)],[1,.96,.72,.4*k],{pass:'t',ow:0,cast:false,mode:1})}}}
+
+// ---------- Camera ----------
+// The camera looks at the arena centre from the south at cameraPitch below the horizon. Its distance is the largest
+// that keeps the arena (plus cameraMargin) inside the region between the HUD columns; the projection is then shifted
+// so that region is centred on screen. bw/bh are the arena's projected bounding box in CSS pixels.
+function fitCamera(cw,ch,rw,rh){let pitch=settings.cameraPitch*Math.PI/180,fov=settings.cameraFov*Math.PI/180,asp=cw/ch,m=settings.cameraMargin,T=[W/2,0,H/2],corners=[[-m,0,-m],[W+m,0,-m],[W+m,0,H+m],[-m,0,H+m]];
+ let at=D=>{let eye=[T[0],Math.sin(pitch)*D,T[2]+Math.cos(pitch)*D],proj=M4.persp(fov,asp,Math.max(20,D*.08),D+7000),vp=M4.mul(proj,M4.look(eye,T,[0,1,0])),b=[1e9,-1e9,1e9,-1e9];for(let c of corners){let q=M4.ap(vp,...c),x=q[0]/q[3],y=q[1]/q[3];b=[Math.min(b[0],x),Math.max(b[1],x),Math.min(b[2],y),Math.max(b[3],y)]}return{eye,proj,b}};
+ let tw=rw/cw*2,th=rh/ch*2,lo=100,hi=60000;for(let i=0;i<48;i++){let mid=(lo+hi)/2,r=at(mid);if(r.b[1]-r.b[0]<=tw&&r.b[3]-r.b[2]<=th)hi=mid;else lo=mid}
+ let r=at(hi),shift=M4.id();shift[12]=-(r.b[0]+r.b[1])/2;shift[13]=-(r.b[2]+r.b[3])/2;let proj=M4.mul(shift,r.proj);
+ return{eye:r.eye,T,proj,vp:M4.mul(proj,M4.look(r.eye,T,[0,1,0])),bw:(r.b[1]-r.b[0])/2*cw,bh:(r.b[3]-r.b[2])/2*ch,cw,ch}}
+function project(x,y,z){let q=M4.ap(cam.vpLive||cam.vp,x,y,z);return{x:(q[0]/q[3]*.5+.5)*cam.cw,y:(.5-q[1]/q[3]*.5)*cam.ch}}
+function resizeWorld(){let dpr=devicePixelRatio||1,s=settings.renderScale||1,w=Math.max(1,Math.round(innerWidth*dpr*s)),h=Math.max(1,Math.round(innerHeight*dpr*s));if(world.width!==w||world.height!==h){world.width=w;world.height=h}}
+
+// ---------- Frame ----------
+function collect(ps,time,live){let list=[];
+ for(let car of cars){let m=M4.ch(M4.t(car.x,0,car.y),M4.ry(-car.angle)),vm=R3.vehicles[car.type];list.push({mesh:vm.m,hull:vm.h,m,col:[1,1,1,1],pass:'o',cast:true,mode:0})}
+ // Spawn pads are manhole covers; the cover jumps aside as its rat pops out.
+ for(let i=0;i<4;i++){let s=spawns[i],owner=ps.find(q=>q.baseSlot===i),v=owner&&visMap.get(owner),k=v&&v.spawnT<POP_TIME*1.4?v.spawnT/(POP_TIME*1.4):1,j=Math.sin(k*Math.PI),m=M4.ch(M4.t(s.x+j*22,1.6+j*20,s.y),M4.rz(-j*.9));P(list,SHAPE.cyl,m,[24,3.2,24],rgb(PAL.manhole),{ow:1.2});P(list,SHAPE.cyl,M4.mul(m,M4.t(0,.3,0)),[17,3.2,17],rgb('#4c535a'),{ow:0})}
+ for(let p of ps){let v=visMap.get(p);if(p.alive)drawRat(list,p,v,time);else if(v&&v.deathT<PANCAKE_TIME)drawPancake(list,p,v)}
+ // The zone's low rim wall: owner colour while held, white and pulsing while contested.
+ let owner=zoneOwner(),R=settings.zoneRadius,pulse=zonePulse?clamp(zonePulse.t/ZONE_PULSE_TIME,0,1):0,rimCol=owner?rgb(owner.color):[1,1,1],rimA=zoneCount>1?.24+.14*Math.sin(time*8):owner?.32:.16;
+ P(list,SHAPE.tube,M4.t(W/2,9,H/2),[R,18,R],[...rimCol,rimA+.3*pulse],{pass:'t',ow:0,cast:false,mode:1});
+ // Block domes: glassy, shrinking with stamina, flashing on each absorbed push. DOME_SCALE sizes the 2D bubble up so
+ // that at full stamina it clears the curled-up rat.
+ for(let p of ps)if(p.alive&&p.block.blocking){let r=domeRadius(p),f=p.blockHitFx/BLOCK_HIT_FX;P(list,SHAPE.sphere,M4.t(p.x,0,p.y),[r,r*.92,r],[...mixc([1,1,1],rgb(p.color),.2),.8+.2*f],{pass:'t',ow:0,cast:false,mode:3})}
+ // Tunnel mouths light up in the coming vehicle's colour as the lane telegraph runs.
+ if(live)for(let lane of trafficLanes){let {t,type}=nextEmerging(lane);if(t<0||t>settings.carTelegraphLead)continue;let k=1-t/settings.carTelegraphLead,q=pointOnRoute(lane.route,lane.exitS),west=q.x<W/2,c=TELEGRAPH_RGB[type].split(',').map(n=>n/255);for(let [d,a] of [[3,.6],[40,.35]])P(list,SHAPE.box,M4.t(west?FACADE-d:W-FACADE+d,TUNNEL_H/2-4,q.y),[3,TUNNEL_H-12,LANE_WIDTH-10],[...c,a*k],{pass:'t',ow:0,cast:false,mode:1})}
+ drawFx(list);return list}
+function setCommon(u,vp,eye,shadowOn){gl.uniformMatrix4fv(u.uVP,false,vp);gl.uniformMatrix4fv(u.uLightVP,false,R3.lightVP);gl.uniform3fv(u.uSun,SUN);gl.uniform3fv(u.uSunCol,LIGHT.sun);gl.uniform3fv(u.uSky,LIGHT.sky);gl.uniform3fv(u.uGnd,LIGHT.gnd);gl.uniform3fv(u.uFog,FOG);gl.uniform3fv(u.uCam,eye);gl.uniform4f(u.uArena,0,0,W,H);gl.uniform2fv(u.uFogRange,FOG_RANGE);gl.uniform1f(u.uShadowOn,shadowOn?1:0);gl.uniform1f(u.uTexel,1/SHADOW_SIZE);gl.uniform1i(u.uTex,0);gl.uniform1i(u.uDecal,1);gl.uniform1i(u.uShadow,2)}
+function drawMesh(u,mesh,m,col,mode){gl.uniformMatrix4fv(u.uModel,false,m);gl.uniform4fv(u.uColor,col);gl.uniform1i(u.uMode,mode);gl.bindVertexArray(mesh.vao);gl.drawElements(gl.TRIANGLES,mesh.count,gl.UNSIGNED_INT,0)}
+const IDENT=M4.id(),WHITE4=[1,1,1,1],INK4=[...INK,1];
+// Render the world into a viewport of the default framebuffer. ps are the rats to show; live adds traffic warnings.
+function renderView(c,vx,vy,vw,vh,ps,jitter,dt,live){refreshFurniture();let time=performance.now()*.001;for(let p of ps){let v=ratVis(p);v.tailDt=dt;animateRat(p,v,dt)}drawDecals(ps,live);
+ let eye=add3(c.eye,[jitter[0],0,jitter[1]]),vp=M4.mul(c.proj,M4.look(eye,add3(c.T,[jitter[0],0,jitter[1]]),[0,1,0]));if(c===cam)cam.vpLive=vp;
+ let list=collect(ps,time,live),statics=[[R3.city,R3.cityHull],[R3.furn.m,R3.furn.h]],shadowOn=!!settings.shadows,outlines=!!settings.outlines;
+ gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);gl.disable(gl.BLEND);gl.depthMask(true);gl.depthFunc(gl.LEQUAL);
+ if(shadowOn){let {p,u}=R3.shadow;gl.bindFramebuffer(gl.FRAMEBUFFER,R3.fb);gl.viewport(0,0,SHADOW_SIZE,SHADOW_SIZE);gl.disable(gl.SCISSOR_TEST);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(p);gl.uniformMatrix4fv(u.uLightVP,false,R3.lightVP);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.5,3);gl.cullFace(gl.BACK);
+  let sd=(mesh,m)=>{gl.uniformMatrix4fv(u.uModel,false,m);gl.bindVertexArray(mesh.vao);gl.drawElements(gl.TRIANGLES,mesh.count,gl.UNSIGNED_INT,0)};for(let [m] of statics)sd(m,IDENT);for(let e of list)if(e.cast&&e.pass!=='t')sd(e.mesh,e.m);gl.disable(gl.POLYGON_OFFSET_FILL);gl.bindFramebuffer(gl.FRAMEBUFFER,null)}
+ let {p,u}=R3.main;gl.viewport(vx,vy,vw,vh);gl.enable(gl.SCISSOR_TEST);gl.scissor(vx,vy,vw,vh);gl.clearColor(FOG[0],FOG[1],FOG[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(p);setCommon(u,vp,eye,shadowOn);
+ gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,R3.depth);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,R3.decalTex);gl.activeTexture(gl.TEXTURE0);
+ gl.bindTexture(gl.TEXTURE_2D,R3.outerTex);gl.uniform1f(u.uDecalOn,0);drawMesh(u,R3.outer,IDENT,WHITE4,2);gl.bindTexture(gl.TEXTURE_2D,R3.floorTex);gl.uniform1f(u.uDecalOn,1);drawMesh(u,R3.ground,IDENT,WHITE4,2);
+ let outline=e=>{if(e.hull)drawMesh(u,e.hull,e.m,INK4,1);else if(e.mo)drawMesh(u,e.mesh,e.mo,INK4,1)};
+ for(let [m,h] of statics){drawMesh(u,m,IDENT,WHITE4,0);if(outlines){gl.cullFace(gl.FRONT);drawMesh(u,h,IDENT,INK4,1);gl.cullFace(gl.BACK)}}
+ let pass=k=>list.filter(e=>e.pass===k),opaque=pass('o'),rats=pass('r');
+ for(let e of opaque)drawMesh(u,e.mesh,e.m,e.col,e.mode);if(outlines){gl.cullFace(gl.FRONT);for(let e of opaque)outline(e);gl.cullFace(gl.BACK)}
+ // Silhouettes: rat bodies hidden behind furniture show through in their colour. Drawn before the rats themselves,
+ // so a rat never silhouettes against its own parts.
+ gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.depthFunc(gl.GREATER);for(let e of rats)if(e.sil)drawMesh(u,e.mesh,e.m,[...e.col.slice(0,3),.5],1);gl.depthFunc(gl.LEQUAL);gl.depthMask(true);gl.disable(gl.BLEND);
+ for(let e of rats)drawMesh(u,e.mesh,e.m,e.col,e.mode);if(outlines){gl.cullFace(gl.FRONT);for(let e of rats)outline(e);gl.cullFace(gl.BACK)}
+ gl.enable(gl.BLEND);gl.depthMask(false);gl.disable(gl.CULL_FACE);for(let e of pass('t'))drawMesh(u,e.mesh,e.m,e.col,e.mode);gl.depthMask(true);gl.enable(gl.CULL_FACE);gl.disable(gl.BLEND);gl.disable(gl.SCISSOR_TEST);gl.bindVertexArray(null)}
+// The game view, called each frame by the loop. Screen shake jitters the camera a few pixels' worth of ground.
+function draw(){if(!gl)return;let now=performance.now(),dt=Math.min(.1,(now-(lastRender||now))/1000);lastRender=now;tickFx(dt);let j=[0,0];if(shakeT>0&&settings.screenShake){let m=SHAKE_PX*W/(arenaW||W)*(shakeT/SHAKE_TIME);j=[(Math.random()*2-1)*m,(Math.random()*2-1)*m]}renderView(cam,0,0,world.width,world.height,players,j,dt,true);updateLabels()}
+// Behind the menus: the empty street, still.
+function drawBackdrop(){if(!gl)return;if(!trafficLanes.length)seedTraffic();lastRender=0;renderView(cam,0,0,world.width,world.height,[],[0,0],0,false);updateLabels()}
+
+// ---------- Floating labels: respawn countdowns over manholes, optional name tags ----------
+let labelEls=new Map();
+function updateLabels(){let box=$('#labels'),inGame=$('#game').classList.contains('active');box.hidden=!inGame;if(!inGame)return;let seen=new Set();
+ for(let p of players){seen.add(p.id);let el=labelEls.get(p.id);if(!el){el={tag:document.createElement('div'),count:document.createElement('div')};el.tag.className='wtag';el.count.className='wtag count';for(let e of [el.tag,el.count]){e.style.setProperty('--pc',p.color);box.append(e)}el.tag.textContent=p.name.split(' ')[0];labelEls.set(p.id,el)}
+  let showTag=settings.nameTags&&p.alive,showCount=!p.alive;el.tag.hidden=!showTag;el.count.hidden=!showCount;
+  if(showTag){let q=project(p.x,58,p.y);el.tag.style.left=q.x+'px';el.tag.style.top=q.y+'px'}
+  if(showCount){let s=spawns[p.baseSlot],q=project(s.x,40,s.y);el.count.style.left=q.x+'px';el.count.style.top=q.y+'px';el.count.textContent=Math.max(0,p.respawn).toFixed(1)}}
+ for(let [id,el] of labelEls)if(!seen.has(id)){el.tag.remove();el.count.remove();labelEls.delete(id)}}
+
+// ---------- Settings: live camera preview ----------
+// The preview renders the arena as a 1920×1080 window would frame it, with four idle rats at the spawn points, then
+// shades the HUD columns. It borrows the corner of the main canvas and redraws the backdrop afterwards.
+let previewRats=null;
+function drawCameraPreview(){let c=$('#cameraPreview');if(!c)return;let x=c.getContext('2d'),pw=c.width,ph=c.height;x.fillStyle='#13161a';x.fillRect(0,0,pw,ph);
+ if(!gl||world.width<pw||world.height<ph){x.fillStyle='#eee';x.font='13px system-ui';x.fillText(gl?'Window too small for the preview':'WebGL2 unavailable',12,24);return}
+ if(!previewRats)previewRats=[0,1,2,3].map(i=>{let p=makePlayer({slot:i},i);let s=spawns[i];Object.assign(p,{x:s.x,y:s.y,baseSlot:i,alive:true,protected:false,immuneFlash:0,blockHitFx:0,blockBreakFx:0,...COMBAT_RESET,block:freshBlock()});faceCenter(p);return p});
+ for(let p of previewRats){let s=spawns[p.baseSlot],v=ratVis(p);p.x=s.x;p.y=s.y;faceCenter(p);v.serial=roundSerial;v.spawnT=9;v.px=p.x;v.py=p.y}
+ let vw=1920,vh=1080,pc=fitCamera(vw,vh,vw-2*(SIDE_MIN+2*SIDE_GAP),vh-24);renderView(pc,0,0,pw,ph,previewRats,[0,0],1/60,false);x.drawImage(world,0,world.height-ph,pw,ph,0,0,pw,ph);
+ let side=(vw-pc.bw)/2/vw*pw;x.fillStyle='rgba(13,17,22,.45)';x.fillRect(0,0,side,ph);x.fillRect(pw-side,0,side,ph);x.strokeStyle='rgba(255,255,255,.5)';x.setLineDash([5,5]);x.strokeRect(side,(ph-pc.bh/vh*ph)/2,pw-2*side,pc.bh/vh*ph);x.setLineDash([]);
+ x.font='bold 12px system-ui';x.fillStyle='#fff';x.fillText(`1920×1080 · pitch ${settings.cameraPitch}° · FOV ${settings.cameraFov}°`,10,ph-12);x.textAlign='right';x.fillText('HUD',side-8,18);x.textAlign='left';x.fillText('HUD',pw-side+8,18);
+ if(!$('#game').classList.contains('active'))drawBackdrop()}
+placeLayout();initRenderer();layout();renderJoin();bindSettings();syncSoundLabels();startLogo();
+})();
+</script>
+</body>
+</html>
