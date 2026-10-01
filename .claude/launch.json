@@ -6,6 +6,12 @@
       "runtimeExecutable": "python",
       "runtimeArgs": ["-m", "http.server", "8130", "--directory", "prototypes"],
       "port": 8130
+    },
+    {
+      "name": "prototypes-alt",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "8131", "--directory", "prototypes"],
+      "port": 8131
     }
   ]
 }
