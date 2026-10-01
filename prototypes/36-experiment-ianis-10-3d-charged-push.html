@@ -54,6 +54,7 @@
     .controls{display:grid;grid-template-columns:auto 1fr;gap:7px 10px;align-items:center;text-align:left;font-size:12px;font-weight:700;color:var(--muted);margin-top:auto;width:100%}
     .controls .keys{display:flex;gap:4px;justify-content:flex-end}
     .slot .open-hint{margin-top:auto;font-size:12px;color:var(--muted)}
+    .slot .leave-hint{display:flex;gap:6px;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--muted)}.slot .leave-hint .key{min-width:20px;height:20px;font-size:11px}
     .rules{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
     .rule{display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:14px;background:var(--panel)}
     .rule svg{flex:none;width:46px;height:46px}.rule b{display:block;font-size:14px}.rule span{font-size:12px;color:var(--muted)}
@@ -82,10 +83,10 @@
 
     /* Game: the 3D world fills the window. layout() fits the camera so the fenced play area's projected bounding box
        (--arena-w by --arena, its height) spans the window between a HUD band at the top and one at the bottom. Every HUD
-       size is in --u, a hundredth of that height clamped for readability. As in Ianis 09, the bands lie over the scenery
+       size is in --u, a hundredth of the window height clamped for readability. As in Ianis 09, the bands lie over the scenery
        behind each plaza's fence: player cards in the corners on their spawn's side, the clock top-centre and the brand
        bottom-centre (positionCards). */
-    :root{--arena:680px;--arena-w:866px;--u:clamp(6.5px,calc(var(--arena)/100),16px);--gap:16px}
+    :root{--arena:680px;--arena-w:866px;--u:clamp(7px,1vh,14px);--gap:16px}
     #world{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}
     #labels{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
     .wtag{--pc:#fff;position:absolute;transform:translate(-50%,-100%);padding:3px 8px;border-radius:7px;background:var(--pc);color:var(--ink);font:900 13px/1 system-ui;letter-spacing:.08em;box-shadow:0 2px 0 #0009;white-space:nowrap}
@@ -112,14 +113,14 @@
     .zone-badge.contested .zone-ring{background:repeating-linear-gradient(45deg,#e9eef3 0 7px,#3a4654 7px 14px);background-size:28px 28px;animation:stripes .6s linear infinite}
     .zone-badge.contested .zone-ring::after{background:#182029}
     .canvas-wrap{position:relative;width:100%;height:100%}
-        .pcard{--pc:#fff;--p:0;width:calc(28*var(--u));display:grid;grid-template-columns:auto 1fr;column-gap:calc(.9*var(--u));align-items:center;border-radius:calc(1.6*var(--u));padding:calc(.6*var(--u)) calc(1.2*var(--u)) calc(.7*var(--u)) calc(.7*var(--u));background:var(--pc);color:var(--ink);box-shadow:0 calc(.5*var(--u)) 0 color-mix(in srgb,var(--pc) 50%,#000),0 calc(1.2*var(--u)) calc(3*var(--u)) #0008;transition:filter .25s,box-shadow .2s,top .2s}
+        .pcard{--pc:#fff;--p:0;width:calc(40*var(--u));display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:calc(.9*var(--u));align-items:center;border-radius:calc(1.6*var(--u));padding:calc(.6*var(--u)) calc(1.2*var(--u)) calc(.7*var(--u)) calc(.7*var(--u));background:var(--pc);color:var(--ink);box-shadow:0 calc(.5*var(--u)) 0 color-mix(in srgb,var(--pc) 50%,#000),0 calc(1.2*var(--u)) calc(3*var(--u)) #0008;transition:filter .25s,box-shadow .2s,top .2s}
     .pcard .portrait{grid-row:1/5;align-self:end;margin-bottom:calc(-.7*var(--u));width:calc(7.6*var(--u));height:calc(7.8*var(--u));filter:drop-shadow(0 calc(.25*var(--u)) 0 #000a)}
     .pcard .head{display:flex;align-items:center;gap:calc(.7*var(--u));font-weight:900;letter-spacing:.08em}
     .pcard .ptag{background:var(--ink);color:var(--pc);border-radius:calc(.6*var(--u));padding:calc(.1*var(--u)) calc(.6*var(--u));font-size:calc(1.35*var(--u))}.pcard .pname{font-size:calc(1.15*var(--u));text-transform:uppercase;opacity:.8}
     .pips{margin-left:auto;display:flex;gap:calc(.6*var(--u));padding-right:2px}.pip{width:calc(1*var(--u));height:calc(1*var(--u));min-width:7px;min-height:7px;border:2px solid var(--ink);transform:rotate(45deg);border-radius:2px}.pip.won{background:var(--ink)}
-    .pcard .mid{display:flex;align-items:center;gap:calc(1*var(--u));margin:calc(.25*var(--u)) 0 calc(.3*var(--u))}
-    .pcard .score{font:900 calc(3.4*var(--u))/1 system-ui;font-variant-numeric:tabular-nums;transform-origin:left center;min-width:2.2em;white-space:nowrap}.pcard .score small{font-size:calc(1.5*var(--u));opacity:.6;margin-left:calc(.3*var(--u))}.pcard .score.bump{animation:bump .35s}
-    .pcard .status{flex:1;min-width:0;height:calc(2.8*var(--u));display:flex;align-items:center;gap:calc(.5*var(--u));font-weight:900;letter-spacing:.08em;font-size:calc(1.3*var(--u));border-radius:calc(.6*var(--u));padding:0 calc(.6*var(--u));white-space:nowrap;overflow:hidden}
+    .pcard .mid{display:flex;align-items:center;gap:calc(1*var(--u));min-width:0;margin:calc(.25*var(--u)) 0 calc(.3*var(--u))}
+    .pcard .score{font:900 calc(3.4*var(--u))/1 system-ui;font-variant-numeric:tabular-nums;transform-origin:left center;flex:none;width:calc(10.6*var(--u));white-space:nowrap}.pcard .score small{font-size:calc(1.5*var(--u));opacity:.6;margin-left:calc(.3*var(--u))}.pcard .score.bump{animation:bump .35s}
+    .pcard .status{flex:1;min-width:0;height:calc(2.8*var(--u));display:flex;align-items:center;gap:calc(.5*var(--u));font-weight:900;letter-spacing:.08em;font-size:calc(1.3*var(--u));border-radius:calc(.6*var(--u));padding:0 calc(.6*var(--u));white-space:nowrap;overflow:hidden}.pcard .status span{min-width:0;overflow:hidden;text-overflow:ellipsis}
     .pcard .chg{display:flex;gap:calc(.35*var(--u));flex:none}.pcard .chg i{width:calc(.9*var(--u));height:calc(1.9*var(--u));min-width:6px;border-radius:calc(.3*var(--u));box-shadow:inset 0 0 0 2px var(--ink);background:linear-gradient(to top,color-mix(in srgb,var(--ink) 45%,transparent) calc(var(--f)*100%),transparent 0)}.pcard .chg i.on{background:var(--ink)}
     .pcard .status svg{width:calc(2*var(--u));height:calc(2*var(--u));flex:none}
     .pcard .bar{height:calc(.7*var(--u));min-height:5px;border-radius:99px;background:color-mix(in srgb,var(--ink) 18%,transparent);overflow:hidden}
@@ -393,7 +394,7 @@ function beep(freq=400,dur=.07,type='square',vol=.04,delay=0){if(!audioOn)return
 function joinBlip(joining){if(joining){beep(520,.07,'triangle',.05);beep(780,.09,'triangle',.05,.07)}else{beep(520,.07,'triangle',.04);beep(330,.1,'triangle',.04,.07)}}
 function toast(s,ms=1700){let e=$('#toast');e.textContent=s;e.classList.add('show');clearTimeout(e.t);e.t=setTimeout(()=>e.classList.remove('show'),ms)}
 function keycaps(list){return list.map(k=>`<i class="key${k.length>1?' wide':''}${k==='A'||k==='B'?' round':''}">${k}</i>`).join('')}
-function renderJoin(){let html='';for(let i=0;i<4;i++){let j=joined.find(x=>x.slot===i),pc=colors[i],[tag,name]=names[i].split(' ');if(j){let g=j.type==='pad'?PAD_GLYPHS:keysets[j.keyset].glyphs;html+=`<article class="slot joined" style="--pc:${pc}"><span class="ptag">${tag}</span>${portraitHTML(i,'idle')}<div class="pname">${name}</div><div class="device">${j.type==='pad'?`Gamepad ${j.pad+1}`:keysets[j.keyset].label}</div><div class="controls"><span class="keys">${keycaps(g.move)}</span><span>Move</span><span class="keys">${keycaps(g.push)}</span><span>${settings.pushChargeEnabled?'Push · hold':'Push'}</span>${settings.dashEnabled?`<span class="keys">${keycaps(g.dash)}</span><span>Dash</span>`:''}<span class="keys">${keycaps(g.block)}</span><span>Block</span></div></article>`}else html+=`<article class="slot" style="--pc:${pc}"><span class="ptag">${tag}</span>${portraitHTML(i,'sil')}<div class="pname muted">${name}</div><div class="cta pulse">Press to join</div><div class="open-hint">WASD · Arrows · Gamepad <i class="key round">A</i></div></article>`}$('#joinGrid').innerHTML=html;let n=joined.length;$('#startBtn').disabled=n<2;$('#startBtn').textContent=n<2?'Need 2+ players':`Start · ${n} players`;$('#startPrompt').hidden=n<2;drawPortraits()}
+function renderJoin(){let html='';for(let i=0;i<4;i++){let j=joined.find(x=>x.slot===i),pc=colors[i],[tag,name]=names[i].split(' ');if(j){let g=j.type==='pad'?PAD_GLYPHS:keysets[j.keyset].glyphs;html+=`<article class="slot joined" style="--pc:${pc}"><span class="ptag">${tag}</span>${portraitHTML(i,'idle')}<div class="pname">${name}</div><div class="device">${j.type==='pad'?`Gamepad ${j.pad+1}`:keysets[j.keyset].label}</div><div class="controls"><span class="keys">${keycaps(g.move)}</span><span>Move</span><span class="keys">${keycaps(g.push)}</span><span>${settings.pushChargeEnabled?'Push · hold':'Push'}</span>${settings.dashEnabled?`<span class="keys">${keycaps(g.dash)}</span><span>Dash</span>`:''}<span class="keys">${keycaps(g.block)}</span><span>Block</span></div><div class="leave-hint">Press ${keycaps(g.push)} again to disconnect</div></article>`}else html+=`<article class="slot" style="--pc:${pc}"><span class="ptag">${tag}</span>${portraitHTML(i,'sil')}<div class="pname muted">${name}</div><div class="cta pulse">Press to join</div><div class="open-hint">WASD · Arrows · Gamepad <i class="key round">A</i></div></article>`}$('#joinGrid').innerHTML=html;let n=joined.length;$('#startBtn').disabled=n<2;$('#startBtn').textContent=n<2?'Need 2+ players':`Start · ${n} players`;$('#startPrompt').hidden=n<2;drawPortraits()}
 function joinKeyboard(set){let existing=joined.find(x=>x.type==='keyboard'&&x.keyset===set);if(existing){joined=joined.filter(x=>x!==existing)}else if(joined.length<4){let slot=[0,1,2,3].find(i=>!joined.some(x=>x.slot===i));joined.push({type:'keyboard',keyset:set,slot})}renderJoin();joinBlip(!existing)}
 function joinPad(pad){let existing=joined.find(x=>x.type==='pad'&&x.pad===pad);if(existing){joined=joined.filter(x=>x!==existing)}else if(joined.length<4){let slot=[0,1,2,3].find(i=>!joined.some(x=>x.slot===i));joined.push({type:'pad',pad,slot})}renderJoin();joinBlip(!existing)}
 // Character portraits, the title and every 3D view live in the 3D presentation section at the end of the script.
@@ -1105,7 +1106,8 @@ function put(cache,key,value,apply){if(cache[key]===value)return;cache[key]=valu
 function buildHUD(){for(let el of $$('.pcard'))el.remove();hudEls.clear();hudLast={};for(let p of players){let [tag,name]=p.name.split(' '),el=document.createElement('div');el.className='pcard';el.style.setProperty('--pc',p.color);el.innerHTML=`${portraitHTML(p.slot,'idle')}<div class="head"><span class="ptag">${tag}</span><span class="pname">${name}</span></div><div class="mid"><div class="score"><b>0.0</b><small>/ ${settings.zoneFillTime}</small></div><div class="status"></div><div class="chg"></div></div><div class="bar"><i></i></div><div class="stam"><i></i></div><pre class="dbg" hidden></pre><div class="ko">+KO</div><div class="parry">PARRY</div><div class="cause"></div>`;$(SIDE_FOR_BASE[p.baseSlot]).append(el);hudEls.set(p.id,{card:el,score:el.querySelector('.score'),fill:el.querySelector('.score b'),status:el.querySelector('.status'),chg:el.querySelector('.chg'),stam:el.querySelector('.stam'),dbg:el.querySelector('.dbg'),ko:el.querySelector('.ko'),parry:el.querySelector('.parry'),cause:el.querySelector('.cause'),face:el.querySelector('.portrait'),last:{}})}$('#winTrack').innerHTML=winTrackHTML();$('#roundLabel').textContent=`ROUND ${round}`;$('#roundSub').textContent=`FIRST TO ${settings.roundWins}`;positionCards()}
 // One status icon, only when it matters; filling shows as the card's glow instead. A stun outranks Block, which
 // outranks the zone states.
-function cardStatus(p){if(!p.alive)return ICONS.skull+p.respawn.toFixed(1);if(p.stunT>0)return ICONS.star+'STUNNED';if(p.block.blocking)return ICONS.shield+'BLOCK';if(p.block.lock>0)return ICONS.shieldBroken+'BROKEN';if(inZone(p)&&zoneCount>1)return 'CONTESTED';if(p.fillState==='drain')return ICONS.drain+'DRAIN';return ''}
+// The label sits in a span so a label too long for the card ends in an ellipsis instead of pushing past its edge.
+function cardStatus(p){let l=(icon,text)=>`${icon}<span>${text}</span>`;if(!p.alive)return l(ICONS.skull,p.respawn.toFixed(1));if(p.stunT>0)return l(ICONS.star,'STUNNED');if(p.block.blocking)return l(ICONS.shield,'BLOCK');if(p.block.lock>0)return l(ICONS.shieldBroken,'BROKEN');if(inZone(p)&&zoneCount>1)return l('','CONTESTED');if(p.fillState==='drain')return l(ICONS.drain,'DRAIN');return ''}
 // Push charges on the card: one pip per charge, filled when ready; the refilling pip fills up from the bottom.
 function chargePipsHTML(p){let out='',max=settings.pushCharges,refill=p.charges<max?1-clamp(p.chargeRefill/settings.pushRecovery,0,1):0;for(let i=0;i<max;i++){let f=i<p.charges?1:i===p.charges?Math.round(refill*10)/10:0;out+=`<i style="--f:${f}"${f>=1?' class="on"':''}></i>`}return out}
 function fmtClock(t){return `${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`}
@@ -1411,9 +1413,9 @@ function P(list,sh,m,d,col,o={}){let mesh=o.meshObj||R3.meshes[SHAPE_KEY.get(sh)
 // seconds; breathe (-1..1); roll, look and nod (head, radians); expr is 'open', 'blink', 'ko' or 'win'.
 const CHAR_UNIT=17,CHAR_H=48,PANCAKE_TIME=.55,DOME_SCALE=1.3,MOUTH=rgb('#3a1520'),TONGUE=rgb('#f08aa3'),WHISKER=[.22,.24,.27];
 const CHARS=[
- {id:'azure',fur:'#5272a8',furHi:'#7f9fcf',muzzle:'#b3c7e3',nose:'#ff6f9a',inner:'#f3a3bc',cloth:'#263d76',clothLo:'#1a2a50',trimHi:'#bfe2ff',hand:'#7f9fcf',foot:'#d9688d',tail:'#d9688d',head:[14,13,14]},
+ {id:'azure',eyeWhite:'#f7f7f0',fur:'#5272a8',furHi:'#7f9fcf',muzzle:'#b3c7e3',nose:'#ff6f9a',inner:'#f3a3bc',cloth:'#263d76',clothLo:'#1a2a50',trimHi:'#bfe2ff',hand:'#7f9fcf',foot:'#d9688d',tail:'#d9688d',head:[14,13,14]},
  {id:'ember',fur:'#f08f3e',furHi:'#ffbf7a',stripe:'#b5531c',brow:'#5a2410',muzzle:'#fff1de',nose:'#e67b98',inner:'#e86a86',cloth:'#d23847',clothLo:'#94212f',collar:'#4d2a32',hand:'#ffbf7a',foot:'#f08f3e',head:[14,12.5,15]},
- {id:'moss',fur:'#76b53c',furHi:'#a8db60',furLo:'#4c8a2c',lidLine:'#2c5a1f',throat:'#cde69a',cloth:'#2f5f3b',clothLo:'#21452c',shirt:'#e9e3d1',button:'#d9c27a',hand:'#76b53c',foot:'#a8db60',head:[13,10.5,16.5]},
+ {id:'moss',eyeWhite:'#f7f7f0',fur:'#76b53c',furHi:'#a8db60',furLo:'#4c8a2c',lidLine:'#2c5a1f',throat:'#cde69a',cloth:'#2f5f3b',clothLo:'#21452c',shirt:'#e9e3d1',button:'#d9c27a',hand:'#76b53c',foot:'#a8db60',head:[13,10.5,16.5]},
  {id:'violet',fur:'#4f3288',furHi:'#7353b3',face:'#f6f2fe',beak:'#ffd23f',beakLo:'#e8970f',scarf:'#d3b2ff',stripe:'#e8459a',gold:'#ffd23f',cloth:'#4f3288',hand:'#4f3288',foot:'#f59e2b',head:[14.5,14,14.5]}
 ].map(c=>Object.fromEntries(Object.entries(c).map(([k,v])=>[k,typeof v==='string'&&v[0]==='#'?rgb(v):v])));
 function charScale(r){return r*PLAYER_VISUAL_SCALE/CHAR_UNIT}
@@ -1424,7 +1426,10 @@ function band(v,lo,hi,soft=.02){return ss(lo-soft,lo,v)*ss(hi+soft,hi,v)}
 const MOSS_SPOTS=[[-.2,.75,.5],[-.5,.62,-.35],[-.7,.3,.55],[.05,.85,-.4],[-.65,.55,.05],[-.3,.35,-.85]].map(nrm3);
 const PAINT=CHARS.map(c=>({
  azure:{
-  head:(x,y,z)=>mixc(c.fur,c.muzzle,.8*ss(.35,.75,x)*ss(.05,-.4,y)),
+  // A lighter lower face blending into the muzzle, with white around each eye except while blinking or on a KO (headPlain).
+  head:(x,y,z)=>mixc(mixc(c.fur,c.muzzle,.8*ss(.35,.75,x)*ss(.05,-.4,y)),c.eyeWhite,ss(1,.85,Math.hypot((y-.123)/.34,(Math.abs(z)-.37)/.25))*ss(.4,.55,x)),
+  headWink:(x,y,z)=>mixc(mixc(c.fur,c.muzzle,.8*ss(.35,.75,x)*ss(.05,-.4,y)),c.eyeWhite,ss(1,.85,Math.hypot((y-.123)/.34,(Math.abs(z)-.37)/.25))*ss(.4,.55,x)*ss(-.05,.05,z)),
+  headPlain:(x,y,z)=>mixc(c.fur,c.muzzle,.8*ss(.35,.75,x)*ss(.05,-.4,y)),
   muzzle:(x,y,z)=>mixc(c.fur,c.muzzle,ss(-.4,.35,x)),
   // Hoodie: a darker hem, a kangaroo pocket and two light drawstrings.
   body:(x,y,z)=>{let col=mixc(c.cloth,c.clothLo,ss(-.74,-.8,y)+ss(.5,.6,x)*band(y,-.62,-.2)*ss(.5,.45,Math.abs(z)));return mixc(col,c.trimHi,ss(.55,.65,x)*band(y,.02,.6)*ss(.05,.025,Math.abs(Math.abs(z)-.2)))}},
@@ -1442,8 +1447,9 @@ const PAINT=CHARS.map(c=>({
  moss:{
   // A lighter crown, darker spots over the top and back, and a pale throat blending in under the mouth.
   head:(x,y,z)=>{let col=mixc(c.fur,c.furHi,ss(.3,.65,y)),sp=Math.max(...MOSS_SPOTS.map(q=>ss(.975,.99,x*q[0]+y*q[1]+z*q[2])));col=mixc(col,c.furLo,.85*sp);return mixc(col,c.throat,.9*ss(.15,.55,x)*ss(-.1,-.5,y))},
-  // Eye domes: a heavy lighter lid over the top, edged with a dark line.
-  dome:(x,y,z)=>mixc(mixc(c.fur,c.furHi,ss(.34,.38,y)),c.lidLine,band(y,.3,.36)),
+  // Eye domes: white eyeballs under a heavy green lid edged with a dark line; domeShut has the lid down over the eye.
+  dome:(x,y,z)=>mixc(mixc(c.eyeWhite,c.furHi,ss(.34,.38,y)),c.lidLine,band(y,.3,.36)),
+  domeShut:(x,y,z)=>mixc(mixc(c.eyeWhite,c.furHi,ss(-.42,-.38,y)),c.lidLine,band(y,-.46,-.38)),
   // Jacket: the white shirt in a V at the neck and two brass buttons.
   body:(x,y,z)=>{let col=mixc(c.cloth,c.shirt,ss(.25,.35,x)*ss(.16,.22,y)*ss(.03,-.03,Math.abs(z)-(y-.2)*1.05));for(let yb of [-.05,-.38])col=mixc(col,c.button,ss(.75,.85,x)*ss(.075,.05,Math.hypot(z,y-yb)));return col}},
  violet:{
@@ -1492,17 +1498,23 @@ function buildChar(list,slot,root,a={},o={}){let c=CHARS[slot]||CHARS[0],id=c.id
   on=(y,z,out=0)=>{let x=surf(y,z);return M4.ch(Hm,M4.t(x+out,y,z),M4.ry(-Math.atan2(z,Math.max(.01,x))))},
   H=(sh,x,y,z,d,col,e)=>E(Hm,sh,x,y,z,d,col,e),
   ko=expr==='ko',
-  whiskers=(x,y,z)=>{for(let s of [-1,1])E(Hm,SHAPE.box,x,y,s*z,[13,.6,.6],WHISKER,{ow:0,cast:false,rot:M4.ch(M4.ry(-s*.45),M4.t(6.5,0,0))})},
+  // Whiskers: two tapered whiskers a side curving out sideways from three whisker-pad dots, the upper one lifting and the
+  // lower one drooping.
+  whiskers=(x,y,z)=>{for(let s of [-1,1]){for(let [py,pz] of [[.6,-.6],[-.6,.2],[.9,.9]])E(Hm,SHAPE.ball,x+.6,y+py,s*(z-1.6+pz),[.45,.45,.45],WHISKER,{ow:0,cast:false});
+    for(let [th,lift] of [[1.0,1.6],[1.25,-1.8]]){let pts=Array.from({length:6},(_,i)=>{let t=i/5,L=14*t,a=th*(.55+.45*t);return[x+Math.cos(a)*L*.8,y+lift*t*t+(lift>0?.4:-.4),s*(z+Math.sin(a)*L)]});
+     for(let i=0;i<5;i++){let A=pts[i],Bq=pts[i+1],d=sub3(Bq,A),l=Math.hypot(d[0],d[1],d[2]),yy=d.map(v=>v/l),xx=nrm3(cross3(yy,[0,1,0])),zz=cross3(xx,yy),r=.42-.07*i;E(Hm,SHAPE.cyl,0,0,0,[r,l+r,r],WHISKER,{ow:0,cast:false,rot:M4.basis([(A[0]+Bq[0])/2,(A[1]+Bq[1])/2,(A[2]+Bq[2])/2],xx,yy,zz)})}}}},
+  // A frame on the head's surface facing along its normal (+x out), for things that sit on the head.
+  onN=(y,z,out=0)=>{let x=surf(y,z),n=nrm3([x/hx/hx,y/hy/hy,z/hz/hz]);return M4.ch(Hm,M4.t(x,y,z),M4.ry(-Math.atan2(n[2],n[0])),M4.rz(Math.asin(n[1])),M4.t(out,0,0))},
   // One eye in frame m (its +x points out of the face), k scaling it: a glossy dark bead with a highlight; a line when
   // blinking; happy arcs for a win (Azure winks); flat crossed lines for a KO.
   eye=(m,s,k=1)=>{let F=(sh,x,y,z,d,col,e={})=>E(m,sh,x,y,z,d,col,{ow:0,cast:false,...e});
    if(expr==='blink'){F(SHAPE.box,.4,0,0,[1,.9,4.2*k],INK);return}
-   if(expr==='win'&&!(id==='azure'&&s>0)){for(let q of [-1,1])F(SHAPE.box,.4,.4*k,q*1.05*k,[1,.9,2.6*k],INK,{rot:M4.rx(q*.65)});return}
+   if(expr==='win'&&!(id!=='violet'&&s>0)){for(let q of [-1,1])F(SHAPE.box,.4,.4*k,q*1.05*k,[1,.9,2.6*k],INK,{rot:M4.rx(q*.65)});return}
    if(ko){for(let q of [-1,1])F(SHAPE.box,.3,0,0,[.8,.8,4.6*k],INK,{rot:M4.rx(q*.785)});return}
    F(SHAPE.ball,0,0,0,[1.4,3.4*k,2.6*k],INK);F(SHAPE.ball,1.1,1.2*k,-.6*k,[.5,.8*k,.7*k],WHITE3)},
   // A small dark "o": the dazed KO mouth.
   oMouth=(m)=>E(m,SHAPE.ball,0,0,0,[1.1,1.7,1.7],MOUTH,{ow:0,cast:false});
- H(SHAPE.sphereHi,0,0,0,[hx,hy,hz],null,{sil:true,paint:'head'});
+ H(SHAPE.sphereHi,0,0,0,[hx,hy,hz],null,{sil:true,paint:(ko||expr==='blink')&&PAINT[slot].headPlain?'headPlain':expr==='win'&&PAINT[slot].headWink?'headWink':'head'});
  if(id==='azure'){
   H(SHAPE.sphereHi,9.5,-4.5,0,[6.5,4.8,7],null,{ow:1,paint:'muzzle'});H(SHAPE.ball,15.6,-3,0,[2,1.7,2.3],c.nose,{ow:.8});
   if(expr==='win')H(SHAPE.sphere,12.2,-7.4,0,[2.4,1.8,3.6],MOUTH,{ow:0});
@@ -1517,7 +1529,7 @@ function buildChar(list,slot,root,a={},o={}){let c=CHARS[slot]||CHARS[0],id=c.id
   whiskers(12.5,-4,5)}
  else if(id==='moss'){
   // Eye domes on top: the bead sits low on each dome, under the painted lid.
-  for(let s of [-1,1]){let em=M4.ch(Hm,M4.t(4,7.5,s*7.6));E(em,SHAPE.sphereHi,0,0,0,[5.4,5.4,5.4],null,{sil:true,paint:'dome'});eye(M4.ch(em,M4.t(4.7,-.9,0),M4.ry(-s*.3)),s,.72);
+  for(let s of [-1,1]){let em=M4.ch(Hm,M4.t(4,7.5,s*7.6)),shut=ko||expr==='blink'||expr==='win'&&s<0;E(em,SHAPE.sphereHi,0,0,0,[5.4,5.4,5.4],null,{sil:true,paint:shut?'domeShut':'dome'});if(!shut)eye(M4.ch(em,M4.t(4.7,-.9,0),M4.ry(-s*.3)),s,.72);
    H(SHAPE.ball,12.4,1.4,s*2.2,[.6,.5,.6],INK,{ow:0,cast:false})}
   if(expr==='win'){H(SHAPE.sphere,9.6,-3.4,0,[3.6,2.8,10.5],MOUTH,{ow:.8});H(SHAPE.sphere,10.6,-4.8,0,[2.6,1.2,6.5],TONGUE,{ow:0})}
   else if(ko)oMouth(on(-3,0,.2));
@@ -1528,7 +1540,7 @@ function buildChar(list,slot,root,a={},o={}){let c=CHARS[slot]||CHARS[0],id=c.id
   E(bm,SHAPE.cone,2.6,.5+.7*open,0,[2.9,6,3.3],c.beak,{ow:.8,rot:M4.rz(-Math.PI/2+.28*open)});E(bm,SHAPE.cone,2,-.8-.8*open,0,[2.3,4.6,2.7],c.beakLo,{ow:.7,rot:M4.rz(-Math.PI/2-.05-.35*open)});
   if(open)E(bm,SHAPE.sphere,1.2,-.3,0,[1.8,1.6,2.2],MOUTH,{ow:0});
   // Star glasses: pushed up on the forehead, worn over the eyes for a win.
-  for(let s of [-1,1]){let sf=expr==='win'?on(2,s*5,2.2):M4.ch(on(9.5,s*5,.8),M4.rz(-1));E(sf,SHAPE.star,0,0,0,[4,1.2,4],c.gold,{ow:.6,rot:M4.rz(Math.PI/2)})}}}
+  for(let s of [-1,1]){let sf=expr==='win'?onN(2,s*5,2.2):onN(9,s*4.6,1.4);E(sf,SHAPE.star,0,0,0,[4,1.2,4],c.gold,{ow:.6,rot:M4.rz(Math.PI/2)})}}}
 
 // Per-player animation state, driven only by the simulation's state.
 function charVis(p){let v=visMap.get(p);if(!v){v={yaw:Math.atan2(-p.fy,p.fx),px:p.x,py:p.y,speed:0,phase:0,move:0,curl:0,wind:0,lunge:0,squash:0,tilt:0,kdx:1,kdy:0,landed:p.stats?.pushesLanded||0,wasAlive:p.alive,deathT:9,dyaw:0};visMap.set(p,v)}return v}
@@ -1656,7 +1668,7 @@ function resizeWorld(){let dpr=devicePixelRatio||1,s=settings.renderScale||1,w=M
 // window's width, between HUD bands at the top and bottom sized to hold a player card. The scenery behind the fences
 // and the city around the arena fill the rest of the view.
 const SIDE_GAP=16,FRAME_PAD=12;let arenaW=866,arenaH=680,arenaLeft=0,arenaTop=0,cameraKey='';
-function hudBand(h){return Math.round(10*clamp(h/125,6.5,16)+12)}
+function hudBand(h){return Math.round(10*clamp(h/100,7,14)+16)}
 function playRect(){let v=fenceV()+FRAME_PAD;return[0,H/2-v,W,H/2+v]}
 function fitArena(w,h){return fitCamera(w,h,Math.max(320,w-2*SIDE_GAP),Math.max(240,h-2*hudBand(h)),{rect:playRect()})}
 function layout(){let w=innerWidth,h=innerHeight;if(WG){resizeWorld();cam=fitArena(w,h);arenaW=Math.round(cam.bw);arenaH=Math.round(cam.bh)}cameraKey=cameraSettingsKey();
