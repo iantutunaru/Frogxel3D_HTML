@@ -83,7 +83,8 @@
     /* Game: layout() sets --arena-w and --arena (the height) to the largest W:H rectangle that fits the window. Every HUD
        size is in --u, a hundredth of the arena height clamped for readability, so the layout keeps its proportions at any
        size. The HUD lies over the arena, in the strips behind each plaza's fence that nobody can reach: player cards at
-       the strip ends on their spawn's side, the clock top-centre and the brand bottom-centre (positionCards). */
+       the strip ends on their spawn's side, the clock top-centre and the brand bottom-centre (positionCards). A card is 28u
+       plus its portrait's pixel width, so the text column keeps the same room at any size and never spills past the card. */
     :root{--arena:680px;--arena-w:866px;--u:clamp(6.5px,calc(var(--arena)/100),16px);--gap:16px;--ps:1}
     #backdrop{position:fixed;inset:0;width:100%;height:100%;z-index:0;filter:blur(1.5px)}
     .screen{z-index:1}.menu{background:rgba(8,11,15,.58);backdrop-filter:blur(6px)}
@@ -106,7 +107,7 @@
     .zone-badge.contested .zone-ring::after{background:#182029}
     .canvas-wrap{position:relative;width:100%;height:100%}
     #arena{display:block;width:100%;height:100%;border-radius:4px;background:#d9d5ca;box-shadow:0 0 0 2px #0b0f13,0 12px 48px #000b}
-    .pcard{--pc:#fff;--p:0;width:calc(28*var(--u));display:grid;grid-template-columns:auto 1fr;column-gap:calc(.9*var(--u));align-items:center;border-radius:calc(1.6*var(--u));padding:calc(.6*var(--u)) calc(1.2*var(--u)) calc(.7*var(--u)) calc(.7*var(--u));background:var(--pc);color:var(--ink);box-shadow:0 calc(.5*var(--u)) 0 color-mix(in srgb,var(--pc) 50%,#000),0 calc(1.2*var(--u)) calc(3*var(--u)) #0008;transition:filter .25s,box-shadow .2s,top .2s}
+    .pcard{--pc:#fff;--p:0;width:calc(28*var(--u) + 48px*var(--ps));display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:calc(.9*var(--u));align-items:center;border-radius:calc(1.6*var(--u));padding:calc(.6*var(--u)) calc(1.2*var(--u)) calc(.7*var(--u)) calc(.7*var(--u));background:var(--pc);color:var(--ink);box-shadow:0 calc(.5*var(--u)) 0 color-mix(in srgb,var(--pc) 50%,#000),0 calc(1.2*var(--u)) calc(3*var(--u)) #0008;transition:filter .25s,box-shadow .2s,top .2s}
     .pcard .portrait{grid-row:1/5;align-self:end;margin-bottom:calc(-.7*var(--u));width:calc(48px*var(--ps));height:calc(49px*var(--ps));filter:drop-shadow(0 calc(.25*var(--u)) 0 #000a)}
     .pcard .head{display:flex;align-items:center;gap:calc(.7*var(--u));font-weight:900;letter-spacing:.08em}
     .pcard .ptag{background:var(--ink);color:var(--pc);border-radius:calc(.6*var(--u));padding:calc(.1*var(--u)) calc(.6*var(--u));font-size:calc(1.35*var(--u))}.pcard .pname{font-size:calc(1.15*var(--u));text-transform:uppercase;opacity:.8}
@@ -314,7 +315,7 @@
   </div></section>
 
   <section id="game" class="screen">
-    <div class="center"><div class="canvas-wrap"><canvas id="arena" width="2200" height="1800"></canvas><div class="side left" id="sideL"><div class="clock-block" id="clockBlock"><div id="timer" class="timer">0:00</div><div class="round-info"><b id="roundLabel">ROUND 1</b> · <span id="roundSub">FIRST TO 2</span></div><div id="zoneBadge" class="zone-badge"><i class="zone-ring"></i><span id="zoneLabel">OPEN</span></div><div id="winTrack" class="win-track"></div></div></div><div class="side right" id="sideR"><div class="brand-block" id="brandBlock"><pre id="debugGlobal" class="dbg" hidden></pre><div class="hud-brand"><b>FROGXEL3D</b><span>37 · Exp 01 Phasing</span><span class="hint"><i class="key wide">Esc</i><i class="key wide">Start</i> <span>Pause</span></span></div></div></div><div id="callout" class="callout"></div><div id="pauseMenu" class="overlay"><div class="pause-panel"><h2>PAUSED</h2><p id="pausedBy" class="muted"></p><div id="pauseButtons" class="row" style="flex-direction:column;gap:8px"></div></div></div></div></div>
+    <div class="center"><div class="canvas-wrap"><canvas id="arena" width="2200" height="1800"></canvas><div class="side left" id="sideL"><div class="clock-block" id="clockBlock"><div id="timer" class="timer">0:00</div><div class="round-info"><b id="roundLabel">ROUND 1</b> · <span id="roundSub">FIRST TO 2</span></div><div id="zoneBadge" class="zone-badge"><i class="zone-ring"></i><span id="zoneLabel">OPEN</span></div><div id="winTrack" class="win-track"></div></div></div><div class="side right" id="sideR"><div class="brand-block" id="brandBlock"><pre id="debugGlobal" class="dbg" hidden></pre><div class="hud-brand"><b>FROGXEL3D</b><span>37 · 01</span><span class="hint"><i class="key wide">Esc</i><i class="key wide">Start</i> <span>Pause</span></span></div></div></div><div id="callout" class="callout"></div><div id="pauseMenu" class="overlay"><div class="pause-panel"><h2>PAUSED</h2><p id="pausedBy" class="muted"></p><div id="pauseButtons" class="row" style="flex-direction:column;gap:8px"></div></div></div></div></div>
   </section>
 
   <section id="results" class="screen menu"><div class="card">
