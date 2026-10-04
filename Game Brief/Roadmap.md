@@ -63,7 +63,7 @@ Tested in **King of the Hill** on the City avenue. M2 re-checks combat in every 
 3. Round structure: 20 s fill with respawns, or shorter one-life rounds? This decides how a variation layer pays off (see [depth targets](#depth-targets)).
 4. Do Push and the loadouts still read clearly at 4 players with avatars at size 2?
 
-**Next step.** Build I38 (see `Build_Register.md` → Planned), then run the M1 playtest gate against it.
+**Next step.** Run the M1 playtest gate against I38. In the same sessions, A/B X38.01 (mash-friendly defence) with casual and outside-team players; its pass/fail rule is in `Specs/shipped/X38.01-mash-friendly-defence.md`.
 
 ### M2 Modes
 

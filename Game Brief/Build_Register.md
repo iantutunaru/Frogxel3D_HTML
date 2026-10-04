@@ -95,6 +95,7 @@ Milestones apply from build 37 onward. Dates are first commits.
 | I35 | 0.24.0 | Feature | 2026-09-29 | Ianis | CK | Zone fill timers; grab/throw/daze removed; knockback steering |
 | I36 | 0.25.0 | Feature | 2026-09-29 | Ianis | CK | Held Block with stamina |
 | I37 | 0.26.0 | Feature | 2026-10-02 | Ianis | CK · M1 | Avenue, median, death effects, portraits, frog scale, Parry, round limit, charged Push; Dash off |
+| I38 | 0.27.0 | Feature | 2026-10-04 | Ianis | CK · M1 | Loadout baseline: X37.02–X37.06 merged; 2026-10-04 tuning baseline as defaults; Dash removed; first `BUILD` stamp |
 
 ### Integration notes
 
@@ -130,6 +131,12 @@ The I23 review recorded them as unresolved.
 
 **I36.** Block is not in GDD v0.1. Its closest relative there is the Shield pickup.
 
+**I38.** Built from X37.06 on 2026-10-04 from a `draft` spec, at the owner's request. The second designer's sign-off is still to be recorded.
+- Defaults are the [2026-10-04 tuning baseline](Playtests/2026-10-04-tuning-baseline.md), with `carParryEnabled` and `carParryTrucks` on.
+- Slider ranges are widened: `zoneRadius` minimum 45, `pushForce` maximum 4000.
+- Dash, its inputs (G, `.`, pad B), and its settings are gone. Imported settings that still carry them list them as ignored.
+- Settings import warns when the file's `id` differs, including unstamped files.
+
 **I37.** Created by renaming X36.I09, so it contains the whole X36.I01–I09 chain.
 - Known issue: its results JSON reported `prototype:'36-experiment-ianis-09-charged-push'`. Corrected to `'37-integration'` on 2026-10-04 (metadata only).
 - This build is the reference for GDD v0.2.
@@ -153,19 +160,8 @@ Each entry here is that build's spec. There is no separate issue tracker; see `d
 - When a build ships, rewrite its entry as an ordinary Register entry above.
 - An entry longer than about 15 lines moves to `Game Brief/Specs/<ID>-<slug>.md` and is linked from here.
 
-| ID | Planned version | Class | Spec | Status |
-| --- | --- | --- | --- | --- |
-| I38 | 0.27.0 | Feature | Below | draft |
+*None.* Add rows as `| ID | Planned version | Class | Spec | Status |`.
 
-**I38 — Loadout baseline**
-
-Base: X37.06, which brings in the X37.02–X37.05 chain.
-
-Tickets:
-- [ ] Copy X37.06 to `38-integration.html`.
-- [ ] Apply the 2026-10-04 tuning baseline as defaults. Set the car-parry values explicitly.
-- [ ] Remove Dash, its inputs, and its settings.
-- [ ] Add the `BUILD` stamp (`I38`, `0.27.0`) to the title, on-screen label, and settings/results JSON. Warn on settings import when the `id` differs.
 ## Experiments
 
 | ID | File | Owner | Based on | Tests | Status |
@@ -189,11 +185,12 @@ Tickets:
 | X36.I09 | *(renamed to `37-integration`)* | Ianis | X36.I08 | Charged Push with 2 charges | Adopted → became I37 |
 | X36.I10 | `36-experiment-ianis-10-3d-charged-push` | Ianis | X36.I03 + X36.I09 | 3D with charged Push | **Parked**: Unity open question (camera) |
 | X37.01 | `37-experiment-01-phasing` | Ianis | I37 | Phase as a toggle; replaces Block, Parry, Dash | **Rejected**: hold version preferred |
-| X37.02 | `37-experiment-02-hold-phase` | Ianis | X37.01 | Phase held, with trigger hysteresis | Adopted → I38 (via X37.05), pending |
-| X37.03 | `37-experiment-03-character-avatars` | Ianis | I37 | Upright animal avatars (presentation) | Adopted → I38, pending |
-| X37.04 | `37-experiment-04-player-size` | Ianis | X37.03 | `playerSize` scales the hitbox | Adopted → I38 (size 2), pending |
-| X37.05 | `37-experiment-05-ability-loadout` | Ianis | X37.02 + X37.04 | Per-player loadout: Block+Parry or Phase | Adopted → I38, pending |
-| X37.06 | `37-experiment-06-car-parry` | Ianis | X37.05 | Parry destroys vehicles | Adopted → I38 (base), pending |
+| X37.02 | `37-experiment-02-hold-phase` | Ianis | X37.01 | Phase held, with trigger hysteresis | Adopted → I38 (via X37.05) |
+| X37.03 | `37-experiment-03-character-avatars` | Ianis | I37 | Upright animal avatars (presentation) | Adopted → I38 |
+| X37.04 | `37-experiment-04-player-size` | Ianis | X37.03 | `playerSize` scales the hitbox | Adopted → I38 (size 2) |
+| X37.05 | `37-experiment-05-ability-loadout` | Ianis | X37.02 + X37.04 | Per-player loadout: Block+Parry or Phase | Adopted → I38 |
+| X37.06 | `37-experiment-06-car-parry` | Ianis | X37.05 | Parry destroys vehicles | Adopted → I38 (base) |
+| X38.01 | `38-experiment-01-mash-friendly-defence` | Ianis | I38 | Mash-tolerant parry, phase safe exit and entry minimum, defence cues ([spec](Specs/shipped/X38.01-mash-friendly-defence.md)) | Open |
 
 ### Experiment notes
 
