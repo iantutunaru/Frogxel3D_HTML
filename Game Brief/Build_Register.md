@@ -192,6 +192,7 @@ Each entry here is that build's spec. There is no separate issue tracker; see `d
 | X37.06 | `37-experiment-06-car-parry` | Ianis | X37.05 | Parry destroys vehicles | Adopted → I38 (base) |
 | X38.01 | `38-experiment-01-mash-friendly-defence` | Ianis | I38 | Mash-tolerant parry, phase safe exit and entry minimum, defence cues ([spec](Specs/shipped/X38.01-mash-friendly-defence.md)) | Open |
 | X38.02 | `38-experiment-02-character-select` | Ianis | X38.01 | Vector portraits matching the avatars, character pick, ready plus hold-to-start lobby ([spec](Specs/shipped/X38.02-character-select.md)) | Open |
+| X38.03 | `38-experiment-03-zone-reskin` | Ianis | X38.02 | Grim S.T.A.L.K.E.R.-style Zone reskin (mutants and a BTR as traffic, Cordon look) with level-2 violence, identical rules ([spec](Specs/shipped/X38.03-zone-reskin.md)) | Open |
 
 ### Experiment notes
 
@@ -204,6 +205,8 @@ Each entry here is that build's spec. There is no separate issue tracker; see `d
 - X36.I06's on-screen label wrongly says "05".
 
 **X36.I06.** The 2026-10-04 tuning baseline sets `medianWidth: 0`, which removes the median. This is recorded as a deliberate decision in `Roadmap.md`, so the merged feature isn't undone silently.
+
+**X38.03.** Presentation only; rules are identical to X38.02. Two deliberate deviations, for this experiment only: City styling is replaced, and the GDD §1 "Funny" target experience is replaced by a serious tone. Every visual is code-drawn and every sound synthesised; no S.T.A.L.K.E.R. or G.A.M.M.A. assets are used.
 
 **X37.04, X37.06.** Their on-screen labels read "37 · 03" and "37 · 05". Corrected on 2026-10-04 (see the 37-series text patch under Integration notes).
 
