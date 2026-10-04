@@ -136,16 +136,28 @@ The I23 review recorded them as unresolved.
 
 ### Planned
 
-| ID | Planned version | Class | Contents | Status |
-| --- | --- | --- | --- | --- |
-| I38 | 0.27.0 | Feature | See below | Not started |
+Each entry here is that build's spec. There is no separate issue tracker; see `docs/agents/issue-tracker.md`.
 
-I38 contents:
-- X37.06 as the base, which brings in the X37.02–X37.05 chain.
-- Apply the 2026-10-04 tuning baseline.
-- Remove Dash and its settings.
-- First build stamped with a `BUILD` ID.
-- Fix the known mismatches listed at the end of GDD v0.2.
+**Status lifecycle:** `draft` → `agreed` → `building` → `shipped`, or `dropped`.
+- Integration builds need both designers' agreement to become `agreed`.
+- An experiment's owner may agree it alone.
+- When a build ships, rewrite its entry as an ordinary Register entry above.
+- An entry longer than about 15 lines moves to `Game Brief/Specs/<ID>-<slug>.md` and is linked from here.
+
+| ID | Planned version | Class | Spec | Status |
+| --- | --- | --- | --- | --- |
+| I38 | 0.27.0 | Feature | Below | draft |
+
+**I38 — Loadout baseline**
+
+Base: X37.06, which brings in the X37.02–X37.05 chain.
+
+Tickets:
+- [ ] Copy X37.06 to `38-integration.html`.
+- [ ] Apply the 2026-10-04 tuning baseline as defaults. Set the car-parry values explicitly.
+- [ ] Remove Dash, its inputs, and its settings.
+- [ ] Add the `BUILD` stamp (`I38`, `0.27.0`) to the title, on-screen label, and settings/results JSON. Warn on settings import when the `id` differs.
+- [ ] Fix the known mismatches listed at the end of GDD v0.2.
 
 ## Experiments
 

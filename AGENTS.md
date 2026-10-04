@@ -6,11 +6,7 @@ When using `grill-me` or the `grilling` skill, ask in numbered rounds: each roun
 
 ### Issue tracker
 
-Issues are tracked as local Markdown files under `.scratch/`. See `docs/agents/issue-tracker.md`.
-
-### Triage labels
-
-Triage uses the default five-role label vocabulary. See `docs/agents/triage-labels.md`.
+There is no separate issue tracker: build specs and tickets live in the Planned section of `Game Brief/Build_Register.md`. See `docs/agents/issue-tracker.md`.
 
 ### Domain docs
 
