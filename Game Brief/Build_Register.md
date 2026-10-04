@@ -134,6 +134,15 @@ The I23 review recorded them as unresolved.
 - Known issue: its results JSON reported `prototype:'36-experiment-ianis-09-charged-push'`. Corrected to `'37-integration'` on 2026-10-04 (metadata only).
 - This build is the reference for GDD v0.2.
 
+**37-series text patch (2026-10-04).** Text only; no gameplay change. Applied to I37 and X37.01–X37.06:
+- The join-screen "Two inside" card says fill holds outside the zone. It switches to "drain" only when `zoneDrainRate` is above 0. It used to always say "drain", although the default is 0.
+- The obstacle setting labels now name only pieces that block movement:
+  - Solid: lamps, bins, trees.
+  - Low walls: benches, café tables.
+  - Hurdles: hedges.
+  - Planters and bike racks remain as decoration behind the fences.
+- The on-screen labels are corrected: X37.04 "37 · 03" → "37 · 04", and X37.06 "37 · 05" → "37 · 06".
+
 ### Planned
 
 Each entry here is that build's spec. There is no separate issue tracker; see `docs/agents/issue-tracker.md`.
@@ -157,8 +166,6 @@ Tickets:
 - [ ] Apply the 2026-10-04 tuning baseline as defaults. Set the car-parry values explicitly.
 - [ ] Remove Dash, its inputs, and its settings.
 - [ ] Add the `BUILD` stamp (`I38`, `0.27.0`) to the title, on-screen label, and settings/results JSON. Warn on settings import when the `id` differs.
-- [ ] Fix the known mismatches listed at the end of GDD v0.2.
-
 ## Experiments
 
 | ID | File | Owner | Based on | Tests | Status |
@@ -200,6 +207,6 @@ Tickets:
 
 **X36.I06.** The 2026-10-04 tuning baseline sets `medianWidth: 0`, which removes the median. This is recorded as a deliberate decision in `Roadmap.md`, so the merged feature isn't undone silently.
 
-**X37.05, X37.06.** The on-screen brand label reads "37 · 05" in both. Left as is; I38 replaces it with the `BUILD` stamp.
+**X37.04, X37.06.** Their on-screen labels read "37 · 03" and "37 · 05". Corrected on 2026-10-04 (see the 37-series text patch under Integration notes).
 
 **X37.03.** Its results JSON reported `'36-experiment-ianis-09-charged-push'`. Corrected to `'37-experiment-03-character-avatars'` on 2026-10-04 (metadata only).

@@ -403,12 +403,6 @@ Still relevant from v0.1 §14:
 - No procedural maps in the HTML prototype.
 - No 3D, online play, cosmetics, or progression in the HTML prototype. These are Unity open questions in `Roadmap.md`.
 
-## Known build mismatches for I38 to fix
-
-- The join-screen rule card says fill drains outside the zone, but `zoneDrainRate` defaults to 0.
-- The X37.05 and X37.06 brand label still reads "37 · 05".
-- Some obstacle setting labels mention bollards, kiosks, and planters that aren't in the layout.
-
 ## Appendix A. Quick rules reference
 
 | Topic | Rule |
