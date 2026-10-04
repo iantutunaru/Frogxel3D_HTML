@@ -191,6 +191,7 @@ Each entry here is that build's spec. There is no separate issue tracker; see `d
 | X37.05 | `37-experiment-05-ability-loadout` | Ianis | X37.02 + X37.04 | Per-player loadout: Block+Parry or Phase | Adopted → I38 |
 | X37.06 | `37-experiment-06-car-parry` | Ianis | X37.05 | Parry destroys vehicles | Adopted → I38 (base) |
 | X38.01 | `38-experiment-01-mash-friendly-defence` | Ianis | I38 | Mash-tolerant parry, phase safe exit and entry minimum, defence cues ([spec](Specs/shipped/X38.01-mash-friendly-defence.md)) | Open |
+| X38.02 | `38-experiment-02-character-select` | Ianis | X38.01 | Vector portraits matching the avatars, character pick, ready plus hold-to-start lobby ([spec](Specs/shipped/X38.02-character-select.md)) | Open |
 
 ### Experiment notes
 
