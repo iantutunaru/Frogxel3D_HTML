@@ -1,0 +1,193 @@
+# Frogxel Build Register
+
+Every integration build and experiment, with its version, status, and owner. Read this before creating a build. Update it in the same change that creates a build or settles an experiment.
+
+- Design authority: `Frogxel_GDD_v0.2.md`
+- Milestones and depth targets: `Roadmap.md`
+- Playtest evidence: `Playtests/`
+
+## Version rules
+
+**Build number.** The `NN` in `prototypes/NN-integration.html`. It only ever increases and never changes after creation.
+
+**Version.** Format `0.FEATURE.FIX`. `1.0.0` is the M6 Unity-handoff build.
+
+| Class | Use when the build... | Version bump |
+| --- | --- | --- |
+| **Pivot** | replaces the game mode, theme, or arena concept wholesale | FEATURE (+1, FIX resets to 0) |
+| **Feature** | adds, removes, or reworks a mechanic, mode, arena, or rule | FEATURE (+1, FIX resets to 0) |
+| **Tune** | changes defaults, ranges, readability, or presentation only | FIX (+1) |
+| **Fix** | corrects bugs without intended design change | FIX (+1) |
+
+If a build mixes classes, use the highest one: Pivot > Feature > Tune > Fix.
+
+**Integration ID.** `I<build>`, for example `I38`.
+
+**Experiment ID.** `X<source build>.<NN>`, for example `X37.05` for `37-experiment-05-...`. Experiments have no version of their own. Their version is the source version plus the ID as build metadata, for example `0.26.0+X37.05`. The owner goes in this register, never in the file name.
+
+**Experiment status.**
+- **Open**: being tested.
+- **Adopted**: agreed for an integration build. Record the target build; "pending 38" until that build exists.
+- **Rejected**: one-line reason required.
+- **Parked**: one-line reason and revisit milestone required.
+
+**Stamping (build 38 onward).** Every build declares `id`, `build`, and `version` once, near `DEFAULTS`, in this shape:
+
+```js
+const BUILD = {id: 'I38', build: '38', version: '0.27.0'};
+```
+
+The stamp then appears in:
+- the `<title>`, for example `Frogxel3D — I38 v0.27.0`
+- the existing on-screen prototype label
+- the settings export JSON
+- the results export JSON
+
+Settings import warns when the imported file's `id` differs from the running build's.
+
+**Owner.** The person who committed the build. Integration builds are agreed by both designers. Experiments may be made independently.
+
+## Integration builds
+
+Era is the design direction at the time:
+- **DP**: Dungeon prize-runner
+- **CP**: City prize-runner
+- **CK**: City King of the Hill
+
+Milestones apply from build 37 onward. Dates are first commits.
+
+| ID | Version | Class | Date | Owner | Era | Summary |
+| --- | --- | --- | --- | --- | --- | --- |
+| I01 | 0.1.0 | Feature | 2026-09-13 | Ianis | DP | First Dungeon greybox: spikes, lever, ice, boulders, Relic, Final Delivery, pickups |
+| I02 | 0.2.0 | Feature | 2026-09-13 | Ianis | DP | River Dungeon: rivers, bridges, levers; dash speed doubled |
+| I03 | 0.3.0 | Feature | 2026-09-13 | Ianis | DP | Grid Dungeon: log rivers, moving boulders, prize throw, recovery lock |
+| I04 | 0.3.1 | Tune | 2026-09-13 | Ianis | DP | Speed tuning; stable log riding |
+| I05 | 0.3.2 | Fix | 2026-09-13 | Ianis | DP | Knockback velocity separated from movement velocity |
+| I06 | 0.4.0 | Feature | 2026-09-14 | Ivan | DP | Arcade instant movement; slip only on ice |
+| I07 | 0.5.0 | Feature | 2026-09-14 | Ivan | DP | Guided river dash |
+| I08 | 0.6.0 | Feature | 2026-09-14 | Ivan | DP | Walking requires path support |
+| I09 | 0.6.1 | Fix | 2026-09-14 | Ivan | DP | Body-vs-wall collision radius |
+| I10 | 0.7.0 | Feature | 2026-09-16 | Ianis | DP | Power-up pickups removed |
+| I11 | 0.8.0 | Feature | 2026-09-16 | Ianis | DP | Knockback system rework; recovery lock removed; push force doubled |
+| I12 | 0.9.0 | Feature | 2026-09-21 | Ivan | DP | Push lunge; one live prize per tier; join by movement |
+| I13 | 0.9.1 | Fix | 2026-09-21 | Ivan | DP | Dashes and pushes getting stuck |
+| I14 | 0.9.2 | Fix | 2026-09-21 | Ivan | DP | Wall margin consistency |
+| I15 | 0.10.0 | Pivot | 2026-09-21 | Ivan | CP | **Dungeon → City.** Traffic junction; fixed prize slots; tied rounds replayed |
+| I16 | 0.11.0 | Feature | 2026-09-22 | Ianis | CP | Ring roads; cars ignore lights |
+| I17 | 0.12.0 | Feature | 2026-09-23 | Ianis | CP | Pedestrian fences |
+| I18 | 0.12.1 | Tune | 2026-09-23 | Ianis | CP | Traffic retune; settings ranges |
+| I19 | 0.13.0 | Feature | 2026-09-23 | Ianis | CP | Safe median, tunnel, overpass, crossings |
+| I20 | 0.14.0 | Feature | 2026-09-23 | Ianis | CP | Base bollards |
+| I21 | 0.14.1 | Tune | 2026-09-23 | Ianis | CP | Bollard preview with owner colours |
+| I22 | 0.14.2 | Fix | 2026-09-23 | Ianis | CP | Bollard arcs follow ring-road geometry |
+| I23 | 0.15.0 | Feature | 2026-09-23 | Ivan | CP | Centre overpass; traffic on both roads kills |
+| I24 | 0.15.1 | Fix | 2026-09-24 | Ianis | CP | Fixes from 23 review; fixed timestep; import validation |
+| I25 | 0.16.0 | Feature | 2026-09-24 | Ianis | CP | River loop and boats; drowning; bollards only while carrying |
+| I26 | 0.17.0 | Feature | 2026-09-24 | Ianis | CP | Corner parks; park and median prizes |
+| I27 | 0.18.0 | Feature | 2026-09-24 | Ianis | CP | Bollards block only their owner |
+| I28 | 0.18.1 | Tune | 2026-09-24 | Ianis | CP | Cartographic readability restyle; P4 Violet; car telegraphs |
+| I29 | 0.19.0 | Feature | 2026-09-24 | Ianis | CP | Loose-prize return; bollard retract delay |
+| I30 | 0.20.0 | Feature | 2026-09-24 | Ianis | CP | Carrier safe-point drops; road bollards; tunnel fences |
+| I31 | 0.20.1 | Fix | 2026-09-24 | Ianis | CP | Fixes from 30 review; throws judged by landing spot |
+| I32 | 0.21.0 | Pivot | 2026-09-24 | Ianis | CP | **Open plaza.** Water, boats, bollards, parks, guided dash removed; six-lane avenue |
+| I33 | 0.22.0 | Feature | 2026-09-24 | Ianis | CP | Street furniture; trucks; sport lanes; parallelogram bases |
+| I34 | 0.23.0 | Pivot | 2026-09-29 | Ianis | CK | **Prize-runner → King of the Hill.** Arcade UI; pause menu; Frogxel3D branding |
+| I35 | 0.24.0 | Feature | 2026-09-29 | Ianis | CK | Zone fill timers; grab/throw/daze removed; knockback steering |
+| I36 | 0.25.0 | Feature | 2026-09-29 | Ianis | CK | Held Block with stamina |
+| I37 | 0.26.0 | Feature | 2026-10-02 | Ianis | CK · M1 | Avenue, median, death effects, portraits, frog scale, Parry, round limit, charged Push; Dash off |
+
+### Integration notes
+
+Short notes only. The full history is in git. The detailed changelog for 23–36 was deleted from AGENTS.md in `f9b0316` and can be read with `git show f9b0316^:AGENTS.md`. The per-build `.scratch/` specs were deleted in `6fdbfd1` and can be read from `3c3244b`.
+
+**I01–I05.** Three Dungeon layouts built in a day from GDD v0.1. Pickups (Shield, Boost, Power) existed only here and in 06–09.
+
+**I06.** Ianis's first build 06 and a reverted GDD "v0.2" draft ("Dungeon Rat Prize Crossing", `a673af1`) were reverted by Ivan, who then made this build. Instant movement has been the baseline ever since. Its direct approval was never recorded.
+
+**I12.** Combines X11.01–X11.04.
+
+**I15.** These departures from GDD v0.1 were never explicitly approved:
+- the fixed economy of four 1-point prizes and one 3-point prize
+- no Relic
+- tied rounds replayed instead of golden-prize sudden death
+
+The I23 review recorded them as unresolved.
+
+**I23.** Defects from its review were fixed in I24. Since then:
+- Push force = `pushForce` + `pushMomentumScale` × pre-lunge velocity.
+- Repeat-push immunity applies.
+- A hidden tab pauses the game.
+
+**I25–I31.** The water-and-bollards era. Every rule from it was removed in I32.
+
+**I32.** Promotes X31.01. Cars are the only lethal hazard.
+
+**I33.** A "Prototype 34 (Big City)" commit deleted this file by mistake. It was reverted the same day (`32aa02d`).
+
+**I34.** Promotes X33.01. Gameplay is unchanged from the experiment; only the UI changed.
+
+**I35.** Knockback steering deliberately breaks the earlier rule that knockback locks all input.
+
+**I36.** Block is not in GDD v0.1. Its closest relative there is the Shield pickup.
+
+**I37.** Created by renaming X36.I09, so it contains the whole X36.I01–I09 chain.
+- Known issue: its results JSON reported `prototype:'36-experiment-ianis-09-charged-push'`. Corrected to `'37-integration'` on 2026-10-04 (metadata only).
+- This build is the reference for GDD v0.2.
+
+### Planned
+
+| ID | Planned version | Class | Contents | Status |
+| --- | --- | --- | --- | --- |
+| I38 | 0.27.0 | Feature | See below | Not started |
+
+I38 contents:
+- X37.06 as the base, which brings in the X37.02–X37.05 chain.
+- Apply the 2026-10-04 tuning baseline.
+- Remove Dash and its settings.
+- First build stamped with a `BUILD` ID.
+- Fix the known mismatches listed at the end of GDD v0.2.
+
+## Experiments
+
+| ID | File | Owner | Based on | Tests | Status |
+| --- | --- | --- | --- | --- | --- |
+| X11.01 | `11-experiment-01-push-dash` | Ianis | I11 | Push lunge | Adopted → I12 |
+| X11.02 | `11-experiment-02-wall-slide` | Ianis | X11.01 | Dashes slide along walls | Adopted → I12 |
+| X11.03 | `11-experiment-03-max-push-lunge` | Ianis | X11.02 | Longer push lunge | Adopted → I12 |
+| X11.04 | `11-experiment-04-one-per-prize-tier` | Ianis | X11.03 | One live prize per tier | Adopted → I12 |
+| X16.01 | `16-experiment-01-pedestrian-fences` | Ianis | I16 | Pedestrian fences | Adopted → I17 |
+| X31.01 | `31-experiment-01-open-plaza` | Ianis | I31 | Remove water, boats, bollards | Adopted → I32 |
+| X33.01 | `33-experiment-01-king-of-the-hill` | Ianis | I33 | Zone mode with grab/throw | Adopted → I34 |
+| X36.01 | `36-experiment-01-directional-block` | Ivan | I36 | Block as a facing arc; flanking | **Rejected**: see notes |
+| X36.I01 | `36-experiment-ianis-01` | Ianis | I36 | Horizontal avenue; corner streets removed | Adopted → I37 |
+| X36.I02 | `36-experiment-ianis-02-compact-plaza` | Ianis | X36.I01 | Compact plaza (`roadScale`, `arenaWidth`) | **Parked**: revisit at M3 Arenas |
+| X36.I03 | `36-experiment-ianis-03-3d` | Ianis | X36.I01 | WebGL 3D avenue | **Parked**: Unity open question (camera) |
+| X36.I04 | `36-experiment-ianis-04-death-feedback` | Ianis | X36.I01 | Death and respawn effects | Adopted → I37 |
+| X36.I05 | `36-experiment-ianis-05-character-art` | Ianis | X36.I04 | Character portraits | Adopted → I37 |
+| X36.I06 | `36-experiment-ianis-06-median` | Ianis | X36.I05 | Safe median on the avenue | Adopted → I37; see notes |
+| X36.I07 | `36-experiment-ianis-07-frog-scale` | Ianis | X36.I06 | `worldZoom` frog scale | Adopted → I37 |
+| X36.I08 | `36-experiment-ianis-08-parry` | Ianis | X36.I07 | Parry window; round time limit and overtime | Adopted → I37 |
+| X36.I09 | *(renamed to `37-integration`)* | Ianis | X36.I08 | Charged Push with 2 charges | Adopted → became I37 |
+| X36.I10 | `36-experiment-ianis-10-3d-charged-push` | Ianis | X36.I03 + X36.I09 | 3D with charged Push | **Parked**: Unity open question (camera) |
+| X37.01 | `37-experiment-01-phasing` | Ianis | I37 | Phase as a toggle; replaces Block, Parry, Dash | **Rejected**: hold version preferred |
+| X37.02 | `37-experiment-02-hold-phase` | Ianis | X37.01 | Phase held, with trigger hysteresis | Adopted → I38 (via X37.05), pending |
+| X37.03 | `37-experiment-03-character-avatars` | Ianis | I37 | Upright animal avatars (presentation) | Adopted → I38, pending |
+| X37.04 | `37-experiment-04-player-size` | Ianis | X37.03 | `playerSize` scales the hitbox | Adopted → I38 (size 2), pending |
+| X37.05 | `37-experiment-05-ability-loadout` | Ianis | X37.02 + X37.04 | Per-player loadout: Block+Parry or Phase | Adopted → I38, pending |
+| X37.06 | `37-experiment-06-car-parry` | Ianis | X37.05 | Parry destroys vehicles | Adopted → I38 (base), pending |
+
+### Experiment notes
+
+**X11.04.** Its results JSON reports `'11-integration'`. Left uncorrected, because old builds are preserved.
+
+**X36.01.** Rejected by designer decision on 2026-10-04. The defensive verb is now a loadout choice between Block+Parry and Phase (X37.05).
+
+**X36.I01–I10.** A personal chain, numbered outside the convention and committed without specs. It's a sequence, not independent copies of I36.
+- No `ianis-09` file exists; it became I37.
+- X36.I06's on-screen label wrongly says "05".
+
+**X36.I06.** The 2026-10-04 tuning baseline sets `medianWidth: 0`, which removes the median. This is recorded as a deliberate decision in `Roadmap.md`, so the merged feature isn't undone silently.
+
+**X37.05, X37.06.** The on-screen brand label reads "37 · 05" in both. Left as is; I38 replaces it with the `BUILD` stamp.
+
+**X37.03.** Its results JSON reported `'36-experiment-ianis-09-charged-push'`. Corrected to `'37-experiment-03-character-avatars'` on 2026-10-04 (metadata only).

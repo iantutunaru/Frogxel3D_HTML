@@ -20,7 +20,7 @@ This is a single-context repository. See `docs/agents/domain.md`.
 
 ### Design authority
 
-Read `Game Brief/Multiplayer_Prize_Runner_GDD_v0.1.md` before designing or changing gameplay. Treat its decision labels as follows:
+Before designing or changing gameplay, read `Game Brief/Frogxel_GDD_v0.2.md` and the current milestone in `Game Brief/Roadmap.md`. `Game Brief/Multiplayer_Prize_Runner_GDD_v0.1.md` is frozen history; consult it only for parked designs that v0.2 points to. Treat the GDD's decision labels as follows:
 
 - `LOCKED`: preserve the rule unless the user explicitly requests a deviation. Identify any requested deviation in the handoff.
 - `PROTOTYPE DEFAULT`: use it as the initial behavior or value and expose it for tuning where practical.
@@ -32,11 +32,15 @@ Build integration prototypes that test the game loop as a whole. Keep every main
 
 - Store all integration prototypes and experimental copies in `prototypes/`.
 - Name main prototypes `NN-integration.html`, using a zero-padded sequence such as `01-integration.html`.
-- Name experimental copies `NN-experiment-NN-description.html`, where the first number identifies the source integration prototype.
+- Name experimental copies `NN-experiment-NN-description.html`, where the first number identifies the source integration prototype. Never put a person's name in a file name; the owner belongs in the build register.
 - Preserve previous numbered prototypes. Create the next file instead of overwriting an earlier version.
 - Each prototype is one genuinely self-contained, offline-shareable HTML file with inline HTML, CSS, and JavaScript.
 - Use no network requests, CDNs, external runtime dependencies, or separately loaded assets.
 - For now, use code-drawn Canvas visuals and Web Audio effects. Use no embedded artwork.
+
+### Build register and versions
+
+Every new integration build or experiment gets an entry in `Game Brief/Build_Register.md` in the same change, following the version rules, IDs, and statuses defined there. Settling an experiment updates its status there. Stamp each build's `BUILD` constant (`id`, `build`, `version`) into the `<title>`, the on-screen prototype label, and the settings and results JSON exports; warn on settings import when the file's `id` differs.
 
 ### Runtime and presentation
 
