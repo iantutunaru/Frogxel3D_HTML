@@ -204,9 +204,9 @@
     .pcard[data-ns=south] .dbg{top:auto;bottom:100%;margin:0 0 calc(.8*var(--u))}
     /* Block stamina: a thin white bar that shows only below full, grey and cracked during a lockout. Its space is always
        reserved so the card never changes height. */
-    .pcard .stam{position:relative;height:calc(1.8*var(--u));min-height:14px;margin-top:calc(.4*var(--u));border-radius:99px;background:rgba(15,19,24,.45);box-shadow:inset 0 0 0 1px rgba(15,19,24,.6);overflow:hidden;opacity:1}
-    .pcard .stam::before{content:attr(data-label);position:absolute;z-index:1;left:calc(.6*var(--u));top:50%;translate:0 -50%;font:900 calc(1*var(--u))/1 system-ui;letter-spacing:.1em;color:#fff;text-shadow:0 1px 0 #000c,0 0 3px #000a}.pcard .stam.respawn::before{content:'RESPAWN'}
-    .pcard .stam::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(20% - 2px),rgba(15,19,24,.6) calc(20% - 2px) 20%)}
+    .pcard .stam{position:relative;isolation:isolate;padding-left:calc(6.2*var(--u));height:calc(1.8*var(--u));min-height:14px;margin-top:calc(.4*var(--u));border-radius:99px;background:rgba(15,19,24,.45);box-shadow:inset 0 0 0 1px rgba(15,19,24,.6);overflow:hidden;opacity:1}
+    .pcard .stam::before{content:attr(data-label);position:absolute;z-index:1;left:2px;top:2px;bottom:2px;width:calc(6.2*var(--u) - 4px);display:flex;align-items:center;justify-content:center;border-radius:99px;background:#0f1318;font:900 calc(.9*var(--u))/1 system-ui;letter-spacing:.08em;color:#fff}.pcard .stam.respawn::before{content:'RESPAWN'}
+    .pcard .stam::after{content:'';position:absolute;inset:0 0 0 calc(6.2*var(--u));background:repeating-linear-gradient(90deg,transparent 0 calc(20% - 2px),rgba(15,19,24,.6) calc(20% - 2px) 20%)}
     .pcard .stam.show{opacity:1}.pcard .stam i{display:block;height:100%;width:calc(var(--s)*100%);background:#fff}
     .pcard .stam.locked{background:repeating-linear-gradient(120deg,#8a929b 0 7px,#4a525b 7px 9px)}
     .pcard.blocking .status{background:#fff;color:var(--ink)}.pcard.broken .status{color:#4a525b}
