@@ -160,9 +160,7 @@ Each entry here is that build's spec. There is no separate issue tracker; see `d
 - When a build ships, rewrite its entry as an ordinary Register entry above.
 - An entry longer than about 15 lines moves to `Game Brief/Specs/<ID>-<slug>.md` and is linked from here.
 
-| ID | Planned version | Class | Spec | Status |
-| --- | --- | --- | --- | --- |
-| X38.07 | `0.27.0+X38.07` | Experiment | [Slapstick gore](Specs/X38.07-slapstick-gore.md): cute-gore restyle of X38.06 with ragdolls, cause-based dismemberment and throwable parts, in seven passes | building |
+*None.* Add rows as `| ID | Planned version | Class | Spec | Status |`.
 
 ## Experiments
 
@@ -198,11 +196,11 @@ Each entry here is that build's spec. There is no separate issue tracker; see `d
 | X38.04 | `38-experiment-04-zone-3d` | Ianis | X38.03 (renderer from X36.I10) | The Zone reskin in a hand-written WebGL2 3D view, rules identical; `renderMode` 2D restores X38.03's look ([spec](Specs/shipped/X38.04-zone-3d.md)) | Open |
 | X38.05 | `38-experiment-05-zone-slice` | Ianis | X38.04 | X38.04 polished into a finished slice in five passes (flow, onboarding, feel, audio, visuals), rules identical, with a vibecoding log ([spec](Specs/shipped/X38.05-zone-slice.md)) | Open |
 | X38.06 | `38-experiment-06-melee-health` | Ianis | X38.02 | Light and Heavy strikes, a grapple with throw, mash break and counter, a 100 HP health pool, shared stamina, and weight- and speed-scaled car damage ([spec](Specs/shipped/X38.06-melee-health.md)) | Open |
-| X38.07 | `38-experiment-07-slapstick-gore` | Ianis | X38.06 | Cute-gore slapstick restyle: chibi critters, ragdolls and cause-based dismemberment, throwable parts, a pastel storybook town, moral cards ([spec](Specs/X38.07-slapstick-gore.md)) | Open |
+| X38.07 | `38-experiment-07-slapstick-gore` | Ianis | X38.06 | Cute-gore slapstick restyle: chibi critters, ragdolls and cause-based dismemberment, throwable parts, a pastel storybook town, moral cards ([spec](Specs/shipped/X38.07-slapstick-gore.md)) | Open |
 
 ### Experiment notes
 
-**X38.07.** Mostly presentation; remains are cosmetic and never affect gameplay. Built in seven passes; the spec is updated as each one lands. Deviations for this experiment only:
+**X38.07.** Mostly presentation; remains are cosmetic and never affect gameplay. Built in seven passes on 2026-10-05; it stays Open until a table playtest against X38.06. Deviations for this experiment only:
 - X38.06's deviations carry over.
 - GDD §10 "effects are restrained" (PROTOTYPE DEFAULT): gore is the point of the build.
 - AGENTS.md "preserve City styling": the City becomes a pastel storybook town with identical layout and collision.
