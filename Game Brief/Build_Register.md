@@ -160,9 +160,7 @@ Each entry here is that build's spec. There is no separate issue tracker; see `d
 - When a build ships, rewrite its entry as an ordinary Register entry above.
 - An entry longer than about 15 lines moves to `Game Brief/Specs/<ID>-<slug>.md` and is linked from here.
 
-| ID | Planned version | Class | Spec | Status |
-| --- | --- | --- | --- | --- |
-| X38.05 | `0.27.0+X38.05` | Experiment | [Zone slice](Specs/X38.05-zone-slice.md): polish X38.04 into a finished slice in five passes, rules identical, and log the limits of vibecoding | building |
+*None.* Add rows as `| ID | Planned version | Class | Spec | Status |`.
 
 ## Experiments
 
@@ -196,7 +194,7 @@ Each entry here is that build's spec. There is no separate issue tracker; see `d
 | X38.02 | `38-experiment-02-character-select` | Ianis | X38.01 | Vector portraits matching the avatars, character pick, ready plus hold-to-start lobby ([spec](Specs/shipped/X38.02-character-select.md)) | Open |
 | X38.03 | `38-experiment-03-zone-reskin` | Ianis | X38.02 | Grim S.T.A.L.K.E.R.-style Zone reskin (mutants and a BTR as traffic, Cordon look) with level-2 violence, identical rules ([spec](Specs/shipped/X38.03-zone-reskin.md)) | Open |
 | X38.04 | `38-experiment-04-zone-3d` | Ianis | X38.03 (renderer from X36.I10) | The Zone reskin in a hand-written WebGL2 3D view, rules identical; `renderMode` 2D restores X38.03's look ([spec](Specs/shipped/X38.04-zone-3d.md)) | Open |
-| X38.05 | `38-experiment-05-zone-slice` | Ianis | X38.04 | X38.04 polished into a finished slice in five passes (flow, onboarding, feel, audio, visuals), rules identical, with a vibecoding log ([spec](Specs/X38.05-zone-slice.md)) | Open |
+| X38.05 | `38-experiment-05-zone-slice` | Ianis | X38.04 | X38.04 polished into a finished slice in five passes (flow, onboarding, feel, audio, visuals), rules identical, with a vibecoding log ([spec](Specs/shipped/X38.05-zone-slice.md)) | Open |
 
 ### Experiment notes
 
@@ -210,7 +208,7 @@ Each entry here is that build's spec. There is no separate issue tracker; see `d
 
 **X36.I06.** The 2026-10-04 tuning baseline sets `medianWidth: 0`, which removes the median. This is recorded as a deliberate decision in `Roadmap.md`, so the merged feature isn't undone silently.
 
-**X38.05.** Presentation, flow and onboarding only; rules are identical to X38.04. It is built in five passes, and the spec is updated as each one lands. Deviations for this experiment only:
+**X38.05.** Presentation, flow and onboarding only; rules are identical to X38.04. It was built in five passes, all accepted at the first look on 2026-10-05; the spec's vibecoding log and summary answer the vibecoding question. It stays Open until the table playtest with outside players. Deviations for this experiment only:
 - X38.04's deviations carry over.
 - The camera may move outside play (between rounds and in the match-win ceremony). During play it stays fixed and shared.
 - Player-facing onboarding counts as game UI, not the banned test guide.
