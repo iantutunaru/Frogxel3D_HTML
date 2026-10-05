@@ -166,7 +166,7 @@
     .pcard .status svg{width:calc(2*var(--u));height:calc(2*var(--u));flex:none}
     /* Parry-ready pip (fxParryReady, Block loadout): a gold diamond when a press would open a parry window. */
     .pcard .pready{display:none;flex:none;width:calc(1.3*var(--u));height:calc(1.3*var(--u));min-width:8px;min-height:8px;rotate:45deg;border-radius:2px;box-shadow:inset 0 0 0 2px var(--ink);opacity:.35}.pcard.cueparry .pready{display:block}.pcard.parryready .pready{background:#ffd76a;opacity:1}
-    .pcard .bar{height:calc(1*var(--u));min-height:7px;border-radius:99px;background:rgba(15,19,24,.3);box-shadow:inset 0 0 0 1px rgba(15,19,24,.5);overflow:hidden}
+    .pcard .bar{grid-column:1/-1;margin-top:calc(.9*var(--u));height:calc(1*var(--u));min-height:7px;border-radius:99px;background:rgba(15,19,24,.3);box-shadow:inset 0 0 0 1px rgba(15,19,24,.5);overflow:hidden}
     .pcard .bar i{display:block;height:100%;width:calc(var(--p)*100%);background:#fff;opacity:.85}
     .pcard.scoring{box-shadow:0 calc(.5*var(--u)) 0 color-mix(in srgb,var(--pc) 50%,#000),0 0 0 calc(.35*var(--u)) #fff,0 0 calc(3.5*var(--u)) var(--pc)}.pcard.scoring .bar i{opacity:1}
     .pcard.contested .status{color:#fff;background:repeating-linear-gradient(45deg,var(--ink) 0 7px,#3a4654 7px 14px);background-size:28px 28px;animation:stripes .6s linear infinite}
@@ -204,7 +204,8 @@
     .pcard[data-ns=south] .dbg{top:auto;bottom:100%;margin:0 0 calc(.8*var(--u))}
     /* Block stamina: a thin white bar that shows only below full, grey and cracked during a lockout. Its space is always
        reserved so the card never changes height. */
-    .pcard .stam{position:relative;height:calc(.9*var(--u));min-height:7px;margin-top:calc(.4*var(--u));border-radius:99px;background:rgba(15,19,24,.45);box-shadow:inset 0 0 0 1px rgba(15,19,24,.6);overflow:hidden;opacity:1}
+    .pcard .stam{position:relative;height:calc(1.8*var(--u));min-height:14px;margin-top:calc(.4*var(--u));border-radius:99px;background:rgba(15,19,24,.45);box-shadow:inset 0 0 0 1px rgba(15,19,24,.6);overflow:hidden;opacity:1}
+    .pcard .stam::before{content:attr(data-label);position:absolute;z-index:1;left:calc(.6*var(--u));top:50%;translate:0 -50%;font:900 calc(1*var(--u))/1 system-ui;letter-spacing:.1em;color:#fff;text-shadow:0 1px 0 #000c,0 0 3px #000a}.pcard .stam.respawn::before{content:'RESPAWN'}
     .pcard .stam::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(20% - 2px),rgba(15,19,24,.6) calc(20% - 2px) 20%)}
     .pcard .stam.show{opacity:1}.pcard .stam i{display:block;height:100%;width:calc(var(--s)*100%);background:#fff}
     .pcard .stam.locked{background:repeating-linear-gradient(120deg,#8a929b 0 7px,#4a525b 7px 9px)}
@@ -1686,7 +1687,7 @@ function drawMiniObstacles(x){x.lineCap='round';for(let ob of obstacles){x.strok
 // Every road's tunnels open at the arena edge: shadows darken cars as they come out, and a dark lip marks each mouth.
 // Clipping to the road keeps both to the stretch of edge the road crosses.
 const TUNNEL_LIP=7;
-function drawPortals(lips){for(let road of roadStrips()){ctx.save();ctx.beginPath();roadPath(ctx,road);ctx.clip();if(lips){ctx.lineCap='round';for(let [ex,a0] of [[0,-Math.PI/2],[W,Math.PI/2]])for(let [c,w] of [[PAL.fence,16],[PAL.fenceLight,4]]){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.ellipse(ex,road.y,34,road.half+6,0,a0,a0+Math.PI);ctx.stroke()}}else{for(let [x0,y0,x1,y1,rx,ry,rw,rh] of [[0,0,0,100,0,0,W,100],[0,H,0,H-100,0,H-100,W,100],[0,0,100,0,0,0,100,H],[W,0,W-100,0,W-100,0,100,H]]){let g=ctx.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,'rgba(6,8,10,.7)');g.addColorStop(1,'rgba(6,8,10,0)');ctx.fillStyle=g;ctx.fillRect(rx,ry,rw,rh)}}ctx.restore()}}
+function drawPortals(lips){for(let road of roadStrips()){ctx.save();ctx.beginPath();roadPath(ctx,road);ctx.clip();if(lips){}else{for(let [x0,y0,x1,y1,rx,ry,rw,rh] of [[0,0,0,100,0,0,W,100],[0,H,0,H-100,0,H-100,W,100],[0,0,100,0,0,0,100,H],[W,0,W-100,0,W-100,0,100,H]]){let g=ctx.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,'rgba(6,8,10,.7)');g.addColorStop(1,'rgba(6,8,10,0)');ctx.fillStyle=g;ctx.fillRect(rx,ry,rw,rh)}}ctx.restore()}}
 // A dash is centred on each road's centre point, so both halves of a road match. Asphalt
 // grain, worn paint, manholes and kerb drains are laid out symmetrically in the road's own frame.
 function drawRoad(x,road,R=ROAD_REACH){x.save();x.translate(road.x,road.y);x.rotate(ROAD_ANGLE);x.fillStyle=PAL.road;x.fillRect(-R,-road.half,2*R,2*road.half);
@@ -1770,9 +1771,9 @@ const avFoot=(f,e)=>(e.ft=f,e);
 // Arms per species: mitten paws for the mammals and the frog, dark flippers for the penguin (rotated to hang from the shoulder).
 const AV_ARM={rat:{rx:.19,ry:.17,c:'b'},cat:{rx:.19,ry:.17,c:'b'},frog:{rx:.21,ry:.16,c:'b'},penguin:{rx:.15,ry:.38,c:'d',flipper:true}};
 // Arm positions per view and pose: [x, y, in front of the body]. Walk swings the idle arms.
-const AV_ARMS=(()=>{let f={idle:[[-.66,-.72,1],[.66,-.72,1]],charge:[[-.6,-.55,1],[.6,-.55,1]],push:[[-.32,-.62,1],[.32,-.62,1]],block:[[-.34,-1.2,1],[.34,-1.2,1]],knock:[[-.78,-1.4,1],[.78,-1.4,1]],stun:[[-.68,-.58,1],[.68,-.58,1]]};
+const AV_ARMS=(()=>{let f={idle:[[-.66,-.72,1],[.66,-.72,1]],charge:[[-.5,-.48,1],[.5,-.48,1]],push:[[-.32,-.62,1],[.32,-.62,1]],block:[[-.34,-1.2,1],[.34,-1.2,1]],knock:[[-.78,-1.4,1],[.78,-1.4,1]],stun:[[-.68,-.58,1],[.68,-.58,1]]};
  return{front:f,back:{...f,push:[[-.55,-1.05,0],[.55,-1.05,0]],block:[[-.5,-1.3,0],[.5,-1.3,0]]},
-  side:{idle:[[-.12,-.7,0],[.24,-.66,1]],charge:[[-.45,-.62,0],[-.3,-.58,1]],push:[[.7,-1,0],[.88,-.84,1]],block:[[.4,-1.35,0],[.58,-1.22,1]],knock:[[.15,-1.5,0],[-.45,-1.4,1]],stun:[[-.1,-.6,0],[.15,-.55,1]]}}})();
+  side:{idle:[[-.12,-.7,0],[.24,-.66,1]],charge:[[-.66,-.86,0],[-.52,-.76,1]],push:[[.7,-1,0],[.88,-.84,1]],block:[[.4,-1.35,0],[.58,-1.22,1]],knock:[[.15,-1.5,0],[-.45,-1.4,1]],stun:[[-.1,-.6,0],[.15,-.55,1]]}}})();
 // X38.06 combat poses: jab (light), windup and swing (heavy), reach (grab start-up), hold, held (lifted and flailing),
 // throw and flinch.
 Object.assign(AV_ARMS.front,{jab:[[-.62,-.8,1],[.22,-.95,1]],windup:[[-.8,-1.45,0],[.8,-1.45,0]],swing:[[-.28,-.62,1],[.28,-.62,1]],reach:[[-.42,-1,1],[.42,-1,1]],hold:[[-.36,-1.15,1],[.36,-1.15,1]],held:[[-.85,-1.55,1],[.85,-1.55,1]],throw:[[-.32,-.62,1],[.32,-.62,1]],flinch:[[-.75,-1,1],[.7,-1.15,1]]});
@@ -1845,12 +1846,14 @@ function avLayer(x,list,pl,r,st,t){x.lineJoin='round';x.lineCap='round';x.stroke
 function avEyeState(x,p,r,mode,t,pl,view){let ex=p.x*r,ey=p.y*r;x.save();x.lineCap='round';x.fillStyle=x.strokeStyle=pl.k;
  if(mode==='dizzy'){x.lineWidth=.035*r;x.beginPath();for(let i=0;i<=24;i++){let a=t*9+i*.55,d=(.015+.1*i/24)*r;x.lineTo(ex+Math.cos(a)*d,ey+Math.sin(a)*d)}x.stroke()}
  else if(mode==='horror'){x.beginPath();x.arc(ex,ey-.02*r,.035*r,0,TAU);x.fill()}
+ else if(mode==='strain'){let s=view==='side'?1:Math.sign(p.x)||1;x.fillStyle=pl.b;x.beginPath();x.ellipse(ex,ey,.24*r,.28*r,0,0,TAU);x.fill();x.lineWidth=.055*r;x.lineJoin='round';x.beginPath();x.moveTo(ex-s*.1*r,ey-.09*r);x.lineTo(ex+s*.08*r,ey);x.lineTo(ex-s*.1*r,ey+.09*r);x.stroke()}
  else if(mode==='dead'){let d=.09*r;x.lineWidth=.05*r;x.beginPath();x.moveTo(ex-d,ey-d);x.lineTo(ex+d,ey+d);x.moveTo(ex+d,ey-d);x.lineTo(ex-d,ey+d);x.stroke()}
  else{x.beginPath();x.ellipse(ex,ey,p.rx*r,p.ry*r,0,0,TAU);x.fill();let s=view==='side'?-1:Math.sign(p.x)||1;x.lineWidth=.06*r;x.beginPath();x.moveTo(ex-s*.16*r,ey-.24*r);x.lineTo(ex+s*.12*r,ey-.14*r);x.stroke()}
  x.restore()}
 // The mouth for a face (drawn after the body): horror an "O", annoyed a flat scowl, dead a tongue sticking out.
 function avFaceMouth(x,sp,view,face,r){if(!face||view==='back')return;let fc=AV_FACE[sp],[mx,my]=view==='side'?fc.sideMouth:fc.mouth;mx*=r;my*=r;x.save();x.lineCap='round';x.strokeStyle='#1a1418';
  if(face==='horror'){x.fillStyle='#5a1020';x.lineWidth=.035*r;x.beginPath();x.ellipse(mx,my+.02*r,.09*r,.13*r,0,0,TAU);x.fill();x.stroke()}
+ else if(face==='strain'){x.fillStyle='rgba(255,140,170,.75)';for(let m of view==='side'?[-1]:[-1,1]){x.beginPath();x.ellipse(mx+m*.34*r,my-.1*r,.15*r,.12*r,0,0,TAU);x.fill()}x.lineWidth=.04*r;x.beginPath();x.moveTo(mx-.1*r,my);x.quadraticCurveTo(mx-.05*r,my-.04*r,mx,my);x.quadraticCurveTo(mx+.05*r,my+.04*r,mx+.1*r,my);x.stroke()}
  else if(face==='annoyed'){x.lineWidth=.045*r;x.beginPath();x.moveTo(mx-.13*r,my+.02*r);x.lineTo(mx+.13*r,my-.01*r);x.stroke()}
  else if(face==='dead'){x.lineWidth=.04*r;x.beginPath();x.moveTo(mx-.14*r,my);x.lineTo(mx+.14*r,my);x.stroke();x.fillStyle='#ff6f8e';x.beginPath();x.ellipse(mx+.04*r,my+.12*r,.08*r,.12*r,-.2,0,TAU);x.fill();x.lineWidth=.025*r;x.stroke()}
  x.restore()}
@@ -1861,8 +1864,8 @@ function avDraw(x,o){let r=o.r,t=o.t,pl=avPal(o.color),flip=o.flip||1,pose=o.pos
  sx=1,sy=1,lean=0,dx=0,dy=0,swing=Math.sin(ph)*w,hide=o.hide;
  if(pose==='idle'){sy=1+Math.sin(t*2.6+(o.seed||0))*.03;sx=2-sy}
  else if(pose==='walk')dy=-Math.abs(Math.sin(ph))*.1*w;
- else if(pose==='charge'){sx=1.1;sy=.86;if(o.full)dx=Math.sin(t*70)*.04}
- else if(pose==='push'){if(o.view==='side'){lean=.22;dx=.12*flip}else{sy=1.05;sx=.97;dy=o.view==='front'?.08:-.08}}
+ else if(pose==='charge'){let k=o.charge??1;if(o.view==='side'){lean=-(.1+.22*k);dx=-.1*k*flip}else dy=.04*k;if(o.full)dx+=Math.sin(t*70)*.03}
+ else if(pose==='push'){if(o.view==='side'){lean=.22;dx=.12*flip;sx=1.1;sy=.94}else{sy=1.05;sx=.97;dy=o.view==='front'?.08:-.08}}
  else if(pose==='block'){sx=1.05;sy=.93}
  else if(pose==='knock')sy=.96;
  else if(pose==='stun')lean=Math.sin(t*7)*.12;
@@ -2014,7 +2017,8 @@ function drawPlayerAvatar(p,x=ctx){if(!p.alive)return;let sq=p.landT>0?landSquas
  if(ghost){x.setLineDash([6,5]);x.lineWidth=5.5;x.strokeStyle=PAL.ink;x.beginPath();x.arc(0,0,r,0,TAU);x.stroke();x.lineWidth=3;x.strokeStyle=p.color;x.stroke();x.setLineDash([])}else{x.lineWidth=5;x.strokeStyle='rgba(15,19,24,.35)';x.beginPath();x.arc(0,0,r,0,TAU);x.stroke();x.lineWidth=2.5;x.strokeStyle=p.color;x.stroke()}
  if(isKnockedBack(p)){x.strokeStyle='#ff9d7a';x.lineWidth=2.5;x.setLineDash([5,5]);x.beginPath();x.arc(0,0,r+12,0,TAU);x.stroke();x.setLineDash([])}
  if(p.protected&&!settings.fxProtectBubble){x.strokeStyle='rgba(255,255,255,.8)';x.lineWidth=2;x.setLineDash([5,4]);x.beginPath();x.arc(0,0,r+9,0,TAU);x.stroke();x.setLineDash([])}
- x.save();x.globalAlpha=alpha;x.translate(0,AV_FOOT*r);avDraw(x,{sp:avSpecies(p),color:avatarColor(p),dmg:dmgTier(p),face:p.horrorT>0?'horror':p.annoyT>0?'annoyed':null,spin:p.spinFx>0?(1-p.spinFx/SPIN_FX)*TAU*(p.avFlip||1):0,view,flip:p.avFlip||1,pose,t,r,walk:clamp(len(p.vx||0,p.vy||0)/settings.moveSpeed,0,1),phase:t*14+p.id*1.7,full:p.chargeT!=null&&chargeStrength(p.chargeT)>=.999,tilt:pose==='knock'?-kn.x*.3:0,seed:p.id*1.3});x.restore();
+ if(pose==='charge')drawChargeDust(x,p,r,t,false);
+ x.save();x.globalAlpha=alpha;x.translate(0,AV_FOOT*r);avDraw(x,{sp:avSpecies(p),color:avatarColor(p),dmg:dmgTier(p),face:p.horrorT>0?'horror':p.annoyT>0?'annoyed':pose==='charge'?'strain':null,charge:p.chargeT!=null?clamp(p.chargeT/settings.pushChargeTime,0,1):0,spin:p.spinFx>0?(1-p.spinFx/SPIN_FX)*TAU*(p.avFlip||1):0,view,flip:p.avFlip||1,pose,t,r,walk:clamp(len(p.vx||0,p.vy||0)/settings.moveSpeed,0,1),phase:t*14+p.id*1.7,full:p.chargeT!=null&&chargeStrength(p.chargeT)>=.999,tilt:pose==='knock'?-kn.x*.3:0,seed:p.id*1.3});x.restore();
  x.save();x.rotate(face);x.globalAlpha=alpha;x.fillStyle='#fff';x.strokeStyle=PAL.ink;x.lineWidth=2;x.lineJoin='round';x.beginPath();x.moveTo(r+8,0);x.lineTo(r-4,-8);x.lineTo(r-4,8);x.closePath();x.fill();x.stroke();x.globalAlpha=1;if(p.chargeT!=null&&settings.pushChargeEnabled)drawChargeArrow(x,r,chargeStrength(p.chargeT));if(p.pushFlash>0){x.strokeStyle='#fff5b8';x.lineWidth=7;x.beginPath();x.arc(26,0,19,-1.1,1.1);x.stroke()}x.restore();
  drawPhaseArc(x,r,ph);drawDefenceCues(x,r,p);drawCombatCues(x,r,p);drawHealthBar(x,p,AV_FOOT*r+9,r*1.7);
  x.translate(0,mid);
@@ -2022,6 +2026,12 @@ function drawPlayerAvatar(p,x=ctx){if(!p.alive)return;let sq=p.landT>0?landSquas
  if(p.protected&&settings.fxProtectBubble)drawProtectBubble(x,{color:p.color,r:r*1.25});
  if(p.block.blocking)drawBlockBubble(x,r,p.block.stamina,Math.max(p.blockHitFx/BLOCK_HIT_FX,(p.parryFx||0)/PARRY_FX),inParryWindow(p.block)||p.parryFx>0);if(p.blockBreakFx>0)drawBlockShards(x,r,p.blockBreakFx/BLOCK_BREAK_FX);
  if(p.stunT>0){x.translate(0,(AV_TOP+AV_FOOT)*r-mid+r+4);drawStun(x,r)}x.restore()}
+// X38.07 charge wind-up: dust kicked up behind the planted feet (opposite the facing), and steam puffs rising over
+// the head once the charge is full. Drawn in the player's scaled frame.
+function drawChargeDust(x,p,r,t){let full=p.chargeT!=null&&chargeStrength(p.chargeT)>=.999;x.save();
+ for(let i=0;i<3;i++){let u=(t*2.2+i/3)%1,d=r*(.55+u*.9);x.globalAlpha=(1-u)*.8;x.fillStyle='#efe2c4';x.strokeStyle='rgba(120,95,60,.35)';x.lineWidth=1.5;x.beginPath();x.arc(-p.fx*d+(i-1)*r*.18,AV_FOOT*r-p.fy*d*.5-u*r*.25,r*(.1+.14*u),0,TAU);x.fill();x.stroke()}
+ if(full)for(let i=0;i<2;i++){let u=(t*1.6+i/2)%1;x.globalAlpha=(1-u)*.85;x.fillStyle='#ffffff';x.beginPath();x.arc((i?.35:-.3)*r+Math.sin(t*6+i)*r*.08,(AV_TOP+AV_FOOT-.1-u*.7)*r,r*(.12+.12*u),0,TAU);x.fill()}
+ x.restore()}
 // Cues around the hitbox, drawn by both player styles: the charge ring (fxChargeRing) fills with hold time in the
 // charger's colour; a Block player's parry-ready notch (a gold diamond just past the facing arrow's tip) or, while broken, a grey arc refilling to
 // the end of the lockout (fxParryReady); a grey rim flash on a missed tap (fxParryWhiff); a grey meter ring on a refused
@@ -2119,7 +2129,6 @@ function drawRemainBody(x,pc,r){let pl=avPal(pc.color),st={face:'dead',view:'fro
 // Plays each kind of piece at its spot. The caller has translated to (x, y − z) and rotated by a.
 function drawPiece(x,pc){let r=pc.r,full=pc.full;
  if(pc.kind==='body'){if(pc.stand>0){x.rotate(-pc.a);x.translate(0,AV_FOOT*r);avDraw(x,{sp:pc.sp,color:pc.color,view:'front',pose:'knock',t:pc.t,r,hide:pc.hide,walk:1,phase:pc.t*14});drawStump(x,[0,-1.08,.24,.08],r,full);return}drawRemainBody(x,pc,r);return}
- if(pc.kind==='pancake'){x.save();x.rotate(-pc.a);x.scale(1.75,.5);x.translate(0,-RM_CENTER*r);for(let g of ['tail','legL','legR','armL','torso','head','armR']){let s=rmShapes(pc.sp,g);if(s.length)avLayer(x,s,avPal(pc.color),r,g==='head'?{face:'dead',view:'front'}:null,0)}x.restore();return}
  if(pc.kind==='eye'){let sp=len(pc.vx,pc.vy),ta=sp>20?Math.atan2(pc.vy,pc.vx)-pc.a:Math.PI/2;x.save();x.lineCap='round';x.strokeStyle=full?GORE_DARK:'#d98c9c';x.lineWidth=.08*r;x.beginPath();x.moveTo(0,0);x.lineTo(-Math.cos(ta)*.38*r,-Math.sin(ta)*.38*r);x.stroke();x.strokeStyle=full?GORE_PINK:'#ffc9d3';x.lineWidth=.045*r;x.stroke();
   x.fillStyle='#fff';x.strokeStyle='#1a1418';x.lineWidth=.03*r;x.beginPath();x.arc(0,0,.17*r,0,TAU);x.fill();x.stroke();x.fillStyle='#1a1418';x.beginPath();x.arc(.05*r,.02*r,.07*r,0,TAU);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(.07*r,-.01*r,.025*r,0,TAU);x.fill();x.restore();return}
  if(pc.kind==='gut'){drawGut(x,pc.seed,r);return}
@@ -2129,7 +2138,7 @@ function drawGut(x,seed,r){x.save();x.lineCap='round';x.lineJoin='round';let pts
 // Adds a piece with the shared fields; past maxParts the oldest poofs early.
 function addPiece(scene,pc){let list=scene.remains;Object.assign(pc,{t:0,life:settings.partLife,z:pc.z??(pc.kind==='body'?pc.r*.65:pc.kind==='eye'?pc.r*1.3:0),vz:pc.vz??0,va:pc.va??0,a:pc.a??0,full:goreFull()});
  while(list.length>=settings.maxParts){let old=list.shift();poofPiece(scene,old)}list.push(pc);return pc}
-function poofPiece(scene,pc){scene.fx.push({kind:'poof',x:pc.x,y:pc.y-pc.z,r:pc.r*(pc.kind==='body'||pc.kind==='pancake'?1.2:.6),t:0,life:.45})}
+function poofPiece(scene,pc){scene.fx.push({kind:'poof',x:pc.x,y:pc.y-pc.z,r:pc.r*(pc.kind==='body'?1.2:.6),t:0,life:.45})}
 // Past DECAL_CAP the oldest small decal goes first (splat, then footprint, smear, guts), and a pool only when nothing else is left.
 const DECAL_EVICT=['splat','print','smear','gut','pool'];
 function addDecal(scene,d){d.t=0;d.life??=settings.poolFade;let L=scene.decals;L.push(d);while(L.length>DECAL_CAP){let i=-1;for(let k of DECAL_EVICT)if((i=L.findIndex(q=>q.kind===k))>=0)break;L.splice(Math.max(0,i),1)}return d}
@@ -2159,9 +2168,11 @@ function spawnRemains(scene,p,style,dir){let apart=!['light','throw','heavy'].in
   eye(fling(s*rand(.7,.95),dir+rand(-.6,.6)),rand(380,480));
   for(let i=0;i<3;i++)gut(fling(s*rand(.3,.7),dir+rand(-.9,.9)),rand(220,420));
   addPool(scene,x,y,r*1.25);spray(scene,x,y,r*1.2,26,dir,s*.6,[160,420],.9)}
- else if(style==='truck'){addPiece(scene,{...base,kind:'pancake',a:dir+Math.PI/2,vx:0,vy:0});
-  for(let m of [-1,1])eye(fling(rand(240,360),dir+m*rand(.9,1.6)),rand(420,560));for(let i=0;i<2;i++)gut(fling(rand(200,320),dir+(i?1:-1)*rand(1,1.7)),rand(160,260));
-  addPool(scene,x,y,r*1.9,.35);spray(scene,x,y,10,34,null,420,[120,300])}
+ else if(style==='truck'){scene.fx.push({kind:'boom',x,y:y-r*.8,r:r*3.2,full,t:0,life:.55});
+  for(let g of ['head','torso','armL','armR','legL','legR'])part(g,fling(rand(560,900),dir+rand(-.9,.9)),rand(520,780),{va:rand(-20,20),bleed:full?1.3:0});
+  for(let i=0;i<2;i++)eye(fling(rand(600,900),dir+rand(-1,1)),rand(560,760));for(let i=0;i<6;i++)gut(fling(rand(380,760),dir+rand(-1.1,1.1)),rand(360,620));
+  addPool(scene,x,y,r*2.3,.3);if(full)for(let i=0;i<10;i++){let a=dir+rand(-1,1),d=rand(r*1.2,r*4);addDecal(scene,{kind:'splat',x:x+Math.cos(a)*d,y:y+Math.sin(a)*d,r:rand(r*.25,r*.55),blob:blob(9),a:rand(0,TAU)})}
+  spray(scene,x,y,r,70,dir,820,[260,640],1.1)}
  else{let gs=['head','torso','armL','armR','legL','legR'];
   for(let g of gs)part(g,fling(rand(260,560),rand(0,TAU)),rand(320,620));for(let i=0;i<2;i++)eye(fling(rand(300,500),rand(0,TAU)),rand(400,600));for(let i=0;i<4;i++)gut(fling(rand(200,480),rand(0,TAU)),rand(300,520));
   addPool(scene,x,y,r*1.2);spray(scene,x,y,r,40,null,480,[200,520])}
@@ -2213,7 +2224,7 @@ function drawRemains(x,scene,air){for(let pc of scene.remains){let up=pc.z>2||pc
 // is a bonk: a thunk, the part bounces off and the victim scowls for ANNOY_TIME. No damage, flinch, knockback or
 // interruption. Held parts don't age.
 const PICK_KINDS=new Set(['part','eye']),BONK_TIME=.9,KICK_GAP=.15;
-function kickable(pc){return!pc.held&&!(pc.stand>0)&&pc.kind!=='pancake'&&pc.kind!=='gut'}
+function kickable(pc){return!pc.held&&!(pc.stand>0)&&pc.kind!=='gut'}
 function tryPickPart(p){let best=null,bd=Infinity,reach=p.r+settings.grabReach;for(let pc of gameScene.remains){if(!PICK_KINDS.has(pc.kind)||!pc.pick||pc.held||pc.z>p.r*1.5)continue;let dx=pc.x-p.x,dy=pc.y-p.y,d=len(dx,dy);if(d-pc.r*.5>reach+p.r)continue;if(d>p.r&&(dx*p.fx+dy*p.fy)/d<.2)continue;if(d<bd){bd=d;best=pc}}
  if(!best)return false;best.held=p;best.vx=best.vy=best.vz=0;best.thrownBy=null;p.carry=best;p.atk=null;pickFeedback(p);return true}
 function throwPart(p){let pc=p.carry;if(!pc)return;p.carry=null;pc.held=null;let v=settings.throwSpeed;pc.vx=p.fx*v;pc.vy=p.fy*v;pc.vz=200;pc.va=(Math.random()<.5?-1:1)*rand(12,18);pc.thrownBy=p;pc.flyT=BONK_TIME;p.stats.partsThrown++;p.throwFxT=THROW_FX;partThrowFeedback(p)}
@@ -2297,7 +2308,7 @@ function markGesture(){userGestured=true;if(audioCtx?.state==='suspended')audioC
 // Death and respawn feedback. Presentation only: rules and timings are Experiment Ianis 01's. A scene holds one view's
 // short-lived effects, remains, screen shake and hit-stop: the arena (gameScene) or the settings preview. Each vehicle uses the same
 // vocabulary at its own weight: trucks hit hardest, sports cars are sharp and streaky, taxis sit between.
-const VEHICLE_FX={car:{shake:1,shakeTime:.22,particles:9,splat:1.3,stretch:1.35,speed:[150,340],rumble:.8},truck:{shake:1.8,shakeTime:.34,particles:14,splat:1.65,stretch:1.45,speed:[170,460],rumble:1},sport:{shake:1.2,shakeTime:.2,particles:8,splat:1.2,stretch:1.9,speed:[250,550],rumble:.7,streaks:true}};
+const VEHICLE_FX={car:{shake:1,shakeTime:.22,particles:9,splat:1.3,stretch:1.35,speed:[150,340],rumble:.8},truck:{shake:2.5,shakeTime:.45,particles:14,splat:1.65,stretch:1.45,speed:[170,460],rumble:1},sport:{shake:1.2,shakeTime:.2,particles:8,splat:1.2,stretch:1.9,speed:[250,550],rumble:.7,streaks:true}};
 const KO_TIME=1.2,LAND_TIME=.24,CARD_FX_TIME=.5,WARN_TICKS=3,DROP_HEIGHT=260;
 function makeScene(sound,rumble){return{fx:[],remains:[],decals:[],drops:[],shakeT:0,shakeTime:1,shakeAmp:0,hitStop:0,sound,rumble}}
 const gameScene=makeScene(true,true);
@@ -2424,6 +2435,9 @@ function drawFxOver(x,scene,list){
   else if(f.kind==='streak'){x.globalAlpha=(1-k)*.45;x.translate(f.x,f.y);x.rotate(f.angle);x.strokeStyle='#fff';x.lineWidth=4;x.lineCap='round';x.beginPath();x.moveTo(-f.len*(1+k),f.off);x.lineTo(-f.len*k*.3,f.off);x.stroke()}
   else if(f.kind==='ring'){x.globalAlpha=1-k;x.strokeStyle=f.color;x.lineWidth=f.width*(1-k*.6);x.beginPath();x.arc(f.x,f.y,f.r0+(f.r1-f.r0)*(1-(1-k)**2),0,TAU);x.stroke()}
   else if(f.kind==='poof'){let n=7;for(let i=0;i<n;i++){let a=i/n*TAU+.4,d=f.r*(.3+.9*k);x.globalAlpha=(1-k)*.95;x.fillStyle=i%2?'#ffffff':'#e4e0ea';x.strokeStyle='rgba(90,80,100,.5)';x.lineWidth=1.5;x.beginPath();x.arc(f.x+Math.cos(a)*d,f.y+Math.sin(a)*d*.7,f.r*(.42-.22*k),0,TAU);x.fill();x.stroke()}}
+  else if(f.kind==='boom'){let e=1-(1-k)**3;x.globalAlpha=(1-k)*.85;x.fillStyle=f.full?'rgba(200,16,46,.55)':'rgba(255,240,200,.7)';x.beginPath();for(let i=0;i<14;i++){let a=i/14*TAU,rr=f.r*e*(i%2?.8:1);x.lineTo(f.x+Math.cos(a)*rr,f.y+Math.sin(a)*rr*.8)}x.closePath();x.fill();
+   x.globalAlpha=1-k;x.strokeStyle='#fff';x.lineWidth=8*(1-k)+1;x.beginPath();x.arc(f.x,f.y,f.r*(.3+.9*e),0,TAU);x.stroke();
+   let sc=k<.2?.6+2*k:1;x.translate(f.x,f.y-f.r*.35);x.scale(sc,sc);x.font='900 46px system-ui';x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.lineWidth=9;x.strokeStyle=PAL.ink;x.strokeText('POP!',0,0);x.fillStyle='#ffd23f';x.fillText('POP!',0,0)}
   else if(f.kind==='star'){x.globalAlpha=1-k*k;x.translate(f.x,f.y);x.rotate(f.t*8);x.fillStyle=PARRY_GOLD;x.strokeStyle=PAL.ink;x.lineWidth=1.5;x.beginPath();for(let j=0;j<10;j++){let rr=j%2?f.r*.45:f.r,aa=j*Math.PI/5-Math.PI/2;x.lineTo(Math.cos(aa)*rr,Math.sin(aa)*rr)}x.closePath();x.fill();x.stroke()}
   else if(f.kind==='stamp'||f.kind==='num'){frogFrame(x,f);let stamp=f.kind==='stamp',s=stamp&&k<.15?1.6-4*k:1;x.globalAlpha=k>.7?1-(k-.7)/.3:1;x.translate(0,-PLAYER_R*ZOOM*(stamp?3.4:2.6)-k*(stamp?18:44));x.scale(s,s);x.font=`900 ${stamp?22:f.big?28:19}px system-ui`;x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.lineWidth=6;x.strokeStyle=PAL.ink;x.strokeText(f.text,0,0);x.fillStyle=stamp?f.color:f.big?'#ffd23f':'#fff';x.fillText(f.text,0,0)}
   else if(f.kind==='pop'){let p=f.p,R=p.r*ZOOM*PLAYER_VISUAL_SCALE*1.25+13;frogFrame(x,p);x.translate(0,avMid(p.r*ZOOM*PLAYER_VISUAL_SCALE));x.globalAlpha=1-k;x.strokeStyle='#fff';x.lineWidth=4*(1-k)+.5;x.beginPath();x.arc(0,0,R*(1+k*.8),0,TAU);x.stroke();x.strokeStyle=f.color;x.lineWidth=4;x.lineCap='round';for(let i=0;i<10;i++){let a=i/10*TAU+.2,d=R*(1+k*1.4);x.beginPath();x.moveTo(Math.cos(a)*d,Math.sin(a)*d);x.lineTo(Math.cos(a)*(d+10),Math.sin(a)*(d+10));x.stroke()}}
@@ -2502,7 +2516,7 @@ const ICONS={skull:'<svg viewBox="0 0 24 24"><path d="M12 2a9 9 0 0 0-9 9c0 3 1.
  tired:'<svg viewBox="0 0 24 24"><rect x="2" y="7" width="17" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2.2"/><rect x="20" y="10" width="2.5" height="4" rx="1" fill="currentColor"/><path d="M7 15l3-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>'};
 let hudEls=new Map(),hudLast={},debugNext=0;
 function put(cache,key,value,apply){if(cache[key]===value)return;cache[key]=value;apply(value)}
-function buildHUD(){for(let el of $$('.pcard'))el.remove();hudEls.clear();hudLast={};for(let p of players){let [tag,name]=p.name.split(' '),el=document.createElement('div');el.className='pcard';el.style.setProperty('--pc',p.color);el.innerHTML=`${portraitHTML(p.slot,'idle',p.sp,'sign')}<div class="head"><span class="ptag">${tag}</span><span class="pname">${name}</span></div><div class="mid"><div class="score"><b>0.0</b><small>/ ${settings.zoneFillTime}</small></div><div class="status"></div><i class="pready"></i><div class="chg"></div></div><div class="bar"><i></i></div><div class="hp"><b></b><i></i></div><div class="stam"><i></i></div><pre class="dbg" hidden></pre><div class="ko">+KO</div><div class="parry">PARRY</div><div class="cause"></div>`;$(SIDE_FOR_BASE[p.baseSlot]).append(el);hudEls.set(p.id,{card:el,score:el.querySelector('.score'),fill:el.querySelector('.score b'),status:el.querySelector('.status'),chg:el.querySelector('.chg'),stam:el.querySelector('.stam'),dbg:el.querySelector('.dbg'),hp:el.querySelector('.hp'),ko:el.querySelector('.ko'),parry:el.querySelector('.parry'),cause:el.querySelector('.cause'),face:el.querySelector('.portrait'),last:{}})}$('#winTrack').innerHTML=winTrackHTML();$('#roundLabel').textContent=`ROUND ${round}`;$('#roundSub').textContent=`FIRST TO ${settings.roundWins}`;positionCards()}
+function buildHUD(){for(let el of $$('.pcard'))el.remove();hudEls.clear();hudLast={};for(let p of players){let [tag,name]=p.name.split(' '),el=document.createElement('div');el.className='pcard';el.style.setProperty('--pc',p.color);el.innerHTML=`${portraitHTML(p.slot,'idle',p.sp,'sign')}<div class="head"><span class="ptag">${tag}</span><span class="pname">${name}</span></div><div class="mid"><div class="score"><b>0.0</b><small>/ ${settings.zoneFillTime}</small></div><div class="status"></div><i class="pready"></i><div class="chg"></div></div><div class="stam" data-label="${p.ability==='phase'?'PHASE':'BLOCK'}"><i></i></div><div class="hp"><b></b><i></i></div><div class="bar"><i></i></div><pre class="dbg" hidden></pre><div class="ko">+KO</div><div class="parry">PARRY</div><div class="cause"></div>`;$(SIDE_FOR_BASE[p.baseSlot]).append(el);hudEls.set(p.id,{card:el,score:el.querySelector('.score'),fill:el.querySelector('.score b'),status:el.querySelector('.status'),chg:el.querySelector('.chg'),stam:el.querySelector('.stam'),dbg:el.querySelector('.dbg'),hp:el.querySelector('.hp'),ko:el.querySelector('.ko'),parry:el.querySelector('.parry'),cause:el.querySelector('.cause'),face:el.querySelector('.portrait'),last:{}})}$('#winTrack').innerHTML=winTrackHTML();$('#roundLabel').textContent=`ROUND ${round}`;$('#roundSub').textContent=`FIRST TO ${settings.roundWins}`;positionCards()}
 // One status icon, only when it matters; filling shows as the card's glow instead. A stun outranks the ability states
 // (Block and Broken, or Phase and Exhausted), which outrank the zone states.
 // X38.06 adds HELD (above a stun), GRABBING (below it), TIRED (a refused attack) and LOW HP (last).
