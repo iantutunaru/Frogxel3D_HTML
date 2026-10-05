@@ -1946,16 +1946,16 @@ function portraitDetail(sp){if(portraitExtras[sp])return portraitExtras[sp];let 
  for(const p of avBuild(sp,'front'))if(p.eye===1)over.push({...avE(p.x-p.rx*.45,p.y+p.ry*.4,.02,.02,'w',0),eye:2});
  return portraitExtras[sp]={under,over}}
 // Eye states drawn in place of the avatar's eye: closed (blink), happy (^, win) and × (ko).
-function portraitEye(x,ex,ey,r,mode,pl){x.save();x.strokeStyle=pl.k;x.lineCap='round';x.lineWidth=.07*r;x.beginPath();
- if(mode==='closed'){x.moveTo(ex-.11*r,ey);x.quadraticCurveTo(ex,ey+.07*r,ex+.11*r,ey)}
- else if(mode==='happy'){x.moveTo(ex-.12*r,ey+.04*r);x.quadraticCurveTo(ex,ey-.14*r,ex+.12*r,ey+.04*r)}
+function portraitEye(x,ex,ey,r,mode,pl){x.save();x.strokeStyle=pl.k;x.lineCap='round';x.lineWidth=(mode==='ko'?.07:.085)*r;x.beginPath();
+ if(mode==='closed'){x.moveTo(ex-.17*r,ey-.02*r);x.quadraticCurveTo(ex,ey+.1*r,ex+.17*r,ey-.02*r)}
+ else if(mode==='happy'){x.moveTo(ex-.17*r,ey+.05*r);x.quadraticCurveTo(ex,ey-.2*r,ex+.17*r,ey+.05*r)}
  else{let d=.09*r;x.moveTo(ex-d,ey-d);x.lineTo(ex+d,ey+d);x.moveTo(ex+d,ey-d);x.lineTo(ex-d,ey+d)}
  x.stroke();x.restore()}
 // Like avLayer (outlines first, then fills), plus eye states and the shade crescent and highlight, clipped to each shape.
 function portraitLayer(x,list,pl,r,eyes,look){x.lineJoin='round';x.lineCap='round';x.strokeStyle=pl.ol;
  for(let p of list)if(p.o===1){avPath(x,p,r);x.lineWidth=p.k==='l'?(p.w+2*AV_OW)*r:2*AV_OW*r;x.stroke()}
  for(let p0 of list){let p=look&&p0.eye?{...p0,x:p0.x+look[0]*.09,y:p0.y+look[1]*.08}:p0;if(p.eye&&eyes!=='open'){if(p.eye===1)portraitEye(x,p.x*r,p.y*r,r,eyes,pl);continue}
-  let c=p.sc&&(eyes==='closed'||eyes==='happy')?'b':p.c;avPath(x,p,r);
+  if(p.sc&&(eyes==='closed'||eyes==='happy'))continue;let c=p.c;avPath(x,p,r);
   if(p.k==='l'){x.strokeStyle=pl[c];x.lineWidth=p.w*r;x.stroke();continue}
   x.fillStyle=pl[c];x.fill();
   if(PORTRAIT_SHADE[c]&&!p.eye&&(p.k==='p'?p.o===1&&polySize(p)>.3:Math.min(p.rx,p.ry)>.12)){x.save();x.clip();x.fillStyle=pl[PORTRAIT_SHADE[c]];x.fill();x.translate(-.07*r,-.09*r);avPath(x,p,r);x.fillStyle=pl[c];x.fill();
@@ -2519,8 +2519,9 @@ function put(cache,key,value,apply){if(cache[key]===value)return;cache[key]=valu
 function buildHUD(){for(let el of $$('.pcard'))el.remove();hudEls.clear();hudLast={};for(let p of players){let [tag,name]=p.name.split(' '),el=document.createElement('div');el.className='pcard';el.style.setProperty('--pc',p.color);el.innerHTML=`${portraitHTML(p.slot,'idle',p.sp,'sign')}<div class="head"><span class="ptag">${tag}</span><span class="pname">${name}</span></div><div class="mid"><div class="score"><b>0.0</b><small>/ ${settings.zoneFillTime}</small></div><div class="status"></div><i class="pready"></i><div class="chg"></div></div><div class="stam" data-label="${p.ability==='phase'?'PHASE':'BLOCK'}"><i></i></div><div class="hp"><b></b><i></i></div><div class="bar"><i></i></div><pre class="dbg" hidden></pre><div class="ko">+KO</div><div class="parry">PARRY</div><div class="cause"></div>`;$(SIDE_FOR_BASE[p.baseSlot]).append(el);hudEls.set(p.id,{card:el,score:el.querySelector('.score'),fill:el.querySelector('.score b'),status:el.querySelector('.status'),chg:el.querySelector('.chg'),stam:el.querySelector('.stam'),dbg:el.querySelector('.dbg'),hp:el.querySelector('.hp'),ko:el.querySelector('.ko'),parry:el.querySelector('.parry'),cause:el.querySelector('.cause'),face:el.querySelector('.portrait'),last:{}})}$('#winTrack').innerHTML=winTrackHTML();$('#roundLabel').textContent=`ROUND ${round}`;$('#roundSub').textContent=`FIRST TO ${settings.roundWins}`;positionCards()}
 // One status icon, only when it matters; filling shows as the card's glow instead. A stun outranks the ability states
 // (Block and Broken, or Phase and Exhausted), which outrank the zone states.
-// X38.06 adds HELD (above a stun), GRABBING (below it), TIRED (a refused attack) and LOW HP (last).
-function cardStatus(p){if(!p.alive)return ICONS.skull+p.respawn.toFixed(1);if(p.heldBy)return ICONS.hand+'HELD';if(p.stunT>0)return ICONS.star+'STUNNED';if(p.holding)return ICONS.hand+'GRABBING';if(isPhasing(p))return ICONS.ghost+'PHASE';if(p.phaseState.lock>0)return ICONS.ghostOff+'EXHAUSTED';if(p.block.blocking)return ICONS.shield+'BLOCK';if(p.block.lock>0)return ICONS.shieldBroken+'BROKEN';if(p.tiredFx>0)return ICONS.tired+'TIRED';if(inZone(p)&&zoneCount>1)return 'CONTESTED';if(p.fillState==='drain')return ICONS.drain+'DRAIN';if(lowHp(p))return ICONS.heart+'LOW HP';return ''}
+// X38.06 adds HELD (above a stun), GRABBING (below it) and TIRED (a refused attack). X38.07 moves LOW HP into the HP
+// bar's label ("HP 4 · LOW!"), where the bar already turns red and pulses.
+function cardStatus(p){if(!p.alive)return ICONS.skull+p.respawn.toFixed(1);if(p.heldBy)return ICONS.hand+'HELD';if(p.stunT>0)return ICONS.star+'STUNNED';if(p.holding)return ICONS.hand+'GRABBING';if(isPhasing(p))return ICONS.ghost+'PHASE';if(p.phaseState.lock>0)return ICONS.ghostOff+'EXHAUSTED';if(p.block.blocking)return ICONS.shield+'BLOCK';if(p.block.lock>0)return ICONS.shieldBroken+'BROKEN';if(p.tiredFx>0)return ICONS.tired+'TIRED';if(inZone(p)&&zoneCount>1)return 'CONTESTED';if(p.fillState==='drain')return ICONS.drain+'DRAIN';return ''}
 // Push charges on the card: one pip per charge, filled when ready; the refilling pip fills up from the bottom.
 function chargePipsHTML(p){let out='',max=settings.pushCharges,refill=p.charges<max?1-clamp(p.chargeRefill/settings.pushRecovery,0,1):0;for(let i=0;i<max;i++){let f=i<p.charges?1:i===p.charges?Math.round(refill*10)/10:0;out+=`<i style="--f:${f}"${f>=1?' class="on"':''}></i>`}return out}
 function fmtClock(t){return `${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`}
@@ -2540,7 +2541,7 @@ function updateHUD(){let now=performance.now(),debug=settings.debugOverlay,debug
   put(c,'koSeq',p.koSeq||0,v=>{h.ko.classList.remove('show');if(v){void h.ko.offsetWidth;h.ko.classList.add('show')}});
   put(c,'parrySeq',p.parrySeq||0,v=>{h.parry.classList.remove('show');if(v){void h.parry.offsetWidth;h.parry.classList.add('show')}});
   put(c,'face',p.alive?'idle':'ko',v=>h.face.dataset.mode=v);put(c,'dmg',dmgTier(p),v=>h.face.dataset.dmg=v);
-  put(c,'h',Math.round(clamp(p.hp/settings.maxHealth,0,1)*200)/200,v=>h.hp.style.setProperty('--h',v));put(c,'hc',p.hp/settings.maxHealth<.25?'#ff4f5e':p.hp/settings.maxHealth<.5?'#ffc23d':'#4fd17a',v=>h.hp.style.setProperty('--hc',v));put(c,'hpn',p.alive?Math.ceil(p.hp):0,v=>h.hp.dataset.hp=v);put(c,'hl',Math.round(clamp((p.hpLag??p.hp)/settings.maxHealth,0,1)*200)/200,v=>h.hp.style.setProperty('--hl',v));
+  put(c,'h',Math.round(clamp(p.hp/settings.maxHealth,0,1)*200)/200,v=>h.hp.style.setProperty('--h',v));put(c,'hc',p.hp/settings.maxHealth<.25?'#ff4f5e':p.hp/settings.maxHealth<.5?'#ffc23d':'#4fd17a',v=>h.hp.style.setProperty('--hc',v));put(c,'hpn',p.alive?Math.ceil(p.hp)+(lowHp(p)?' · LOW!':''):'0',v=>h.hp.dataset.hp=v);put(c,'hl',Math.round(clamp((p.hpLag??p.hp)/settings.maxHealth,0,1)*200)/200,v=>h.hp.style.setProperty('--hl',v));
   put(c,'cause',p.alive?'':p.deathCaption||'',v=>{h.cause.textContent=v;h.cause.classList.toggle('show',!!v)});
   put(c,'p',Math.round(clamp(p.fill/settings.zoneFillTime,0,1)*200)/200,v=>h.card.style.setProperty('--p',v));
   put(c,'dbg',debug,v=>h.dbg.hidden=!v);if(debugDue)h.dbg.textContent=debugText(p)}
