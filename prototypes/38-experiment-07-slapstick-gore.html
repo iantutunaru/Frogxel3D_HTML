@@ -434,6 +434,14 @@
       <section class="cat" data-cat="slapstick"><div class="cat-controls">
         <h3>Gore</h3>
         <div class="control"><span>Gore level</span><input data-setting="goreLevel" type="range" min="0" max="2" step="1" hidden><span class="seg" data-seg="goreLevel"><button type="button" data-v="0">Off</button><button type="button" data-v="1">Cartoon</button><button type="button" data-v="2">Full</button></span><output></output></div>
+        <label class="control"><span>Part lifetime</span><input data-setting="partLife" type="range" min="2" max="15" step="0.5"><output></output></label>
+        <label class="control"><span>Blood pool fade</span><input data-setting="poolFade" type="range" min="2" max="30" step="1"><output></output></label>
+        <label class="check"><input data-setting="footprints" type="checkbox"> Bloody footprints after walking through a pool (Full gore)</label>
+        <label class="control" data-needs="footprints"><span>Footprint fade</span><input data-setting="footprintFade" type="range" min="1" max="10" step="0.5"><output></output></label>
+        <label class="control"><span>Max live parts</span><input data-setting="maxParts" type="range" min="8" max="96" step="4"><output></output></label>
+        <h3>Physics</h3>
+        <label class="control"><span>Ragdoll bounciness</span><input data-setting="ragdollBounce" type="range" min="0" max="0.8" step="0.05"><output></output></label>
+        <label class="control"><span>Ground friction</span><input data-setting="groundFriction" type="range" min="0.5" max="10" step="0.5"><output></output></label>
         <h3>Comedy</h3>
         <label class="check"><input data-setting="reactions" type="checkbox"> Survivor reactions: living players near a death pull a horror face</label>
         <label class="control" data-needs="reactions"><span>Reaction radius</span><input data-setting="reactionRadius" type="range" min="60" max="400" step="10"><output></output></label>
@@ -445,9 +453,6 @@
       </div><div class="cat-previews"><canvas id="avatarPreview" class="preview" width="500" height="270"></canvas></div></section>
       <section class="cat" data-cat="death"><div class="cat-controls">
         <h3>Impact</h3>
-        <label class="check"><input data-setting="fxSplat" type="checkbox"> Splat with tyre tracks at the death spot</label>
-        <label class="control"><span>Splat opacity</span><input data-setting="splatOpacity" type="range" min="0.1" max="1" step="0.05"><output></output></label>
-        <label class="control"><span>Splat fade before respawn</span><input data-setting="splatFade" type="range" min="0" max="3" step="0.1"><output></output></label>
         <label class="check"><input data-setting="fxParticles" type="checkbox"> Impact particles (sport streaks, truck dust)</label>
         <label class="control"><span>Particle amount</span><input data-setting="particleAmount" type="range" min="0.25" max="2" step="0.25"><output></output></label>
         <label class="check"><input data-setting="fxAudio" type="checkbox"> Layered death and respawn sounds, per vehicle</label>
@@ -512,7 +517,7 @@ function abilityGlyph(j){return j.type==='pad'?[padAbilityButton(j.ability)===PA
 const SIDE_FOR_BASE=['#sideL','#sideR','#sideR','#sideL'];
  // Build stamp: shown in the title, the join pill and the HUD tag, and written into settings and results JSON.
  const BUILD=Object.freeze({id:'X38.07',build:'38',version:'0.27.0+X38.07'});
- const DEFAULTS=Object.freeze({startHoldTime:3,debugOverlay:false,fxLungeAim:false,screenShake:true,roundWins:2,roundTimeLimit:0,respawnDelay:2,zoneRadius:90,zoneFillTime:20,zoneDrainRate:0,moveSpeed:255,acceleration:1040,iceFriction:1.5,pushForce:2000,pushMomentumScale:.42,pushRecovery:1.1,pushCharges:2,pushMinGap:.2,pushChargeEnabled:true,pushChargeMin:.35,pushChargeTime:.8,pushChargeCurve:8,pushChargeMoveScale:.6,fxChargeRing:true,pushLungeDistance:300,pushLungeDuration:.25,knockbackStopSpeed:5,knockbackSteerRate:120,blockDuration:2,blockRegenTime:3,blockRegenDelay:.4,blockStartCost:.1,blockHitCost:.45,blockBreakTime:2,blockSlideFriction:3,blockMotionScale:.4,blockBubbleRadius:1.8,parryWindow:.15,parryCooldown:0,parryStunTime:.8,parryStaminaDrain:.3,mashParry:true,parryWhiffCost:.15,fxParryReady:true,fxParryWhiff:true,carParryEnabled:true,carParryTrucks:true,blockPadButton:0,phaseDuration:1.5,phaseRegenTime:3,phaseRegenDelay:.5,phaseBreakTime:1.5,phaseMoveScale:1,phaseDuringKnockback:false,phaseWarnTime:.25,phaseSafeExit:true,phaseMinEnter:.15,phasePadButton:1,carSpeed:260,carSpawnInterval:3.2,carSpawnJitter:0,carTelegraphLead:.6,fxCarThreat:true,carThreatLead:.5,truckChance:20,sportCarSpeed:2.4,sportSpawnMultiplier:1,solidObstacles:true,lowWallObstacles:true,hurdleObstacles:true,obstacleDensity:0,medianWidth:0,worldZoom:1.35,playerSize:2,fxSplat:true,splatOpacity:.45,splatFade:.6,fxParticles:true,particleAmount:1,fxAudio:true,hitStopMs:70,shakeIntensity:1,fxKillCredit:true,fxCountdownRing:true,fxRespawn:true,respawnWarnTime:.6,dropInTime:.3,fxProtectBubble:true,fxCardFeedback:true,rumble:true,rumbleIntensity:1,
+ const DEFAULTS=Object.freeze({startHoldTime:3,debugOverlay:false,fxLungeAim:false,screenShake:true,roundWins:2,roundTimeLimit:0,respawnDelay:2,zoneRadius:90,zoneFillTime:20,zoneDrainRate:0,moveSpeed:255,acceleration:1040,iceFriction:1.5,pushForce:2000,pushMomentumScale:.42,pushRecovery:1.1,pushCharges:2,pushMinGap:.2,pushChargeEnabled:true,pushChargeMin:.35,pushChargeTime:.8,pushChargeCurve:8,pushChargeMoveScale:.6,fxChargeRing:true,pushLungeDistance:300,pushLungeDuration:.25,knockbackStopSpeed:5,knockbackSteerRate:120,blockDuration:2,blockRegenTime:3,blockRegenDelay:.4,blockStartCost:.1,blockHitCost:.45,blockBreakTime:2,blockSlideFriction:3,blockMotionScale:.4,blockBubbleRadius:1.8,parryWindow:.15,parryCooldown:0,parryStunTime:.8,parryStaminaDrain:.3,mashParry:true,parryWhiffCost:.15,fxParryReady:true,fxParryWhiff:true,carParryEnabled:true,carParryTrucks:true,blockPadButton:0,phaseDuration:1.5,phaseRegenTime:3,phaseRegenDelay:.5,phaseBreakTime:1.5,phaseMoveScale:1,phaseDuringKnockback:false,phaseWarnTime:.25,phaseSafeExit:true,phaseMinEnter:.15,phasePadButton:1,carSpeed:260,carSpawnInterval:3.2,carSpawnJitter:0,carTelegraphLead:.6,fxCarThreat:true,carThreatLead:.5,truckChance:20,sportCarSpeed:2.4,sportSpawnMultiplier:1,solidObstacles:true,lowWallObstacles:true,hurdleObstacles:true,obstacleDensity:0,medianWidth:0,worldZoom:1.35,playerSize:2,fxParticles:true,particleAmount:1,fxAudio:true,hitStopMs:70,shakeIntensity:1,fxKillCredit:true,fxCountdownRing:true,fxRespawn:true,respawnWarnTime:.6,dropInTime:.3,fxProtectBubble:true,fxCardFeedback:true,rumble:true,rumbleIntensity:1,
   maxHealth:100,killCreditTime:3,healthRegen:0,healthRegenDelay:4,slamDamage:0,carDamage:40,carsLethal:false,carHitForce:20,
   lightDamage:17,lightStartup:.07,lightActive:.08,lightRecovery:.18,lightArc:70,lightReach:45,lightKnockback:250,lightFlinch:.15,lightMoveScale:.5,
   heavyDamage:50,heavyStartup:.4,heavyActive:.1,heavyRecovery:.45,heavyArc:100,heavyReach:70,heavyStep:60,heavyKnockback:1000,heavyFlinch:.35,heavyTurnRate:180,
@@ -520,7 +525,7 @@ const SIDE_FOR_BASE=['#sideL','#sideR','#sideR','#sideL'];
   grabStartup:.12,grabReach:30,grabMissRecovery:.4,grabHoldTime:2,grabDragScale:.5,throwDamage:10,throwSteerScale:.5,grabBreakPresses:6,grabCounterWindow:.2,grabImmunity:.6,
   sharedStamina:true,staminaLightCost:.1,staminaHeavyCost:.3,staminaGrabCost:.2,
   fxDamageFlash:true,fxHealthBars:true,fxDamageLook:true,fxDamageNumbers:false,
-  goreLevel:2,reactions:true,reactionRadius:180});
+  goreLevel:2,partLife:6,poolFade:12,footprints:true,footprintFade:4,maxParts:48,ragdollBounce:.35,groundFriction:3.5,reactions:true,reactionRadius:180});
 // zoneScorerId is the lone player in the zone after the last step (-1 when empty or contested); zoneKingId is the last
 // lone occupant, kept while the zone is contested (see updateZone); zoneCount is how many players were inside.
 let simTime=0,settings={...DEFAULTS},joined=[],players=[],cars=[],keys=new Set(),phase='lobby',round=1,phaseTime=0,last=0,raf=0,previewRaf=0,roundData=[],audioOn=true,audioCtx=null,roundWinner=null,zoneScorerId=-1,zoneKingId=-1,zoneCount=0,roundRestarts=0,overtime=false;
@@ -602,7 +607,7 @@ function snapToControl(value,control){let min=+control.min,max=+control.max,step
 function validateSettings(incoming){let next={...settings},adjusted=[],skipped=[],ignored=Object.keys(incoming).filter(k=>!(k in DEFAULTS));for(let [k,v] of Object.entries(DEFAULTS)){if(!(k in incoming))continue;let value=incoming[k];if(typeof v==='boolean'){if(typeof value==='boolean')next[k]=value;else skipped.push(k);continue}if(typeof value!=='number'||!Number.isFinite(value)){skipped.push(k);continue}let snapped=snapToControl(value,$(`[data-setting="${k}"]`));if(snapped!==value)adjusted.push(`${k} ${value}→${snapped}`);next[k]=snapped}return{settings:next,adjusted,skipped,ignored}}
 function bindSettings(){for(let el of $$('[data-setting]')){let k=el.dataset.setting;el.checked=!!settings[k];el.value=settings[k];el.oninput=()=>{settings[k]=el.type==='checkbox'?el.checked:+el.value;updateSettingsUI()}}updateSettingsUI()}
 const FMT_SECONDS=['killCreditTime','healthRegenDelay','lightStartup','lightActive','lightRecovery','lightFlinch','heavyStartup','heavyActive','heavyRecovery','heavyFlinch','grabStartup','grabMissRecovery','grabHoldTime','grabCounterWindow','grabImmunity'],FMT_PERCENT=['lightMoveScale','grabDragScale','throwSteerScale','blockLightCost','blockHeavyCost','staminaLightCost','staminaHeavyCost','staminaGrabCost'];
-function fmtSetting(k,v){if(k==='goreLevel')return ['Off','Cartoon','Full'][v]??String(v);if(k==='reactionRadius')return `${v}u`;if(FMT_SECONDS.includes(k))return `${v}s`;if(FMT_PERCENT.includes(k))return `${Math.round(v*100)}%`;if(['lightReach','heavyReach','heavyStep','grabReach'].includes(k))return `${v}u`;if(k==='lightArc'||k==='heavyArc')return `${v}°`;if(k==='heavyTurnRate')return v?`${v}°/s`:'locked';if(['lightKnockback','heavyKnockback'].includes(k))return `${v}u/s`;if(['maxHealth','lightDamage','heavyDamage','throwDamage','carDamage'].includes(k))return `${v} hp`;if(k==='slamDamage')return v?`${v} hp`:'off';if(k==='healthRegen')return v?`${v} hp/s`:'off';if(k==='carHitForce')return `${v}u/s per hp`;if(k==='grabBreakPresses')return `${v} press${v===1?'':'es'}`;if(k==='startHoldTime')return v?`${v}s`:'press';if(k==='parryWhiffCost')return `${Math.round(v*100)}%`;if(k==='phaseMinEnter')return v?`${Math.round(v*100)}%`:'off';if(k==='carThreatLead')return `${v}s`;if(k==='pushChargeMin'||k==='pushChargeMoveScale')return `${Math.round(v*100)}%`;if(k==='pushChargeCurve')return `k ${v}`;if(k==='pushMinGap'||k==='pushChargeTime')return `${v}s`;if(k==='roundTimeLimit')return v?fmtClock(v):'off';if(k==='parryStaminaDrain')return `${Math.round(v*100)}%`;if(k==='carSpawnJitter')return `±${v}s`;if(k==='truckChance')return `${v}%`;if(k==='obstacleDensity')return v?'Normal':'Sparse';if(k==='medianWidth')return v?`${v}u`:'none';if(k==='zoneDrainRate')return `${v}s/s`;if(k==='hitStopMs')return v?`${v}ms`:'off';if(k==='splatFade'&&!v)return 'none';if(k==='splatOpacity')return `${Math.round(v*100)}%`;if(k==='knockbackSteerRate')return `${v}°/s`;if(k==='worldZoom'||k==='playerSize')return `${v.toFixed(2)}×`;if(k==='blockPadButton'||k==='phasePadButton')return v?'trigger':'bumper';if(k==='phaseMoveScale')return v?`${Math.round(v*100)}%`:'rooted';if(k==='phaseWarnTime'||k==='phaseBreakTime')return v?`${v}s`:'off';if(['phaseDuration','phaseRegenTime','phaseRegenDelay'].includes(k))return `${v}s`;if(['sportCarSpeed','sportSpawnMultiplier','blockSlideFriction','blockMotionScale','blockBubbleRadius','particleAmount','shakeIntensity','rumbleIntensity'].includes(k))return `${v}×`;if(k==='blockStartCost'||k==='blockHitCost')return `${Math.round(v*100)}%`;if(['blockDuration','blockRegenTime','blockRegenDelay','blockBreakTime','parryWindow','parryCooldown','parryStunTime','zoneFillTime','respawnDelay','pushRecovery','pushLungeDuration','carSpawnInterval','carTelegraphLead','splatFade','respawnWarnTime','dropInTime'].includes(k))return `${v}s`;if(['pushLungeDistance','zoneRadius'].includes(k))return `${v}u`;if(['knockbackStopSpeed','carSpeed'].includes(k))return `${v}u/s`;if(k==='pushMomentumScale')return `${v}×`;return String(v)}
+function fmtSetting(k,v){if(k==='goreLevel')return ['Off','Cartoon','Full'][v]??String(v);if(k==='reactionRadius')return `${v}u`;if(['partLife','poolFade','footprintFade'].includes(k))return `${v}s`;if(k==='maxParts')return `${v} parts`;if(k==='ragdollBounce')return `${Math.round(v*100)}%`;if(k==='groundFriction')return `${v}×`;if(FMT_SECONDS.includes(k))return `${v}s`;if(FMT_PERCENT.includes(k))return `${Math.round(v*100)}%`;if(['lightReach','heavyReach','heavyStep','grabReach'].includes(k))return `${v}u`;if(k==='lightArc'||k==='heavyArc')return `${v}°`;if(k==='heavyTurnRate')return v?`${v}°/s`:'locked';if(['lightKnockback','heavyKnockback'].includes(k))return `${v}u/s`;if(['maxHealth','lightDamage','heavyDamage','throwDamage','carDamage'].includes(k))return `${v} hp`;if(k==='slamDamage')return v?`${v} hp`:'off';if(k==='healthRegen')return v?`${v} hp/s`:'off';if(k==='carHitForce')return `${v}u/s per hp`;if(k==='grabBreakPresses')return `${v} press${v===1?'':'es'}`;if(k==='startHoldTime')return v?`${v}s`:'press';if(k==='parryWhiffCost')return `${Math.round(v*100)}%`;if(k==='phaseMinEnter')return v?`${Math.round(v*100)}%`:'off';if(k==='carThreatLead')return `${v}s`;if(k==='pushChargeMin'||k==='pushChargeMoveScale')return `${Math.round(v*100)}%`;if(k==='pushChargeCurve')return `k ${v}`;if(k==='pushMinGap'||k==='pushChargeTime')return `${v}s`;if(k==='roundTimeLimit')return v?fmtClock(v):'off';if(k==='parryStaminaDrain')return `${Math.round(v*100)}%`;if(k==='carSpawnJitter')return `±${v}s`;if(k==='truckChance')return `${v}%`;if(k==='obstacleDensity')return v?'Normal':'Sparse';if(k==='medianWidth')return v?`${v}u`:'none';if(k==='zoneDrainRate')return `${v}s/s`;if(k==='hitStopMs')return v?`${v}ms`:'off';if(k==='knockbackSteerRate')return `${v}°/s`;if(k==='worldZoom'||k==='playerSize')return `${v.toFixed(2)}×`;if(k==='blockPadButton'||k==='phasePadButton')return v?'trigger':'bumper';if(k==='phaseMoveScale')return v?`${Math.round(v*100)}%`:'rooted';if(k==='phaseWarnTime'||k==='phaseBreakTime')return v?`${v}s`:'off';if(['phaseDuration','phaseRegenTime','phaseRegenDelay'].includes(k))return `${v}s`;if(['sportCarSpeed','sportSpawnMultiplier','blockSlideFriction','blockMotionScale','blockBubbleRadius','particleAmount','shakeIntensity','rumbleIntensity'].includes(k))return `${v}×`;if(k==='blockStartCost'||k==='blockHitCost')return `${Math.round(v*100)}%`;if(['blockDuration','blockRegenTime','blockRegenDelay','blockBreakTime','parryWindow','parryCooldown','parryStunTime','zoneFillTime','respawnDelay','pushRecovery','pushLungeDuration','carSpawnInterval','carTelegraphLead','respawnWarnTime','dropInTime'].includes(k))return `${v}s`;if(['pushLungeDistance','zoneRadius'].includes(k))return `${v}u`;if(['knockbackStopSpeed','carSpeed'].includes(k))return `${v}u/s`;if(k==='pushMomentumScale')return `${v}×`;return String(v)}
 function updateSettingsUI(){$('#drainRule').textContent=`Timers pause · outside, they ${settings.zoneDrainRate>0?'drain':'hold'}`;$('#blockHint').textContent=settings.carParryEnabled?'Tap on impact to parry pushes & cars':'Tap on impact to parry';for(let el of $$('[data-setting]')){let k=el.dataset.setting;if(el.type==='checkbox')el.checked=settings[k];else el.value=settings[k];let o=el.parentElement.querySelector('output');if(o)o.textContent=fmtSetting(k,settings[k])}for(let b of $$('[data-seg] button'))b.classList.toggle('on',settings[b.parentElement.dataset.seg]===+b.dataset.v);for(let el of $$('[data-terrain]'))el.hidden=!terrainActive(el.dataset.terrain);for(let el of $$('[data-needs]'))el.classList.toggle('off',!settings[el.dataset.needs]);placeLayout();drawPreviews();drawZonePreview();drawSteerPreview();drawScalePreview();drawRoadPreview();drawObstaclePreview();drawObstacleClassPreview()}
 // The zone sits on the avenue's centre line, over the median; the preview counts the lanes it reaches on each side.
 function drawZonePreview(){
@@ -1209,7 +1214,13 @@ function steerKnockback(p,i,il,dt){let rate=settings.knockbackSteerRate*(p.throw
 // breaks any grapple. Death clears Phase and Exhausted; the meter is full again.
 function deathCredit(p){let list=p.knockActive&&p.pushedBy?p.pushedBy:p.lastHitBy&&simTime-p.lastHitT<=settings.killCreditTime+1e-9?p.lastHitBy:[];return list.filter(a=>a!==p)}
 function creditKind(p){return p.knockActive&&p.pushedBy?(p.knockKind||'push'):p.lastHitKind||'push'}
-function die(p,cause,vehicle,car){if(!p.alive)return;breakGrapple(p);if(vehicle==='truck')p.stats.truckDeaths++;else if(vehicle==='sport')p.stats.sportCarDeaths++;else if(vehicle==='car')p.stats.carDeaths++;let credit=deathCredit(p),kind=creditKind(p),ko=vehicle==='ko';
+// X38.07: how a death comes apart (spawnRemains) and which way it flies: a KO by the last damage taken (heavy, throw,
+// otherwise light), a vehicle by type, or a phase that ended inside the vehicle. The direction is the vehicle's travel,
+// else the knockback if moving, else away from the attacker, else the victim's facing.
+function deathStyleFor(p,vehicle,car,credit,kind){let a=credit[0],kd=len(p.kx||0,p.ky||0);
+ p.deathDir=car?car.angle:kd>20?Math.atan2(p.ky,p.kx):a?Math.atan2(p.y-a.y,p.x-a.x):Math.atan2(p.fy,p.fx);
+ p.deathStyle=vehicle==='ko'?(p.lastDamageKind==='heavy'?'heavy':p.lastDamageKind==='throw'||kind==='throw'?'throw':'light'):car&&p.lastPhaseCars?.has(car)?'phase':vehicle==='truck'?'truck':vehicle==='sport'?'sport':'car'}
+function die(p,cause,vehicle,car){if(!p.alive)return;breakGrapple(p);if(vehicle==='truck')p.stats.truckDeaths++;else if(vehicle==='sport')p.stats.sportCarDeaths++;else if(vehicle==='car')p.stats.carDeaths++;let credit=deathCredit(p),kind=creditKind(p),ko=vehicle==='ko';deathStyleFor(p,vehicle,car,credit,kind);
  if(ko){p.stats.combatDeaths++;for(let a of credit)a.stats.combatKOs++}else for(let a of credit)a.stats.trafficKillsCaused++;
  if(kind==='throw')for(let a of credit)a.stats.throwKills++;
  p.hp=0;Object.assign(p,COMBAT_RESET,{deathCredit:credit,alive:false,respawn:settings.respawnDelay,phaseState:freshPhase()});p.lastPhaseCars.clear();p.block.blocking=false;p.block.parryT=0;p.block.parryOnly=false;p.stats.deaths++;deathFeedback(gameScene,p,vehicle,car?car.angle:Math.atan2(p.fy,p.fx),credit,kind);deathReactions(p)}
@@ -1279,7 +1290,7 @@ function landStrike(a,q,kind,c){let dir={x:a.fx,y:a.fy};rescueFrom(q,[a],dir);if
  markHit(q,[a],'strike');strikeHitFeedback(a,q,kind);applyDamage(q,c.damage,kind,a)}
 // Damage from any source. kind: 'light', 'heavy', 'throw', 'car' or 'slam'. Spawn protection blocks it. Reaching 0
 // dies: a car kill keeps its vehicle's death, everything else is a KO.
-function applyDamage(p,amount,kind,by,car){if(!p.alive||p.protected||amount<=0)return;let dealt=Math.min(amount,p.hp);p.hp-=amount;p.lastDamageT=simTime;
+function applyDamage(p,amount,kind,by,car){if(!p.alive||p.protected||amount<=0)return;p.lastDamageKind=kind;let dealt=Math.min(amount,p.hp);p.hp-=amount;p.lastDamageT=simTime;
  let s=p.stats;s.damageTaken+=dealt;if(kind==='car')s.damageTakenCars+=dealt;else if(kind==='throw')s.damageTakenThrows+=dealt;else if(kind==='light'||kind==='heavy')s.damageTakenStrikes+=dealt;if(by&&by!==p)by.stats.damageDealt+=dealt;
  damageFeedback(gameScene,p,amount,kind);
  if(p.hp<=1e-9){p.hp=0;if(kind==='car')die(p,VEHICLES[car.type].cause,car.type,car);else die(p,'KO','ko',null)}}
@@ -1498,7 +1509,7 @@ function updateFlow(dt){if(phase==='countdown'){phaseTime-=dt;if(phaseTime<=0){p
 // score is the fill in seconds at the round's end, to one decimal.
 function roundResultPlayers(){return players.map(p=>({name:p.name,baseSlot:p.baseSlot,character:p.sp,loadout:p.ability,...p.stats,averageCharge:p.stats.pushChargesSpent?Math.round(p.stats.chargeSum/p.stats.pushChargesSpent*1000)/1000:0,lungeDistance:Math.round(p.stats.lungeDistance),...Object.fromEntries(['damageDealt','damageTaken','damageTakenStrikes','damageTakenCars','damageTakenThrows'].map(k=>[k,Math.round(p.stats[k]*10)/10])),timeHeld:Math.round(p.stats.timeHeld*100)/100,score:p.score}))}
 // reason is how the round ended: 'fill', 'timeout' or 'overtime'.
-function endRound(winner,reason){if(roundWinner)return;clearScene(gameScene,players);for(let p of players){p.score=Math.round(p.fill*10)/10;p.stats.score=p.score}roundWinner=winner;winner.roundWins++;roundData.push({round,winner:winner.name,endReason:reason,duration:Math.round(phaseTime*10)/10,players:roundResultPlayers()});phase='roundEnd';$('#winTrack').innerHTML=winTrackHTML();setTimeout(showResults,1800);let match=winner.roundWins>=settings.roundWins;callout({sub:`ROUND ${round}`,big:`${winner.name.split(' ')[0]} WINS`,color:winner.color,note:match?'THE MATCH':'THE ROUND'},null);beep(660,.12,'triangle',.05);beep(880,.3,'triangle',.05,.12)}
+function endRound(winner,reason){if(roundWinner)return;clearScene(gameScene,players,true);for(let p of players){p.score=Math.round(p.fill*10)/10;p.stats.score=p.score}roundWinner=winner;winner.roundWins++;roundData.push({round,winner:winner.name,endReason:reason,duration:Math.round(phaseTime*10)/10,players:roundResultPlayers()});phase='roundEnd';$('#winTrack').innerHTML=winTrackHTML();setTimeout(showResults,1800);let match=winner.roundWins>=settings.roundWins;callout({sub:`ROUND ${round}`,big:`${winner.name.split(' ')[0]} WINS`,color:winner.color,note:match?'THE MATCH':'THE ROUND'},null);beep(660,.12,'triangle',.05);beep(880,.3,'triangle',.05,.12)}
 // The match's round tracker: one slot per round the match could last (players × (wins needed − 1) + 1), filled in
 // order with each round winner's colour; the round in play pulses.
 function winTrackHTML(){let total=players.length*(settings.roundWins-1)+1,out='';for(let i=0;i<total;i++){let d=roundData[i],w=d&&players.find(p=>p.name===d.winner);out+=w?`<i class="won" style="--wc:${w.color}"></i>`:`<i${i===roundData.length&&phase!=='roundEnd'?' class="now"':''}></i>`}return out}
@@ -1536,7 +1547,7 @@ const OBSTACLE_SHADOW={solid:[12,16],low:[5,7],hurdle:[2,3]},OBSTACLE_MAP_COLOR=
 // Vehicles are drawn before the tunnel shadows so they fade in at the arena edge. The zone lies on the asphalt under
 // traffic like road paint; ownership and progress live in the HUD. A vehicle kill shakes the view briefly.
 const SHAKE_PX=4,ZONE_PULSE_TIME=.45;
-function draw(){ctx.setTransform(ZOOM,0,0,ZOOM,0,0);ctx.clearRect(0,0,W,H);ctx.save();applyShake(ctx,gameScene,W/(canvas.clientWidth||W));ctx.drawImage(streetLayer(),0,0,W,H);drawZoneFloor();drawFxUnder(ctx,gameScene,players);for(let car of cars)drawVehicle(ctx,car);drawPortals(false);drawCarTelegraphs();drawPortals(true);for(let i=0;i<4;i++)drawSpawn(i);for(let p of players)drawChargeAim(p);{let order=[...players].sort((a,b)=>a.y-b.y);for(let p of order)if(!isPhasing(p))drawPlayer(p);for(let p of order)if(isPhasing(p))drawPlayer(p)}drawFxOver(ctx,gameScene,players);if(settings.debugOverlay)drawDebugLabels();ctx.restore()}
+function draw(){ctx.setTransform(ZOOM,0,0,ZOOM,0,0);ctx.clearRect(0,0,W,H);ctx.save();applyShake(ctx,gameScene,W/(canvas.clientWidth||W));ctx.drawImage(streetLayer(),0,0,W,H);drawZoneFloor();drawFxUnder(ctx,gameScene,players,drawZoneRing);for(let car of cars)drawVehicle(ctx,car);drawPortals(false);drawCarTelegraphs();drawPortals(true);for(let i=0;i<4;i++)drawSpawn(i);for(let p of players)drawChargeAim(p);{let order=[...players].sort((a,b)=>a.y-b.y);for(let p of order)if(!isPhasing(p))drawPlayer(p);for(let p of order)if(isPhasing(p))drawPlayer(p)}drawFxOver(ctx,gameScene,players);if(settings.debugOverlay)drawDebugLabels();ctx.restore()}
 // Zone states: empty (neutral), one player inside (a soft tint of their colour), contested (slow faint stripes). Each
 // fill cue (see updateZone) sends a short pulse of the filler's colour through the tint.
 function zoneOwner(){return zoneScorerId>=0?players.find(p=>p.id===zoneScorerId):null}
@@ -1544,6 +1555,9 @@ function drawZoneFloor(){let R=settings.zoneRadius,owner=zoneOwner();ctx.save();
  if(zonePulse){ctx.globalAlpha=.4*clamp(zonePulse.t/ZONE_PULSE_TIME,0,1);ctx.fillStyle=zonePulse.color;ctx.fill();ctx.globalAlpha=1}
  ctx.lineWidth=6;ctx.strokeStyle='rgba(236,230,214,.5)';ctx.setLineDash([34,14]);ctx.stroke();ctx.setLineDash([]);
  if(zoneCount>1){ctx.clip();let t=performance.now()*.001,a=.07+.04*Math.sin(t*4);ctx.translate(W/2,H/2);ctx.rotate(Math.PI/4);for(let s=-R-60+(t*20)%60;s<R;s+=60){ctx.fillStyle=`rgba(255,255,255,${a})`;ctx.fillRect(s,-R,30,2*R)}}ctx.restore()}
+// X38.07: a crisp ring over the floor decals, so zone ownership reads from the ring and tint, never from blood: cream
+// when neutral, the holder's colour when held.
+function drawZoneRing(){let R=settings.zoneRadius,owner=zoneOwner();ctx.save();ctx.beginPath();ctx.arc(W/2,H/2,R,0,TAU);ctx.lineWidth=7;ctx.strokeStyle='rgba(26,20,24,.55)';ctx.stroke();ctx.lineWidth=3.5;ctx.strokeStyle=owner?owner.color:'#fffaf0';ctx.stroke();ctx.restore()}
 // Spawn points are small circles in the owner's colour with a P# tag (the respawn countdown while dead); empty slots
 // show a faint dashed ring.
 function drawSpawn(i){let p=players.find(q=>q.baseSlot===i);drawSpawnPad(ctx,spawns[i],p,p?(p.alive?p.name.split(' ')[0]:p.respawn.toFixed(1)):'')}
@@ -1975,16 +1989,147 @@ function drawChargeAim(p){if(!p.alive||p.chargeT==null||!(settings.fxLungeAim||s
 // Parry stun: three stars circling over the frog. The time left shows on the HUD card's STUNNED chip.
 function drawStun(x,r){let t=performance.now()*.001;x.save();
  for(let i=0;i<3;i++){let a=t*5+i*TAU/3,sx=Math.cos(a)*r*.95,sy=-r-10+Math.sin(a)*r*.32,sz=Math.sin(a)>0?7:5;x.save();x.translate(sx,sy);x.rotate(t*4);x.fillStyle=PARRY_GOLD;x.strokeStyle=PAL.ink;x.lineWidth=1.8;x.lineJoin='round';x.beginPath();for(let j=0;j<10;j++){let rr=j%2?sz*.45:sz,aa=j*Math.PI/5-Math.PI/2;x.lineTo(Math.cos(aa)*rr,Math.sin(aa)*rr)}x.closePath();x.fill();x.stroke();x.restore()}x.restore()}
+// X38.07 remains. Presentation only: no piece, drop or decal ever feeds back into the simulation. A scene keeps its
+// remains (ragdolls, halves, severed parts, eyeballs, guts), its blood drops in flight and its floor decals (pools,
+// splats, smears, footprints). Pieces live in world units on the ground plane (x, y) with a fake height z for arcs and
+// bounces, spin a and friction; a ragdoll's limbs flop on damped springs (flop). Remains are desaturated with × eyes
+// and no player ring. They last partLife, flicker for the last second and vanish in a smoke poof. Blood (Full gore only)
+// is flat crimson: drops land as splats, sliding remains smear, resting stumps pool, and a player who walks through a
+// pool leaves a few footprints. Caps: maxParts live pieces and DECAL_CAP decals, the oldest going first.
+const GORE_GRAV=1500,DECAL_CAP=120,DROP_CAP=260,RM_CENTER=-1.05,REMAIN_TINT='#8c8784',PRINT_STEP=20,PRINT_COUNT=6;
+// Death styles by cause (die → p.deathStyle): light, heavy, throw (KOs); car (taxi or sports car), truck, phase (a
+// phase ending inside a vehicle).
+const DEATH_STYLE_NAMES={light:'light KO',heavy:'heavy KO',throw:'throw',car:'taxi',sport:'sports car',truck:'truck',phase:'phase'};
+const RM_JOINT={head:[0,-1.05],armL:[-.42,-.85],armR:[.42,-.85],legL:[-.25,-.22],legR:[.25,-.22],tail:[.3,-.3]};
+const RM_FLOPS=['head','armL','armR','legL','legR','tail'];
+function remainColor(c){return hexMix(c,REMAIN_TINT,.42)}
+function makeFlop(){let f={};for(let g of RM_FLOPS)f[g]={a:rand(-.4,.4),w:rand(-6,6)};return f}
+// Shapes for one rig part in the front view. Arms (built per pose for the living) are splayed out from the shoulders.
+const rmCache={};
+function rmShapes(sp,g){let k=sp+g;if(rmCache[k])return rmCache[k];let arm=AV_ARM[sp],out;
+ if(g==='armL'||g==='armR'){let m=g==='armL'?-1:1,e=avE(m*.8,-.95,arm.rx,arm.ry,arm.c);if(arm.flipper)e.a=-m*.9;e.g=g;out=[e]}
+ else out=avBuild(sp,'front').filter(s=>s.g===g);
+ return rmCache[k]=out}
+// A severed part on its own: shapes centred on the origin, plus the stump where it came off (avatar units).
+function rmPart(sp,g){let k='part'+sp+g;if(rmCache[k])return rmCache[k];let arm=AV_ARM[sp],shapes,stump,c=[0,0];
+ if(g==='armL'||g==='armR')arm.flipper?(shapes=[avE(0,0,.15,.38,'d')],stump=[0,-.36,.1,.05]):(shapes=[avE(0,-.12,.12,.22,'b'),avE(0,.1,arm.rx,arm.ry,'b')],stump=[0,-.32,.1,.05]);
+ else if(g==='legL'||g==='legR')shapes=[avE(0,-.16,.13,.22,'b'),avE(0,.04,.24,.13,sp==='penguin'?'o':'f')],stump=[0,-.36,.11,.05];
+ else if(g==='head'){shapes=rmShapes(sp,'head');c=[0,sp==='frog'?-1.55:-1.62];stump=[0,c[1]+.66,.3,.09]}
+ else if(g==='torso'){shapes=rmShapes(sp,'torso');c=[0,-.58];stump=[0,-1.06,.26,.08]}
+ else{shapes=rmShapes(sp,g);let pts=shapes.flatMap(s=>s.pts||[[s.x,s.y]]);c=[pts.reduce((a,p)=>a+p[0],0)/pts.length,pts.reduce((a,p)=>a+p[1],0)/pts.length];let b=pts[0];stump=[b[0],b[1],.06,.04]}
+ if(g==='head'||g==='torso')stump=[stump[0],stump[1],stump[2],stump[3]];
+ return rmCache[k]={shapes,stump,c}}
+function drawStump(x,s,r,full){let [sx,sy,rx,ry]=s;x.save();x.fillStyle=full?GORE_RED:'#ffc9d3';x.strokeStyle=full?GORE_DARK:'#d98c9c';x.lineWidth=.03*r;x.beginPath();x.ellipse(sx*r,sy*r,rx*r,ry*r,0,0,TAU);x.fill();x.stroke();
+ x.fillStyle='#fffaf0';x.strokeStyle='#8a7f72';x.lineWidth=.02*r;x.beginPath();x.arc(sx*r,sy*r,Math.min(rx,.06)*r*.7,0,TAU);x.fill();x.stroke();if(!full){x.beginPath();x.arc((sx-.035)*r,(sy-.03)*r,.03*r,0,TAU);x.arc((sx+.035)*r,(sy-.03)*r,.03*r,0,TAU);x.fill()}x.restore()}
+// The cut through a torso half: a crimson section with gut loops and a spine at Full, a clean pale stump otherwise.
+function drawSection(x,cy,r,full){x.save();x.fillStyle=full?GORE_RED:'#ffc9d3';x.strokeStyle=full?GORE_DARK:'#d98c9c';x.lineWidth=.03*r;x.beginPath();x.ellipse(0,cy*r,.5*r,.13*r,0,0,TAU);x.fill();x.stroke();
+ if(full){x.fillStyle=GORE_PINK;for(let [gx,gy] of [[-.25,0],[-.08,.03],[.12,-.02],[.3,.02]]){x.beginPath();x.arc(gx*r,(cy+gy)*r,.07*r,0,TAU);x.fill()}}
+ x.fillStyle='#fffaf0';x.strokeStyle='#8a7f72';x.lineWidth=.02*r;x.beginPath();x.arc(0,cy*r,.06*r,0,TAU);x.fill();x.stroke();x.restore()}
+// A ragdoll, half or headless body, drawn with its centre at the origin: each part rotated about its joint by its flop.
+function drawRemainBody(x,pc,r){let pl=avPal(pc.color),st={face:'dead',view:'front'},full=pc.full,hide=pc.hide;x.save();x.translate(0,-RM_CENTER*r);
+ if(pc.side){let cut=-.62;x.beginPath();if(pc.side==='top')x.rect(-3*r,-4*r,6*r,(4+cut)*r);else x.rect(-3*r,cut*r,6*r,3*r);x.clip()}
+ for(let g of ['tail','legL','legR','armL','torso','head','armR']){if(hide?.has(g))continue;let shapes=rmShapes(pc.sp,g);if(!shapes.length)continue;x.save();
+  if(pc.flop?.[g]){let [jx,jy]=RM_JOINT[g];x.translate(jx*r,jy*r);x.rotate(pc.flop[g].a*(g==='head'?.5:1));x.translate(-jx*r,-jy*r)}
+  avLayer(x,shapes,pl,r,g==='head'?st:null,pc.t);if(g==='head')avFaceMouth(x,pc.sp,'front','dead',r);
+  if(g==='torso'&&hide){if(hide.has('head'))drawStump(x,[0,-1.08,.24,.08],r,full);for(let a of ['armL','armR','legL','legR'])if(hide.has(a)){let [jx,jy]=RM_JOINT[a];drawStump(x,[jx*1.1,jy,.09,.06],r,full)}}
+  x.restore()}
+ if(pc.side)drawSection(x,-.62,r,full);x.restore()}
+// Plays each kind of piece at its spot. The caller has translated to (x, y − z) and rotated by a.
+function drawPiece(x,pc){let r=pc.r,full=pc.full;
+ if(pc.kind==='body'||pc.kind==='half'){if(pc.stand>0){x.rotate(-pc.a);x.translate(0,AV_FOOT*r);avDraw(x,{sp:pc.sp,color:pc.color,view:'front',pose:'knock',t:pc.t,r,hide:pc.hide,walk:1,phase:pc.t*14});drawStump(x,[0,-1.08,.24,.08],r,full);return}drawRemainBody(x,pc,r);return}
+ if(pc.kind==='pancake'){x.save();x.rotate(-pc.a);x.scale(1.75,.5);x.translate(0,-RM_CENTER*r);for(let g of ['tail','legL','legR','armL','torso','head','armR']){let s=rmShapes(pc.sp,g);if(s.length)avLayer(x,s,avPal(pc.color),r,g==='head'?{face:'dead',view:'front'}:null,0)}x.restore();return}
+ if(pc.kind==='eye'){let sp=len(pc.vx,pc.vy),ta=sp>20?Math.atan2(pc.vy,pc.vx)-pc.a:Math.PI/2;x.save();x.lineCap='round';x.strokeStyle=full?GORE_DARK:'#d98c9c';x.lineWidth=.08*r;x.beginPath();x.moveTo(0,0);x.lineTo(-Math.cos(ta)*.38*r,-Math.sin(ta)*.38*r);x.stroke();x.strokeStyle=full?GORE_PINK:'#ffc9d3';x.lineWidth=.045*r;x.stroke();
+  x.fillStyle='#fff';x.strokeStyle='#1a1418';x.lineWidth=.03*r;x.beginPath();x.arc(0,0,.17*r,0,TAU);x.fill();x.stroke();x.fillStyle='#1a1418';x.beginPath();x.arc(.05*r,.02*r,.07*r,0,TAU);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(.07*r,-.01*r,.025*r,0,TAU);x.fill();x.restore();return}
+ if(pc.kind==='gut'){drawGut(x,pc.seed,r);return}
+ let d=rmPart(pc.sp,pc.g);x.save();x.translate(-d.c[0]*r,-d.c[1]*r);avLayer(x,d.shapes,avPal(pc.color),r,pc.g==='head'?{face:'horror',view:'front'}:null,pc.t);if(pc.g==='head')avFaceMouth(x,pc.sp,'front','horror',r);drawStump(x,d.stump,r,full);x.restore()}
+function drawGut(x,seed,r){x.save();x.lineCap='round';x.lineJoin='round';let pts=[];for(let i=0;i<5;i++){let a=seed+i*1.3;pts.push([Math.cos(a)*.18*r*i*.5,Math.sin(a*1.4)*.2*r])}
+ for(let [w,c] of [[.2,GORE_DARK],[.14,GORE_PINK]]){x.strokeStyle=c;x.lineWidth=w*r;x.beginPath();pts.forEach(([px,py],i)=>i?x.lineTo(px,py):x.moveTo(px,py));x.stroke()}x.restore()}
+// Adds a piece with the shared fields; past maxParts the oldest poofs early.
+function addPiece(scene,pc){let list=scene.remains;Object.assign(pc,{t:0,life:settings.partLife,z:pc.z??(pc.kind==='body'||pc.kind==='half'?pc.r*.65:pc.kind==='eye'?pc.r*1.3:0),vz:pc.vz??0,va:pc.va??0,a:pc.a??0,full:goreFull()});
+ while(list.length>=settings.maxParts){let old=list.shift();poofPiece(scene,old)}list.push(pc);return pc}
+function poofPiece(scene,pc){scene.fx.push({kind:'poof',x:pc.x,y:pc.y-pc.z,r:pc.r*(pc.kind==='body'||pc.kind==='half'||pc.kind==='pancake'?1.2:.6),t:0,life:.45})}
+// Past DECAL_CAP the oldest small decal goes first (splat, then footprint, smear, guts), and a pool only when nothing else is left.
+const DECAL_EVICT=['splat','print','smear','gut','pool'];
+function addDecal(scene,d){d.t=0;d.life??=settings.poolFade;let L=scene.decals;L.push(d);while(L.length>DECAL_CAP){let i=-1;for(let k of DECAL_EVICT)if((i=L.findIndex(q=>q.kind===k))>=0)break;L.splice(Math.max(0,i),1)}return d}
+function blob(n=12,lo=.75,hi=1.2){return Array.from({length:n},()=>rand(lo,hi))}
+function addPool(scene,x,y,size,grow=.7){if(!goreFull())return;addDecal(scene,{kind:'pool',x,y,r:size,blob:blob(14),grow,a:rand(0,TAU)})}
+function spray(scene,x,y,z,n,dir,speed,up=[120,320],spread=1.2){if(!goreFull())return;n=Math.round(n*settings.particleAmount);for(let i=0;i<n&&scene.drops.length<DROP_CAP;i++){let a=(dir??rand(0,TAU))+rand(-spread,spread),s=rand(.3,1)*speed;scene.drops.push({x,y,z,vx:Math.cos(a)*s,vy:Math.sin(a)*s,vz:rand(...up),r:rand(2.2,5.5)})}}
+// The world position of a point given in a piece's own avatar units (body pieces centre on RM_CENTER).
+function pieceWorld(pc,ax,ay){let r=pc.r,lx=ax*r,ly=(pc.kind==='part'?ay:ay-RM_CENTER)*r,c=Math.cos(pc.a),s=Math.sin(pc.a);return{x:pc.x+lx*c-ly*s,y:pc.y-pc.z+lx*s+ly*c}}
+// A death becomes remains by style. dir is the direction it was flung (radians). Cartoon swaps blood for stars and
+// dust; Off is a flash and a smoke poof with no remains.
+function spawnRemains(scene,p,style,dir){let sp=avSpecies(p),color=remainColor(p.color),r=p.r*PLAYER_VISUAL_SCALE,x=p.x,y=p.y,lvl=settings.goreLevel,full=lvl>=2,cx=Math.cos(dir),cy=Math.sin(dir),
+  base={sp,color,r,x,y,owner:p.id},flop=()=>makeFlop(),side=Math.random()<.5?-1:1,
+  part=(g,v,vz,extra={})=>addPiece(scene,{...base,kind:'part',g,pick:true,z:r*({head:1.2,torso:.65,armL:.55,armR:.55,tail:.3}[g]??.1),vx:v[0],vy:v[1],vz,va:rand(-14,14),bleed:full?1.1:0,...extra}),
+  eye=(v,vz)=>addPiece(scene,{...base,kind:'eye',r:r*.9,pick:true,vx:v[0],vy:v[1],vz,va:rand(-10,10)}),
+  gut=(v,vz)=>{if(full)addPiece(scene,{...base,kind:'gut',seed:rand(0,TAU),vx:v[0],vy:v[1],vz,va:rand(-6,6)})},
+  fling=(s,a=dir,k=1)=>[Math.cos(a)*s*k,Math.sin(a)*s*k];
+ if(lvl<=0){scene.fx.push({kind:'flash',x,y,r:r*1.4,t:0,life:.16},{kind:'poof',x,y:y-r,r:r*1.5,t:0,life:.6});return}
+ if(!full){for(let i=0;i<5;i++)scene.fx.push({kind:'star',x,y:y-r,vx:rand(-160,160),vy:rand(-220,-60),r:rand(5,8),t:0,life:rand(.5,.8)});scene.fx.push({kind:'poof',x,y,r:r*.9,t:0,life:.4})}
+ if(style==='light'||style==='throw'){let s=style==='throw'?460:280;addPiece(scene,{...base,kind:'body',flop:flop(),vx:cx*s,vy:cy*s,vz:style==='throw'?200:300,va:side*rand(7,11),smear:true,bleed:full?.5:0});spray(scene,x,y,r,6,dir,180)}
+ else if(style==='heavy'){
+  if(Math.random()<.65){part('head',fling(rand(160,260),dir+rand(-.6,.6)),rand(480,600),{bleed:full?1.4:0});addPiece(scene,{...base,kind:'body',hide:new Set(['head']),flop:flop(),stand:.75,vx:cx*45,vy:cy*45,bleed:full?2:0,bleedAt:[0,-1.08],fountain:true,smear:true});addPool(scene,x+cx*30,y+cy*30,r*1.1,1.6)}
+  else{eye(fling(rand(260,380),dir+rand(-.5,.5)),rand(380,480));addPiece(scene,{...base,kind:'body',flop:flop(),vx:cx*340,vy:cy*340,vz:280,va:side*rand(8,12),smear:true,bleed:full?.6:0})}
+  spray(scene,x,y,r*1.6,14,dir,260,[200,420])}
+ else if(style==='car'||style==='sport'){let s=style==='sport'?720:520,arm=Math.random()<.6,lim=arm?(side<0?'armL':'armR'):(side<0?'legL':'legR'),off=[-cy*side,cx*side];
+  addPiece(scene,{...base,kind:'half',side:'top',hide:arm?new Set([lim]):null,flop:flop(),vx:cx*s*.75+off[0]*90,vy:cy*s*.75+off[1]*90,vz:340,va:side*rand(9,14),bleed:full?1.4:0,bleedAt:[0,-.62],smear:true,pick:true});
+  addPiece(scene,{...base,kind:'half',side:'bot',hide:arm?null:new Set([lim]),flop:flop(),vx:cx*s*.45-off[0]*70,vy:cy*s*.45-off[1]*70,vz:200,va:-side*rand(6,10),bleed:full?1.4:0,bleedAt:[0,-.62],smear:true,pick:true});
+  part(lim,fling(s*rand(.8,1.05),dir+side*rand(.3,.7)),rand(360,520));
+  for(let i=0;i<3;i++)gut(fling(s*rand(.3,.7),dir+rand(-.9,.9)),rand(220,420));
+  addPool(scene,x,y,r*1.25);spray(scene,x,y,r*1.2,26,dir,s*.6,[160,420],.9)}
+ else if(style==='truck'){addPiece(scene,{...base,kind:'pancake',a:dir+Math.PI/2,vx:0,vy:0});
+  for(let m of [-1,1])eye(fling(rand(240,360),dir+m*rand(.9,1.6)),rand(420,560));for(let i=0;i<2;i++)gut(fling(rand(200,320),dir+(i?1:-1)*rand(1,1.7)),rand(160,260));
+  addPool(scene,x,y,r*1.9,.35);spray(scene,x,y,10,34,null,420,[120,300])}
+ else{let gs=['head','torso','armL','armR','legL','legR'];if(rmShapes(sp,'tail').length)gs.push('tail');
+  for(let g of gs)part(g,fling(rand(260,560),rand(0,TAU)),rand(320,620));for(let i=0;i<2;i++)eye(fling(rand(300,500),rand(0,TAU)),rand(400,600));for(let i=0;i<4;i++)gut(fling(rand(200,480),rand(0,TAU)),rand(300,520));
+  addPool(scene,x,y,r*1.2);spray(scene,x,y,r,40,null,480,[200,520])}}
+// Steps remains, drops and decals by presentation time, and loads footprints on players walking through pools.
+function stepRemains(scene,dt,list){let bx=boundsOf(list[0]||{}),fr=settings.groundFriction,bo=settings.ragdollBounce;
+ for(let pc of scene.remains){pc.t+=dt;
+  if(pc.stand>0){pc.stand-=dt;pc.x+=pc.vx*dt;pc.y+=pc.vy*dt;if(pc.bleed>0&&pc.fountain)emitBleed(scene,pc,dt,true);if(pc.stand<=0){pc.vz=160;pc.va=(Math.random()<.5?-1:1)*7;pc.vx*=2;pc.vy*=2}continue}
+  let grounded=pc.z<=0&&pc.vz<=0;
+  if(!grounded){pc.vz-=GORE_GRAV*dt;pc.z+=pc.vz*dt;if(pc.z<=0){pc.z=0;if(pc.vz<-90){pc.vz=-pc.vz*bo;pc.va*=.6;if(pc.flop)for(let g of RM_FLOPS)pc.flop[g].w+=rand(-9,9);if(pc.kind==='gut'){gutLand(scene,pc);continue}if(pc.full&&pc.bleed>0)addDecal(scene,{kind:'splat',x:pc.x,y:pc.y,r:pc.r*.35,blob:blob(9),a:rand(0,TAU)})}else pc.vz=0}}
+  let d=Math.exp(-(pc.z>0?.4:fr)*dt);pc.vx*=d;pc.vy*=d;pc.x+=pc.vx*dt;pc.y+=pc.vy*dt;pc.va*=Math.exp(-(pc.z>0?.3:fr*1.5)*dt);pc.a+=pc.va*dt;
+  if(pc.x<0||pc.x>bx.w){pc.x=clamp(pc.x,0,bx.w);pc.vx*=-.5}if(pc.y<0||pc.y>bx.h){pc.y=clamp(pc.y,0,bx.h);pc.vy*=-.5}
+  if(pc.z<=0&&(pc.kind==='body'||pc.kind==='half')){let tgt=Math.round((pc.a-Math.PI/2)/Math.PI)*Math.PI+Math.PI/2;pc.a+=(tgt-pc.a)*Math.min(1,dt*6)}
+  if(pc.flop)for(let g of RM_FLOPS){let f=pc.flop[g];f.w+=(-70*f.a-5*f.w)*dt;f.a+=f.w*dt}
+  let speed=len(pc.vx,pc.vy);
+  if(pc.full&&pc.smear&&pc.z<pc.r*.3&&speed>70&&(pc.smearT=(pc.smearT||0)-dt)<=0){pc.smearT=.035;addDecal(scene,{kind:'smear',x:pc.x,y:pc.y,r:pc.r*.32,a:Math.atan2(pc.vy,pc.vx),stretch:clamp(speed/120,1,3)})}
+  if(pc.bleed>0){pc.bleed-=dt;emitBleed(scene,pc,dt,false);if(pc.z<=0&&speed<20&&!pc.pooled&&pc.full&&pc.kind!=='eye'){pc.pooled=true;let w=pc.bleedAt?pieceWorld(pc,...pc.bleedAt):pc;addPool(scene,w.x,w.y+pc.z,pc.r*(pc.kind==='part'?.55:.85),1.4)}}}
+ scene.remains=scene.remains.filter(pc=>{if(pc.gone)return false;if(pc.t<pc.life)return true;poofPiece(scene,pc);return false});
+ for(let d of scene.drops){d.vz-=GORE_GRAV*dt;d.z+=d.vz*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;if(d.z<=0){d.dead=true;addDecal(scene,{kind:'splat',x:d.x,y:d.y,r:d.r*1.3,blob:blob(7,.7,1.25),a:rand(0,TAU)})}}
+ scene.drops=scene.drops.filter(d=>!d.dead);
+ for(let d of scene.decals)d.t+=dt;scene.decals=scene.decals.filter(d=>d.t<d.life);
+ if(!(settings.footprints&&goreFull()))return;
+ for(let p of list){if(!p.alive){p.bloodSteps=0;continue}let moved=p.lastPX==null?0:len(p.x-p.lastPX,p.y-p.lastPY),mx=p.x-(p.lastPX??p.x),my=p.y-(p.lastPY??p.y);p.lastPX=p.x;p.lastPY=p.y;if(isPhasing(p)||moved>60)continue;
+  for(let d of scene.decals)if(d.kind==='pool'&&decalAlpha(d)>.35&&len(p.x-d.x,p.y-d.y)<d.r*.85){p.bloodSteps=PRINT_COUNT;break}
+  if(p.bloodSteps>0&&moved>0){p.stepDist=(p.stepDist||0)+moved;if(p.stepDist>=PRINT_STEP){p.stepDist=0;p.stepSide=-(p.stepSide||1);let a=Math.atan2(my,mx),o=p.r*.28*p.stepSide;
+   addDecal(scene,{kind:'print',x:p.x-Math.sin(a)*o,y:p.y+Math.cos(a)*o+p.r*.3,r:p.r*.2,a,ink:p.bloodSteps/PRINT_COUNT,life:settings.footprintFade});p.bloodSteps--}}}}
+function emitBleed(scene,pc,dt,fountain){if(!pc.full)return;pc.bleedAcc=(pc.bleedAcc||0)+dt*(fountain?45:22);while(pc.bleedAcc>=1){pc.bleedAcc--;let d=pc.kind==='part'&&rmPart(pc.sp,pc.g),w=pc.bleedAt?pieceWorld(pc,...pc.bleedAt):d?pieceWorld(pc,d.stump[0]-d.c[0],d.stump[1]-d.c[1]):{x:pc.x,y:pc.y-pc.z};
+  if(scene.drops.length<DROP_CAP){let a=rand(0,TAU),s=rand(20,fountain?90:60);scene.drops.push({x:w.x,y:w.y+pc.z,z:pc.z+(fountain?pc.r*.75:pc.r*.3),vx:Math.cos(a)*s+pc.vx*.5,vy:Math.sin(a)*s+pc.vy*.5,vz:fountain?rand(280,460):rand(40,160),r:rand(2,4.5)})}}}
+function gutLand(scene,pc){pc.t=pc.life;pc.gone=true;addDecal(scene,{kind:'gut',x:pc.x,y:pc.y,r:pc.r,seed:pc.seed,a:pc.a,life:settings.partLife});addDecal(scene,{kind:'splat',x:pc.x,y:pc.y,r:pc.r*.3,blob:blob(9),a:rand(0,TAU)})}
+// Decals hold full strength for their first 35%, then fade; a pool grows in over grow seconds; footprints fade linearly.
+function decalAlpha(d){return d.kind==='print'?(1-d.t/d.life)*(.35+.5*d.ink):d.t<d.life*.35?1:1-(d.t-d.life*.35)/(d.life*.65)}
+function drawDecals(x,scene){for(let d of scene.decals){let a=decalAlpha(d);if(a<=0)continue;x.save();x.globalAlpha=a;x.translate(d.x,d.y);x.rotate(d.a||0);
+  if(d.kind==='pool'||d.kind==='splat'){let k=d.grow?clamp(d.t/d.grow,0,1):1,s=d.r*(.35+.65*Math.sqrt(k)),n=d.blob.length;x.fillStyle=GORE_RED;x.beginPath();for(let i=0;i<n;i++){let an=i/n*TAU,rr=s*d.blob[i];x.lineTo(Math.cos(an)*rr,Math.sin(an)*rr*.8)}x.closePath();x.fill();if(d.kind==='pool'){x.fillStyle='rgba(255,255,255,.18)';x.beginPath();x.ellipse(-s*.25,-s*.22,s*.3,s*.1,-.3,0,TAU);x.fill()}}
+  else if(d.kind==='smear'){x.fillStyle=GORE_RED;x.globalAlpha=a*.85;x.beginPath();x.ellipse(0,0,d.r*d.stretch,d.r*.55,0,0,TAU);x.fill()}
+  else if(d.kind==='print'){x.fillStyle=GORE_RED;x.beginPath();x.ellipse(0,0,d.r,d.r*.7,0,0,TAU);x.fill();for(let i=-1;i<=1;i++){x.beginPath();x.arc(d.r*1.05,i*d.r*.55,d.r*.28,0,TAU);x.fill()}}
+  else if(d.kind==='gut')drawGut(x,d.seed,d.r);
+  x.restore()}}
+// Ground pieces draw under the traffic and players; pieces in the air (and their ground shadows' owners) draw over them.
+function drawRemains(x,scene,air){for(let pc of scene.remains){let up=pc.z>2||pc.stand>0;if(up!==air)continue;let left=pc.life-pc.t;if(left<1&&Math.floor(pc.t*14)%2)continue;
+  if(air){x.save();x.fillStyle='rgba(20,24,28,.18)';x.beginPath();x.ellipse(pc.x,pc.y,pc.r*.7/(1+pc.z/220),pc.r*.28/(1+pc.z/220),0,0,TAU);x.fill();x.restore()}
+  if(pc.held)continue;x.save();x.translate(pc.x,pc.y-pc.z);x.rotate(pc.a);drawPiece(x,pc);x.restore()}
+ if(air)for(let d of scene.drops){x.fillStyle=GORE_RED;x.beginPath();x.arc(d.x,d.y-d.z,d.r,0,TAU);x.fill()}}
 // Death and respawn feedback. Presentation only: rules and timings are Experiment Ianis 01's. A scene holds one view's
-// short-lived effects, screen shake and hit-stop: the arena (gameScene) or the settings preview. Splats live on their
-// player (p.deathFx), so they last exactly as long as the death does. Each vehicle uses the same
+// short-lived effects, remains, screen shake and hit-stop: the arena (gameScene) or the settings preview. Each vehicle uses the same
 // vocabulary at its own weight: trucks hit hardest, sports cars are sharp and streaky, taxis sit between.
 const VEHICLE_FX={car:{shake:1,shakeTime:.22,particles:9,splat:1.3,stretch:1.35,speed:[150,340],rumble:.8},truck:{shake:1.8,shakeTime:.34,particles:14,splat:1.65,stretch:1.45,speed:[170,460],rumble:1},sport:{shake:1.2,shakeTime:.2,particles:8,splat:1.2,stretch:1.9,speed:[250,550],rumble:.7,streaks:true}};
 const KO_TIME=1.2,LAND_TIME=.24,CARD_FX_TIME=.5,WARN_TICKS=3,DROP_HEIGHT=260;
-function makeScene(sound,rumble){return{fx:[],shakeT:0,shakeTime:1,shakeAmp:0,hitStop:0,sound,rumble}}
+function makeScene(sound,rumble){return{fx:[],remains:[],decals:[],drops:[],shakeT:0,shakeTime:1,shakeAmp:0,hitStop:0,sound,rumble}}
 const gameScene=makeScene(true,true);
 function resetFeedback(p){Object.assign(p,{deathFx:null,deathCaption:'',koT:0,koSeq:0,parrySeq:0,landT:0,warnTicks:0,cardFx:'',cardFxT:0,wasAlive:p.alive,wasProtected:p.protected})}
-function clearScene(scene,list){scene.fx=[];scene.shakeT=0;scene.hitStop=0;for(let p of list)resetFeedback(p)}
+function clearScene(scene,list,keepRemains){scene.fx=[];if(!keepRemains){scene.remains=[];scene.decals=[];scene.drops=[]}scene.shakeT=0;scene.hitStop=0;for(let p of list)resetFeedback(p)}
 function spawnOf(p){return p.spawn||spawns[p.baseSlot]}
 function boundsOf(p){return p.bounds||{w:W,h:H}}
 function rand(a,b){return a+Math.random()*(b-a)}
@@ -2014,7 +2159,7 @@ function deathFeedback(scene,p,type,angle,credit,kind='push'){if(type==='ko'){ko
  scene.hitStop=Math.max(scene.hitStop,settings.hitStopMs/1000);
  if(settings.screenShake){scene.shakeAmp=Math.max(scene.shakeT>0?scene.shakeAmp:0,v.shake*settings.shakeIntensity);scene.shakeTime=v.shakeTime;scene.shakeT=v.shakeTime}
  scene.fx.push({kind:'flash',x:p.x,y:p.y,r:R*1.3,t:0,life:.14});
- p.deathFx=settings.fxSplat?{x:p.x,y:p.y,angle,color:mixHex(p.color,PAL.road,.45),size:R*ZOOM*v.splat,stretch:v.stretch,blob:Array.from({length:16},()=>rand(.78,1.18)),drops:Array.from({length:6},()=>({a:rand(-.5,.5)+(Math.random()<.3?Math.PI:0),d:rand(1.3,2.3),r:rand(3,7)}))}:null;
+ p.deathFx=null;spawnRemains(scene,p,p.deathStyle||type,p.deathDir??angle);
  if(settings.fxParticles){let n=Math.round(v.particles*settings.particleAmount);for(let i=0;i<n;i++){let a=angle+rand(-1.1,1.1)*(i%3?1:2.4),sp=rand(...v.speed);scene.fx.push({kind:'bit',x:p.x,y:p.y,vx:Math.cos(a)*sp/ZOOM,vy:Math.sin(a)*sp/ZOOM,r:rand(2.5,6)/ZOOM,color:i%5<3?p.color:'#fff',t:0,life:rand(.35,.6)})}
   if(v.streaks)for(let i=0;i<6;i++)scene.fx.push({kind:'streak',x:p.x-ca*rand(10,70),y:p.y-sa*rand(10,70),angle,off:rand(-38,38),len:rand(70,140),t:0,life:.3});
   if(type==='truck')scene.fx.push({kind:'ring',x:p.x,y:p.y,r0:R*ZOOM,r1:R*ZOOM*4.2,color:'rgba(120,112,98,.28)',width:12,t:0,life:.5})}
@@ -2023,13 +2168,12 @@ function deathFeedback(scene,p,type,angle,credit,kind='push'){if(type==='ko'){ko
  if(scene.rumble)padRumble(p,250,v.rumble,.6);
  let by=settings.fxKillCredit&&credit.length?` · ${CREDIT_WORD[kind]||'PUSHED BY'} ${credit.map(a=>a.name.split(' ')[0]).join(' + ')}`:'';p.deathCaption=VEHICLE_CAPTION[type]+by;
  if(settings.fxKillCredit)for(let a of credit){a.koT=KO_TIME;a.koSeq=(a.koSeq||0)+1;if(scene.rumble)padRumble(a,90,0,.5)}}
-// A KO (health ran out to a strike, throw or slam): a falling cartoon spin with dizzy eyes, then a puff of smoke; no
-// splat. The caption reads "KO BY" its attackers, who get the +KO stamp.
-const KO_SPIN_TIME=.9;
+// A KO (health ran out to a strike, throw or slam) comes apart by its death style (spawnRemains). The caption reads
+// "KO BY" its attackers, who get the +KO stamp.
 function koFeedback(scene,p,angle,credit){if(scene.sound){sweep(760,110,.45,'square',.04);noise(.3,.05,900);beep(196,.22,'triangle',.04,.28);beep(147,.3,'triangle',.04,.4)}
  scene.hitStop=Math.max(scene.hitStop,settings.hitStopMs/1000*1.5);
  if(settings.screenShake){scene.shakeAmp=Math.max(scene.shakeT>0?scene.shakeAmp:0,1.2*settings.shakeIntensity);scene.shakeTime=.25;scene.shakeT=.25}
- p.deathFx=null;scene.fx.push({kind:'ko',x:p.x,y:p.y,sp:avSpecies(p),color:p.color,r:p.r,dir:Math.cos(angle)<0?-1:1,t:0,life:KO_SPIN_TIME});
+ p.deathFx=null;spawnRemains(scene,p,p.deathStyle||'light',p.deathDir??angle);
  p.warnTicks=0;p.landT=0;if(settings.fxCardFeedback){p.cardFx='hit';p.cardFxT=CARD_FX_TIME}if(scene.rumble)padRumble(p,300,1,.7);
  p.deathCaption='KO'+(settings.fxKillCredit&&credit.length?` · KO BY ${credit.map(a=>a.name.split(' ')[0]).join(' + ')}`:'');
  if(settings.fxKillCredit)for(let a of credit){a.koT=KO_TIME;a.koSeq=(a.koSeq||0)+1;if(scene.rumble)padRumble(a,90,0,.5)}}
@@ -2070,8 +2214,8 @@ function protectPopFeedback(scene,p){if(!settings.fxProtectBubble)return;scene.f
 // Advances a scene by presentation time (zero while paused, in a resume countdown, or held by hit-stop) and turns
 // player state changes into feedback: a respawn, the end of spawn protection, and the ticks before a respawn.
 function stepFx(scene,dt,list){if(dt<=0)return;
- for(let f of scene.fx){f.t+=dt;if(f.kind==='bit'||f.kind==='panel'){let d=Math.exp(-5*dt);f.vx*=d;f.vy*=d;f.x+=f.vx*dt;f.y+=f.vy*dt;if(f.spin){f.spin*=d;f.rot+=f.spin*dt}}}
- scene.fx=scene.fx.filter(f=>f.t<f.life);
+ for(let f of scene.fx){f.t+=dt;if(f.kind==='star'){f.vy+=700*dt;f.x+=f.vx*dt;f.y+=f.vy*dt}if(f.kind==='bit'||f.kind==='panel'){let d=Math.exp(-5*dt);f.vx*=d;f.vy*=d;f.x+=f.vx*dt;f.y+=f.vy*dt;if(f.spin){f.spin*=d;f.rot+=f.spin*dt}}}
+ scene.fx=scene.fx.filter(f=>f.t<f.life);stepRemains(scene,dt,list);
  for(let p of list){p.dmgFlashT=Math.max(0,(p.dmgFlashT||0)-dt);if(p.hp!=null){p.hpLag??=p.hp;if(p.hp>=p.hpLag)p.hpLag=p.hp;else if((p.hpLagHold=Math.max(0,(p.hpLagHold||0)-dt))<=0)p.hpLag=Math.max(p.hp,p.hpLag-dt*settings.maxHealth*.8)}
   p.koT=Math.max(0,(p.koT||0)-dt);p.cardFxT=Math.max(0,(p.cardFxT||0)-dt);if(p.cardFxT<=0)p.cardFx='';p.landT=Math.max(0,(p.landT||0)-dt);
   if(p.alive&&!p.wasAlive){p.deathFx=null;respawnFeedback(scene,p)}
@@ -2080,18 +2224,6 @@ function stepFx(scene,dt,list){if(dt<=0)return;
   if(p.alive)continue;
   let warn=Math.min(settings.respawnWarnTime,settings.respawnDelay);
   if(settings.fxRespawn&&p.respawn<=warn){let due=Math.min(WARN_TICKS,Math.floor((warn-p.respawn)/warn*WARN_TICKS+1e-6)+1);while(p.warnTicks<due){if(scene.sound&&settings.fxAudio)beep(520+p.warnTicks*190,.06,'sine',.04);p.warnTicks++}}}}
-// The splat fades over the last splatFade seconds of the respawn delay.
-function splatAlpha(p){return settings.splatFade>0?clamp(p.respawn/settings.splatFade,0,1):1}
-// A faint stain: the player's colour mixed toward the asphalt (sized in the frog's 1/ZOOM frame; the tyre tracks stay at
-// world size), stretched along the vehicle's path, with droplets, tyre
-// tracks and faint X eyes. splatOpacity sets how strongly it shows.
-function drawSplat(x,d,alpha){alpha*=settings.splatOpacity;if(alpha<=0)return;let s=d.size,n=d.blob.length;x.save();x.globalAlpha=alpha;x.translate(d.x,d.y);x.rotate(d.angle);
- x.fillStyle='rgba(20,22,25,.28)';for(let o of [-CAR_WIDTH*.3,CAR_WIDTH*.3])x.fillRect(-s*d.stretch*1.7,o-5,s*d.stretch*3.4,10);x.scale(1/ZOOM,1/ZOOM);
- x.fillStyle=d.color;for(let k of d.drops){x.beginPath();x.arc(Math.cos(k.a)*s*d.stretch*k.d,Math.sin(k.a)*s*k.d*.7,k.r,0,TAU);x.fill()}
- x.beginPath();for(let i=0;i<n;i++){let a=i/n*TAU,r=s*d.blob[i];x.lineTo(Math.cos(a)*r*d.stretch,Math.sin(a)*r*.82)}x.closePath();x.fill();
- x.fillStyle='rgba(255,255,255,.1)';x.beginPath();x.ellipse(-s*.2,-s*.25,s*.45*d.stretch*.6,s*.2,0,0,TAU);x.fill();
- x.strokeStyle='rgba(21,23,26,.4)';x.lineWidth=3;x.lineCap='round';for(let e of [-1,1]){let ex=s*.35,ey=e*s*.3;x.beginPath();x.moveTo(ex-5,ey-5);x.lineTo(ex+5,ey+5);x.moveTo(ex+5,ey-5);x.lineTo(ex-5,ey+5);x.stroke()}
- x.restore()}
 // The falling avatar in a context already at the player's position, front view with its arms up.
 function drawBody(x,p,angle){x.save();x.scale(PLAYER_VISUAL_SCALE,PLAYER_VISUAL_SCALE);x.translate(0,AV_FOOT*p.r);avDraw(x,{sp:avSpecies(p),color:p.color,view:'front',pose:'knock',t:performance.now()*.001,r:p.r});x.restore()}
 // For the last dropInTime of the delay the frog falls onto its spawn, stretched, over a growing shadow, landing exactly
@@ -2107,9 +2239,11 @@ function drawRespawnOverlay(x,p){if(p.alive)return;let s=spawnOf(p),warn=Math.mi
  x.restore()}
 // Spawn protection: a shimmering bubble in the player's colour, drawn in the player's scaled frame.
 function drawProtectBubble(x,p){let t=performance.now()*.001,R=p.r+11+Math.sin(t*5)*1.5,g=x.createRadialGradient(0,0,R*.4,0,0,R),a=t*2.4;g.addColorStop(0,p.color+'00');g.addColorStop(.75,p.color+'30');g.addColorStop(1,p.color+'70');x.save();x.fillStyle=g;x.beginPath();x.arc(0,0,R,0,TAU);x.fill();x.strokeStyle=p.color;x.lineWidth=2.5;x.stroke();x.strokeStyle='rgba(255,255,255,.85)';x.lineWidth=3;x.lineCap='round';x.beginPath();x.arc(0,0,R-2,a,a+.9);x.stroke();x.beginPath();x.arc(0,0,R-2,a+Math.PI,a+Math.PI+.4);x.stroke();x.restore()}
-// Splats lie on the road under the traffic; everything else is drawn over the players.
-function drawFxUnder(x,scene,list){for(let p of list)if(!p.alive&&p.deathFx)drawSplat(x,p.deathFx,splatAlpha(p))}
+// Decals and resting remains lie on the ground under the traffic (over is drawn between them: the zone ring);
+// everything else is drawn over the players.
+function drawFxUnder(x,scene,list,over){drawDecals(x,scene);over?.();drawRemains(x,scene,false)}
 function drawFxOver(x,scene,list){
+ drawRemains(x,scene,true);
  for(let p of list)if(!p.alive)drawDropIn(x,p)
  for(let f of scene.fx){let k=f.t/f.life;x.save();
   if(f.kind==='bit'){x.globalAlpha=.7*(1-k*k);x.fillStyle=f.color;x.beginPath();x.arc(f.x,f.y,f.r*(1-k*.6),0,TAU);x.fill()}
@@ -2117,8 +2251,8 @@ function drawFxOver(x,scene,list){
   else if(f.kind==='flash'){x.globalAlpha=.4*(1-k);x.fillStyle='#fff';x.beginPath();x.arc(f.x,f.y,f.r*(.6+.4*k),0,TAU);x.fill()}
   else if(f.kind==='streak'){x.globalAlpha=(1-k)*.45;x.translate(f.x,f.y);x.rotate(f.angle);x.strokeStyle='#fff';x.lineWidth=4;x.lineCap='round';x.beginPath();x.moveTo(-f.len*(1+k),f.off);x.lineTo(-f.len*k*.3,f.off);x.stroke()}
   else if(f.kind==='ring'){x.globalAlpha=1-k;x.strokeStyle=f.color;x.lineWidth=f.width*(1-k*.6);x.beginPath();x.arc(f.x,f.y,f.r0+(f.r1-f.r0)*(1-(1-k)**2),0,TAU);x.stroke()}
-  else if(f.kind==='ko'){frogFrame(x,f);let r=f.r*ZOOM,spin=Math.min(1,k/.6);if(k<.7){x.save();x.scale(PLAYER_VISUAL_SCALE,PLAYER_VISUAL_SCALE);x.translate(0,-Math.sin(spin*Math.PI)*r*1.2);x.rotate(f.dir*spin*Math.PI*2.5);x.scale(1-.35*spin,1-.35*spin);x.globalAlpha=1-clamp((k-.55)/.15,0,1);x.translate(0,AV_FOOT*r*.5);avDraw(x,{sp:f.sp,color:f.color,view:'front',pose:'stun',t:f.t,r});x.restore()}
-   if(k>.5){let q=(k-.5)/.5;x.globalAlpha=1-q;for(let i=0;i<7;i++){let a=i/7*TAU+.4,d=r*(.6+1.6*q);x.fillStyle=i%2?'#fff':'#d8dde3';x.strokeStyle=PAL.ink;x.lineWidth=2;x.beginPath();x.arc(Math.cos(a)*d,Math.sin(a)*d-r*.4,r*(.55-.3*q),0,TAU);x.fill();x.stroke()}}}
+  else if(f.kind==='poof'){let n=7;for(let i=0;i<n;i++){let a=i/n*TAU+.4,d=f.r*(.3+.9*k);x.globalAlpha=(1-k)*.95;x.fillStyle=i%2?'#ffffff':'#e4e0ea';x.strokeStyle='rgba(90,80,100,.5)';x.lineWidth=1.5;x.beginPath();x.arc(f.x+Math.cos(a)*d,f.y+Math.sin(a)*d*.7,f.r*(.42-.22*k),0,TAU);x.fill();x.stroke()}}
+  else if(f.kind==='star'){x.globalAlpha=1-k*k;x.translate(f.x,f.y);x.rotate(f.t*8);x.fillStyle=PARRY_GOLD;x.strokeStyle=PAL.ink;x.lineWidth=1.5;x.beginPath();for(let j=0;j<10;j++){let rr=j%2?f.r*.45:f.r,aa=j*Math.PI/5-Math.PI/2;x.lineTo(Math.cos(aa)*rr,Math.sin(aa)*rr)}x.closePath();x.fill();x.stroke()}
   else if(f.kind==='stamp'||f.kind==='num'){frogFrame(x,f);let stamp=f.kind==='stamp',s=stamp&&k<.15?1.6-4*k:1;x.globalAlpha=k>.7?1-(k-.7)/.3:1;x.translate(0,-PLAYER_R*ZOOM*(stamp?3.4:2.6)-k*(stamp?18:44));x.scale(s,s);x.font=`900 ${stamp?22:f.big?28:19}px system-ui`;x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.lineWidth=6;x.strokeStyle=PAL.ink;x.strokeText(f.text,0,0);x.fillStyle=stamp?f.color:f.big?'#ffd23f':'#fff';x.fillText(f.text,0,0)}
   else if(f.kind==='pop'){let p=f.p,R=p.r*ZOOM*PLAYER_VISUAL_SCALE*1.25+13;frogFrame(x,p);x.translate(0,avMid(p.r*ZOOM*PLAYER_VISUAL_SCALE));x.globalAlpha=1-k;x.strokeStyle='#fff';x.lineWidth=4*(1-k)+.5;x.beginPath();x.arc(0,0,R*(1+k*.8),0,TAU);x.stroke();x.strokeStyle=f.color;x.lineWidth=4;x.lineCap='round';for(let i=0;i<10;i++){let a=i/10*TAU+.2,d=R*(1+k*1.4);x.beginPath();x.moveTo(Math.cos(a)*d,Math.sin(a)*d);x.lineTo(Math.cos(a)*(d+10),Math.sin(a)*(d+10));x.stroke()}}
   x.restore()}}
