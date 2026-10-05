@@ -195,8 +195,11 @@ Each entry here is that build's spec. There is no separate issue tracker; see `d
 | X38.03 | `38-experiment-03-zone-reskin` | Ianis | X38.02 | Grim S.T.A.L.K.E.R.-style Zone reskin (mutants and a BTR as traffic, Cordon look) with level-2 violence, identical rules ([spec](Specs/shipped/X38.03-zone-reskin.md)) | Open |
 | X38.04 | `38-experiment-04-zone-3d` | Ianis | X38.03 (renderer from X36.I10) | The Zone reskin in a hand-written WebGL2 3D view, rules identical; `renderMode` 2D restores X38.03's look ([spec](Specs/shipped/X38.04-zone-3d.md)) | Open |
 | X38.05 | `38-experiment-05-zone-slice` | Ianis | X38.04 | X38.04 polished into a finished slice in five passes (flow, onboarding, feel, audio, visuals), rules identical, with a vibecoding log ([spec](Specs/shipped/X38.05-zone-slice.md)) | Open |
+| X38.06 | `38-experiment-06-melee-health` | Ianis | X38.02 | Light and Heavy strikes, a grapple with throw, mash break and counter, a 100 HP health pool, shared stamina, and weight- and speed-scaled car damage ([spec](Specs/shipped/X38.06-melee-health.md)) | Open |
 
 ### Experiment notes
+
+**X38.06.** Deliberate deviations, for this experiment only: GDD §1 and §7 (no health, contact is lethal), §14 (no health-bar combat), Pillar 2 (one offensive verb) and the I35 removal of grab and throw. Push is unchanged and deals no damage. Three buttons are added per control scheme.
 
 **X11.04.** Its results JSON reports `'11-integration'`. Left uncorrected, because old builds are preserved.
 
