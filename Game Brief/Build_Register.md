@@ -198,9 +198,14 @@ Each entry here is that build's spec. There is no separate issue tracker; see `d
 | X38.06 | `38-experiment-06-melee-health` | Ianis | X38.02 | Light and Heavy strikes, a grapple with throw, mash break and counter, a 100 HP health pool, shared stamina, and weight- and speed-scaled car damage ([spec](Specs/shipped/X38.06-melee-health.md)) | Open |
 | X38.07 | `38-experiment-07-slapstick-gore` | Ianis | X38.06 | Cute-gore slapstick restyle: chibi critters, ragdolls and cause-based dismemberment, throwable parts, a pastel storybook town, moral cards ([spec](Specs/shipped/X38.07-slapstick-gore.md)) | Open |
 | X38.08 | `38-experiment-08-onboarding-polish` | Ianis | X38.07 | Key Bindings page, a per-player first-round tutorial, a cleaner character select with a start circle and a Controls overlay, comic death bursts instead of the HUD caption, a Boomerang Fu-style main menu, music at 15%; rules identical ([spec](Specs/shipped/X38.08-onboarding-polish.md)) | Open |
-| X38.09 | `38-experiment-09-match-polish` | Ianis | X38.08 | Cat ear fix, smaller neutral comic bursts under players and traffic, a crown for the last round's winner (a throwable part on death), the town drawn past the arena with dashed invisible walls and traffic beyond them, paved park plazas, smaller HUD cards, Boomerang Fu-style round tally, match awards and pause; rules identical ([spec](Specs/shipped/X38.09-match-polish.md)) | Open |
+| X38.09 | `38-experiment-09-match-polish` | Ianis | X38.08 | Cat ear fix, smaller neutral comic bursts under players and traffic, a crown for the last round's winner (a throwable part on death), the town drawn past the arena with dashed invisible walls and traffic beyond them, paved park plazas, smaller HUD cards, Boomerang Fu-style round tally, match awards and pause; rules identical ([spec](Specs/shipped/X38.09-match-polish.md)) | **Parked**: superseded by X38.10; revisit at the table playtest |
+| X38.10 | `38-experiment-10-tunnels-and-hud` | Ianis | X38.09 | Raised paved decks over side tunnels the traffic comes out of, only flat decor beyond the fences, tall player cards in side gutters, a new match clock, a crown-on-cushion tally centrepiece and a cream Audio panel; rules identical ([spec](Specs/shipped/X38.10-tunnels-and-hud.md)) | Open |
 
 ### Experiment notes
+
+**X38.10.** Presentation only; rules are identical to X38.09. Built on 2026-10-06 from the designer's review of X38.09; it stays Open until a table playtest of full matches. Deviations for this experiment only:
+- X38.09's deviations carry over.
+- X38.09's traffic beyond the dashed walls is withdrawn: vehicles come out of tunnels again.
 
 **X38.09.** Presentation only; rules are identical to X38.08. Built on 2026-10-06; it stays Open until a table playtest of full matches. Deviations for this experiment only:
 - X38.08's deviations carry over.
