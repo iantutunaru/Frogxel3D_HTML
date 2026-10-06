@@ -454,7 +454,7 @@
     <div class="set-head"><div><div class="eyebrow">No persistence · defaults reset on reload</div><h2>Match Settings</h2></div><span class="spacer"></span><button id="defaultsBtn" class="small">Reset Defaults</button><button id="exportSettings" class="small">Export JSON</button><button id="importSettings" class="small">Import JSON</button><button id="settingsBack" class="primary">Done</button></div>
     <div id="jsonBox" class="jsonbox"><textarea id="settingsJson" spellcheck="false"></textarea><div id="jsonError" class="error"></div></div>
     <div class="set-body">
-      <nav class="cats" id="cats"><button data-cat="score" class="active">Score</button><button data-cat="lobby">Lobby</button><button data-cat="round">Round &amp; Zone</button><button data-cat="move">Movement</button><button data-cat="push">Push</button><button data-cat="block">Block &amp; Parry</button><button data-cat="phase">Phase</button><button data-cat="combat">Combat</button><button data-cat="traffic">Traffic</button><button data-cat="streets">Streets &amp; Furniture</button><button data-cat="bounds">Bounds</button><button data-cat="death">Death &amp; Respawn</button><button data-cat="slapstick">Slapstick</button><button data-cat="display">Display</button><button data-cat="perf">View &amp; Performance</button></nav>
+      <nav class="cats" id="cats"><button data-cat="score" class="active">Score</button><button data-cat="lobby">Lobby</button><button data-cat="round">Round &amp; Zone</button><button data-cat="move">Movement</button><button data-cat="push">Push</button><button data-cat="block">Block &amp; Parry</button><button data-cat="phase">Phase</button><button data-cat="combat">Combat</button><button data-cat="traffic">Traffic</button><button data-cat="streets">Streets &amp; Furniture</button><button data-cat="bounds">Bounds</button><button data-cat="death">Death &amp; Respawn</button><button data-cat="slapstick">Slapstick</button><button data-cat="display">Display</button><button data-cat="perf">View &amp; Performance</button><button data-cat="camera">Camera</button></nav>
       <section class="cat active" data-cat="score"><div class="cat-controls">
         <h3>Match</h3>
         <label class="control"><span>Round wins to match</span><input data-setting="roundWins" type="range" min="1" max="5" step="1"><output></output></label>
@@ -703,10 +703,6 @@
         <label class="control" data-needs="r3dOutline"><span>Outline width</span><input data-setting="outlineWidth" type="range" min="0.5" max="4" step="0.25"><output></output></label>
         <label class="control" data-needs="r3d"><span>Critter size (3D figure only; the hitbox never changes)</span><input data-setting="critterScale" type="range" min="1" max="2.4" step="0.05"><output></output></label>
         <label class="check" data-needs="r3d"><input data-setting="nameTags" type="checkbox"> Name tags over the critters</label>
-        <label class="control" data-needs="r3d"><span>Camera zoom (past the arena box; the play area's ends may pass under the side cards)</span><input data-setting="cameraZoom" type="range" min="0.8" max="1.8" step="0.05"><output></output></label>
-        <label class="control" data-needs="r3d"><span>Camera pitch</span><input data-setting="cameraPitch" type="range" min="35" max="80" step="1"><output></output></label>
-        <label class="control" data-needs="r3d"><span>Camera field of view</span><input data-setting="cameraFov" type="range" min="12" max="45" step="1"><output></output></label>
-        <label class="control" data-needs="r3d"><span>Camera margin</span><input data-setting="cameraMargin" type="range" min="-120" max="200" step="10"><output></output></label>
         <h3>Quality</h3>
         <div class="control"><span>Quality</span><span class="seg" data-seg="quality"><button type="button" data-v="auto">Auto</button><button type="button" data-v="high">High</button><button type="button" data-v="low">Low</button></span></div>
         <p id="qualityDesc" class="mode-desc"></p>
@@ -715,7 +711,15 @@
         <h3>Latency &amp; diagnostics</h3>
         <label class="check"><input data-setting="lowLatencyCanvas" type="checkbox"> Low-latency canvas (experimental: frames may tear, and Chrome may not grant it; the F2 overlay says)</label>
         <label class="check"><input data-setting="perfOverlay" type="checkbox"> Performance overlay (toggle with F2 anywhere)</label>
-      </div><div class="cat-previews"></div></section>
+      </div><div class="cat-previews"><canvas id="outlinePreview" class="preview" width="500" height="170"></canvas></div></section>
+      <section class="cat" data-cat="camera"><div class="cat-controls">
+        <h3>3D camera</h3>
+        <p class="mode-desc">One fixed camera shared by everyone during play. Outside play (round ends, the match win, the menus) it may move. The preview shows a 1920×1080 window: the dashed box is the arena box the 2D layout gives, and the side cards stand in the gutters.</p>
+        <label class="control"><span>Camera zoom (past the arena box; the play area's ends may pass under the side cards)</span><input data-setting="cameraZoom" type="range" min="0.8" max="1.8" step="0.05"><output></output></label>
+        <label class="control"><span>Camera pitch</span><input data-setting="cameraPitch" type="range" min="35" max="80" step="1"><output></output></label>
+        <label class="control"><span>Camera field of view</span><input data-setting="cameraFov" type="range" min="12" max="45" step="1"><output></output></label>
+        <label class="control"><span>Camera margin</span><input data-setting="cameraMargin" type="range" min="-120" max="200" step="10"><output></output></label>
+      </div><div class="cat-previews"><canvas id="cameraPreview" class="preview" width="500" height="282"></canvas></div></section>
       <section class="cat" data-cat="death"><div class="cat-controls">
         <h3>Impact</h3>
         <label class="check"><input data-setting="fxParticles" type="checkbox"> Impact particles (sport streaks, truck dust)</label>
@@ -1550,7 +1554,7 @@ function drawWavePreview(){let c=$('#wavePreview');if(!c)return;c.hidden=!wavesO
  x.fillStyle='#eee';x.font='bold 12px system-ui';x.fillText(shown<0?'No pattern enabled: rushes stay empty':`On the road: ${pats[shown].name} (${TIER_NAMES[pats[shown].tier]})`,8,RY+6*LP+22);
  x.font='11px system-ui';pats.forEach((p,i)=>{let col=i%2,row=Math.floor(i/2),yy=RY+6*LP+42+row*15;if(yy>306)return;x.fillStyle=i===shown?'#ffd23f':p.on?'#ccd':'#5d636c';x.fillText(`${p.on?'■':'□'} ${p.name} · ${TIER_NAMES[p.tier][0]} · ${p.cars.length} veh · ${wpCache.plans[i].end.toFixed(1)}s`,8+col*246,yy)})}
  // X39.03: only the open category's previews are drawn each frame; the rest catch up when their tab opens.
- const PREVIEW_DRAWS=[['boundsPreview',drawBoundsPreview],['oobPreview',drawOobPreview],['strikePreview',drawStrikePreview],['grapplePreview',drawGrapplePreview],['damagePreview',drawDamagePreview],['carDamagePreview',drawCarDamagePreview],['avatarPreview',drawAvatarPreview],['pushPreview',drawPushPreview],['chargePreview',drawChargePreview],['chargeTimeline',drawChargeTimeline],['blockPreview',drawBlockPreview],['carParryPreview',drawCarParryPreview],['phaseMeterPreview',drawPhaseMeterPreview],['phaseCrossPreview',drawPhaseCrossPreview],['deathPreview',drawDeathPreview],['slapPreview',drawSlapPreview]];
+ const PREVIEW_DRAWS=[['boundsPreview',drawBoundsPreview],['oobPreview',drawOobPreview],['strikePreview',drawStrikePreview],['grapplePreview',drawGrapplePreview],['damagePreview',drawDamagePreview],['carDamagePreview',drawCarDamagePreview],['avatarPreview',drawAvatarPreview],['pushPreview',drawPushPreview],['chargePreview',drawChargePreview],['chargeTimeline',drawChargeTimeline],['blockPreview',drawBlockPreview],['carParryPreview',drawCarParryPreview],['phaseMeterPreview',drawPhaseMeterPreview],['phaseCrossPreview',drawPhaseCrossPreview],['deathPreview',drawDeathPreview],['slapPreview',drawSlapPreview],['cameraPreview',drawCameraPreview],['outlinePreview',drawOutlinePreview]];
  function pvOn(id){return!!document.getElementById(id)?.closest('.cat.active')}
  function drawPreviews(){for(let [id,f] of PREVIEW_DRAWS)if(pvOn(id))f();let c=$('#movePreview'),x=c.getContext('2d');if(terrainActive('ice')&&pvOn('movePreview')){x.clearRect(0,0,c.width,c.height);x.fillStyle='#171a1f';x.fillRect(0,0,c.width,c.height);x.fillStyle='#367b91';x.fillRect(250,0,250,84);x.fillStyle='#65717b';for(let i=0;i<500;i+=25)x.fillRect(i,40,15,3);let ice=Math.min(195,settings.moveSpeed/(settings.iceFriction*1.6)),turn=Math.min(34,settings.moveSpeed/settings.acceleration*90);x.strokeStyle='#f5d06f';x.lineWidth=5;x.beginPath();x.moveTo(22,25);x.lineTo(112,25);x.moveTo(112,25);x.lineTo(112,52);x.stroke();x.beginPath();x.moveTo(272,25);x.bezierCurveTo(272+ice*.45,25,272+ice-turn,74,272+ice,74);x.stroke();x.fillStyle='#eee';x.font='12px sans-serif';x.fillText('normal: instant turn / stop',12,75);x.fillText('slip: wide turn / long stop',260,75)}
  if(pvOn('forcePreview')){c=$('#forcePreview');x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);x.fillStyle='#13161a';x.fillRect(0,0,500,84);let lungeRead=Math.min(100,settings.pushLungeDistance*1.5),stop=Math.min(settings.knockbackStopSpeed,settings.pushForce-.001),pushDistance=Math.max(0,(settings.pushForce-stop)/KNOCKBACK_FRICTION),pushRead=Math.min(105,pushDistance);x.strokeStyle='#ff8b55';x.lineWidth=5;x.beginPath();x.moveTo(185,24);x.lineTo(185+lungeRead,24);x.stroke();x.strokeStyle='#f6c85f';x.beginPath();x.moveTo(185,53);x.lineTo(185+pushRead,53);x.stroke();x.fillStyle='#eee';x.font='12px sans-serif';x.fillText(`lunge ${settings.pushLungeDistance}u/${settings.pushLungeDuration}s · push ${Math.round(pushDistance)}u`,170,76)}
@@ -2562,7 +2566,7 @@ function drawConeSign(x,cx,cy){x.save();x.translate(cx,cy);x.lineWidth=2;x.strok
 // with a roof sign and checker strips; peach ice-cream semi-trucks (a cone on the trailer roof) (a cab with mirrors and a roof fairing, a hitch, and a ribbed
 // trailer on visible wheels); mint 1960s GT sports cars with bulging fenders, a set-back cabin, round headlights, and
 // pink stripes from nose to tail. Every drawing stays inside the vehicle's hitbox except wheels and mirrors.
-function drawVehicle(x,car,scale=1){let type=car.type||'car',L=VEHICLES[type].length,w=CAR_WIDTH,h=w/2;x.save();x.translate(car.x,car.y);x.rotate(car.angle);x.scale(scale,scale);x.fillStyle=PAL.shadow;x.beginPath();x.roundRect(-L/2+4,-h+6,L,w,10);x.fill();x.strokeStyle=PAL.ink;x.lineWidth=3;x.lineJoin='round';
+function drawVehicle(x,car,scale=1){if(inPreview(x))return drawVehicle3D(x,car,scale);let type=car.type||'car',L=VEHICLES[type].length,w=CAR_WIDTH,h=w/2;x.save();x.translate(car.x,car.y);x.rotate(car.angle);x.scale(scale,scale);x.fillStyle=PAL.shadow;x.beginPath();x.roundRect(-L/2+4,-h+6,L,w,10);x.fill();x.strokeStyle=PAL.ink;x.lineWidth=3;x.lineJoin='round';
  if(type==='truck'){let cab=40,gap=6,tl=L-cab-gap;x.fillStyle=PAL.tyre;for(let a of [L/2-13,-L/2+tl-12,-L/2+14,-L/2+32])for(let s of [-1,1])x.fillRect(a-8,s*(h+1)-3,16,6);
   x.fillStyle=PAL.truckBox;x.beginPath();x.roundRect(-L/2,-h,tl,w,3);x.fill();x.stroke();x.fillStyle='rgba(255,255,255,.18)';x.fillRect(-L/2+3,-h+3,tl-6,5);x.strokeStyle='rgba(21,23,26,.28)';x.lineWidth=2;x.beginPath();for(let a=-L/2+13;a<-L/2+tl-6;a+=13){x.moveTo(a,-h+3);x.lineTo(a,h-3)}x.stroke();x.fillStyle='rgba(21,23,26,.35)';x.fillRect(-L/2+2,-h+3,5,w-6);x.fillStyle=PAL.ink;x.fillRect(-L/2+2,-1,5,2);drawConeSign(x,-L/2+tl/2,0);
   x.fillRect(-L/2+tl,-5,gap,10);x.strokeStyle=PAL.ink;x.lineWidth=3;x.fillStyle=PAL.truckCab;x.beginPath();x.roundRect(L/2-cab,-h+1,cab,w-2,7);x.fill();x.stroke();x.fillStyle=PAL.truckFairing;x.beginPath();x.roundRect(L/2-cab+3,-h+5,15,w-10,5);x.fill();x.fillStyle=PAL.carGlass;x.fillRect(L/2-15,-h+5,7,w-10);x.fillStyle=PAL.bumper;x.fillRect(L/2-5,-h+3,5,w-6);x.fillStyle=PAL.ink;for(let s of [-1,1])x.fillRect(L/2-17,s>0?h-1:-h-4,5,5)}
@@ -2680,7 +2684,7 @@ function avFaceMouth(x,sp,view,face,r){if(!face||view==='back')return;let fc=AV_
 // Draws one avatar with its feet at the origin. o: {sp, color, view, flip, pose, t, r, walk (0–1), phase, full, tilt, seed,
 // dmg (injury tier), face (horror, annoyed, dead), hide (a Set of rig parts left out)}.
 // Poses: idle, walk, charge (trembles when full), push, block, knock (leans by o.tilt) and stun (wobbles, dizzy eyes).
-function avDraw(x,o){let r=o.r,t=o.t,pl=avPal(o.color),flip=o.flip||1,pose=o.pose,ph=o.phase||0,w=pose==='walk'?o.walk??1:0,arm=AV_ARM[o.sp],pos=AV_ARMS[o.view][pose==='walk'?'idle':pose],
+function avDraw(x,o){if(inPreview(x))return avDraw3D(x,o);let r=o.r,t=o.t,pl=avPal(o.color),flip=o.flip||1,pose=o.pose,ph=o.phase||0,w=pose==='walk'?o.walk??1:0,arm=AV_ARM[o.sp],pos=AV_ARMS[o.view][pose==='walk'?'idle':pose],
  sx=1,sy=1,lean=0,dx=0,dy=0,swing=Math.sin(ph)*w,hide=o.hide;
  if(pose==='idle'){sy=1+Math.sin(t*2.6+(o.seed||0))*.03;sx=2-sy}
  else if(pose==='walk')dy=-Math.abs(Math.sin(ph))*.1*w;
@@ -2964,7 +2968,7 @@ function drawRemainBody(x,pc,r){let pl=avPal(pc.color),st={face:'dead',view:'fro
   x.restore()}
  x.restore()}
 // Plays each kind of piece at its spot. The caller has translated to (x, y − z) and rotated by a.
-function drawPiece(x,pc){let r=pc.r,full=pc.full;
+function drawPiece(x,pc){if(inPreview(x)&&(pc.kind==='part'||pc.kind==='body'&&!(pc.stand>0)))return drawPiece3D(x,pc);let r=pc.r,full=pc.full;
  if(pc.kind==='crown'){x.save();x.translate(0,r*.25);drawCrown(x,r*.72);if(pc.z<=0){let tw=(Math.sin(pc.t*5+pc.x)+1)/2;x.rotate(-pc.a);x.globalAlpha=.5+.5*tw;x.fillStyle='#fffbe0';x.beginPath();for(let j=0;j<8;j++){let rr=j%2?r*.05:r*.2*(.6+.4*tw),aa=j*Math.PI/4;x.lineTo(r*.42+Math.cos(aa)*rr,-r*.55+Math.sin(aa)*rr)}x.closePath();x.fill()}x.restore();return}
  if(pc.kind==='body'){if(pc.stand>0){x.rotate(-pc.a);x.translate(0,AV_FOOT*r);avDraw(x,{sp:pc.sp,color:pc.color,view:'front',pose:'knock',t:pc.t,r,hide:pc.hide,walk:1,phase:pc.t*14});drawStump(x,[0,-1.08,.24,.08],r,full);return}drawRemainBody(x,pc,r);return}
  if(pc.kind==='eye'){let sp=len(pc.vx,pc.vy),ta=sp>20?Math.atan2(pc.vy,pc.vx)-pc.a:Math.PI/2;x.save();x.lineCap='round';x.strokeStyle=full?GORE_DARK:'#d98c9c';x.lineWidth=.08*r;x.beginPath();x.moveTo(0,0);x.lineTo(-Math.cos(ta)*.38*r,-Math.sin(ta)*.38*r);x.stroke();x.strokeStyle=full?GORE_PINK:'#ffc9d3';x.lineWidth=.045*r;x.stroke();
@@ -4148,6 +4152,52 @@ function drawCritter3D(x,X0,Y0,Wd,Ht,feetX,feetY,k,o,pitch=.12){let m=x.getTrans
 function drawBust3D(x,W,H,o){let r=H/PORTRAIT_SPAN,top=(CR_TOP[o.sp]||CR.top)*.92,mode=o.mode,sil=mode==='sil',
   c={sp:o.sp,color:mode==='ko'?hexMix(o.color,'#8c8784',.5):o.color,pose:mode==='win'?'knock':'idle',t:o.t||0,seed:3,dmg:o.dmg,look:o.look,face:mode==='blink'?'blink':mode==='win'?'happy':mode==='ko'?'dead':null,solid:sil?[.094,.125,.165]:null,solidInk:[.024,.031,.043]};
  drawCritter3D(x,0,0,W,H,W/2,(.14+top)*r,r,c,.1)}
+
+// ---------- Settings previews ----------
+// X39.04: in 3D, every actor a settings preview draws is a 3D render on the offscreen context, in its place and at its
+// size: critters (avDraw, so every pose, view, face and flop carries over), vehicles (drawVehicle, seen from the arena
+// camera's angle) and fallen bodies and severed parts (drawPiece). The previews' own ground, telegraphs, rings, bubbles
+// and diagrams stay X39.03's 2D drawing, and the chart previews (charge timeline, force, phase meter, damage and the
+// minimaps) are untouched. inPreview tells a 2D context that belongs to a settings preview.
+function inPreview(x){return!!UG&&is3D()&&!!x.canvas?.classList?.contains('preview')}
+// A critter as avDraw draws it: feet at the origin, r pixels per avatar unit, front, back or side view (flip turns the
+// side view), spin and tilt as a roll in the screen's plane.
+function avDraw3D(x,o){let r=o.r,yaw=o.view==='side'?(o.flip||1)*Math.PI/2:o.view==='back'?Math.PI:0,roll=(o.spin||0)+(o.tilt||0),R=SMALL_R;
+ drawCritter3D(x,-1.9*r,-3.7*r,3.8*r,4.1*r,0,0,r*.98,{sp:o.sp,color:o.color,pose:o.pose,t:o.t,walk:o.walk,phase:o.phase,charge:o.charge,full:o.full,face:o.face,crown:o.crown,dmg:o.dmg,look:o.look,hide:o.hide,seed:o.seed,
+  root:M4.ch(M4.t(0,1.2*R,0),M4.rx(-roll),M4.t(0,-1.2*R,0),M4.ry(yaw),M4.s(R))},.25)}
+// A list rendered from the south at pitch p, orthographic, into the rectangle (X0, Y0, Wd, Ht) of a 2D context whose
+// ground plane is the world's x–z plane (2D y is world z), at the context's pixel density.
+function groundSprite(x,X0,Y0,Wd,Ht,list,p=.95){let m=x.getTransform(),s=Math.hypot(m.a,m.b)||1,pw=Math.max(1,Math.round(Wd*s)),ph=Math.max(1,Math.round(Ht*s));if(pw>2048||ph>2048)return;let sp=Math.sin(p),eye=[0,1200*sp,1200*Math.cos(p)];
+ x.drawImage(smallRender(pw,ph,list,{vp:M4.mul(M4.ortho(X0,X0+Wd,-(Y0+Ht)*sp,-Y0*sp,10,3000),M4.look(eye,[0,0,0],[0,1,0])),eye}),0,0,pw,ph,X0,Y0,Wd,Ht)}
+function drawVehicle3D(x,car,scale){let type=car.type||'car',L=VEHICLES[type].length,list=[];x.save();x.translate(car.x,car.y);x.rotate(car.angle||0);x.scale(scale,scale);
+ useGL(UG);car3D(list,{x:0,y:0,angle:0,type,length:L});groundSprite(x,-L/2-16,-CAR_WIDTH/2-72,L+32,CAR_WIDTH+90,list);x.restore()}
+// A ragdoll (centred as drawRemainBody centres it: feet at 1.05 r below the origin) or a severed part (centred on its
+// rig group), front view, so the 2D rotation by the piece's angle lays it down.
+function drawPiece3D(x,pc){let r=pc.r,R=SMALL_R,o={sp:pc.sp,color:pc.color,t:pc.t,gore:pc.full};
+ if(pc.kind==='body'){Object.assign(o,{pose:'knock',face:'dead',hide:pc.hide,flop:lowQuality()?null:pc.flop});drawCritter3D(x,-2*r,-2.6*r,4*r,4.2*r,0,-RM_CENTER*r,r*.98,o,.25);return}
+ let c=CR_CENTRE[pc.g]||CR_CENTRE.torso;Object.assign(o,{only:pc.g,face:pc.g==='head'?'horror':null,root:M4.ch(M4.s(R),M4.t(-c[0],-c[1],-c[2]))});drawCritter3D(x,-1.5*r,-1.5*r,3*r,3*r,0,0,r*.98,o,.25)}
+// The Camera tab's preview: the arena from the current camera settings as a 1920×1080 window would show it, with the
+// side gutters and their player cards, the arena box and a critter on each spawn. Redrawn only when the camera, the
+// layout or the look changes.
+let camPvKey='';
+function drawCameraPreview(){let c=$('#cameraPreview');if(!c||!WG||!UG)return;let x=c.getContext('2d'),w=1920,h=1080,key=[is3D(),settings.cameraPitch,settings.cameraFov,settings.cameraMargin,settings.cameraZoom,settings.critterScale,settings.outlines,settings.outlineWidth,staticKey3D(),c.width].join();if(key===camPvKey)return;camPvKey=key;
+ x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);if(!is3D()){x.fillStyle='#2a2f36';x.fillRect(0,0,c.width,c.height);x.fillStyle='#cfd6dd';x.font='600 14px system-ui';x.textAlign='center';x.fillText('Switch the renderer to 3D to preview the camera',c.width/2,c.height/2);return}
+ let gut=w/h>=GUTTER_ASPECT,side=gut?clamp(w*.17,GUTTER_MIN,GUTTER_MAX):SIDE_GAP,sc=Math.max(320/W,Math.min((h-24)/H,(w-2*side)/W)),aw=Math.floor(W*sc),ah=Math.floor(H*sc),al=(w-aw)/2,at=(h-ah)/2,
+  cv=fitCamera(w,h,aw*settings.cameraZoom,ah*settings.cameraZoom,{rect:playRect3D()}),list=[];
+ useGL(UG);ensureStatics();for(let i=0;i<4;i++){let s=spawns[i];if(s)critter3D(list,{sp:AV_SPECIES[i],color:colors[i],x:s.x,z:s.y,yaw:Math.atan2(-(H/2-s.y),W/2-s.x),R:PLAYER_R*PLAYER_VISUAL_SCALE*settings.critterScale,t:1,seed:i})}
+ let gc=UG.canvas,pw=c.width,ph=c.height;if(gc.width<pw||gc.height<ph){gc.width=Math.max(gc.width,pw);gc.height=Math.max(gc.height,ph)}
+ renderScene({vp:cv.vp,eye:cv.eye,x:0,y:gc.height-ph,w:pw,h:ph,clear:[...SKY3,1]},{grounds:groundsList(),statics:[R3.statics],list,lightVP:R3.lightVP,shadowOn:settings.shadows,outlines:settings.outlines,tun:tunBox()});useGL(WG);
+ x.drawImage(gc,0,0,pw,ph,0,0,pw,ph);let k=pw/w;x.save();x.scale(k,k);
+ x.setLineDash([14,10]);x.lineWidth=3;x.strokeStyle='rgba(255,255,255,.85)';x.strokeRect(al,at,aw,ah);x.setLineDash([]);
+ if(gut){let tw=Math.floor(Math.min(al-2*TALL_PAD,TALL_MAX)),th=h*.36;for(let i=0;i<4;i++){let west=i===0||i===3,north=i<2,cx=west?(al-tw)/2:w-(al+tw)/2,cy=north?TALL_PAD:h-TALL_PAD-th;x.fillStyle=colors[i]+'99';x.beginPath();x.roundRect(cx,cy,tw,th,tw*.08);x.fill();x.fillStyle='#fff';x.font='900 40px system-ui';x.textAlign='center';x.fillText('P'+(i+1),cx+tw/2,cy+th/2+14)}}
+ x.fillStyle='rgba(20,16,30,.7)';x.fillRect(12,h-62,330,46);x.fillStyle='#fff';x.font='800 26px system-ui';x.textAlign='left';x.fillText('1920 × 1080 · arena box dashed',24,h-30);x.restore()}
+// The outline preview: a critter and a taxi at their in-game size, seen from the arena camera's angle, with the current
+// outline settings.
+let olPvKey='';
+function drawOutlinePreview(){let c=$('#outlinePreview');if(!c||!UG)return;let x=c.getContext('2d'),key=[is3D(),settings.outlines,settings.outlineWidth,settings.critterScale,c.width].join();if(key===olPvKey)return;olPvKey=key;
+ x.setTransform(1,0,0,1,0,0);x.fillStyle=PAL.land;x.fillRect(0,0,c.width,c.height);if(!is3D())return;
+ let k=c.height/240,list=[],R=PLAYER_R*PLAYER_VISUAL_SCALE*settings.critterScale;useGL(UG);critter3D(list,{sp:'rat',color:colors[0],x:-95,z:20,yaw:-Math.PI/2,R,t:1,seed:1});car3D(list,{x:95,y:20,angle:0,type:'car',length:CAR_LENGTH});
+ x.save();x.translate(c.width/2,c.height*.7);x.scale(k,k);groundSprite(x,-c.width/2/k,-c.height*.7/k,c.width/k,c.height/k,list,.96);x.restore()}
 
 // ---------- Main menu ----------
 // X39.04: behind the menu pills, the live 3D town under a slowly drifting camera looking down the avenue. "FROGXEL3D"
