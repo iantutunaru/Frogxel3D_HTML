@@ -215,8 +215,15 @@ Each entry here is that build's spec. There is no separate issue tracker; see `d
 | X38.11 | `38-experiment-11-readable-bounds` | Ianis | X38.10 | Soft side edges with a 3 s out-of-bounds death (accelerating blink, countdown, ring-out credit, close calls) or an A/B kerb wall, building rows instead of the plaza fences, everything outside play dimmed, Bounds settings and four awards ([spec](Specs/shipped/X38.11-readable-bounds.md)) | Adopted → I39 |
 | X39.01 | `39-experiment-01-combat-focus` | Ianis | I39 | Instant resume, doubled health and damage, per-type vehicle speed and damage with slow-lane trucks, authored traffic waves (rush, lull, warning, escalating patterns), and a short car-hit stagger with traffic grace, plus Waves stats and four awards ([spec](Specs/shipped/X39.01-combat-focus.md)) | Open |
 | X39.02 | `39-experiment-02-traffic-modes` | Ianis | X39.01 | Four traffic modes switched in the lobby by a ready player's Light or in Settings: Classic (I39's lanes, damage and throw), Steady (X39.01 steady lanes), Waves (X39.01) and Random (waves with no escalation) ([spec](Specs/shipped/X39.02-traffic-modes.md)) | Open |
+| X39.03 | `39-experiment-03-performance` | Ianis | X39.02 | Same rules and High look at a fraction of the frame cost: arena canvas at on-screen size, backdrop repainted only on change, vehicle and comic sprites, pause freeze, interpolation above 80 Hz; Quality Auto/High/Low, a low-latency canvas option, an F2 performance overlay and a `performance` block in the results JSON ([spec](Specs/shipped/X39.03-performance.md)) | Open |
 
 ### Experiment notes
+
+**X39.03.** Built on 2026-10-06 from a grilling session, after X39.02 lagged on the second designer's PC. That PC was driving a 30 Hz TV over HDMI, which caps the frame rate and adds latency that no code change removes. The build stays Open until it is played on that setup and on a main monitor with the F2 overlay. Deviations for this experiment only:
+- X39.02's deviations carry over. Rules are identical.
+- The pause menu shows a frozen game picture instead of a moving one.
+- Quality is a rendering layer that never rewrites the designer's settings. Low halves particles, drops, decals and remains at runtime and drops the block bubble's glow.
+- Two items from the agreed plan were not done, with reasons in the spec: baking gore decals into a layer, and Low turning comic halftones off.
 
 **X39.02.** Built on 2026-10-06 from a grilling session, to compare traffic patterns back to back in one build. It stays Open until a table playtest of full matches in each mode. Deviations for this experiment only:
 - X39.01's deviations carry over.
