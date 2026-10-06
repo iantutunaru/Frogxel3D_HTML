@@ -666,6 +666,7 @@
         <h3>Gore</h3>
         <div class="control"><span>Gore level</span><input data-setting="goreLevel" type="range" min="0" max="2" step="1" hidden><span class="seg" data-seg="goreLevel"><button type="button" data-v="0">Off</button><button type="button" data-v="1">Cartoon</button><button type="button" data-v="2">Full</button></span><output></output></div>
         <label class="control"><span>Part lifetime</span><input data-setting="partLife" type="range" min="2" max="15" step="0.5"><output></output></label>
+        <label class="check"><input data-setting="partPickRefresh" type="checkbox"> Picking up a part restarts its lifetime (X39.04)</label>
         <label class="control"><span>Blood pool fade</span><input data-setting="poolFade" type="range" min="2" max="30" step="1"><output></output></label>
         <label class="check"><input data-setting="footprints" type="checkbox"> Bloody footprints after walking through a pool (Full gore)</label>
         <label class="control" data-needs="footprints"><span>Footprint fade</span><input data-setting="footprintFade" type="range" min="1" max="10" step="0.5"><output></output></label>
@@ -691,10 +692,12 @@
         <label class="check"><input data-setting="music" type="checkbox"> Music: a soft guitar loop that dips and muffles on every death (also the Audio panel and - / = in a match)</label>
         <label class="control" data-needs="music"><span>Music volume</span><input data-setting="musicVolume" type="range" min="0" max="1" step="0.05"><output></output></label>
         <label class="control" data-needs="music"><span>Music dip on death</span><input data-setting="musicDuck" type="range" min="0" max="1" step="0.05"><output></output></label>
+        <h3>Comic text</h3>
+        <label class="control"><span>Comic text size: death bursts, stamps (BONK!, PARRY!…) and damage numbers</span><input data-setting="comicScale" type="range" min="0.5" max="2" step="0.05"><output></output></label>
         <h3>Debug</h3>
         <label class="check"><input data-setting="debugOverlay" type="checkbox"> Debug overlay (toggle with F3 during play)</label>
         <label class="check"><input data-setting="fxLungeAim" type="checkbox"> Show lunge aim while charging (debug; always on with the debug overlay)</label>
-      </div><div class="cat-previews"><canvas id="avatarPreview" class="preview" width="500" height="270"></canvas></div></section>
+      </div><div class="cat-previews"><canvas id="avatarPreview" class="preview" width="500" height="270"></canvas><canvas id="comicPreview" class="preview" width="500" height="190"></canvas></div></section>
       <section class="cat" data-cat="perf"><div class="cat-controls">
         <h3>3D view</h3>
         <div class="control"><span>Renderer (2D restores X39.03's look)</span><span class="seg" data-seg="renderMode"><button type="button" data-v="3d">3D</button><button type="button" data-v="2d">2D</button></span></div>
@@ -838,8 +841,8 @@ const WAVE_PATTERNS=freezeDeep([
   blockLightCost:.2,blockHeavyCost:.6,
   grabStartup:.12,grabReach:30,grabMissRecovery:.4,grabHoldTime:2,grabDragScale:.5,throwDamage:20,throwSteerScale:.5,grabBreakPresses:6,grabCounterWindow:.2,grabImmunity:.6,
   sharedStamina:true,staminaLightCost:.1,staminaHeavyCost:.3,staminaGrabCost:.2,
-  fxDamageFlash:true,fxHealthBars:true,fxDamageLook:true,fxDamageNumbers:false,
-  goreLevel:2,partLife:6,poolFade:12,footprints:true,footprintFade:4,maxParts:48,ragdollBounce:.35,groundFriction:3.5,kickStrength:240,puntStrength:520,throwSpeed:720,reactions:true,reactionRadius:180,irisOut:true,moralCard:true,voiceBlips:true,music:true,musicVolume:.15,musicDuck:.65,masterVolume:1,sfxVolume:1,voiceVolume:1,
+  fxDamageFlash:true,fxHealthBars:true,fxDamageLook:true,fxDamageNumbers:false,comicScale:1,
+  goreLevel:2,partLife:6,partPickRefresh:true,poolFade:12,footprints:true,footprintFade:4,maxParts:48,ragdollBounce:.35,groundFriction:3.5,kickStrength:240,puntStrength:520,throwSpeed:720,reactions:true,reactionRadius:180,irisOut:true,moralCard:true,voiceBlips:true,music:true,musicVolume:.15,musicDuck:.65,masterVolume:1,sfxVolume:1,voiceVolume:1,
   quality:'auto',lowLatencyCanvas:false,perfOverlay:false,autoLatePct:10,autoWindow:3,
   renderMode:'3d',shadows:true,outlines:true,outlineWidth:2.5,critterScale:1,nameTags:true,cameraPitch:55,cameraFov:26,cameraMargin:0,cameraZoom:1.25});
 // zoneScorerId is the lone player in the zone after the last step (-1 when empty or contested); zoneKingId is the last
@@ -1171,7 +1174,7 @@ const TRAFFIC_NEEDS={r3d:()=>settings.renderMode==='3d',r3dOutline:()=>settings.
 function needsOn(k){return TRAFFIC_NEEDS[k]?TRAFFIC_NEEDS[k]():!!settings[k]}
 function bindSettings(){for(let el of $$('[data-setting]')){let k=el.dataset.setting;el.checked=!!settings[k];el.value=settings[k];el.oninput=()=>{settings[k]=el.type==='checkbox'?el.checked:+el.value;updateSettingsUI()}}updateSettingsUI()}
 const FMT_SECONDS=['killCreditTime','healthRegenDelay','lightStartup','lightActive','lightRecovery','lightFlinch','heavyStartup','heavyActive','heavyRecovery','heavyFlinch','grabStartup','grabMissRecovery','grabHoldTime','grabCounterWindow','grabImmunity'],FMT_PERCENT=['lightMoveScale','grabDragScale','throwSteerScale','blockLightCost','blockHeavyCost','staminaLightCost','staminaHeavyCost','staminaGrabCost'];
-function fmtSetting(k,v){if(k==='renderMode')return v==='3d'?'3D':'2D';if(k==='critterScale'||k==='cameraZoom')return `${v.toFixed(2)}×`;if(k==='outlineWidth'||k==='cameraMargin')return `${v}u`;if(k==='cameraPitch'||k==='cameraFov')return `${v}°`;if(k==='autoLatePct')return `${v}%`;if(k==='autoWindow')return `${v}s`;if(k==='carSpeed')return `${v}u/s`;if(k==='sportCarSpeed')return `${v}×`;if(k==='carDamage')return `${v} hp`;if(k==='carHitForce')return `${v} per hp`;if(['taxiSpeed','truckSpeed','sportSpeed'].includes(k))return `${v}u/s`;if(['taxiDamage','truckDamage','sportDamage'].includes(k))return `${v} hp`;if(k==='carHitThrow')return `${v}u`;if(k==='carHitGrace'||k==='resumeDelay')return v?`${v}s`:'off';if(['firstRushDelay','rushDuration','lullDuration','rushWarnTime','waveCarGap','patternBeat','rushPatternGap'].includes(k))return `${v}s`;if(k==='lullTrickle')return v?`${v} per 10s`:'off';if(k==='escalateEvery')return `every ${v} rush${v===1?'':'es'}`;if(k==='sideEdges')return v?'Soft':'Wall';if(k==='oobDepth')return `${v}u`;if(k==='oobKillTime')return `${v}s`;if(k==='goreLevel')return ['Off','Cartoon','Full'][v]??String(v);if(k==='reactionRadius')return `${v}u`;if(['partLife','poolFade','footprintFade'].includes(k))return `${v}s`;if(k==='maxParts')return `${v} parts`;if(['musicVolume','masterVolume','sfxVolume','voiceVolume'].includes(k))return `${Math.round(v*100)}%`;if(k==='musicDuck')return v?`${Math.round(v*100)}%`:'off';if(k==='ragdollBounce')return `${Math.round(v*100)}%`;if(k==='groundFriction')return `${v}×`;if(['kickStrength','puntStrength','throwSpeed'].includes(k))return `${v}u/s`;if(FMT_SECONDS.includes(k))return `${v}s`;if(FMT_PERCENT.includes(k))return `${Math.round(v*100)}%`;if(['lightReach','heavyReach','heavyStep','grabReach'].includes(k))return `${v}u`;if(k==='lightArc'||k==='heavyArc')return `${v}°`;if(k==='heavyTurnRate')return v?`${v}°/s`:'locked';if(['lightKnockback','heavyKnockback'].includes(k))return `${v}u/s`;if(['maxHealth','lightDamage','heavyDamage','throwDamage'].includes(k))return `${v} hp`;if(k==='slamDamage')return v?`${v} hp`:'off';if(k==='healthRegen')return v?`${v} hp/s`:'off';if(k==='grabBreakPresses')return `${v} press${v===1?'':'es'}`;if(k==='startHoldTime')return v?`${v}s`:'press';if(k==='parryWhiffCost')return `${Math.round(v*100)}%`;if(k==='phaseMinEnter')return v?`${Math.round(v*100)}%`:'off';if(k==='carThreatLead')return `${v}s`;if(k==='pushChargeMin'||k==='pushChargeMoveScale')return `${Math.round(v*100)}%`;if(k==='pushChargeCurve')return `k ${v}`;if(k==='pushMinGap'||k==='pushChargeTime')return `${v}s`;if(k==='roundTimeLimit')return v?fmtClock(v):'off';if(k==='parryStaminaDrain')return `${Math.round(v*100)}%`;if(k==='carSpawnJitter')return `±${v}s`;if(k==='truckChance')return `${v}%`;if(k==='obstacleDensity')return v?'Normal':'Sparse';if(k==='medianWidth')return v?`${v}u`:'none';if(k==='zoneDrainRate')return `${v}s/s`;if(k==='hitStopMs')return v?`${v}ms`:'off';if(k==='knockbackSteerRate')return `${v}°/s`;if(k==='worldZoom'||k==='playerSize')return `${v.toFixed(2)}×`;if(k==='blockPadButton'||k==='phasePadButton')return v?'trigger':'bumper';if(k==='phaseMoveScale')return v?`${Math.round(v*100)}%`:'rooted';if(k==='phaseWarnTime'||k==='phaseBreakTime')return v?`${v}s`:'off';if(['phaseDuration','phaseRegenTime','phaseRegenDelay'].includes(k))return `${v}s`;if(['sportSpawnMultiplier','blockSlideFriction','blockMotionScale','blockBubbleRadius','particleAmount','shakeIntensity','rumbleIntensity'].includes(k))return `${v}×`;if(k==='blockStartCost'||k==='blockHitCost')return `${Math.round(v*100)}%`;if(['blockDuration','blockRegenTime','blockRegenDelay','blockBreakTime','parryWindow','parryCooldown','parryStunTime','zoneFillTime','respawnDelay','pushRecovery','pushLungeDuration','carSpawnInterval','carTelegraphLead','respawnWarnTime','dropInTime'].includes(k))return `${v}s`;if(['pushLungeDistance','zoneRadius'].includes(k))return `${v}u`;if(['knockbackStopSpeed'].includes(k))return `${v}u/s`;if(k==='pushMomentumScale')return `${v}×`;return String(v)}
+function fmtSetting(k,v){if(k==='renderMode')return v==='3d'?'3D':'2D';if(k==='critterScale'||k==='cameraZoom'||k==='comicScale')return `${v.toFixed(2)}×`;if(k==='outlineWidth'||k==='cameraMargin')return `${v}u`;if(k==='cameraPitch'||k==='cameraFov')return `${v}°`;if(k==='autoLatePct')return `${v}%`;if(k==='autoWindow')return `${v}s`;if(k==='carSpeed')return `${v}u/s`;if(k==='sportCarSpeed')return `${v}×`;if(k==='carDamage')return `${v} hp`;if(k==='carHitForce')return `${v} per hp`;if(['taxiSpeed','truckSpeed','sportSpeed'].includes(k))return `${v}u/s`;if(['taxiDamage','truckDamage','sportDamage'].includes(k))return `${v} hp`;if(k==='carHitThrow')return `${v}u`;if(k==='carHitGrace'||k==='resumeDelay')return v?`${v}s`:'off';if(['firstRushDelay','rushDuration','lullDuration','rushWarnTime','waveCarGap','patternBeat','rushPatternGap'].includes(k))return `${v}s`;if(k==='lullTrickle')return v?`${v} per 10s`:'off';if(k==='escalateEvery')return `every ${v} rush${v===1?'':'es'}`;if(k==='sideEdges')return v?'Soft':'Wall';if(k==='oobDepth')return `${v}u`;if(k==='oobKillTime')return `${v}s`;if(k==='goreLevel')return ['Off','Cartoon','Full'][v]??String(v);if(k==='reactionRadius')return `${v}u`;if(['partLife','poolFade','footprintFade'].includes(k))return `${v}s`;if(k==='maxParts')return `${v} parts`;if(['musicVolume','masterVolume','sfxVolume','voiceVolume'].includes(k))return `${Math.round(v*100)}%`;if(k==='musicDuck')return v?`${Math.round(v*100)}%`:'off';if(k==='ragdollBounce')return `${Math.round(v*100)}%`;if(k==='groundFriction')return `${v}×`;if(['kickStrength','puntStrength','throwSpeed'].includes(k))return `${v}u/s`;if(FMT_SECONDS.includes(k))return `${v}s`;if(FMT_PERCENT.includes(k))return `${Math.round(v*100)}%`;if(['lightReach','heavyReach','heavyStep','grabReach'].includes(k))return `${v}u`;if(k==='lightArc'||k==='heavyArc')return `${v}°`;if(k==='heavyTurnRate')return v?`${v}°/s`:'locked';if(['lightKnockback','heavyKnockback'].includes(k))return `${v}u/s`;if(['maxHealth','lightDamage','heavyDamage','throwDamage'].includes(k))return `${v} hp`;if(k==='slamDamage')return v?`${v} hp`:'off';if(k==='healthRegen')return v?`${v} hp/s`:'off';if(k==='grabBreakPresses')return `${v} press${v===1?'':'es'}`;if(k==='startHoldTime')return v?`${v}s`:'press';if(k==='parryWhiffCost')return `${Math.round(v*100)}%`;if(k==='phaseMinEnter')return v?`${Math.round(v*100)}%`:'off';if(k==='carThreatLead')return `${v}s`;if(k==='pushChargeMin'||k==='pushChargeMoveScale')return `${Math.round(v*100)}%`;if(k==='pushChargeCurve')return `k ${v}`;if(k==='pushMinGap'||k==='pushChargeTime')return `${v}s`;if(k==='roundTimeLimit')return v?fmtClock(v):'off';if(k==='parryStaminaDrain')return `${Math.round(v*100)}%`;if(k==='carSpawnJitter')return `±${v}s`;if(k==='truckChance')return `${v}%`;if(k==='obstacleDensity')return v?'Normal':'Sparse';if(k==='medianWidth')return v?`${v}u`:'none';if(k==='zoneDrainRate')return `${v}s/s`;if(k==='hitStopMs')return v?`${v}ms`:'off';if(k==='knockbackSteerRate')return `${v}°/s`;if(k==='worldZoom'||k==='playerSize')return `${v.toFixed(2)}×`;if(k==='blockPadButton'||k==='phasePadButton')return v?'trigger':'bumper';if(k==='phaseMoveScale')return v?`${Math.round(v*100)}%`:'rooted';if(k==='phaseWarnTime'||k==='phaseBreakTime')return v?`${v}s`:'off';if(['phaseDuration','phaseRegenTime','phaseRegenDelay'].includes(k))return `${v}s`;if(['sportSpawnMultiplier','blockSlideFriction','blockMotionScale','blockBubbleRadius','particleAmount','shakeIntensity','rumbleIntensity'].includes(k))return `${v}×`;if(k==='blockStartCost'||k==='blockHitCost')return `${Math.round(v*100)}%`;if(['blockDuration','blockRegenTime','blockRegenDelay','blockBreakTime','parryWindow','parryCooldown','parryStunTime','zoneFillTime','respawnDelay','pushRecovery','pushLungeDuration','carSpawnInterval','carTelegraphLead','respawnWarnTime','dropInTime'].includes(k))return `${v}s`;if(['pushLungeDistance','zoneRadius'].includes(k))return `${v}u`;if(['knockbackStopSpeed'].includes(k))return `${v}u/s`;if(k==='pushMomentumScale')return `${v}×`;return String(v)}
 const QUALITY_DESC={auto:'Starts every match on High and drops to Low for the rest of that match if too many frames miss the display\'s refresh in two windows in a row.',high:'Full detail at up to 2× pixel density, drawn as X39.02.',low:'1× pixel density (capped at 1080p), no bubble glow, half the particles, gore and remains.'};
 function updateSettingsUI(){renderPatternList();$('#drainRule').textContent=`Timers pause · outside, they ${settings.zoneDrainRate>0?'drain':'hold'}`;$('#blockHint').textContent=settings.carParryEnabled?'Tap on impact to parry pushes & cars':'Tap on impact to parry';for(let el of $$('[data-setting]')){let k=el.dataset.setting;if(el.type==='checkbox')el.checked=settings[k];else el.value=settings[k];let o=el.parentElement.querySelector('output');if(o)o.textContent=fmtSetting(k,settings[k])}for(let b of $$('[data-seg] button'))b.classList.toggle('on',String(settings[b.parentElement.dataset.seg])===b.dataset.v);for(let el of $$('[data-terrain]'))el.hidden=!terrainActive(el.dataset.terrain);for(let el of $$('[data-needs]'))el.classList.toggle('off',!needsOn(el.dataset.needs));$('#trafficModeDesc').textContent=TRAFFIC_INFO[settings.trafficMode].desc;placeLayout();drawPreviews();drawZonePreview();drawSteerPreview();drawScalePreview();drawRoadPreview();drawObstaclePreview();drawObstacleClassPreview();applyQuality();syncRenderMode();$('#qualityDesc').textContent=QUALITY_DESC[settings.quality]}
 // The zone sits on the avenue's centre line, over the median; the preview counts the lanes it reaches on each side.
@@ -1444,6 +1447,12 @@ function drawPushPreview(){let x=$('#pushPreview').getContext('2d'),rows=[['stan
 // in-game effects (front, side, side flipped, back), POSE_TIME each.
 const AV_POSES=['idle','walk','charge','push','block','phase','knock','stun','jab','windup','swing','reach','hold','held','throw','flinch'],AV_POSE_TIME=1.6,AV_COLOR_TIME=2;let avPv=null;
 function pvAvatar(x,p,px,py,R){x.save();x.translate(px,py);let k=R*ZOOM/(BASE_PLAYER_R*PLAYER_VISUAL_SCALE);x.scale(k,k);Object.assign(p,{x:0,y:0,r:BASE_PLAYER_R/ZOOM});drawPlayerAvatar(p,x);x.restore()}
+// X39.04 pass 5 fixes: the comic text size (comicScale) on a BONK! stamp, a death burst and a damage number, held at
+// their full size.
+function drawComicPreview(){let c=$('#comicPreview');if(!c)return;let x=c.getContext('2d'),Z=ZOOM,u=v=>v/Z,k=.45;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,500,190);x.fillStyle='#13161a';x.fillRect(0,0,500,190);x.fillStyle=PAL.land;x.fillRect(8,8,484,174);
+ x.font='bold 12px system-ui';x.fillStyle=PAL.ink;x.fillText(`Comic text ${settings.comicScale.toFixed(2)}×: a stamp, a death burst, a damage number`,16,24);
+ let fx=[{kind:'stamp',x:u(95),y:u(112)+PLAYER_R*3.1,text:'BONK!',color:'#ffd23f',seed:7,t:k*.7,life:.7},{kind:'comic',tier:'death',x:u(265),y:u(112),word:DEATH_COMIC.car[0],tag:DEATH_COMIC.car[1],fill:COMIC_FILL,ink:COMIC_WORD,seed:11,tilt:-.08,bounds:{w:u(500),h:u(190)},t:k*1.2,life:1.2},{kind:'num',x:u(430),y:u(112+k*44)+PLAYER_R*2.6,text:'24',big:true,t:k*.8,life:.8}];
+ x.save();x.scale(Z,Z);drawBursts(x,{fx});drawFxOver(x,{fx:[fx[2]],remains:[],drops:[]},[]);x.restore()}
 function drawAvatarPreview(){let x=$('#avatarPreview').getContext('2d'),t=performance.now()*.001,dirs=[[0,1],[1,0],[-1,0],[0,-1]],shift=Math.floor(t/AV_COLOR_TIME)%colors.length;
  avPv??={views:AV_SPECIES.flatMap((sp,i)=>[[0,1],[1,0],[0,-1]].map(([fx,fy])=>Object.assign(pvFrog(i,0,0),{fx,fy}))),poses:AV_SPECIES.map((sp,i)=>Object.assign(pvFrog(i,0,0),{fx:dirs[i][0],fy:dirs[i][1]}))};
  x.clearRect(0,0,500,270);x.fillStyle='#13161a';x.fillRect(0,0,500,270);
@@ -1557,7 +1566,7 @@ function drawWavePreview(){let c=$('#wavePreview');if(!c)return;c.hidden=!wavesO
  x.fillStyle='#eee';x.font='bold 12px system-ui';x.fillText(shown<0?'No pattern enabled: rushes stay empty':`On the road: ${pats[shown].name} (${TIER_NAMES[pats[shown].tier]})`,8,RY+6*LP+22);
  x.font='11px system-ui';pats.forEach((p,i)=>{let col=i%2,row=Math.floor(i/2),yy=RY+6*LP+42+row*15;if(yy>306)return;x.fillStyle=i===shown?'#ffd23f':p.on?'#ccd':'#5d636c';x.fillText(`${p.on?'■':'□'} ${p.name} · ${TIER_NAMES[p.tier][0]} · ${p.cars.length} veh · ${wpCache.plans[i].end.toFixed(1)}s`,8+col*246,yy)})}
  // X39.03: only the open category's previews are drawn each frame; the rest catch up when their tab opens.
- const PREVIEW_DRAWS=[['boundsPreview',drawBoundsPreview],['oobPreview',drawOobPreview],['strikePreview',drawStrikePreview],['grapplePreview',drawGrapplePreview],['damagePreview',drawDamagePreview],['carDamagePreview',drawCarDamagePreview],['avatarPreview',drawAvatarPreview],['pushPreview',drawPushPreview],['chargePreview',drawChargePreview],['chargeTimeline',drawChargeTimeline],['blockPreview',drawBlockPreview],['carParryPreview',drawCarParryPreview],['phaseMeterPreview',drawPhaseMeterPreview],['phaseCrossPreview',drawPhaseCrossPreview],['deathPreview',drawDeathPreview],['slapPreview',drawSlapPreview],['cameraPreview',drawCameraPreview],['outlinePreview',drawOutlinePreview]];
+ const PREVIEW_DRAWS=[['boundsPreview',drawBoundsPreview],['oobPreview',drawOobPreview],['strikePreview',drawStrikePreview],['grapplePreview',drawGrapplePreview],['damagePreview',drawDamagePreview],['carDamagePreview',drawCarDamagePreview],['avatarPreview',drawAvatarPreview],['comicPreview',drawComicPreview],['pushPreview',drawPushPreview],['chargePreview',drawChargePreview],['chargeTimeline',drawChargeTimeline],['blockPreview',drawBlockPreview],['carParryPreview',drawCarParryPreview],['phaseMeterPreview',drawPhaseMeterPreview],['phaseCrossPreview',drawPhaseCrossPreview],['deathPreview',drawDeathPreview],['slapPreview',drawSlapPreview],['cameraPreview',drawCameraPreview],['outlinePreview',drawOutlinePreview]];
  function pvOn(id){return!!document.getElementById(id)?.closest('.cat.active')}
  function drawPreviews(){for(let [id,f] of PREVIEW_DRAWS)if(pvOn(id))f();let c=$('#movePreview'),x=c.getContext('2d');if(terrainActive('ice')&&pvOn('movePreview')){x.clearRect(0,0,c.width,c.height);x.fillStyle='#171a1f';x.fillRect(0,0,c.width,c.height);x.fillStyle='#367b91';x.fillRect(250,0,250,84);x.fillStyle='#65717b';for(let i=0;i<500;i+=25)x.fillRect(i,40,15,3);let ice=Math.min(195,settings.moveSpeed/(settings.iceFriction*1.6)),turn=Math.min(34,settings.moveSpeed/settings.acceleration*90);x.strokeStyle='#f5d06f';x.lineWidth=5;x.beginPath();x.moveTo(22,25);x.lineTo(112,25);x.moveTo(112,25);x.lineTo(112,52);x.stroke();x.beginPath();x.moveTo(272,25);x.bezierCurveTo(272+ice*.45,25,272+ice-turn,74,272+ice,74);x.stroke();x.fillStyle='#eee';x.font='12px sans-serif';x.fillText('normal: instant turn / stop',12,75);x.fillText('slip: wide turn / long stop',260,75)}
  if(pvOn('forcePreview')){c=$('#forcePreview');x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);x.fillStyle='#13161a';x.fillRect(0,0,500,84);let lungeRead=Math.min(100,settings.pushLungeDistance*1.5),stop=Math.min(settings.knockbackStopSpeed,settings.pushForce-.001),pushDistance=Math.max(0,(settings.pushForce-stop)/KNOCKBACK_FRICTION),pushRead=Math.min(105,pushDistance);x.strokeStyle='#ff8b55';x.lineWidth=5;x.beginPath();x.moveTo(185,24);x.lineTo(185+lungeRead,24);x.stroke();x.strokeStyle='#f6c85f';x.beginPath();x.moveTo(185,53);x.lineTo(185+pushRead,53);x.stroke();x.fillStyle='#eee';x.font='12px sans-serif';x.fillText(`lunge ${settings.pushLungeDistance}u/${settings.pushLungeDuration}s · push ${Math.round(pushDistance)}u`,170,76)}
@@ -3071,11 +3080,11 @@ function drawRemains(x,scene,air){for(let pc of scene.remains){let up=pc.z>2||pc
 // player is grabbable (a player always wins); it shows in the paw and never slows the carrier. Grab again or either
 // strike throws it along the facing; any damage or being grabbed drops it. A thrown part that reaches another player
 // is a bonk: a thunk, the part bounces off and the victim scowls for ANNOY_TIME. No damage, flinch, knockback or
-// interruption. Held parts don't age.
+// interruption. Held parts don't age. X39.04 (partPickRefresh, on by default): picking one up restarts its lifetime.
 const PICK_KINDS=new Set(['part','eye','crown']),BONK_TIME=.9,KICK_GAP=.15;
 function kickable(pc){return!pc.held&&!(pc.stand>0)&&pc.kind!=='gut'}
 function tryPickPart(p){let best=null,bd=Infinity,reach=p.r+settings.grabReach;for(let pc of gameScene.remains){if(!PICK_KINDS.has(pc.kind)||!pc.pick||pc.held||pc.z>p.r*1.5)continue;let dx=pc.x-p.x,dy=pc.y-p.y,d=len(dx,dy);if(d-pc.r*.5>reach+p.r)continue;if(d>p.r&&(dx*p.fx+dy*p.fy)/d<.2)continue;if(d<bd){bd=d;best=pc}}
- if(!best)return false;best.held=p;best.vx=best.vy=best.vz=0;best.thrownBy=null;p.carry=best;p.atk=null;pickFeedback(p);return true}
+ if(!best)return false;if(settings.partPickRefresh)best.t=0;best.held=p;best.vx=best.vy=best.vz=0;best.thrownBy=null;p.carry=best;p.atk=null;pickFeedback(p);return true}
 function throwPart(p){let pc=p.carry;if(!pc)return;p.carry=null;pc.held=null;let v=settings.throwSpeed;pc.vx=p.fx*v;pc.vy=p.fy*v;pc.vz=200;pc.va=(Math.random()<.5?-1:1)*rand(12,18);pc.thrownBy=p;pc.flyT=BONK_TIME;p.stats.partsThrown++;p.throwFxT=THROW_FX;partThrowFeedback(p)}
 function dropCarry(p){let pc=p.carry;if(!pc)return;p.carry=null;pc.held=null;pc.vx=rand(-60,60);pc.vy=rand(-60,60);pc.vz=80}
 // The paw: in front of the body at shoulder height, a little to the facing side.
@@ -3328,9 +3337,10 @@ function drawProtectBubble(x,p){let t=performance.now()*.001,R=p.r+11+Math.sin(t
 function drawFxUnder(x,scene,list,over){drawDecals(x,scene);over?.();drawRemains(x,scene,false);drawBursts(x,scene)}
 // X38.09 bursts: one neutral cream style for every burst (never a player's colour), at about 57% of X38.08's size.
 const COMIC_R_DEATH=42,COMIC_R_SMALL=26,COMIC_FILL='#fff6dc',COMIC_WORD='#ffd23f';
-function drawBursts(x,scene){for(let f of scene.fx){if(f.kind!=='stamp'&&f.kind!=='comic')continue;let k=f.t/f.life;x.save();
-  if(f.kind==='stamp'){frogFrame(x,f);x.translate(0,-PLAYER_R*ZOOM*3.1);f.seed??=Math.random()*99;drawComic(x,{word:f.text,fill:COMIC_FILL,ink:COMIC_WORD,seed:f.seed,tilt:-.1},COMIC_R_SMALL,k)}
-  else{let bw=f.bounds?.w??W,bh=f.bounds?.h??H,mx=COMIC_R_DEATH*1.7/ZOOM,cx=clamp(f.x,mx,bw-mx),cy=clamp(f.y,COMIC_R_DEATH*1.6/ZOOM,bh-COMIC_R_DEATH*1.8/ZOOM);frogFrame(x,{x:cx,y:cy});drawComic(x,f,COMIC_R_DEATH,k)}
+// X39.04 pass 5 fixes: comicScale sizes every burst and stamp (and the damage numbers in drawFxOver), in both renderers.
+function drawBursts(x,scene){let cs=settings.comicScale;for(let f of scene.fx){if(f.kind!=='stamp'&&f.kind!=='comic')continue;let k=f.t/f.life;x.save();
+  if(f.kind==='stamp'){frogFrame(x,f);x.translate(0,-PLAYER_R*ZOOM*3.1);x.scale(cs,cs);f.seed??=Math.random()*99;drawComic(x,{word:f.text,fill:COMIC_FILL,ink:COMIC_WORD,seed:f.seed,tilt:-.1},COMIC_R_SMALL,k)}
+  else{let bw=f.bounds?.w??W,bh=f.bounds?.h??H,mx=COMIC_R_DEATH*1.7*cs/ZOOM,cx=clamp(f.x,mx,bw-mx),cy=clamp(f.y,COMIC_R_DEATH*1.6*cs/ZOOM,bh-COMIC_R_DEATH*1.8*cs/ZOOM);frogFrame(x,{x:cx,y:cy});x.scale(cs,cs);drawComic(x,f,COMIC_R_DEATH,k)}
   x.restore()}}
 function drawFxOver(x,scene,list){
  drawRemains(x,scene,true);
@@ -3346,7 +3356,7 @@ function drawFxOver(x,scene,list){
    x.globalAlpha=1-k;x.strokeStyle='#fff';x.lineWidth=8*(1-k)+1;x.beginPath();x.arc(f.x,f.y,f.r*(.3+.9*e),0,TAU);x.stroke();
    }
   else if(f.kind==='star'){x.globalAlpha=1-k*k;x.translate(f.x,f.y);x.rotate(f.t*8);x.fillStyle=PARRY_GOLD;x.strokeStyle=PAL.ink;x.lineWidth=1.5;x.beginPath();for(let j=0;j<10;j++){let rr=j%2?f.r*.45:f.r,aa=j*Math.PI/5-Math.PI/2;x.lineTo(Math.cos(aa)*rr,Math.sin(aa)*rr)}x.closePath();x.fill();x.stroke()}
-  else if(f.kind==='num'){frogFrame(x,f);x.globalAlpha=k>.7?1-(k-.7)/.3:1;x.translate(0,-PLAYER_R*ZOOM*2.6-k*44);x.font=`900 ${f.big?28:19}px system-ui`;x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.lineWidth=6;x.strokeStyle=PAL.ink;x.strokeText(f.text,0,0);x.fillStyle=f.big?'#ffd23f':'#fff';x.fillText(f.text,0,0)}
+  else if(f.kind==='num'){frogFrame(x,f);x.globalAlpha=k>.7?1-(k-.7)/.3:1;x.translate(0,-PLAYER_R*ZOOM*2.6-k*44);x.scale(settings.comicScale,settings.comicScale);x.font=`900 ${f.big?28:19}px system-ui`;x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.lineWidth=6;x.strokeStyle=PAL.ink;x.strokeText(f.text,0,0);x.fillStyle=f.big?'#ffd23f':'#fff';x.fillText(f.text,0,0)}
   // Hit and event stamps (BONK!, FREE!, REVERSAL, PARRY!) and death bursts draw under the players (drawBursts).
   else if(f.kind==='pop'){let p=f.p,R=p.r*ZOOM*PLAYER_VISUAL_SCALE*1.25+13;frogFrame(x,p);x.translate(0,avMid(p.r*ZOOM*PLAYER_VISUAL_SCALE));x.globalAlpha=1-k;x.strokeStyle='#fff';x.lineWidth=4*(1-k)+.5;x.beginPath();x.arc(0,0,R*(1+k*.8),0,TAU);x.stroke();x.strokeStyle=f.color;x.lineWidth=4;x.lineCap='round';for(let i=0;i<10;i++){let a=i/10*TAU+.2,d=R*(1+k*1.4);x.beginPath();x.moveTo(Math.cos(a)*d,Math.sin(a)*d);x.lineTo(Math.cos(a)*(d+10),Math.sin(a)*(d+10));x.stroke()}}
   x.restore()}}
@@ -3645,46 +3655,61 @@ const SHAPE=(()=>{
  function star(n,ri){let g={p:[],n:[],i:[],grow:[1,2,1]},pts=[];for(let i=0;i<2*n;i++){let a=i/(2*n)*TAU-Math.PI/2,r=i%2?ri:1;pts.push([Math.cos(a)*r,Math.sin(a)*r])}
   let add=(a,b,c)=>{let nn=nrm3(cross3(sub3(b,a),sub3(c,a))),m=[(a[0]+b[0]+c[0])/3,(a[1]+b[1]+c[1])/3,(a[2]+b[2]+c[2])/3];if(dot3(nn,m)<0){[b,c]=[c,b];nn=nn.map(v=>-v)}let k=g.p.length/3;g.p.push(...a,...b,...c);g.n.push(...nn,...nn,...nn);g.i.push(k,k+1,k+2)};
   for(let i=0;i<pts.length;i++){let [ax,az]=pts[i],[bx,bz]=pts[(i+1)%pts.length];add([0,.5,0],[ax,.5,az],[bx,.5,bz]);add([0,-.5,0],[ax,-.5,az],[bx,-.5,bz]);add([ax,.5,az],[bx,.5,bz],[bx,-.5,bz]);add([ax,.5,az],[bx,-.5,bz],[ax,-.5,az])}return g}
- return{box,rbox:rbox(20,12,.3),star:star(5,.45),sphere:sphere(18,12),ball:sphere(9,6),cyl:cyl(16,true),tube:cyl(40,false),cone:cyl(14,true,0),frustum:cyl(14,true,.55),gable:prism([[-.5,-.5],[.5,-.5],[0,.5]],()=>.5,[1,1,1])}})();
+ // Skin shapes (pass 5 fixes) carry texture coordinates: u runs round from the back (the seam) through the front (+x,
+ // u = .5), v from the top down (the cone: from its base up).
+ function skinSphere(S,R){let g={p:[],n:[],i:[],uv:[],grow:[1,1,1]};for(let i=0;i<=R;i++){let th=i/R*Math.PI;for(let j=0;j<=S;j++){let ph=(j/S-.5)*TAU,x=Math.sin(th)*Math.cos(ph),y=Math.cos(th),z=Math.sin(th)*Math.sin(ph);g.p.push(x,y,z);g.n.push(x,y,z);g.uv.push(j/S,i/R)}}for(let i=0;i<R;i++)for(let j=0;j<S;j++){let a=i*(S+1)+j,b=a+S+1,c=b+1,d=a+1;g.i.push(a,d,c,a,c,b)}return g}
+ function skinCone(S,R){let g={p:[],n:[],i:[],uv:[],grow:[1,2,1]},k=1/Math.hypot(1,1);for(let i=0;i<=R;i++){let v=i/R,r=1-v;for(let j=0;j<=S;j++){let ph=(j/S-.5)*TAU,c=Math.cos(ph),s=Math.sin(ph);g.p.push(c*r,v-.5,s*r);g.n.push(c*k,k,s*k);g.uv.push(j/S,v)}}
+  for(let i=0;i<R;i++)for(let j=0;j<S;j++){let a=i*(S+1)+j,b=a+S+1,c=b+1,d=a+1;g.i.push(a,c,d,a,b,c)}let b0=g.p.length/3;g.p.push(0,-.5,0);g.n.push(0,-1,0);g.uv.push(0,0);for(let j=0;j<=S;j++){let ph=(j/S-.5)*TAU;g.p.push(Math.cos(ph),-.5,Math.sin(ph));g.n.push(0,-1,0);g.uv.push(0,0)}for(let j=0;j<S;j++)g.i.push(b0,b0+j+1,b0+j+2);return g}
+ return{box,rbox:rbox(20,12,.3),star:star(5,.45),skin:skinSphere(40,26),skinCone:skinCone(24,8),ramp:prism([[-.5,-.5],[.5,-.5],[.5,.5]],()=>.5,[1,1,1]),sphere:sphere(18,12),ball:sphere(9,6),cyl:cyl(16,true),tube:cyl(40,false),cone:cyl(14,true,0),frustum:cyl(14,true,.55),gable:prism([[-.5,-.5],[.5,-.5],[0,.5]],()=>.5,[1,1,1])}})();
 const SHAPE_KEY=new Map(Object.entries(SHAPE).map(([k,v])=>[v,k]));
 // CPU geometry: positions, normals, colours and ground UVs. geoAdd bakes a shape through a matrix; normals use the
 // cofactor of the matrix so non-uniform scales keep them perpendicular.
 function geo(){return{p:[],n:[],c:[],uv:[],i:[]}}
 function geoAdd(g,sh,m,col,uvf){let b=g.p.length/3,c0=[m[0],m[1],m[2]],c1=[m[4],m[5],m[6]],c2=[m[8],m[9],m[10]],n0=cross3(c1,c2),n1=cross3(c2,c0),n2=cross3(c0,c1),sg=Math.sign(dot3(c0,n0))||1;
  for(let k=0;k<sh.p.length;k+=3){let x=sh.p[k],y=sh.p[k+1],z=sh.p[k+2],wx=m[0]*x+m[4]*y+m[8]*z+m[12],wy=m[1]*x+m[5]*y+m[9]*z+m[13],wz=m[2]*x+m[6]*y+m[10]*z+m[14],a=sh.n[k],bb=sh.n[k+1],c=sh.n[k+2],nx=(n0[0]*a+n1[0]*bb+n2[0]*c)*sg,ny=(n0[1]*a+n1[1]*bb+n2[1]*c)*sg,nz=(n0[2]*a+n1[2]*bb+n2[2]*c)*sg,l=Math.hypot(nx,ny,nz)||1;
-  g.p.push(wx,wy,wz);g.n.push(nx/l,ny/l,nz/l);g.c.push(col[0],col[1],col[2]);let uv=uvf?uvf(wx,wz):[0,0];g.uv.push(uv[0],uv[1])}
+  g.p.push(wx,wy,wz);g.n.push(nx/l,ny/l,nz/l);g.c.push(col[0],col[1],col[2]);if(uvf){let uv=uvf(wx,wz);g.uv.push(uv[0],uv[1])}else if(sh.uv)g.uv.push(sh.uv[k/3*2],sh.uv[k/3*2+1]);else g.uv.push(0,0)}
  if(sg<0)for(let k=0;k<sh.i.length;k+=3)g.i.push(b+sh.i[k],b+sh.i[k+2],b+sh.i[k+1]);else for(let k of sh.i)g.i.push(b+k)}
 // Bakes one part and, when ow>0, its outline hull in the part's darker shade into a second geometry.
-function bake(g,hull,sh,m,d,col,ow=1){geoAdd(g,sh,M4.mul(m,M4.s(d[0],d[1],d[2])),col);if(ow>0&&hull)geoAdd(hull,sh,M4.mul(m,M4.s(d[0]+sh.grow[0]*ow,d[1]+sh.grow[1]*ow,d[2]+sh.grow[2]*ow)),olOf(col))}
+// hd (optional) gives the hull's own size from the outline width.
+function bake(g,hull,sh,m,d,col,ow=1,hd){geoAdd(g,sh,M4.mul(m,M4.s(d[0],d[1],d[2])),col);if(ow>0&&hull){let q=hd?hd(ow):[d[0]+sh.grow[0]*ow,d[1]+sh.grow[1]*ow,d[2]+sh.grow[2]*ow];geoAdd(hull,sh,M4.mul(m,M4.s(q[0],q[1],q[2])),olOf(col))}}
 function upload(g){let vao=gl.createVertexArray(),bufs=[];gl.bindVertexArray(vao);for(let [data,loc,size] of [[g.p,0,3],[g.n,1,3],[g.c,2,3],[g.uv,3,2]]){let b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,size,gl.FLOAT,false,0,0);bufs.push(b)}let ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(g.i),gl.STATIC_DRAW);bufs.push(ib);gl.bindVertexArray(null);return{vao,count:g.i.length,bufs}}
 function freeMesh(m){if(!m)return;gl.deleteVertexArray(m.vao);for(let b of m.bufs)gl.deleteBuffer(b)}
 function shapeMesh(sh){let g=geo();geoAdd(g,sh,M4.id(),[1,1,1]);return upload(g)}
 // A flat quad from (x0,z0) to (x1,z1) at height y; uv is the world rectangle its texture spans (the quad by default).
 function quadMesh(x0,z0,x1,z1,y=0,uv=[x0,z0,x1,z1]){let g=geo();geoAdd(g,{p:[0,0,0,1,0,0,1,0,1,0,0,1],n:[0,1,0,0,1,0,0,1,0,0,1,0],i:[0,2,1,0,3,2]},M4.ch(M4.t(x0,y,z0),M4.s(x1-x0,1,z1-z0)),[1,1,1],(x,z)=>[(x-uv[0])/(uv[2]-uv[0]),(z-uv[1])/(uv[3]-uv[1])]);return upload(g)}
 
-// uWob shimmers a phasing ghost: its vertices sway sideways with height and time.
+// uWob shimmers a phasing ghost: its vertices sway sideways with height and time. The shadow lookup is pushed out along
+// the normal by uNOff (about two shadow texels, more as the surface turns from the sun), so lit faces never shadow
+// themselves (pass 5 fixes: the acne striping on roofs and walls). uPull moves a part toward the camera: a bruised eye's
+// outline hull, so its ring shows round the bulging eye instead of hiding inside the head.
 const MAIN_VS=`#version 300 es
 layout(location=0)in vec3 aPos;layout(location=1)in vec3 aNor;layout(location=2)in vec3 aCol;layout(location=3)in vec2 aUV;
-uniform mat4 uVP,uModel,uLightVP;uniform float uWob,uTime;out vec3 vNor,vWorld,vCol;out vec2 vUV;out vec4 vLight;
-void main(){vec4 w=uModel*vec4(aPos,1.);if(uWob>0.){w.x+=sin(w.y*.23+uTime*11.)*uWob;w.z+=cos(w.y*.19+uTime*8.)*uWob*.6;}vNor=transpose(inverse(mat3(uModel)))*aNor;vWorld=w.xyz;vCol=aCol;vUV=aUV;vLight=uLightVP*w;gl_Position=uVP*w;}`;
+uniform mat4 uVP,uModel,uLightVP;uniform float uWob,uTime,uNOff,uPull;uniform vec3 uSun,uCam;out vec3 vNor,vWorld,vCol;out vec2 vUV;out vec4 vLight;
+void main(){vec4 w=uModel*vec4(aPos,1.);if(uWob>0.){w.x+=sin(w.y*.23+uTime*11.)*uWob;w.z+=cos(w.y*.19+uTime*8.)*uWob*.6;}if(uPull>0.)w.xyz+=normalize(uCam-w.xyz)*uPull;vNor=transpose(inverse(mat3(uModel)))*aNor;vWorld=w.xyz;vCol=aCol;vUV=aUV;
+ vec3 n=normalize(vNor);float k=1.-clamp(dot(n,uSun),0.,1.);vLight=uLightVP*vec4(w.xyz+n*uNOff*(1.+2.*k),1.);gl_Position=uVP*w;}`;
 // Modes: 0 lit, 1 flat (outlines, eyes, teeth, silhouettes), 2 textured ground (lit, then the decal layer laid on top),
-// 3 fresnel glass. Lighting is hard two-band cel
+// 3 fresnel glass, 4 skin (a critter part's painted markings, pass 5 fixes: two textures of signed distances, one role
+// per channel, A light, dark, pink, white and B ink, red, purple, fill, laid over the part's colour in a fixed order
+// with edges kept crisp at any size; uRole holds the eight role colours). Lighting is hard two-band cel
 // shading: the sunny side takes uLit, the rest uShade (a cool lilac), and shadows blend softly between them. Inside the
 // tunnels under the side decks (uTun: x0, x1, centre z, half-width; uTunH: roof height, darkest) everything fades
 // toward dark with depth, so the traffic comes out of the dark as it did in 2D.
 const MAIN_FS=`#version 300 es
 precision highp float;precision highp sampler2DShadow;
 in vec3 vNor,vWorld,vCol;in vec2 vUV;in vec4 vLight;
-uniform vec4 uColor,uTun;uniform int uMode;uniform float uVcol,uShadowOn,uTexel,uDecalOn;uniform sampler2D uTex,uDecal;uniform sampler2DShadow uShadow;
-uniform vec3 uSun,uLit,uShade,uCam;uniform vec2 uTunH;
+uniform vec4 uColor,uTun;uniform int uMode;uniform float uVcol,uShadowOn,uTexel,uDecalOn;uniform sampler2D uTex,uDecal,uSkinA,uSkinB;uniform sampler2DShadow uShadow;
+uniform vec3 uSun,uLit,uShade,uCam,uRole[8];uniform vec2 uTunH;
 out vec4 o;
-float shade(){if(uShadowOn<.5)return 1.;vec3 p=vLight.xyz/vLight.w*.5+.5;if(p.x<0.||p.y<0.||p.x>1.||p.y>1.||p.z>1.)return 1.;float s=0.;for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)s+=texture(uShadow,vec3(p.xy+vec2(x,y)*uTexel*1.8,p.z-.0008));return s/9.;}
+float shade(){if(uShadowOn<.5)return 1.;vec3 p=vLight.xyz/vLight.w*.5+.5;if(p.x<0.||p.y<0.||p.x>1.||p.y>1.||p.z>1.)return 1.;float s=0.;for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)s+=texture(uShadow,vec3(p.xy+vec2(x,y)*uTexel*1.8,p.z-.0004));return s/9.;}
 float tunnel(){float dx=max(uTun.x-vWorld.x,vWorld.x-uTun.y);if(dx<=0.||abs(vWorld.z-uTun.z)>uTun.w||vWorld.y>uTunH.x)return 1.;return mix(1.,uTunH.y,smoothstep(6.,200.,dx));}
+vec4 cover(vec4 d){vec4 w=max(fwidth(d),vec4(.002))*.75;return smoothstep(.5-w,.5+w,d);}
 void main(){
  vec3 base=mix(vec3(1),vCol,uVcol)*uColor.rgb;float a=uColor.a;
  if(uMode==2)base=texture(uTex,vUV).rgb;
+ if(uMode==4){vec4 A=cover(texture(uSkinA,vUV)),B=cover(texture(uSkinB,vUV));base=mix(base,uRole[0],A.r);base=mix(base,uRole[2],A.b);base=mix(base,uRole[3],A.a);base=mix(base,uRole[1],A.g);
+  base=mix(base,uRole[7],B.a);base=mix(base,uRole[6],B.b);base=mix(base,uRole[5],B.g);base=mix(base,uRole[4],B.r);}
  vec3 c=base;
- if(uMode==0||uMode==2||uMode==3){vec3 n=normalize(vNor);if(!gl_FrontFacing)n=-n;float lit=smoothstep(.03,.1,dot(n,uSun))*shade();c=base*mix(uShade,uLit,lit);
+ if(uMode==0||uMode==2||uMode==3||uMode==4){vec3 n=normalize(vNor);if(!gl_FrontFacing)n=-n;float lit=smoothstep(.03,.1,dot(n,uSun))*shade();c=base*mix(uShade,uLit,lit);
   if(uMode==3){vec3 v=normalize(uCam-vWorld);float f=pow(1.-abs(dot(n,v)),2.);a*=mix(.2,1.,f);c=mix(c,vec3(1),.5);}}
  if(uMode==2&&uDecalOn>.5){vec4 d=texture(uDecal,vUV);c=mix(c,d.rgb,d.a);}
  c*=tunnel();
@@ -3703,7 +3728,7 @@ function createGL(canvas,opts,shadowSize){let g=canvas.getContext('webgl2',opts)
  try{G.aniso=gl.getExtension('EXT_texture_filter_anisotropic');G.main=program(MAIN_VS,MAIN_FS);G.shadow=program(SHADOW_VS,SHADOW_FS);G.meshes={};for(let k in SHAPE)G.meshes[k]=shapeMesh(SHAPE[k]);
   G.depth=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,G.depth);gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,shadowSize,shadowSize);for(let [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE],[gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL]])gl.texParameteri(gl.TEXTURE_2D,k,v);
   G.fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,G.fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,G.depth,0);gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
-  let w=document.createElement('canvas');w.width=w.height=1;let wx=w.getContext('2d');wx.fillStyle='#fff';wx.fillRect(0,0,1,1);G.white=makeTex(w,false)}
+  let w=document.createElement('canvas');w.width=w.height=1;let wx=w.getContext('2d');wx.fillStyle='#fff';wx.fillRect(0,0,1,1);G.white=makeTex(w,false);wx.clearRect(0,0,1,1);G.blank=makeTex(w,false);G.skin=new Map();G.dyn=[];G.dynI=0}
  catch(e){console.error('WebGL2 setup failed',e);return null}return G}
 // Light: a high, clear-day sun from the west-north-west, tipped a little toward the camera so the north façades stay in
 // the lit band; shadows fall east, as the 2D shadows fell right. The shade band is a cool lilac, never grey.
@@ -3716,8 +3741,134 @@ function lightFor(x0,x1,z0,z1,h,sun=SUN){let C=[(x0+x1)/2,0,(z0+z1)/2],lv=M4.loo
 // opaque, 'r' critters and vehicles, drawn after their silhouettes, 'g' phase ghosts, 't' transparent), whether it casts a shadow, and its
 // silhouette colour when hidden behind scenery (sil) and its phase shimmer (wob). ow is the outline width in the part's
 // own units.
-function P(list,sh,m,d,col,o={}){let mesh=R3.meshes[SHAPE_KEY.get(sh)],ow=o.ow??INKW(),c4=col.length===4?col:[col[0],col[1],col[2],1];
- list.push({mesh,m:M4.mul(m,M4.s(d[0],d[1],d[2])),mo:ow>0?M4.mul(m,M4.s(d[0]+sh.grow[0]*ow,d[1]+sh.grow[1]*ow,d[2]+sh.grow[2]*ow)):null,col:c4,pass:o.pass||'o',cast:o.cast??true,sil:o.sil||null,mode:o.mode??0,ink:o.ink?[...o.ink,1]:[...olOf(c4),1],wob:o.wob||0})}
+function P(list,sh,m,d,col,o={}){let ow=o.ow??INKW();PM(list,R3.meshes[SHAPE_KEY.get(sh)],null,M4.mul(m,M4.s(d[0],d[1],d[2])),ow>0?M4.mul(m,M4.s(d[0]+sh.grow[0]*ow,d[1]+sh.grow[1]*ow,d[2]+sh.grow[2]*ow)):null,col,o)}
+// An entry for any mesh (pass 5 fixes): its model matrix and, for an outline, its hull (meshO, or the mesh itself) drawn
+// through mo. o.skin ({a, b, roles}) paints the part's markings (mode 4).
+function PM(list,mesh,meshO,m,mo,col,o={}){let c4=col.length===4?col:[col[0],col[1],col[2],1],skin=o.skin&&!o.mode?skinOf(o.skin):null;
+ list.push({mesh,meshO,m,mo,col:c4,pass:o.pass||'o',cast:o.cast??true,sil:o.sil||null,mode:skin?4:o.mode??0,skin,ink:o.ink?[...o.ink,1]:[...olOf(c4),1],wob:o.wob||0,pull:o.pull||0})}
+
+// ---------- Per-frame meshes ----------
+// Tails, nerves and bandages change shape every frame, so their geometry streams through a small pool of buffers on the
+// current context, reused from the start once a scene has been drawn.
+function dynMesh(g){let i=R3.dynI++%512,m=R3.dyn[i];
+ if(!m){m=R3.dyn[i]={vao:gl.createVertexArray(),bufs:[]};gl.bindVertexArray(m.vao);for(let [loc,size] of [[0,3],[1,3],[2,3],[3,2]]){let b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,size,gl.FLOAT,false,0,0);m.bufs.push(b)}m.bufs.push(gl.createBuffer())}
+ gl.bindVertexArray(m.vao);[g.p,g.n,g.c,g.uv].forEach((d,k)=>{gl.bindBuffer(gl.ARRAY_BUFFER,m.bufs[k]);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(d),gl.DYNAMIC_DRAW)});
+ gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,m.bufs[4]);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(g.i),gl.DYNAMIC_DRAW);gl.bindVertexArray(null);m.count=g.i.length;return m}
+// A smooth tapered tube along a Catmull–Rom curve through pts with radius rs[i] at each, rounded at both ends; u runs
+// along it (0 at the base) and v round it. grow widens it for its outline hull.
+function tubeGeo(pts,rs,grow=0,N=24,S=12){let n=pts.length,P=i=>i<0?pts[0].map((v,k)=>2*v-pts[1][k]):i>=n?pts[n-1].map((v,k)=>2*v-pts[n-2][k]):pts[i],Rr=i=>rs[clamp(i,0,n-1)],
+  cr=(a,b,c,d,t)=>.5*(2*b+(-a+c)*t+(2*a-5*b+4*c-d)*t*t+(-a+3*b-3*c+d)*t*t*t),at=s=>{let i=Math.min(n-2,Math.floor(s)),t=s-i,p=[0,1,2].map(k=>cr(P(i-1)[k],P(i)[k],P(i+1)[k],P(i+2)[k],t));return{p,r:Math.max(.001,cr(Rr(i-1),Rr(i),Rr(i+1),Rr(i+2),t))+grow}};
+ let rings=[];for(let k=0;k<=N;k++)rings.push(at(k/N*(n-1)));
+ for(let k=0;k<=N;k++){let a=rings[Math.max(0,k-1)].p,b=rings[Math.min(N,k+1)].p;rings[k].T=nrm3(sub3(b,a))}
+ let N0=nrm3(cross3(rings[0].T,Math.abs(rings[0].T[2])>.9?[0,1,0]:[0,0,1]));
+ for(let r of rings){N0=nrm3(sub3(N0,r.T.map(v=>v*dot3(N0,r.T))));r.N=N0;r.B=cross3(r.T,N0)}
+ let s0=rings[0],s1=rings[N],cap=(r,sg)=>[3,2,1].map(q=>{let a=q/4*Math.PI/2;return{...r,p:add3(r.p,r.T.map(v=>v*sg*r.r*Math.sin(a))),r:r.r*Math.cos(a),k:sg*Math.sin(a)}}),
+  all=[...cap(s0,-1),...rings.map(r=>({...r,k:0})),...cap(s1,1).reverse()];all.unshift({...s0,p:add3(s0.p,s0.T.map(v=>-v*s0.r)),r:0,k:-1});all.push({...s1,p:add3(s1.p,s1.T.map(v=>v*s1.r)),r:0,k:1});
+ let g=geo(),L=0,ls=[0];for(let k=1;k<all.length;k++){L+=Math.hypot(...sub3(all[k].p,all[k-1].p));ls.push(L)}
+ all.forEach((r,k)=>{let c=Math.sqrt(1-r.k*r.k);for(let j=0;j<=S;j++){let a=j/S*TAU,ca=Math.cos(a),sa=Math.sin(a),rad=[r.N[0]*ca+r.B[0]*sa,r.N[1]*ca+r.B[1]*sa,r.N[2]*ca+r.B[2]*sa];
+  g.p.push(r.p[0]+rad[0]*r.r,r.p[1]+rad[1]*r.r,r.p[2]+rad[2]*r.r);g.n.push(...nrm3(add3(rad.map(v=>v*c),r.T.map(v=>v*r.k))));g.c.push(1,1,1);g.uv.push(ls[k]/(L||1),j/S)}});
+ for(let k=0;k<all.length-1;k++)for(let j=0;j<S;j++){let a=k*(S+1)+j,b=a+S+1,c=b+1,d=a+1;g.i.push(a,d,c,a,c,b)}return g}
+// A band hugging an ellipsoid of radii HR (centred on the origin) between unit heights b0 and b1, standing add off it; u
+// runs round from the back (the front at .5), v up.
+function bandGeo(HR,b0,b1,add,S=40,K=5){let g=geo();for(let k=0;k<=K;k++){let b=b0+(b1-b0)*k/K,c=Math.sqrt(Math.max(0,1-b*b));for(let j=0;j<=S;j++){let ph=(j/S-.5)*TAU,d=[c*Math.cos(ph),b,c*Math.sin(ph)],n=nrm3([d[0]/HR[0],d[1]/HR[1],d[2]/HR[2]]);
+  g.p.push(d[0]*HR[0]+n[0]*add,d[1]*HR[1]+n[1]*add,d[2]*HR[2]+n[2]*add);g.n.push(...n);g.c.push(1,1,1);g.uv.push(j/S,k/K)}}
+ for(let k=0;k<K;k++)for(let j=0;j<S;j++){let a=k*(S+1)+j,b=a+S+1,c=b+1,d=a+1;g.i.push(a,c,d,a,b,c)}return g}
+
+// ---------- Skins (pass 5 fixes) ----------
+// Each critter part's markings are designed in its own texture space and placed where X39.03 draws them: belly,
+// muzzle, cheeks, stripes, whisker dots, spots, the penguin's mask, the mouths and the injuries. A texture holds one
+// role per channel as a signed distance (.5 on the edge), so the shader keeps edges crisp at any size. A mark is centred
+// on the part's surface and drawn in avatar units (y down) through a projection about its own centre (gnomonic on
+// curved parts, orthographic on flat ears), so it keeps its shape on the curve. Built on first use as pixels shared by
+// both contexts, and uploaded once per context.
+const SDF={
+ ell:(cx,cy,rx,ry,a=0)=>{let c=Math.cos(a),s=Math.sin(a),m=Math.min(rx,ry);return(x,y)=>{let dx=x-cx,dy=y-cy;return(Math.hypot((dx*c+dy*s)/rx,(-dx*s+dy*c)/ry)-1)*m}},
+ ring:(cx,cy,rx,ry,w)=>{let e=SDF.ell(cx,cy,rx,ry);return(x,y)=>Math.abs(e(x,y))-w/2},
+ line:(pts,w)=>(x,y)=>{let d=1e9;for(let i=1;i<pts.length;i++)d=Math.min(d,segmentDistance(x,y,pts[i-1][0],pts[i-1][1],pts[i][0],pts[i][1]));return d-w/2},
+ poly:pts=>(x,y)=>{let d=1e9,inside=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){let [ax,ay]=pts[j],[bx,by]=pts[i];d=Math.min(d,segmentDistance(x,y,ax,ay,bx,by));if((ay>y)!==(by>y)&&x<(bx-ax)*(y-ay)/(by-ay)+ax)inside=!inside}return inside?-d:d},
+ union:(...f)=>(x,y)=>Math.min(...f.map(g=>g(x,y)))};
+function qcurve(a,c,b,n=8){let o=[];for(let i=0;i<=n;i++){let t=i/n,u=1-t;o.push([u*u*a[0]+2*u*t*c[0]+t*t*b[0],u*u*a[1]+2*u*t*c[1]+t*t*b[1]])}return o}
+const SKIN_SPREAD=3,skinData=new Map();
+// A point of the 2D front (or back) view of a part drawn as the ellipse H = [cx, cy, rx, ry] to its unit-sphere direction:
+// +x forward; the 2D view's right is the figure's -z from the front and +z from behind.
+function skinFront(x,y,H,back){let a=(x-H[0])/H[2],b=-(y-H[1])/H[3],l=a*a+b*b;if(l>.95){let s=Math.sqrt(.95/l);a*=s;b*=s;l=.95}let f=Math.sqrt(1-l);return back?[-f,b,a]:[f,b,-a]}
+function sphDir(u,v){let ph=(u-.5)*TAU,th=v*Math.PI,s=Math.sin(th);return[s*Math.cos(ph),Math.cos(th),s*Math.sin(ph)]}
+// A mark on a sphere part: channel, centre direction, the avatar coordinates of its centre, avatar units per unit radius
+// (sx, sy), its reach r in avatar units and its signed distance f in avatar units.
+function sphMark(ch,c,ox,oy,sx,sy,r,f,ortho){c=nrm3(c);let e1=Math.abs(c[1])>.98?[0,0,-1]:nrm3(cross3([0,1,0],c)),e2=cross3(c,e1);return{ch,c,ox,oy,sx,sy,r,f,ortho,e1,e2}}
+function rasterSphere(w,h,marks){let d=new Uint8Array(w*h*4);
+ for(let m of marks){let sp=Math.PI/h*(m.sx+m.sy)/2*SKIN_SPREAD,al=Math.min(Math.PI,Math.atan((m.r+sp*2)/Math.min(m.sx,m.sy))*(m.ortho?1.8:1.15)+3/h*Math.PI),th0=Math.acos(clamp(m.c[1],-1,1)),ph0=Math.atan2(m.c[2],m.c[0]),
+   j0=Math.max(0,Math.floor((th0-al)/Math.PI*h)),j1=Math.min(h-1,Math.ceil((th0+al)/Math.PI*h)),polar=th0-al<.1||th0+al>Math.PI-.1,dph=polar?Math.PI:Math.min(Math.PI,al/Math.max(.1,Math.min(Math.sin(th0-al),Math.sin(th0+al)))),
+   i0=Math.floor(((ph0-dph)/TAU+.5)*w),i1=Math.ceil(((ph0+dph)/TAU+.5)*w);if(i1-i0>=w){i0=0;i1=w-1}
+  for(let j=j0;j<=j1;j++)for(let ii=i0;ii<=i1;ii++){let i=(ii%w+w)%w,q=sphDir((i+.5)/w,(j+.5)/h),k=dot3(q,m.c);if(k<(m.ortho?0:.12))continue;let a=dot3(q,m.e1),b=dot3(q,m.e2);if(!m.ortho){a/=k;b/=k}
+   let v=.5-m.f(m.ox+a*m.sx,m.oy-b*m.sy)/sp;if(v<=0)continue;let o=(j*w+i)*4+m.ch,val=Math.min(255,Math.round(v*255));if(val>d[o])d[o]=val}}
+ return{w,h,d}}
+// Marks on a part given by its own map from a texel to avatar coordinates (null off the painted side); upt is avatar
+// units per texel.
+function rasterUV(w,h,map,upt,marks){let d=new Uint8Array(w*h*4),sp=upt*SKIN_SPREAD;for(let j=0;j<h;j++)for(let i=0;i<w;i++){let q=map((i+.5)/w,(j+.5)/h);if(!q)continue;for(let m of marks){let v=.5-m.f(q[0],q[1])/sp;if(v<=0)continue;let o=(j*w+i)*4+m.ch,val=Math.min(255,Math.round(v*255));if(val>d[o])d[o]=val}}return{w,h,d}}
+function skinMerge(a,b){let d=a.d.slice();for(let i=0;i<d.length;i++)if(b.d[i]>d[i])d[i]=b.d[i];return{w:a.w,h:a.h,d}}
+// The 2D torso ellipses ([cx, cy, rx, ry]) and belly channel, as avBuild draws them.
+const TORSO2={rat:[0,-.55,.56,.52,0],cat:[0,-.55,.56,.52,0],frog:[0,-.55,.62,.5,0],penguin:[0,-.6,.62,.58,3]};
+// A jagged bite (the torn ear) centred on (x, y): radius alternating r and r/2 over the upper half.
+function biteShape(x,y,r){let p=[];for(let i=0;i<=7;i++){let a=Math.PI*(1.05+i/7*.9),rr=i%2?r/2:r;p.push([x+Math.cos(a)*rr,y+Math.sin(a)*rr*.8])}return p}
+function zigzag(x,y,s){return[[-.1,-.04],[-.04,.06],[0,-.05],[.05,.05],[.1,-.03]].map(([a,b])=>[x+a*s,y+b*s])}
+// Keys: hA:sp (head markings), hB:sp:face:tier:gore (mouth and injuries, merged from hM and hI), tA:sp and tB:sp:gore
+// (torso), eA:sp and eB:sp:gore (ears, the torn one), bB:gore (the frog's torn eye bump), tail (the cat's rings), lid (a
+// swollen eye) and band (the bandage).
+function skinBuild(key){let [k,sp,a3,a4,a5]=key.split(':');
+ if(k==='hB')return skinMerge(skinGet(`hM:${sp}:${a3}`),skinGet(`hI:${sp}:${a4}:${a5}`));
+ if(k==='hA'||k==='hM'||k==='hI'){let H=AV_FACE[sp].head,fc=AV_FACE[sp],M=[],mk=(ch,x,y,r,f,back)=>M.push(sphMark(ch,skinFront(x,y,H,back),x,y,H[2],H[3],r,f));
+  if(k==='hA'){
+   if(sp==='rat')mk(0,0,-1.36,.4,SDF.ell(0,-1.36,.34,.22));
+   else if(sp==='cat'){for(let m of [-1,1]){mk(0,m*.13,-1.36,.2,SDF.ell(m*.13,-1.36,.17,.13));for(let [dx,dy] of [[.38,-1.42],[.46,-1.36],[.38,-1.3]])mk(1,m*dx,dy,.04,SDF.ell(m*dx,dy,.024,.024))}
+    for(let back of [false,true])for(let [p,w] of [[[[0,-2.22],[0,-2.06]],.06],[[[-.15,-2.2],[-.12,-2.08]],.05],[[[.15,-2.2],[.12,-2.08]],.05]])mk(1,(p[0][0]+p[1][0])/2,-2.14,.14,SDF.line(p,w),back);
+    for(let m of [-1,1])mk(1,m*.31,-1.635,.16,SDF.line([[m*.42,-1.65],[m*.2,-1.62]],.07),true)}
+   else if(sp==='frog'){for(let m of [-1,1]){mk(1,m*.1,-1.55,.05,SDF.ell(m*.1,-1.55,.03,.022));mk(2,m*.6,-1.36,.14,SDF.ell(m*.6,-1.36,.11,.07))}for(let [x,y,rx,ry] of [[-.25,-1.5,.12,.1],[.3,-1.35,.1,.08],[.05,-1.75,.1,.08]])mk(1,x,y,rx+.03,SDF.ell(x,y,rx,ry),true)}
+   else for(let m of [-1,1]){mk(3,m*.25,-1.62,.42,SDF.ell(m*.25,-1.62,.3,.36));mk(2,m*.5,-1.36,.12,SDF.ell(m*.5,-1.36,.1,.06))}}
+  else if(k==='hM'){let face=a3,[mx,my]=fc.mouth;
+   if(face==='n'){let L={rat:[[[-.13,-1.3],[0,-1.25],[.13,-1.3]],.035],cat:[[[-.15,-1.32],[-.07,-1.29],[0,-1.34],[.07,-1.29],[.15,-1.32]],.03],frog:[[[-.5,-1.38],[-.25,-1.2],[0,-1.16],[.25,-1.2],[.5,-1.38]],.045]}[sp];if(L)mk(0,0,-1.27,sp==='frog'?.56:.2,SDF.line(...L))}
+   else if(face==='horror'){mk(3,mx,my+.02,.15,SDF.ell(mx,my+.02,.09,.13));mk(0,mx,my+.02,.17,SDF.ring(mx,my+.02,.09,.13,.035))}
+   else if(face==='strain'){for(let m of [-1,1])mk(3,mx+m*.34,my-.1,.17,SDF.ell(mx+m*.34,my-.1,.15,.12));mk(0,mx,my,.14,SDF.line([...qcurve([mx-.1,my],[mx-.05,my-.04],[mx,my]),...qcurve([mx,my],[mx+.05,my+.04],[mx+.1,my]).slice(1)],.04))}
+   else if(face==='annoyed')mk(0,mx,my,.16,SDF.line([[mx-.13,my+.02],[mx+.13,my-.01]],.045));
+   else if(face==='dead')mk(0,mx,my,.17,SDF.line([[mx-.14,my],[mx+.14,my]],.04))}
+  else{let tier=+a3,full=a4==='1',[nx,ny]=fc.nose,[ex,ey]=fc.ear,pen=sp==='penguin';if(pen)ny=-1.22;
+   if(tier&&full){mk(1,nx,ny+.05,.07,SDF.ell(nx,ny+.05,.05,.04));for(let [dx,l] of [[-.02,.22],[.04,.14]])mk(1,nx+dx,ny+.05+l/2,l/2+.05,SDF.line([[nx+dx,ny+.05],[nx+dx,ny+.05+l]],.05))}
+   if(tier>=2){
+    if(full&&!pen)mk(1,ex-.12,ey+.29,.27,SDF.line([[ex-.12,ey+.08],[ex-.12,ey+.5]],.05));
+    if(pen){if(full){let b=biteShape(ex,ey+.04,.2),f=SDF.poly(b);mk(1,ex,ey-.04,.24,f);mk(0,ex,ey-.04,.24,(x,y)=>Math.abs(f(x,y))-.0125);mk(1,ex-.12,ey+.29,.27,SDF.line([[ex-.12,ey+.08],[ex-.12,ey+.5]],.05))}else mk(0,ex,ey,.14,SDF.line(zigzag(ex,ey,1),.04))}}}
+  return rasterSphere(512,256,M)}
+ if(k==='tA'||k==='tB'){let T=TORSO2[sp],M=[],mk=(ch,x,y,r,f,back)=>M.push(sphMark(ch,skinFront(x,y,T,back),x,y,T[2],T[3],r,f));
+  if(k==='tA'){mk(T[4],0,T[1]+.05,.45,SDF.ell(0,T[1]+.05,T[2]*.64,T[3]*.72));if(sp==='frog')for(let [x,y,rx,ry] of [[-.2,-.6,.1,.08],[.25,-.45,.08,.06]])mk(1,x,y,rx+.03,SDF.ell(x,y,rx,ry),true)}
+  else{let full=a3==='1',w=full?.035:.045;for(let [sx,sy,a] of [[.3,-.85,.5],[-.32,-.55,-.4],[.1,-1.0,.2]]){let c=Math.cos(a),s=Math.sin(a),R=(x,y)=>[sx+x*c-y*s,sy+x*s+y*c];mk(full?1:0,sx,sy,.14,SDF.union(SDF.line([R(-.09,0),R(.09,0)],w),SDF.line([R(-.06,.05),R(.07,.05)],w)))}}
+  return rasterSphere(256,128,M)}
+ // Ears in their own units (the ear's radius is 1): the rat's a flat disc, the cat's a cone seen from the front.
+ if(k==='eA'||k==='eB'){let cat=sp==='cat',full=a3==='1',marks=[];
+  if(k==='eA')marks.push({ch:2,f:cat?SDF.poly([[-.56,.44],[.56,.44],[0,-.3]]):SDF.ell(0,0,.58,.6)});
+  else{let y=cat?.02:-.12,r=cat?.4:.56,b=biteShape(0,y,r),f=SDF.poly(b);if(full)marks.push({ch:1,f},{ch:0,f:(x,yy)=>Math.abs(f(x,yy))-.035});else marks.push({ch:0,f:SDF.line(zigzag(0,y-.1,2.6),.11)})}
+  if(cat)return rasterUV(256,64,(u,v)=>{let ph=(u-.5)*TAU;return Math.cos(ph)<0?null:[-Math.sin(ph)*(1-v),.5-v]},1/64,marks);
+  return rasterSphere(128,64,marks.map(m=>sphMark(m.ch,[1,0,0],0,0,1,1,1.1,m.f,true)))}
+ if(k==='bB'){let full=sp==='1',b=biteShape(0,0,.2),f=SDF.poly(b),c=[.4,.92,0];return rasterSphere(128,64,full?[sphMark(1,c,0,0,.3,.3,.24,f),sphMark(0,c,0,0,.3,.3,.24,(x,y)=>Math.abs(f(x,y))-.0125)]:[sphMark(0,c,0,0,.3,.3,.14,SDF.line(zigzag(0,0,1),.04))])}
+ if(k==='tail')return rasterUV(128,32,u=>[u,0],1/128,[.5,.66,.82].map(c=>({ch:1,f:x=>Math.abs(x-c)-.035})));
+ if(k==='lid')return rasterSphere(128,64,[sphMark(1,[1,0,0],0,0,.2,.2,.2,SDF.line(qcurve([-.15,.02],[0,.12],[.15,.02]),.04)),sphMark(0,[1,0,0],-.06,-.11,.2,.2,.08,SDF.ell(-.06,-.11,.07,.036,-.3))]);
+ if(k==='band'){let rb=.75;return rasterUV(256,32,(u,v)=>[-(u-.5)*TAU*rb,(.5-v)*.22],TAU*rb/256,[{ch:1,f:SDF.ell(.28,0,.12,.07,.3)},{ch:0,f:SDF.line([[-.42,-.11],[-.32,.11]],.025)},{ch:0,f:SDF.line([[.1,-.11],[.2,.11]],.025)}])}
+ return{w:1,h:1,d:new Uint8Array(4)}}
+function skinGet(key){let s=skinData.get(key);if(!s){s=skinBuild(key);skinData.set(key,s)}return s}
+// Builds the always-seen skins' pixels in idle time after load, so a match's first frames don't pay for them.
+function skinWarm(){let keys=['tail','eA:rat','eA:cat'];for(let sp of AV_SPECIES)keys.push('hA:'+sp,'tA:'+sp,`hB:${sp}:n:0:0`,`hB:${sp}:n:0:1`);let step=()=>{let t0=performance.now();while(keys.length&&performance.now()-t0<8)skinGet(keys.shift());if(keys.length)setTimeout(step,30)};setTimeout(step,300)}
+// The texture for a key on the current context (none: the blank one), the oldest dropped past 96.
+function skinTex(key){if(!key)return R3.blank;let t=R3.skin.get(key);if(t)return t;let s=skinGet(key);t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,s.w,s.h,0,gl.RGBA,gl.UNSIGNED_BYTE,s.d);gl.generateMipmap(gl.TEXTURE_2D);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+ R3.skin.set(key,t);if(R3.skin.size>96){let [k0,t0]=R3.skin.entries().next().value;R3.skin.delete(k0);gl.deleteTexture(t0)}return t}
+function skinOf(s){return{a:skinTex(s.a),b:skinTex(s.b),roles:s.roles}}
+// Role colours (light, dark, pink, white, ink, red, purple, fill) for a part of a critter in body colour c: the torso's
+// ink is a scuff and a torn ear's its edge; purple is the bruise (Full) or the black eye; fill is the horror mouth or
+// the strain blush.
+const crRoleCache=new Map();
+function crRoles(color,kind,face,full){let key=color+kind+face+full,r=crRoleCache.get(key);if(r)return r;if(crRoleCache.size>600)crRoleCache.clear();let pl=crPal(color),b=pl.b;
+ if(kind==='lid')r=[...mixc(rgb('#9b6bb5'),[1,1,1],.35),...rgb('#3e2450'),...new Array(18).fill(0)];
+ else if(kind==='band')r=[...new Array(12).fill(0),...rgb('#b9ab93'),...mixc([1,.98,.94],rgb(GORE_RED),.7),0,0,0,0,0,0];
+ else r=[...pl.l,...pl.d,...pl.p,...pl.w,...(kind==='torso'?mixc(b,pl.k,.55):kind==='ear'&&full?rgb(GORE_DARK):pl.k),...rgb(GORE_RED),...(full?mixc(b,[110/255,40/255,120/255],.8):mixc(b,[88/255,52/255,120/255],.85)),...(face==='strain'?mixc(b,rgb('#ff8caa'),.75):rgb('#5a1020'))];
+ r=new Float32Array(r);crRoleCache.set(key,r);return r}
 // World outline width in world units (outlineWidth); 0 when outlines are off.
 function INKW(){return settings.outlines?settings.outlineWidth:0}
 
@@ -3729,12 +3880,12 @@ function rows3D(){let u=buildingUnit(),v=fenceV();return{u,v,yT:H/2-v,yB:H/2+v,F
 function staticKey3D(){return JSON.stringify([W,H,MAIN_ROAD_HALF,MEDIAN_HALF,PLAYER_R,settings.sideEdges,settings.oobDepth,INKW(),obstacles.map(o=>[o.kind,o.ax|0,o.ay|0,o.bx|0,o.by|0])])}
 function outRect3D(){return{x0:-DECK_LEN-300,z0:-1700,x1:W+DECK_LEN+300,z1:H+1300,s:.2}}
 function ensureStatics(){let key=staticKey3D();if(key===R3.staticKey&&R3.statics)return;R3.staticKey=key;
- for(let m of R3.statics||[])freeMesh(m);for(let k of ['ground','outer','deckL','deckR'])freeMesh(R3[k]);for(let k of ['floorTex','outerTex','deckTex','decalTex'])if(R3[k])gl.deleteTexture(R3[k]);
+ for(let m of R3.statics||[])freeMesh(m);for(let k of ['ground','outer','deckL','deckR','apron'])freeMesh(R3[k]);for(let k of ['floorTex','outerTex','deckTex','decalTex','apronTex'])if(R3[k])gl.deleteTexture(R3[k]);
  let o=outRect3D(),r=rows3D(),dr={x0:-DECK_LEN,y0:DECK_Z0,x1:W+DECK_LEN,y1:DECK_Z1};
  R3.floorTex=makeTex(buildFloor3D(),true);R3.outerTex=makeTex(buildOuter3D(o),true);R3.deckTex=makeTex(buildDeckCanvas(dr),true);
  R3.decalCanvas??=document.createElement('canvas');R3.decalCanvas.width=Math.round(W*DECAL_S);R3.decalCanvas.height=Math.round(H*DECAL_S);R3.dctx=R3.decalCanvas.getContext('2d');R3.decalTex=makeTex(R3.decalCanvas,false);
  R3.ground=quadMesh(0,0,W,H);R3.outer=quadMesh(o.x0,o.z0,o.x1,o.z1,-.6);
- R3.deckL=quadMesh(-DECK_LEN,DECK_Z0,0,DECK_Z1,DECK_H+.4,[dr.x0,dr.y0,dr.x1,dr.y1]);R3.deckR=quadMesh(W,DECK_Z0,W+DECK_LEN,DECK_Z1,DECK_H+.4,[dr.x0,dr.y0,dr.x1,dr.y1]);
+ R3.deckL=quadMesh(-DECK_LEN,DECK_Z0,0,DECK_Z1,DECK_H+.4,[dr.x0,dr.y0,dr.x1,dr.y1]);let ar={x0:0,y0:r.yB+LOW_D*r.u-4,x1:W,y1:DECK_Z1};R3.apronTex=makeTex(buildApronCanvas(ar),true);R3.apron=quadMesh(ar.x0,ar.y0,ar.x1,ar.y1,.3);R3.deckR=quadMesh(W,DECK_Z0,W+DECK_LEN,DECK_Z1,DECK_H+.4,[dr.x0,dr.y0,dr.x1,dr.y1]);
  let w=buildWorld3D();R3.statics=[upload(w.g),upload(w.h)];R3.lightVP=lightFor(-560,W+560,-520,H+300,340)}
 // ---------- Floor textures ----------
 // The arena floor is X39.03's street drawing without anything that stands up: lawn, sidewalks, the avenue and its
@@ -3747,14 +3898,17 @@ function buildOuter3D(o){let c=document.createElement('canvas');c.width=Math.rou
  drawGround(x,R);for(let road of roadStrips()){drawSidewalks(x,road,reach);drawRoad(x,road,reach)}drawSportMarkings(x,reach);return c}
 // The raised side decks' paving, beds and vents (X38.10's drawDecks), laid on the decks' tops.
 function buildDeckCanvas(R){let s=.32,c=document.createElement('canvas');c.width=Math.round((R.x1-R.x0)*s);c.height=Math.round((R.y1-R.y0)*s);let x=c.getContext('2d');x.scale(s,s);x.translate(-R.x0,-R.y0);drawDecks(x,R);return c}
+// Pass 5 fixes: X39.03's paving behind the south row, so a low or wide camera never shows bare lawn past its roofs.
+function buildApronCanvas(R){let s=.32,T=PLAZA_TILE,c=document.createElement('canvas');c.width=Math.round((R.x1-R.x0)*s);c.height=Math.round((R.y1-R.y0)*s);let x=c.getContext('2d');x.scale(s,s);x.translate(-R.x0,-R.y0);
+ x.fillStyle=PAL.plazaJoint;x.fillRect(R.x0,R.y0,R.x1-R.x0,R.y1-R.y0);for(let cx=Math.floor((R.x0-W/2)/T)-1;cx<=Math.ceil((R.x1-W/2)/T)+1;cx++)for(let ry=Math.floor((R.y0-H/2)/T)-1;ry<=Math.ceil((R.y1-H/2)/T)+1;ry++){x.fillStyle=PAL.plaza[Math.floor(previewRand(cx*31+ry*17+555)*97)%PAL.plaza.length];x.fillRect(W/2+cx*T+1.5,H/2+ry*T+1.5,T-3,T-3)}
+ x.fillStyle=OUTSIDE_DIM;x.fillRect(R.x0,R.y0,R.x1-R.x0,R.y1-R.y0);return c}
 // ---------- Static geometry ----------
-function buildWorld3D(){let g=geo(),h=geo(),ow=INKW(),B=(sh,m,d,col,k=1)=>bake(g,h,sh,m,d,typeof col==='string'?rgb(col):col,ow*k),
+function buildWorld3D(){let g=geo(),h=geo(),ow=INKW(),B=(sh,m,d,col,k=1,hd)=>bake(g,h,sh,m,d,typeof col==='string'?rgb(col):col,ow*k,hd),
   box=(x0,y0,z0,x1,y1,z1,col,k=1,sh=SHAPE.box)=>B(sh,M4.t((x0+x1)/2,(y0+y1)/2,(z0+z1)/2),[Math.abs(x1-x0),Math.abs(y1-y0),Math.abs(z1-z0)],col,k);
  // X39.04 pass 5: the arena is a closed box, as in 2D. Both rows stop at its ends (a building cut by an end keeps the
  // part inside, as the 2D canvas clipped it) and the raised decks fill everything beyond.
  let r=rows3D(),clip=b=>{let x0=Math.max(0,b.x),x1=Math.min(W,b.x+b.w);return x1-x0>.4*r.u?{...b,x:x0,w:x1-x0}:null};
- for(let b0 of buildingRow(r.u,0,W,0)){let b=clip(b0);if(b)b.hall?hall3D(B,box,b,r):shop3D(B,box,b,r)}
- for(let b0 of buildingRow(r.u,0,W,1)){let b=clip(b0);if(b)lowRoof3D(B,box,b,r)}
+ for(let row of [0,1]){roofLog=[];for(let b0 of buildingRow(r.u,0,W,row)){let b=clip(b0);if(b)row?lowRoof3D(B,box,b,r):b.hall?hall3D(B,box,b,r):shop3D(B,box,b,r)}roofParapets(B,roofLog)}roofLog=null;
  decks3D(B,box,r);if(settings.sideEdges<=0)kerbWalls3D(box,r);
  for(let ob of obstacles)furniture3D(B,ob);
  backdrop3D(B,box,r);return{g,h}}
@@ -3773,8 +3927,18 @@ function door3D(B,box,dx,yT,u,dh,color){box(dx-.07*u,0,yT,dx+1.07*u,dh+.07*u,yT+
 // A striped awning tilting out and down from the façade, with a scalloped front edge.
 function awning3D(B,x0,x1,top,yT,u,col){let n=Math.max(3,Math.round((x1-x0)/(.3*u))),w=(x1-x0)/n,dep=.55*u,tilt=.55,cy=top-Math.sin(tilt)*dep/2,cz=yT+Math.cos(tilt)*dep/2,fy=top-Math.sin(tilt)*dep,fz=yT+Math.cos(tilt)*dep;
  for(let k=0;k<n;k++){let a=x0+w*(k+.5),c=k%2?'#fff3e0':col;B(SHAPE.box,M4.ch(M4.t(a,cy,cz),M4.rx(tilt)),[w,.05*u,dep],c,.5);B(SHAPE.ball,M4.t(a,fy-.02*u,fz),[w/2,.11*u,.03*u],c,0)}}
-// A gabled roof: the ridge runs along the building, centred on (cx, y0, cz), d deep, rising rh.
-function roof3D(B,cx,y0,cz,w,d,rh,col){let c=mixc(rgb(col),rgb('#5b4d73'),.12);B(SHAPE.gable,M4.ch(M4.t(cx,y0+rh/2,cz),M4.ry(Math.PI/2)),[d,rh,w],c,.8)}
+// A gabled roof: the ridge runs along the building, centred on (cx, y0, cz), d deep, rising rh. Pass 5 fixes: two (the
+// south row) splits it into a near slope a shade lighter than the far one under a ridge cap, and every roof is logged
+// so roofParapets can cap the joins between neighbours.
+let roofLog=null;
+function roof3D(B,cx,y0,cz,w,d,rh,col,two){let c=mixc(rgb(col),rgb('#5b4d73'),.12),R=M4.ch(M4.t(cx,y0+rh/2,cz),M4.ry(Math.PI/2));roofLog?.push({x0:cx-w/2,x1:cx+w/2,y0,cz,d,rh,c});
+ if(!two){B(SHAPE.gable,R,[d,rh,w],c,.8);return}
+ for(let [s,k] of [[-1,mixc(c,[1,1,1],.14)],[1,mixc(c,rgb('#5b4d73'),.1)]])B(SHAPE.ramp,M4.mul(R,M4.t(s*d/4,0,0)),[-s*d/2,rh,w],k,.8,o=>[-s*(d/2+2*o),rh+2*o,w+2*o]);
+ B(SHAPE.rbox,M4.t(cx,y0+rh,cz),[w,rh*.32,Math.max(9,d*.035)],mixc(c,rgb('#2a1e33'),.28),.6)}
+// Where two roofs of a row meet edge to edge, their end walls share a plane and flicker as a dashed seam; a thin gabled
+// parapet a little above both, in the taller one's darker shade, caps every join (pass 5 fixes).
+function roofParapets(B,log){log.sort((a,b)=>a.x0-b.x0);for(let i=1;i<log.length;i++){let a=log[i-1],b=log[i];if(Math.abs(a.x1-b.x0)>1)continue;let t=a.rh>=b.rh?a:b,y0=Math.min(a.y0,b.y0),rh=Math.max(a.y0+a.rh,b.y0+b.rh)-y0+4,d=Math.max(a.d,b.d)+3;
+ B(SHAPE.gable,M4.ch(M4.t(a.x1,y0+rh/2-2,t.cz),M4.ry(Math.PI/2)),[d,rh,5],mixc(t.c,rgb('#2a1e33'),.3),.6)}}
 // The town hall: cream plaster with pilasters, a cornice under a pediment, a door with an arched fanlight either side
 // of a plain central board (the match clock stands over it) and a step along its foot.
 function hall3D(B,box,b,r){let {u,yT,F,D}=r,X=b.x,Wd=b.w,cx=X+Wd/2,dh=DOOR_H_U*u;
@@ -3786,10 +3950,12 @@ function hall3D(B,box,b,r){let {u,yT,F,D}=r,X=b.x,Wd=b.w,cx=X+Wd/2,dh=DOOR_H_U*u
  box(X-.1*u,0,yT,X+Wd+.1*u,.14*u,yT+.3*u,BLD.plinth,.6)}
 // South row (pass 5): low, closed buildings seen from above as X39.03 drew them: a wall a third of a door tall, a dark
 // eave lip toward the arena and a low gabled roof in the 2D roof colours, the odd chimney. Under .7 u in all, so they
-// never hide play.
-function lowRoof3D(B,box,b,r){let {u,yB,D}=r,X=b.x,Wd=b.w,h=previewRand(b.i*9.1+4),wall=BLD.walls[Math.floor(previewRand(b.i*3.1+.5)*BLD.walls.length)],roof=PAL.roofs[Math.floor(previewRand(b.i*5.3+2)*PAL.roofs.length)],LH=.3*u;
+// never hide play. Pass 5 fixes: LOW_D deep, so the roofs run off the bottom of the frame as X39.03's shops did, with
+// a two-tone gable under a ridge cap.
+const LOW_D=4.6;
+function lowRoof3D(B,box,b,r){let {u,yB}=r,D=LOW_D*u,X=b.x,Wd=b.w,h=previewRand(b.i*9.1+4),wall=BLD.walls[Math.floor(previewRand(b.i*3.1+.5)*BLD.walls.length)],roof=PAL.roofs[Math.floor(previewRand(b.i*5.3+2)*PAL.roofs.length)],LH=.3*u;
  box(X,0,yB,X+Wd,LH,yB+D,wall,.7);box(X,LH-.08*u,yB-.03*u,X+Wd,LH+.02*u,yB+.06*u,hexMix(roof,'#2a1e33',.4),.5);
- roof3D(B,X+Wd/2,LH+.02*u,yB+D/2,Wd,D+.1*u,(.3+.08*h)*u,roof);
+ roof3D(B,X+Wd/2,LH+.02*u,yB+D/2,Wd,D+.1*u,(.42+.1*h)*u,roof,true);
  if(h>.45)box(X+Wd*(.2+.6*previewRand(b.i*2.9))-.13*u,LH,yB+D*.62,X+Wd*(.2+.6*previewRand(b.i*2.9))+.13*u,LH+.55*u,yB+D*.62+.26*u,hexMix(BLD.chimney,BLD.roofShade,.3),.6)}
 // X38.10's side decks, raised: a solid paved block either side of the avenue, a slab over the road (the tunnel the
 // traffic comes out of), a pale coping along the arena edge and a darker lintel over the tunnel mouth.
@@ -3830,11 +3996,13 @@ function backdrop3D(B,box,r){let tree=(x,z,s,i,y=0)=>{let hh=(110+previewRand(i)
  for(let i=0,x=40;x<W-40;i++,x+=90+previewRand(i)*80)tree(x,r.yT-r.D-70-previewRand(i+50)*260,1+previewRand(i+9)*.4,i);
  for(let i=0;i<26;i++){let x=-HX+i*(W+2*HX)/25+(previewRand(i+70)-.5)*200,rr=320+previewRand(i+71)*320;B(SHAPE.sphere,M4.t(x,-40,DECK_Z0-200-previewRand(i+72)*500),[rr,140+previewRand(i+73)*160,rr*.7],['#c7b5ef','#b9a2e8','#d6c3f2','#f0bcd8'][i%4],0)}
  for(let side of [-1,1])for(let i=0;i<9;i++){let x=side<0?-420-i*170-previewRand(i)*80:W+420+i*170+previewRand(i)*80,z=DECK_Z0+200+previewRand(i*3+side)*(DECK_Z1-DECK_Z0-400);if(Math.abs(z-H/2)<MAIN_ROAD_HALF+80)continue;tree(x,z,.9,i+40+(side>0?20:0),DECK_H)}
- for(let i=0,x=30;x<W-30;i++,x+=60+previewRand(i+200)*70)B(SHAPE.ball,M4.t(x,6,r.yB+r.D+50+previewRand(i+201)*120),[22+previewRand(i+202)*16,16+previewRand(i+203)*8,20],['#62b45d','#7ccf6e','#ff9cc8'][i%3],.6)}
+ for(let i=0,x=30;x<W-30;i++,x+=60+previewRand(i+200)*70)B(SHAPE.ball,M4.t(x,6,r.yB+LOW_D*r.u+60+previewRand(i+201)*120),[22+previewRand(i+202)*16,16+previewRand(i+203)*8,20],['#62b45d','#7ccf6e','#ff9cc8'][i%3],.6)}
 
 // ---------- Critters ----------
-// X39.04 Happy Tree Friends critters: the picked species (rat, cat, frog, penguin) on one shared cartoon anatomy (a big
-// round head, huge bulging eyes, buck teeth, a heart nose and cheek tufts), the whole body in the slot colour. A figure is
+// X39.04 Happy Tree Friends critters: the picked species (rat, cat, frog, penguin) in the Happy Tree Friends look (a big
+// round head, huge bulging eyes), the whole body in the slot colour. Pass 5 fixes: each species' face and markings are
+// X39.03's own (the rat's buck teeth and heart nose, the cat's triangle ears, stripes and fang, the frog's wide smile,
+// the penguin's mask), painted on the parts as skins. A figure is
 // built in its own frame (+x forward, +y up, +z to the side, feet at y=0) in units of R, the drawn body radius
 // (hitbox radius × PLAYER_VISUAL_SCALE × critterScale), and stands about CR.top·R tall. Presentation only: the hitbox is still
 // the same circle. Pose names are X39.03's (avPose).
@@ -3842,19 +4010,24 @@ const CR={top:2.75,mid:1.3},CR_TOP={rat:2.95,cat:3.05,frog:2.5,penguin:2.85};
 const crPalCache=new Map();
 function crPal(color){let c=crPalCache.get(color);if(c)return c;if(crPalCache.size>400)crPalCache.clear();let b=rgb(color),ink=rgb(PAL.ink);
  c={b,d:mixc(b,ink,.4),l:mixc(b,[1,1,1],.68),f:mixc(b,ink,.16),w:[1,1,1],k:rgb('#1a1418'),m:rgb('#4a1028'),p:rgb('#ff9cba'),o:rgb('#ffa53a'),n:rgb('#e0305a'),eyeOl:rgb('#2a1e33')};crPalCache.set(color,c);return c}
+// Poses whose legs keep walking while the critter moves (pass 5 fixes): the upper body holds its pose.
+const CR_LEG_WALK=new Set(['idle','charge','push','block','jab','windup','swing','reach','hold','throw','flinch']);
 // Hands per pose: [forward, up, out to the side]. Walk swings the idle hands.
 const ARM3={idle:[.1,.62,.66],charge:[-.34,.74,.6],push:[.8,1.02,.34],block:[.52,1.74,.3],knock:[-.05,1.62,.8],stun:[.04,.5,.68],windup:[-.38,1.64,.42],swing:[.84,.9,.3],reach:[.8,1.12,.36],hold:[.6,1.44,.34],held:[.1,1.66,.82],throw:[.64,1.74,.3],flinch:[.34,1.64,.48]};
 // Rig groups (X38.07's rig parts) and their joints in figure units: ragdoll flops turn about the joints, severed parts
 // centre on CR_CENTRE, and stumps sit on the joints facing CR_STUMP_N (away from the torso).
+// Tails (pass 5 fixes): control points (forward, up) from the rump, and radii. The rat's leaves low, trails out and lifts
+// its last third; the cat's sweeps out behind, rises to the shoulder and curls its tip away from the head.
+const CR_TAIL={rat:[[-.4,.3],[-.75,.17],[-1.1,.2],[-1.33,.4],[-1.4,.7]],cat:[[-.38,.45],[-.78,.42],[-1.08,.62],[-1.14,.98],[-1.3,1.2]]},CR_TAIL_R={rat:[.06,.05,.04,.03,.022],cat:[.105,.1,.096,.092,.088]};
 const CR_JOINT={head:[0,1.22,0],armL:[.02,1.02,-.42],armR:[.02,1.02,.42],legL:[.04,.3,-.27],legR:[.04,.3,.27],tail:[-.42,.38,0]},
- CR_CENTRE={head:[0,1.95,0],torso:[0,.7,0],armL:[.06,.82,-.55],armR:[.06,.82,.55],legL:[.06,.16,-.27],legR:[.06,.16,.27],tail:[-.72,.72,0],body:[0,1.1,0]},
+ CR_CENTRE={head:[0,1.95,0],torso:[0,.7,0],armL:[.06,.82,-.55],armR:[.06,.82,.55],legL:[.06,.16,-.27],legR:[.06,.16,.27],tail:[-.9,.55,0],body:[0,1.1,0]},
  CR_STUMP_N={head:[0,1,0],armL:[0,0,-1],armR:[0,0,1],legL:[0,-1,0],legR:[0,-1,0],tail:[-1,0,0]};
 // o: {sp, color, x, z, y (lift), yaw, R, pose, t, walk, phase, charge, full, face, crown, alpha, sil, tilt {x, z, a},
 // squash, dmg, seed, wob, sway ({ta, tb, ea}: tail yaw and lift and ear tilt, from the springs), look ([x, y] toward a screen point, for a critter facing the camera), solid (a flat
 // silhouette colour, with solidInk)}. Faces: horror, annoyed, strain, dead, blink, happy. Remains also pass root (a world matrix in place of x, z and yaw, already scaled by R), hide
 // (rig groups left out, each capped with a stump), only (one group alone, with its own stump), flop ({group: {a}}) and
 // gore (Full level: red stumps; otherwise bloodless pink).
-function critter3D(list,o){let R=o.R,pl=crPal(o.color),sp=o.sp,t=o.t,pose=o.pose||'idle',w=pose==='walk'?o.walk??1:0,ph=o.phase||0,swing=Math.sin(ph)*w,alpha=o.alpha??1,ghost=alpha<1,
+function critter3D(list,o){let R=o.R,pl=crPal(o.color),sp=o.sp,t=o.t,pose=o.pose||'idle',w=pose==='walk'?o.walk??1:0,wl=pose==='walk'?w:CR_LEG_WALK.has(pose)?o.walk||0:0,ph=o.phase||0,swing=Math.sin(ph)*w,alpha=o.alpha??1,ghost=alpha<1,
   pass=ghost?'g':'r',ow=ghost?0:INKW()/R,sq=o.squash||0,frog=sp==='frog',peng=sp==='penguin',G='torso',show=g=>!(o.hide&&o.hide.has(g))&&(!o.only||o.only===g);
  let sx=1,sy=1,lean=0,roll=0,dx=0,lift=0;
  if(pose==='idle'){sy=1+Math.sin(t*2.6+(o.seed||0))*.03;sx=2-sy}
@@ -3872,65 +4045,82 @@ function critter3D(list,o){let R=o.R,pl=crPal(o.color),sp=o.sp,t=o.t,pose=o.pose
  else if(pose==='throw')lean=.3;
  else if(pose==='flinch'){sx=1.05;sy=.92;lean=-.25}
  if(o.dmg>=3&&(pose==='idle'||pose==='walk'))roll+=Math.sin(t*2.2)*.07;
- let bob=Math.abs(Math.sin(ph))*.07*w,tilt=o.tilt?M4.axis(o.tilt.z,0,-o.tilt.x,o.tilt.a):IDENT,
+ let bob=Math.abs(Math.sin(ph))*.07*wl,tilt=o.tilt?M4.axis(o.tilt.z,0,-o.tilt.x,o.tilt.a):IDENT,
   root=o.root||M4.ch(M4.t(o.x,(o.y||0)+lift*R,o.z),tilt,M4.ry(o.yaw),M4.s(R*(1+.35*sq),R*(1-.3*sq),R*(1+.35*sq))),
   Bm=M4.ch(root,M4.t(dx,bob,0),M4.t(0,.5,0),M4.rx(roll),M4.rz(-lean),M4.t(0,-.5,0),M4.s(sx,sy,sx)),
   col=c=>o.solid?o.solid:ghost?[c[0],c[1],c[2],alpha]:c,
-  add=(sh,m,d,c,e={})=>{if(show(G))P(list,sh,m,d,col(c),{pass,ow:e.ow===0?0:ow*(e.ow??1),sil:o.sil,cast:!ghost&&(e.cast??true),mode:o.solid||e.flat?1:0,ink:o.solid?o.solidInk:e.ink,wob:o.wob})},
+  tier=o.dmg||0,gf=o.gore??goreFull(),sk=e=>e&&!o.solid?{a:e.a||null,b:e.b||null,roles:crRoles(o.color,e.r||'body',o.face,gf)}:null,
+  add=(sh,m,d,c,e={})=>{if(show(G))P(list,sh,m,d,col(c),{pass,ow:e.owAbs??(e.ow===0?0:ow*(e.ow??1)),pull:e.pull,sil:o.sil,cast:!ghost&&(e.cast??true),mode:o.solid||e.flat?1:0,ink:o.solid?o.solidInk:e.ink,wob:o.wob,skin:sk(e.skin)})},
+  tube=(M,pts,rs,c,e={})=>{if(!show(G))return;let k=ow*(e.ow??1),g=dynMesh(tubeGeo(pts,rs)),h=k>0?dynMesh(tubeGeo(pts,rs,k)):null;PM(list,g,h,M,h?M:null,col(c),{pass,sil:o.sil,cast:!ghost,mode:o.solid?1:0,ink:o.solid?o.solidInk:e.ink,wob:o.wob,skin:sk(e.skin)})},
   at=(M,x,y,z,rot)=>rot?M4.ch(M,M4.t(x,y,z),rot):M4.mul(M,M4.t(x,y,z)),
   limb=(M,a,b,r,c,e)=>{let s=seg(a,b);add(SHAPE.sphere,M4.mul(M,s.m),[r,s.l/2+r*.7,r],c,e)},
   // A group's frame turned about its joint by its ragdoll flop, about the figure's forward axis (the 2D flop turned in
   // the front view's plane).
   J=(M,g)=>{let f=o.flop?.[g];if(!f)return M;let j=CR_JOINT[g];return M4.ch(M,M4.t(j[0],j[1],j[2]),M4.rx(f.a*(g==='head'?.5:1)),M4.t(-j[0],-j[1],-j[2]))},
-  frames={},sw=o.sway||{},TJ=CR_JOINT.tail,SW=g=>sw.ta||sw.tb?M4.ch(g,M4.t(TJ[0],TJ[1],TJ[2]),M4.ry(sw.ta||0),M4.rz(-(sw.tb||0)),M4.t(-TJ[0],-TJ[1],-TJ[2])):g,ET=M4.rz(sw.ea||0);
- // Feet step with the walk; the penguin's are orange. Ragdolls and a severed leg keep a short shin.
- for(let s of [-1,1]){G=s<0?'legL':'legR';let L=frames[G]=J(root,G),q=ph+(s>0?0:Math.PI),fwd=Math.sin(q)*.26*w+(pose==='push'||pose==='swing'?s*.12:0),up=Math.max(0,Math.cos(q))*.12*w;
+  frames={},sw=o.sway||{},TJ=CR_JOINT.tail,ET=M4.rz(sw.ea||0);
+ // Feet step with the walk, and (pass 5 fixes) in any grounded pose while moving, by speed; the penguin's are orange. Ragdolls and a severed leg keep a short shin.
+ for(let s of [-1,1]){G=s<0?'legL':'legR';let L=frames[G]=J(root,G),q=ph+(s>0?0:Math.PI),fwd=Math.sin(q)*.26*wl+(pose==='push'||pose==='swing'?s*.12:0),up=Math.max(0,Math.cos(q))*.12*wl;
   add(SHAPE.sphere,at(L,fwd+.06,.12+up,s*.27),[.27,.13,.19],peng?pl.o:pl.f);if(o.only===G||o.flop)limb(L,[.04,.3,s*.27],[fwd+.04,.14+up,s*.27],.11,pl.b,{ow:.7})}
- // Tails behind the body.
- G='tail';let Bt=frames.tail=SW(J(Bm,'tail'));
- if(sp==='rat'){let pts=[[-.42,.36],[-.78,.3],[-1.02,.52],[-1,.88],[-.84,1.08]];for(let i=1;i<pts.length;i++)limb(Bt,[pts[i-1][0],pts[i-1][1]+Math.sin(t*3+i)*.02,0],[pts[i][0],pts[i][1],Math.sin(t*2.4+i)*.06],.05,pl.p,{ow:.6})}
- else if(sp==='cat'){let pts=[[-.42,.42],[-.78,.56],[-.86,.94],[-.72,1.22],[-.56,1.3]];for(let i=1;i<pts.length;i++)limb(Bt,[pts[i-1][0],pts[i-1][1],Math.sin(t*2+i*.7)*.08],[pts[i][0],pts[i][1],Math.sin(t*2+i*.7+.7)*.08],.09,pl.b,{ow:.7});add(SHAPE.sphere,at(Bt,-.56,1.3,Math.sin(t*2+3.5)*.08),[.1,.1,.1],pl.d,{ow:.6})}
+ // Tails (pass 5 fixes): one smooth tapered tube through a few control points, bent along its length by the springs
+ // (the yaw and lift grow toward the tip) with a gentle wiggle; the cat's carries its stripe rings. The penguin's stays
+ // a dark cone.
+ G='tail';let Bt=frames.tail=J(Bm,'tail');
+ if(sp==='rat'||sp==='cat'){let cat=sp==='cat',T0=CR_TAIL[sp],n=T0.length,rs=CR_TAIL_R[sp],ta=sw.ta||0,tb=-(sw.tb||0),
+   pts=T0.map((q,i)=>{let k=i/(n-1),x=q[0]-TJ[0],y=q[1]-TJ[1],z=Math.sin(t*(cat?2:2.4)+i*.8)*(cat?.07:.06)*k,cb=Math.cos(tb*k),sb=Math.sin(tb*k),x1=cb*x-sb*y,y1=sb*x+cb*y,ca=Math.cos(ta*k),sa=Math.sin(ta*k);
+    return[TJ[0]+ca*x1+sa*z,Math.max(rs[i]+.03,TJ[1]+y1),TJ[2]-sa*x1+ca*z]});
+  tube(Bt,pts,rs,cat?pl.b:pl.p,{ow:cat?.7:.6,skin:cat?{a:'tail'}:null})}
  else if(peng)add(SHAPE.cone,at(Bt,-.46,.3,0,M4.rz(Math.PI*.62)),[.2,.3,.16],pl.d,{ow:.4});
- // Body and belly.
- G='torso';frames.torso=Bm;add(SHAPE.sphere,at(Bm,0,.7,0),[.5,.56,.48],pl.b);add(SHAPE.sphere,at(Bm,.2,.66,0),[.32,.4,.36],peng?pl.w:pl.l,{ow:.5});
+ // Body: the belly is painted (and, hurt, the scratches or scuffs).
+ G='torso';frames.torso=Bm;add(SHAPE.skin,at(Bm,0,.7,0),[.5,.56,.48],pl.b,{skin:{a:'tA:'+sp,b:tier?`tB:${sp}:${gf?1:0}`:null,r:'torso'}});
  // Arms: a short limb from the shoulder to a mitten (the penguin's flippers are flat and dark).
  for(let s of [-1,1]){G=s<0?'armL':'armR';let A=frames[G]=J(Bm,G),hd=pose==='jab'?(s>0?[.92,1.1,.22]:[.04,.7,.66]):(ARM3[pose]||ARM3.idle).slice();if(pose==='walk'||pose==='idle'){hd[0]+=-s*swing*.24;hd[1]+=Math.abs(swing)*.04}
   let sh=[.02,1.02,s*.42],hand=[hd[0],hd[1],s*hd[2]];
   if(peng){let g=seg(sh,hand);add(SHAPE.sphere,M4.mul(A,g.m),[.1,g.l*.62,.2],pl.d)}else{let g=seg(sh,hand);add(SHAPE.sphere,M4.mul(A,g.m),[.12,g.l/2+.06,.12],pl.b,{ow:.7});add(SHAPE.sphere,at(A,...hand),[.17,.16,.16],pl.b,{ow:.7})}}
- // Head: everything above the neck nods with the walk.
- G='head';let Hm=frames.head=J(M4.ch(Bm,M4.t(0,1.25,0),M4.rz(Math.sin(ph*2)*.03*w),M4.t(0,-1.25,0)),'head');
- if(frog){add(SHAPE.sphere,at(Hm,0,1.84,0),[.8,.62,.98],pl.b);for(let s of [-1,1])add(SHAPE.sphere,at(Hm,.24,2.3,s*.42),[.3,.3,.3],pl.b)}
- else add(SHAPE.sphere,at(Hm,0,1.95,0),[.84,.8,.84],pl.b);
- // Species: rat round ears (pink inside) and a light muzzle; cat pointed ears; penguin a white face and a tuft.
- if(sp==='rat'){for(let s of [-1,1]){let e=M4.ch(M4.rx(s*.42),ET);add(SHAPE.sphere,at(Hm,-.08,2.66,s*.56,e),[.1,.38,.36],pl.b);add(SHAPE.sphere,at(Hm,-.02,2.66,s*.56,e),[.06,.25,.23],pl.p,{ow:0})}add(SHAPE.sphere,at(Hm,.52,1.7,0),[.32,.24,.38],pl.l,{ow:.5})}
- else if(sp==='cat'){for(let s of [-1,1]){let e=M4.ch(M4.rx(s*.36),ET);add(SHAPE.cone,at(Hm,-.04,2.68,s*.48,e),[.25,.48,.21],pl.b,{ow:.45});add(SHAPE.cone,at(Hm,.06,2.64,s*.47,e),[.14,.32,.08],pl.p,{ow:0})}add(SHAPE.sphere,at(Hm,.52,1.7,0),[.3,.22,.36],pl.l,{ow:.5})}
- else if(peng){for(let s of [-1,1])add(SHAPE.sphere,at(Hm,.42,2,s*.24),[.42,.46,.34],pl.w,{ow:.5});add(SHAPE.cone,at(Hm,0,2.78,0,M4.rz(.3)),[.07,.22,.07],pl.b,{ow:.35})}
+ // Head: everything above the neck nods with the walk. Its markings, mouth and injuries are painted (hA, hB); points
+ // of X39.03's front view map onto the head's surface (onFace: a frame on the surface, +x out of it, +y up it).
+ G='head';let Hm=frames.head=J(M4.ch(Bm,M4.t(0,1.25,0),M4.rz(Math.sin(ph*2)*.03*w),M4.t(0,-1.25,0)),'head'),fc=AV_FACE[sp],H2=fc.head,HC=frog?[0,1.84,0]:[0,1.95,0],HR=frog?[.8,.62,.98]:[.84,.8,.84],
+  surf=(x2,y2,push=0)=>{let d=skinFront(x2,y2,H2),n=nrm3([d[0]/HR[0],d[1]/HR[1],d[2]/HR[2]]);return{p:[0,1,2].map(k=>HC[k]+d[k]*HR[k]+n[k]*push),n}},
+  onFace=(x2,y2,push,rot)=>{let s=surf(x2,y2,push),n=s.n,e1=nrm3(cross3([0,1,0],n)),e2=cross3(n,e1);return M4.ch(Hm,M4.basis(s.p,n,e2,[-e1[0],-e1[1],-e1[2]]),rot||IDENT)},
+  face=o.face,normal=!face||face==='blink'||face==='happy',mface=normal?'n':face;
+ add(SHAPE.skin,at(Hm,...HC),HR,pl.b,{skin:{a:'hA:'+sp,b:`hB:${sp}:${mface}:${tier}:${gf?1:0}`,r:'head'}});
+ if(frog)for(let s of [-1,1]){let torn=s<0&&tier>=2;add(torn?SHAPE.skin:SHAPE.sphere,at(Hm,.24,2.3,s*.42),[.3,.3,.3],pl.b,{skin:torn?{b:`bB:${gf?1:0}`,r:'ear'}:null})}
+ // Species: the rat's round ears and the cat's big triangles (pink inside, painted; the left one torn from tier 2),
+ // the penguin's tuft.
+ if(sp==='rat'||sp==='cat')for(let s of [-1,1]){let e=M4.ch(M4.rx(s*(sp==='cat'?.4:.42)),ET),skin={a:'eA:'+sp,b:s<0&&tier>=2?`eB:${sp}:${gf?1:0}`:null,r:'ear'};
+  if(sp==='rat')add(SHAPE.skin,at(Hm,-.08,2.66,s*.56,e),[.1,.38,.36],pl.b,{skin});else add(SHAPE.skinCone,at(Hm,-.05,2.6,s*.48,e),[.17,.86,.4],pl.b,{ow:.5,skin})}
+ else if(peng)add(SHAPE.cone,at(Hm,0,2.78,0,M4.rz(.3)),[.07,.22,.07],pl.b,{ow:.35});
  // Eyes: big white half-ellipsoids bulging past the head (on bumps for the frog), pupils, shines and lids. Faces:
- // horror pinprick pupils, annoyed half lids, strain closed lids, dizzy orbiting pupils, dead × eyes.
- let ex=frog?.4:.64,ey=frog?2.36:2.06,ez=frog?.42:.26,er=frog?[.2,.24,.21]:[.24,.32,.25],face=o.face,dizzy=pose==='stun';
- for(let s of [-1,1]){let E=at(Hm,ex,ey,s*ez,M4.ry(-s*.22));add(SHAPE.sphere,E,er,pl.w,{flat:true,ink:pl.eyeOl,ow:.8});
+ // horror pinprick pupils, annoyed half lids, strain closed lids, dizzy orbiting pupils, dead × eyes. Hurt: the swollen
+ // lid (Full) or heavy lids.
+ let ex=frog?.4:.64,ey=frog?2.36:2.06,ez=frog?.42:.26,er=frog?[.2,.24,.21]:[.24,.32,.25],dizzy=pose==='stun';
+ // The bruise (Full) or black eye (tier 2 up) is the right eye's own outline, thicker and coloured, pulled toward the
+ // camera so it rings the bulging eye. The penguin's lids are its mask's white.
+ let lidC=peng?pl.w:pl.b,bruiseC=gf?mixc(pl.b,[110/255,40/255,120/255],.8):mixc(pl.b,[88/255,52/255,120/255],.85);
+ for(let s of [-1,1]){let E=at(Hm,ex,ey,s*ez,M4.ry(-s*.22)),bz=tier>=2&&s>0&&!o.solid;add(SHAPE.sphere,E,er,pl.w,bz?{flat:true,ink:bruiseC,owAbs:ow*.8+.075,pull:.3*R}:{flat:true,ink:pl.eyeOl,ow:.8});
+  if(tier>=3&&gf&&s<0){add(SHAPE.skin,at(E,.01,0,0),[er[0]*1.12,er[1]*1.06,er[2]*1.12],rgb('#9b6bb5'),{ink:rgb('#5e3a75'),ow:.5,skin:{a:'lid',r:'lid'}});continue}
   let px=er[0]-.01,py=0,pz=-s*.04,pr=face==='horror'?.4:1;if(dizzy){let a=t*9*s;py=Math.cos(a)*.08;pz+=Math.sin(a)*.08}if(o.look){pz-=o.look[0]*.08;py-=o.look[1]*.08}
-  if(face==='blink'||face==='happy'){add(SHAPE.sphere,at(E,.01,0,0),[er[0]+.015,er[1]+.015,er[2]+.015],pl.b,{ow:.5});if(face==='blink')add(SHAPE.box,at(E,er[0]+.02,-.03,0),[.02,.035,er[2]*1.3],pl.k,{flat:true,ow:0});else for(let k of [-1,1])add(SHAPE.box,at(E,er[0]+.02,.02,k*.07,M4.rx(k*.7)),[.02,.04,er[2]*.75],pl.k,{flat:true,ow:0})}
+  if(face==='blink'||face==='happy'){add(SHAPE.sphere,at(E,.01,0,0),[er[0]+.015,er[1]+.015,er[2]+.015],lidC,{ow:.5});if(face==='blink')add(SHAPE.box,at(E,er[0]+.02,-.03,0),[.02,.035,er[2]*1.3],pl.k,{flat:true,ow:0});else for(let k of [-1,1])add(SHAPE.box,at(E,er[0]+.02,.02,k*.07,M4.rx(k*.7)),[.02,.04,er[2]*.75],pl.k,{flat:true,ow:0})}
   else if(face==='dead')for(let k of [-1,1])add(SHAPE.box,at(E,er[0]+.01,0,0,M4.rx(k*.78)),[.03,.05,er[1]*1.15],pl.k,{flat:true,ow:0});
-  else if(face==='strain'){add(SHAPE.sphere,at(E,.01,0,0),[er[0]+.015,er[1]+.015,er[2]+.015],pl.b,{ow:.5});add(SHAPE.box,at(E,er[0]+.02,0,0,M4.rx(s*.35)),[.02,.04,er[2]*1.4],pl.k,{flat:true,ow:0})}
+  else if(face==='strain'){add(SHAPE.sphere,at(E,.01,0,0),[er[0]+.015,er[1]+.015,er[2]+.015],lidC,{ow:.5});add(SHAPE.box,at(E,er[0]+.02,0,0,M4.rx(s*.35)),[.02,.04,er[2]*1.4],pl.k,{flat:true,ow:0})}
   else{add(SHAPE.sphere,at(E,px,py,pz),[.05,.12*pr,.09*pr],pl.k,{flat:true,ow:0});if(face!=='horror')add(SHAPE.ball,at(E,px+.02,py+.08,pz-s*.04),[.03,.03,.03],pl.w,{flat:true,ow:0});
-   if(face==='annoyed')add(SHAPE.sphere,at(E,.01,.16,0,M4.rx(-s*.4)),[er[0]+.02,er[1]*.55,er[2]+.02],pl.b,{ow:.5})}}
- // Nose, mouth and buck teeth (the penguin has its beak instead; the frog has nostrils). Dead: a flat mouth and a tongue.
+   if(face==='annoyed')add(SHAPE.sphere,at(E,.01,.16,0,M4.rx(-s*.4)),[er[0]+.02,er[1]*.55,er[2]+.02],lidC,{ow:.5});
+   else if(tier>=3&&!gf)add(SHAPE.sphere,at(E,.015,er[1]*.42,0),[er[0]+.025,er[1]*.62,er[2]+.025],rgb('#2a2630'),{ow:.4})}}
+ // Noses and teeth stand on the face (the mouths are painted): the rat's heart nose and buck teeth, the cat's triangle
+ // nose and one fang, the penguin's beak. Dead: a tongue.
  if(peng)add(SHAPE.cone,at(Hm,.9,1.74,0,M4.rz(-Math.PI/2)),[.13,.32,.11],pl.o,{ow:.4});
- else{let mx=frog?.74:.82,my=1.6,mw=frog?.46:.19;
-  if(frog)for(let s of [-1,1])add(SHAPE.ball,at(Hm,.78,1.84,s*.1),[.025,.025,.025],pl.k,{flat:true,ow:0});
-  else{for(let s of [-1,1])add(SHAPE.ball,at(Hm,.9,1.83,s*.045),[.062,.062,.05],pl.n,{ow:0});add(SHAPE.cone,at(Hm,.9,1.76,0,M4.rx(Math.PI)),[.085,.11,.05],pl.n,{ow:0})}
-  if(face==='horror')add(SHAPE.sphere,at(Hm,mx,my-.02,0),[.05,.13,.1],pl.m,{flat:true,ow:0});
-  else if(face==='annoyed'||face==='strain'||face==='dead')add(SHAPE.box,at(Hm,mx+.02,my,0,M4.rx(face==='annoyed'?.12:0)),[.03,.035,mw*1.1],pl.k,{flat:true,ow:0});
-  else add(SHAPE.sphere,at(Hm,mx,my,0),[.05,.075,mw],pl.m,{flat:true,ow:0});
-  if(face==='dead')add(SHAPE.sphere,at(Hm,mx+.03,my-.1,.04),[.04,.1,.07],rgb('#ff6f8e'),{ow:.4});
-  else if(face!=='annoyed'&&face!=='strain')for(let s of [-1,1])add(SHAPE.rbox,at(Hm,mx+.035,my-.03,s*.045),[.05,.13,.085],pl.w,{flat:true,ow:.35,ink:pl.eyeOl});
-  if(face==='strain'||frog)for(let s of [-1,1])add(SHAPE.sphere,at(Hm,frog?.5:.6,1.68,s*(frog?.6:.5)),[.05,.07,.11],pl.p,{flat:true,ow:0})}
- // Injuries by health tier (X38.07's fxDamageLook): a nosebleed (a plaster when gore isn't Full), a bruised eye, then a
- // bandage round the head with a red seep.
- if(o.dmg>=1&&!peng&&!frog){let gf=goreFull();add(SHAPE.sphere,at(Hm,.86,1.7,.07),[.03,gf?.07:.035,gf?.035:.08],gf?rgb(GORE_RED):rgb('#ffd9b0'),{ow:gf?0:.4})}
- if(o.dmg>=2)add(SHAPE.sphere,at(Hm,ex-.09,ey-.02,-ez,M4.ry(.22)),[er[0],er[1]*1.14,er[2]*1.14],rgb('#7b4a8f'),{ow:0});
- if(o.dmg>=3){let hy=frog?2.0:2.3;add(SHAPE.tube,at(Hm,0,hy,0,M4.rz(.12)),[frog?.84:.82,.16,frog?1.0:.82],[1,.98,.94],{ow:.5});if(goreFull())add(SHAPE.ball,at(Hm,.3,hy+.02,.74),[.08,.06,.06],rgb(GORE_RED),{ow:0})}
+ else if(sp==='rat'){let N=onFace(0,-1.48,.035);for(let s of [-1,1])add(SHAPE.ball,M4.mul(N,M4.t(0,.02,s*.045)),[.062,.062,.05],pl.n,{ow:0});add(SHAPE.cone,M4.ch(N,M4.t(0,-.05,0),M4.rx(Math.PI)),[.05,.11,.085],pl.n,{ow:0});
+  if(normal)for(let s of [-1,1])add(SHAPE.rbox,onFace(s*.05,-1.19,.015),[.05,.15,.095],pl.w,{flat:true,ow:.35,ink:pl.eyeOl})}
+ else if(sp==='cat'){add(SHAPE.cone,onFace(0,-1.45,.03,M4.rx(Math.PI)),[.05,.09,.09],pl.n,{ow:.3});if(normal)add(SHAPE.cone,onFace(.07,-1.27,.012,M4.rx(Math.PI)),[.02,.08,.035],pl.w,{flat:true,ow:.3,ink:pl.eyeOl})}
+ if(face==='dead')add(SHAPE.sphere,onFace(fc.mouth[0]+.04,fc.mouth[1]+.12,.03),[.04,.1,.07],rgb('#ff6f8e'),{ow:.4});
+ // Injuries by health tier and gore level (X38.07's marks; pass 5 fixes): the scratches, nosebleed, bruise, torn ear
+ // and seep are painted; the plaster, bandage and its knot, the lids above, the falling drips and the sweat are meshes.
+ if(tier){let drop=(x2,y2,p0,c,r=.045)=>{let u=(t*1.2+p0)%1,s=surf(x2,y2,.04),k=r*(1-u*.5);add(SHAPE.ball,at(Hm,s.p[0]+.05*u,s.p[1]-u*.38,s.p[2]),[k*1.1,k*1.3,k*1.1],c,{ow:0,cast:false})};
+  if(gf){let [nx,ny]=fc.nose;if(peng)ny=-1.22;drop(nx-.02,ny+.27,0,rgb(GORE_RED));drop(nx+.04,ny+.19,.5,rgb(GORE_RED));if(tier>=2&&!frog){let [ex2,ey2]=fc.ear;drop(ex2-.12,ey2+.5,.3,rgb(GORE_RED))}
+   if(tier>=3){let bc=-(fc.band-H2[1])/H2[3]+(frog?0:.13),bh=(frog?.11:.09)/H2[3],B=M4.ch(Hm,M4.t(...HC),M4.rz(.12)),cream=[1,.98,.94],ink=rgb('#b9ab93'),g=dynMesh(bandGeo(HR,bc-bh,bc+bh,.04)),hk=ow*.5,h=hk>0?dynMesh(bandGeo(HR,bc-bh-hk/HR[1],bc+bh+hk/HR[1],.04+hk)):null;
+    if(show('head'))PM(list,g,h,B,h?B:null,col(cream),{pass,sil:o.sil,cast:!ghost,mode:o.solid?1:0,ink:o.solid?o.solidInk:ink,wob:o.wob,skin:o.solid?null:{a:'band',b:null,roles:crRoles(o.color,'band')}});
+    let kz=-(HR[2]*Math.sqrt(Math.max(0,1-bc*bc))+.05);for(let k of [-1,1])add(SHAPE.sphere,M4.ch(B,M4.t(-.06,bc*HR[1]+k*.04,kz-.06),M4.rx(k*.7-.2)),[.05,.065,.14],cream,{ink,ow:.5})}}
+  else{let [ex2,ey2]=fc.ear,P0=onFace(ex2*.5,ey2+.2,.02);for(let a of [0,Math.PI/2])add(SHAPE.rbox,M4.mul(P0,M4.rx(.6+a)),[.03,.11,.33],rgb('#f3d9b1'),{ink:pl.k,ow:.4});
+   if(tier>=3)for(let i=0;i<2;i++){let u=(t*.9+i*.5)%1,s=surf(i?-.66:.68,-2+u*.5,.14),k=1.4*(1-u*.6),c=rgb('#8fd3ff');add(SHAPE.ball,at(Hm,...s.p),[.06*k,.07*k,.06*k],c,{ink:pl.k,ow:.4,cast:false});add(SHAPE.cone,at(Hm,s.p[0],s.p[1]+.08*k,s.p[2]),[.035*k,.08*k,.035*k],c,{ow:0,cast:false})}}}
  // The previous round's winner wears the crown between the ears.
  if(o.crown)crown3D(add,at(Hm,-.04,(CR_TOP[sp]||CR.top)-.12,0,M4.rz(-.12)));
  // Stumps where groups came off: on the body for every hidden group, and on a severed group at its own joint.
@@ -3953,7 +4143,8 @@ function playerCritter(list,p,t,dt){let cheer=phase==='roundEnd'&&p===roundWinne
  if(pose==='push'||pose==='swing'||pose==='throw')q.vb+=dt*40;
  for(let [k,v,T,lo,hi] of [['ta','va',clamp(-yr*.09,-1,1),-1.1,1.1],['tb','vb',.25*walk+.4*kb-.08,-.25,.7],['ea','ve',-.45*walk-.3*kb,-.8,.4]]){q[v]+=(60*(T-q[k])-9*q[v])*dt;q[k]=clamp(q[k]+q[v]*dt,lo,hi)}
  let tilt=pose==='knock'&&!cheer&&(p.kx||p.ky)?{x:kn.x,z:kn.y,a:.38}:p.carGraceT>0?{x:1,z:0,a:Math.sin(t*28)*.22*p.carGraceT/Math.max(.01,settings.carHitGrace)}:null;
- critter3D(list,{sp:avSpecies(p),color:avatarColor(p),x:p.x,z:p.y,yaw:p.yaw3+(p.spinFx>0?(1-p.spinFx/SPIN_FX)*TAU*(p.avFlip||1):0),R:crR(p),pose,t,walk:clamp(len(p.vx||0,p.vy||0)/settings.moveSpeed,0,1),phase:t*14+p.id*1.7,
+ p.gait3=(p.gait3??p.id*1.7)+dt*14*(.45+.55*walk);
+ critter3D(list,{sp:avSpecies(p),color:avatarColor(p),x:p.x,z:p.y,yaw:p.yaw3+(p.spinFx>0?(1-p.spinFx/SPIN_FX)*TAU*(p.avFlip||1):0),R:crR(p),pose,t,walk,phase:p.gait3,
   charge:p.chargeT!=null?clamp(p.chargeT/settings.pushChargeTime,0,1):0,full:p.chargeT!=null&&chargeStrength(p.chargeT)>=.999,face:cheer?'happy':p.horrorT>0?'horror':p.annoyT>0?'annoyed':pose==='charge'?'strain':null,y:cheer?Math.abs(Math.sin(t*6))*crR(p)*.35:0,
   crown:isCrowned(p),alpha:ghostAlpha(ph),wob:ph?.on?2.2:0,sway:{ta:q.ta,tb:q.tb,ea:q.ea},sil:rgb(p.color),tilt,squash:p.landT>0?landSquash(p.landT/LAND_TIME):0,dmg:dmgTier(p),seed:p.id})}
 // The respawn drop-in: the critter falls onto its spawn point in its last dropInTime, flailing.
@@ -3966,7 +4157,7 @@ function dropIn3D(list,p,t){if(p.alive||!settings.fxRespawn||p.respawn>settings.
 // the mint 1960s GT with bulging fenders and pink stripes. Bodies stay inside the hitbox; wheels may poke out. Hidden
 // vehicles on the arena show as silhouettes in their telegraph colour.
 const CAR_SIL={car:rgb('#ffd23f'),truck:rgb('#ff8a1e'),sport:rgb('#ffffff')};
-function car3D(list,car){let type=car.type||'car',L=VEHICLES[type].length,w=CAR_WIDTH,M=M4.ch(M4.t(car.x,0,car.y),M4.ry(-car.angle)),sil=carOnArena(car)&&car.x>-10&&car.x<W+10?CAR_SIL[type]:null,
+function car3D(list,car){let type=car.type||'car',L=VEHICLES[type].length,w=CAR_WIDTH,M=M4.ch(M4.t(car.x,0,car.y),M4.ry(-car.angle)),sil=!car.menu&&carOnArena(car)&&car.x>-10&&car.x<W+10?CAR_SIL[type]:null,
   add=(sh,x,y,z,d,c,e={})=>P(list,sh,e.rot?M4.ch(M,M4.t(x,y,z),e.rot):M4.mul(M,M4.t(x,y,z)),d,typeof c==='string'?rgb(c):c,{pass:'r',sil,mode:e.flat?1:0,ow:e.ow==null?INKW():INKW()*e.ow}),
   wheel=(x,z,r=9)=>{add(SHAPE.cyl,x,r,z,[r,7,r],PAL.tyre,{rot:M4.rx(Math.PI/2)});add(SHAPE.cyl,x,r,z+Math.sign(z)*3.6,[r*.45,1,r*.45],'#d9cfe8',{rot:M4.rx(Math.PI/2),ow:0})};
  if(type==='truck'){let cab=40,tl=L-cab-6,tx=-L/2+tl/2;for(let a of [L/2-14,-L/2+tl-14,-L/2+16,-L/2+36])for(let s of [-1,1])wheel(a,s*(w/2-2),10);
@@ -3999,7 +4190,7 @@ function remains3D(list,sc,t){let gore=goreFull(),rigid=lowQuality();
     if(pc.kind==='body')Object.assign(o,{pose:'knock',face:'dead',hide:pc.hide,flop:rigid?null:pc.flop,sway:{ta:Math.PI/2}});else Object.assign(o,{only:g,face:g==='head'?'horror':null})}
    critter3D(list,o);continue}
   let M=air?tumbleAt(pc,pc.z+R*.2):lyingAt(pc,R*.18),Q=(sh,x,y,z,d,c,e={})=>P(list,sh,M4.mul(M,M4.t(x*R,y*R,z*R)),d.map(v=>v*R),c,{pass:'r',ow:e.ow??INKW(),mode:e.flat?1:0,ink:e.ink});
-  if(pc.kind==='eye'){Q(SHAPE.sphere,0,0,0,[.2,.2,.2],[1,1,1],{flat:true,ink:rgb('#2a1e33')});Q(SHAPE.ball,.17,.02,0,[.06,.09,.09],rgb('#1a1418'),{flat:true,ow:0});let s=seg([-.15*R,0,0],[-.55*R,.06*R,.05*R]);P(list,SHAPE.cyl,M4.mul(M,s.m),[.05*R,s.l,.05*R],rgb(gore?GORE_PINK:'#ffc9d3'),{pass:'r',ow:INKW()*.6,ink:rgb(gore?GORE_DARK:'#d98c9c')})}
+  if(pc.kind==='eye'){Q(SHAPE.sphere,0,0,0,[.2,.2,.2],[1,1,1],{flat:true,ink:rgb('#2a1e33')});Q(SHAPE.ball,.17,.02,0,[.06,.09,.09],rgb('#1a1418'),{flat:true,ow:0});let pts=[[-.15,0,0],[-.34,.07,.02],[-.58,.04,.06]].map(q=>q.map(v=>v*R)),rs=[.05*R,.045*R,.04*R],k=INKW()*.6;PM(list,dynMesh(tubeGeo(pts,rs)),k>0?dynMesh(tubeGeo(pts,rs,k)):null,M,k>0?M:null,rgb(gore?GORE_PINK:'#ffc9d3'),{pass:'r',ink:rgb(gore?GORE_DARK:'#d98c9c')})}
   else if(pc.kind==='gut'){let s=pc.seed||0;for(let i=0;i<5;i++)Q(SHAPE.ball,(i-2)*.16,Math.sin(s+i*1.3)*.04,Math.sin(s*1.4+i)*.1,[.11,.1,.1],rgb(GORE_PINK),{ink:rgb(GORE_DARK)})}
   else if(pc.kind==='crown')crown3D((sh,m,d,c,e={})=>P(list,sh,m,d,c,{pass:'r',ow:e.ow===0?0:INKW()/R,ink:e.ink}),M4.ch(M,M4.s(R),M4.rz(air?0:Math.PI/2*.8)))}
  for(let d of sc.drops)P(list,SHAPE.ball,M4.t(d.x,Math.max(1,d.z),d.y),[d.r,d.r,d.r],rgb(GORE_RED),{pass:'o',ow:0,cast:false,mode:1})}
@@ -4066,8 +4257,11 @@ function drawPlayerGround(x,p){if(!p.alive)return;let r=p.r*ZOOM,face=Math.atan2
 
 // ---------- Rendering ----------
 function setCommon(u,view,shadowOn,sc){gl.uniformMatrix4fv(u.uVP,false,view.vp);gl.uniformMatrix4fv(u.uLightVP,false,sc.lightVP||IDENT);gl.uniform3fv(u.uSun,sc.sun||SUN);gl.uniform3fv(u.uLit,LIT);gl.uniform3fv(u.uShade,SHADE);gl.uniform3fv(u.uCam,view.eye);
- gl.uniform4fv(u.uTun,sc.tun||[-1e6,1e6,0,0]);gl.uniform2fv(u.uTunH,[DECK_H-DECK_SLAB+1,.14]);gl.uniform1f(u.uTime,performance.now()*.001%1000);gl.uniform1f(u.uWob,0);gl.uniform1f(u.uShadowOn,shadowOn?1:0);gl.uniform1f(u.uTexel,1/R3.shadowSize);gl.uniform1i(u.uTex,0);gl.uniform1i(u.uDecal,1);gl.uniform1i(u.uShadow,2)}
-function drawMesh(u,mesh,m,col,mode,vc=1,wob=0){gl.uniformMatrix4fv(u.uModel,false,m);gl.uniform4fv(u.uColor,col);gl.uniform1i(u.uMode,mode);gl.uniform1f(u.uVcol,vc);gl.uniform1f(u.uWob,wob);gl.bindVertexArray(mesh.vao);gl.drawElements(gl.TRIANGLES,mesh.count,gl.UNSIGNED_INT,0)}
+ gl.uniform4fv(u.uTun,sc.tun||[-1e6,1e6,0,0]);gl.uniform2fv(u.uTunH,[DECK_H-DECK_SLAB+1,.14]);gl.uniform1f(u.uTime,performance.now()*.001%1000);gl.uniform1f(u.uWob,0);gl.uniform1f(u.uShadowOn,shadowOn?1:0);gl.uniform1f(u.uTexel,1/R3.shadowSize);gl.uniform1i(u.uTex,0);gl.uniform1i(u.uDecal,1);gl.uniform1i(u.uShadow,2);gl.uniform1i(u.uSkinA,3);gl.uniform1i(u.uSkinB,4);
+ let L=sc.lightVP;gl.uniform1f(u.uNOff,L?1.6*2/(Math.hypot(L[0],L[4],L[8])*R3.shadowSize):0)}
+// Binds a skin entry's two textures and role colours (mode 4).
+function useSkin(u,s){gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,s.a);gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,s.b);gl.activeTexture(gl.TEXTURE0);gl.uniform3fv(u['uRole[0]'],s.roles)}
+function drawMesh(u,mesh,m,col,mode,vc=1,wob=0,pull=0){gl.uniformMatrix4fv(u.uModel,false,m);gl.uniform4fv(u.uColor,col);gl.uniform1i(u.uMode,mode);gl.uniform1f(u.uVcol,vc);gl.uniform1f(u.uWob,wob);gl.uniform1f(u.uPull,pull);gl.bindVertexArray(mesh.vao);gl.drawElements(gl.TRIANGLES,mesh.count,gl.UNSIGNED_INT,0)}
 // Renders a scene into a viewport of the world canvas. view: vp, eye, x, y, w, h, clear (rgba). sc: grounds ([{mesh,
 // tex, decal}]), statics ([[mesh, hull]]), list, lightVP, shadowOn, outlines, tun (the tunnels' box) and sun. Floor decals are
 // not shown through props: blood would stain hedges and lamp posts, and hidden critters already show as silhouettes.
@@ -4076,22 +4270,22 @@ function renderScene(view,sc){let list=sc.list||[],statics=sc.statics||[],shadow
  if(shadowOn){let {p,u}=R3.shadow;gl.bindFramebuffer(gl.FRAMEBUFFER,R3.fb);gl.viewport(0,0,R3.shadowSize,R3.shadowSize);gl.disable(gl.SCISSOR_TEST);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(p);gl.uniformMatrix4fv(u.uLightVP,false,sc.lightVP);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.5,3);
   let sd=(mesh,m)=>{gl.uniformMatrix4fv(u.uModel,false,m);gl.bindVertexArray(mesh.vao);gl.drawElements(gl.TRIANGLES,mesh.count,gl.UNSIGNED_INT,0)};for(let [m] of statics)sd(m,IDENT);for(let e of list)if(e.cast&&e.pass!=='t')sd(e.mesh,e.m);gl.disable(gl.POLYGON_OFFSET_FILL);gl.bindFramebuffer(gl.FRAMEBUFFER,null)}
  let {p,u}=R3.main,cc=view.clear;gl.viewport(view.x,view.y,view.w,view.h);gl.enable(gl.SCISSOR_TEST);gl.scissor(view.x,view.y,view.w,view.h);gl.clearColor(cc[0],cc[1],cc[2],cc[3]);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(p);setCommon(u,view,shadowOn,sc);
- gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,R3.depth);
+ gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,R3.depth);gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,R3.blank);gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,R3.blank);
  for(let gr of sc.grounds||[]){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,gr.decal||R3.white);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,gr.tex);gl.uniform1f(u.uDecalOn,gr.decal?1:0);drawMesh(u,gr.mesh,IDENT,WHITE4,2)}
  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,R3.white);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,R3.white);
- let outline=e=>{if(e.mo)drawMesh(u,e.mesh,e.mo,e.ink,1,0,e.wob)};
+ let outline=e=>{if(e.mo)drawMesh(u,e.meshO||e.mesh,e.mo,e.ink,1,0,e.wob,e.pull)},body=e=>{if(e.skin&&e.mode===4)useSkin(u,e.skin);drawMesh(u,e.mesh,e.m,e.col,e.mode,1,e.wob)};
  for(let [m,h] of statics){drawMesh(u,m,IDENT,WHITE4,0);if(outlines&&h){gl.cullFace(gl.FRONT);drawMesh(u,h,IDENT,WHITE4,1,1);gl.cullFace(gl.BACK)}}
  let opaque=[],chars=[],trans=[],ghosts=[];for(let e of list)(e.pass==='r'?chars:e.pass==='t'?trans:e.pass==='g'?ghosts:opaque).push(e);
- for(let e of opaque)drawMesh(u,e.mesh,e.m,e.col,e.mode,1,e.wob);if(outlines){gl.cullFace(gl.FRONT);for(let e of opaque)outline(e);gl.cullFace(gl.BACK)}
+ for(let e of opaque)body(e);if(outlines){gl.cullFace(gl.FRONT);for(let e of opaque)outline(e);gl.cullFace(gl.BACK)}
  // Silhouettes: critters and vehicles hidden behind scenery or each other show through, critters in their slot colour
  // and vehicles in their telegraph colour. Drawn before the figures themselves, so a figure never silhouettes on its own
  // parts.
  gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.depthFunc(gl.GREATER);for(let e of chars)if(e.sil)drawMesh(u,e.mesh,e.m,[e.sil[0],e.sil[1],e.sil[2],.5],1,0,e.wob);gl.depthFunc(gl.LEQUAL);gl.depthMask(true);gl.disable(gl.BLEND);
- for(let e of chars)drawMesh(u,e.mesh,e.m,e.col,e.mode,1,e.wob);if(outlines){gl.cullFace(gl.FRONT);for(let e of chars)outline(e);gl.cullFace(gl.BACK)}
+ for(let e of chars)body(e);if(outlines){gl.cullFace(gl.FRONT);for(let e of chars)outline(e);gl.cullFace(gl.BACK)}
  // Phase ghosts: a depth-only pass first, so only each ghost's front surface draws, see-through as one shape.
- if(ghosts.length){gl.colorMask(false,false,false,false);for(let e of ghosts)drawMesh(u,e.mesh,e.m,e.col,e.mode,1,e.wob);gl.colorMask(true,true,true,true);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);for(let e of ghosts)drawMesh(u,e.mesh,e.m,e.col,e.mode,1,e.wob);gl.depthMask(true);gl.disable(gl.BLEND)}
- gl.enable(gl.BLEND);gl.depthMask(false);gl.disable(gl.CULL_FACE);for(let e of trans)drawMesh(u,e.mesh,e.m,e.col,e.mode,1,e.wob);gl.depthMask(true);gl.enable(gl.CULL_FACE);gl.disable(gl.BLEND);gl.disable(gl.SCISSOR_TEST);gl.bindVertexArray(null)}
-function groundsList(){return[{mesh:R3.outer,tex:R3.outerTex},{mesh:R3.ground,tex:R3.floorTex,decal:R3.decalTex},{mesh:R3.deckL,tex:R3.deckTex},{mesh:R3.deckR,tex:R3.deckTex}]}
+ if(ghosts.length){gl.colorMask(false,false,false,false);for(let e of ghosts)drawMesh(u,e.mesh,e.m,e.col,e.mode,1,e.wob);gl.colorMask(true,true,true,true);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);for(let e of ghosts)body(e);gl.depthMask(true);gl.disable(gl.BLEND)}
+ gl.enable(gl.BLEND);gl.depthMask(false);gl.disable(gl.CULL_FACE);for(let e of trans)drawMesh(u,e.mesh,e.m,e.col,e.mode,1,e.wob);gl.depthMask(true);gl.enable(gl.CULL_FACE);gl.disable(gl.BLEND);gl.disable(gl.SCISSOR_TEST);gl.bindVertexArray(null);R3.dynI=0}
+function groundsList(){return[{mesh:R3.outer,tex:R3.outerTex},{mesh:R3.ground,tex:R3.floorTex,decal:R3.decalTex},{mesh:R3.apron,tex:R3.apronTex},{mesh:R3.deckL,tex:R3.deckTex},{mesh:R3.deckR,tex:R3.deckTex}]}
 function tunBox(){return[0,W,H/2,MAIN_ROAD_HALF+2]}
 const SKY3=rgb(PAL.land);
 // The arena's 3D list: vehicles, each live critter with its cues (and any dropping in), the remains and the effects.
@@ -4137,7 +4331,7 @@ function placeClock3D(){let el=$('#clockBlock');if(!el.offsetHeight)return;let v
 // Switching renderer, or a camera change, refits the view.
 let renderKey='';
 function syncRenderMode(){if(!WG&&settings.renderMode==='3d')settings.renderMode='2d';let on=is3D();document.body.classList.toggle('r3d',on);let key=[on,settings.cameraPitch,settings.cameraFov,settings.cameraMargin,settings.cameraZoom].join();if(key===renderKey)return;renderKey=key;cam=null;layout()}
-function initRenderer(){WG=createGL(world,{antialias:true,alpha:false,powerPreference:'high-performance'},SHADOW_SIZE);if(WG){UG=createGL(document.createElement('canvas'),{antialias:true,alpha:true,premultipliedAlpha:false},256);useGL(WG)}
+function initRenderer(){WG=createGL(world,{antialias:true,alpha:false,powerPreference:'high-performance'},SHADOW_SIZE);if(WG){UG=createGL(document.createElement('canvas'),{antialias:true,alpha:true,premultipliedAlpha:false},256);useGL(WG);skinWarm()}
  if(!WG){settings.renderMode='2d';document.body.insertAdjacentHTML('beforeend','<div class="glnote" id="glnote">WebGL2 could not start, so this build is showing the 2D view. Use current desktop Chrome with hardware acceleration for 3D.</div>');setTimeout(()=>$('#glnote')?.remove(),9000)}
  document.body.classList.toggle('r3d',is3D());document.body.classList.toggle('mmshow',$('#mainMenu').classList.contains('active'))}
 
@@ -4147,6 +4341,8 @@ function initRenderer(){WG=createGL(world,{antialias:true,alpha:false,powerPrefe
 // 2D drawing. smallRender draws a list into the top-left w×h of the offscreen canvas and returns that canvas.
 let UG=null;const SMALL_SUN=nrm3([.85,1,.5]);
 function smallRender(w,h,list,view){useGL(UG);let c=UG.canvas;if(c.width<w||c.height<h){c.width=Math.max(c.width,w);c.height=Math.max(c.height,h)}
+ // Pass 5 fixes: clear a two-pixel border too, so a scaled copy never samples an older render beside this one.
+ gl.enable(gl.SCISSOR_TEST);gl.scissor(0,Math.max(0,c.height-h-2),w+2,h+2);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
  renderScene({vp:view.vp,eye:view.eye,x:0,y:c.height-h,w,h,clear:[0,0,0,0]},{list,shadowOn:false,outlines:settings.outlines,sun:SMALL_SUN});useGL(WG);return c}
 // Draws one critter into the rectangle (X0, Y0, Wd, Ht) of a 2D context, its feet at (feetX, feetY) and k pixels per
 // figure unit, seen from the front and a little above (pitch, radians), at the context's own pixel density. The list is
@@ -4156,10 +4352,17 @@ function drawCritter3D(x,X0,Y0,Wd,Ht,feetX,feetY,k,o,pitch=.12){let m=x.getTrans
  let list=[],q=SMALL_R/k,cx=(X0+Wd/2-feetX)*q,cy=(feetY-(Y0+Ht/2))*q,eye=[1000*Math.cos(pitch),1000*Math.sin(pitch),0],v=M4.look(eye,[0,0,0],[0,1,0]),vp=M4.mul(M4.ortho(cx-Wd/2*q,cx+Wd/2*q,cy-Ht/2*q,cy+Ht/2*q,10,2600),v);
  useGL(UG);critter3D(list,{x:0,z:0,yaw:0,R:SMALL_R,...o});
  x.drawImage(smallRender(pw,ph,list,{vp,eye}),0,0,pw,ph,X0,Y0,Wd,Ht)}
+// Pass 5 fixes: a species' real top in figure units (ear tips, tuft) at the peak of the idle breath, outline included,
+// measured from its parts' vertices once per species and outline width; portraits frame on it.
+const crTopCache=new Map();
+function crTopReal(sp){let key=sp+':'+INKW(),v=crTopCache.get(key);if(v!=null)return v;if(!UG)return CR_TOP[sp]||CR.top;useGL(UG);let list=[],R=SMALL_R,top=0,shapeOf=new Map(Object.keys(SHAPE).map(k=>[R3.meshes[k],SHAPE[k]]));
+ critter3D(list,{sp,color:'#888888',x:0,z:0,yaw:0,R,t:Math.PI/2/2.6,pose:'idle',seed:0});
+ for(let e of list){let sh=shapeOf.get(e.mesh);if(sh)for(let m of [e.m,e.mo])if(m)for(let i=0;i<sh.p.length;i+=3){let y=m[1]*sh.p[i]+m[5]*sh.p[i+1]+m[9]*sh.p[i+2]+m[13];if(y>top)top=y}}
+ R3.dynI=0;useGL(WG);v=top/R;crTopCache.set(key,v);return v}
 // A portrait bust in X39.03's frame, a little wider so the ears (and a crown) fit: the ears' tips .1 units under the
 // canvas top. Modes:
 // idle (breathing), blink, win (arms up, happy eyes), ko (× eyes, faded) and sil (a dark silhouette).
-function drawBust3D(x,W,H,o){let r=H/(PORTRAIT_SPAN+.35),top=CR_TOP[o.sp]||CR.top,mode=o.mode,sil=mode==='sil',
+function drawBust3D(x,W,H,o){let r=H/(PORTRAIT_SPAN+.35),top=crTopReal(o.sp),mode=o.mode,sil=mode==='sil',
   c={sp:o.sp,color:mode==='ko'?hexMix(o.color,'#8c8784',.5):o.color,pose:mode==='win'?'knock':'idle',t:o.t||0,seed:3,dmg:o.dmg,look:o.look,face:mode==='blink'?'blink':mode==='win'?'happy':mode==='ko'?'dead':null,solid:sil?[.094,.125,.165]:null,solidInk:[.024,.031,.043]};
  drawCritter3D(x,0,0,W,H,W/2,(.1+top)*r,r,c,.1)}
 
@@ -4220,19 +4423,19 @@ function drawOutlinePreview(){let c=$('#outlinePreview');if(!c||!UG)return;let x
 // cross axis v to height, so the taxi and its victim play on the north middle lane, in 3D.
 const MENU_SKY=rgb('#bfe6f3');
 function menuBand3D(t,w,h,C,laneV,u,pedS,pr,ped,car,pedI,e){if(!WG)return;useGL(WG);resizeWorld();ensureStatics();worldDecals(false);
- let k=w/1650,p=.17,laneZ=H/2-MAIN_LANES[1],xc=W/2+Math.sin(t*.05)*50,T=[xc,0,laneZ],f=[0,-Math.sin(p),-Math.cos(p)],eye=[xc,1500*Math.sin(p),laneZ+1500*Math.cos(p)],u0=[0,Math.cos(p),-Math.sin(p)],
+ let k=w/1650,p=.17,laneZ=H/2-MAIN_LANES[1],xc=W/2+Math.sin(t*.05)*50,T=[xc,0,laneZ],f=[0,-Math.sin(p),-Math.cos(p)],eye=[xc,3400*Math.sin(p),laneZ+3400*Math.cos(p)],u0=[0,Math.cos(p),-Math.sin(p)],
   a=-MM_ANGLE,side=cross3(f,u0),up=add3(u0.map(v=>v*Math.cos(a)),side.map(v=>v*Math.sin(a))),ca=Math.cos(MM_ANGLE),sa=Math.sin(MM_ANGLE),S={x:C.x-sa*laneV,y:C.y+ca*laneV},
-  vp=M4.mul(M4.ortho(-S.x/k,(w-S.x)/k,-(h-S.y)/k,S.y/k,10,5000),M4.look(eye,T,up)),list=[],R=pr/k,face=-Math.PI/2;
+  vp=M4.mul(M4.ortho(-S.x/k,(w-S.x)/k,-(h-S.y)/k,S.y/k,10,9000),M4.look(eye,T,up)),list=[],R=pr/k,face=-Math.PI/2;
  if(e>=1){let X=s=>xc+s/k,pi=AV_SPECIES[pedI],pc=colors[pedI];
   if(ped.state==='stand'||ped.state==='drop'){let kk=ped.state==='drop'?ped.t/.4:1;critter3D(list,{sp:pi,color:pc,x:X(pedS),y:(1-kk*kk)*laneV*2.6/k,z:laneZ,yaw:face,R,t:t*1.3,seed:5})}
   else if(ped.state==='fly')critter3D(list,{sp:pi,color:pc,root:M4.ch(M4.t(X(ped.s),(laneV-ped.v)/k+R*1.2,laneZ),M4.rz(-ped.spin),M4.s(R),M4.t(0,-1.2,0)),R,pose:'knock',t,face:'horror'});
-  if(car)car3D(list,{x:X(car.s),y:laneZ,angle:0,type:'car',length:CAR_LENGTH})}
+  if(car)car3D(list,{x:X(car.s),y:laneZ,angle:0,type:'car',length:CAR_LENGTH,menu:true})}
  renderScene({vp,eye,x:0,y:0,w:world.width,h:world.height,clear:[...MENU_SKY,1]},{grounds:groundsList(),statics:[R3.statics],list,lightVP:R3.lightVP,shadowOn:settings.shadows&&!lowQuality(),outlines:settings.outlines,tun:tunBox()})}
 // The menu's debris as 3D: a torn ear, an eyeball on its nerve and a tail, about 40 units across like X39.03's drawings.
-function drawDebris3D(x,d){let list=[],c=d.c?rgb(d.c):[1,1,1],Q=(sh,m,dd,cc,ow)=>P(list,sh,m,dd,cc,{pass:'r',ow:ow??INKW()});useGL(UG);
- if(d.k==='eye'){Q(SHAPE.sphere,IDENT,[13,13,13],[1,1,1]);Q(SHAPE.ball,M4.t(11,2,0),[4,6,6],rgb('#1a1418'),0);let s=seg([-10,0,0],[-26,-10,4]);Q(SHAPE.sphere,s.m,[3,s.l/2+2,3],rgb(GORE_PINK),0)}
+function drawDebris3D(x,d){let list=[],c=d.c?rgb(d.c):[1,1,1],Q=(sh,m,dd,cc,ow)=>P(list,sh,m,dd,cc,{pass:'r',ow:ow??INKW()}),T=(pts,rs,cc)=>{let k=INKW();PM(list,dynMesh(tubeGeo(pts,rs)),k>0?dynMesh(tubeGeo(pts,rs,k)):null,IDENT,k>0?IDENT:null,cc,{pass:'r'})};useGL(UG);
+ if(d.k==='eye'){Q(SHAPE.sphere,IDENT,[13,13,13],[1,1,1]);Q(SHAPE.ball,M4.t(11,2,0),[4,6,6],rgb('#1a1418'),0);T([[-10,0,0],[-18,-6,2],[-27,-9,5]],[3.2,2.9,2.6],rgb(GORE_PINK))}
  else if(d.k==='ear'){Q(SHAPE.sphere,IDENT,[5,20,17],c);Q(SHAPE.sphere,M4.t(3,1,0),[3,13,11],rgb('#ff9cba'),0);Q(SHAPE.sphere,M4.t(0,-19,0),[7,3,13],rgb(GORE_RED),0)}
- else{let pts=[[-22,-8],[-10,6],[4,-6],[18,8]];for(let q=1;q<pts.length;q++){let s=seg([...pts[q-1],0],[...pts[q],0]);Q(SHAPE.sphere,s.m,[4.5,s.l/2+3,4.5],c)}Q(SHAPE.sphere,M4.t(-22,-8,0),[5,5,5],rgb(GORE_RED),0)}
+ else{T([[-22,-8,0],[-10,6,0],[4,-6,0],[18,8,0]],[5.2,4.8,4.3,3.6],c);Q(SHAPE.sphere,M4.t(-23,-9.5,0),[4.6,4.6,4.6],rgb(GORE_RED),0)}
  let m=x.getTransform(),sc=Math.hypot(m.a,m.b)||1,pw=Math.round(80*sc),ph=Math.round(80*sc),eye=[0,0,1000],vp=M4.mul(M4.ortho(-40,40,-40,40,10,2000),M4.look(eye,[0,0,0],[0,1,0]));
  if(pw>1&&pw<=2048)x.drawImage(smallRender(pw,ph,list,{vp,eye}),0,0,pw,ph,-40,-40,80,80)}
 
@@ -4268,14 +4471,21 @@ function drawOverlay3D(t){let o=ovBegin(),saved=ctx,sc=gameScene;ctx=o;
   drawIris3D(o)}
  finally{ctx=saved}}
 // One player's upright cues: the health bar at the feet (X39.03's, in the avatar's own frame), then over the head the
-// out-of-bounds digit, the tutorial bubble, or else the name tag, with the car-threat badge beside it.
+// out-of-bounds digit, the tutorial bubble, or else the name tag, with the grab ring and the car-threat badge beside it.
 function overlayPlayer(o,p,t){if(!p.alive)return;let r=p.r*ZOOM,V=PLAYER_VISUAL_SCALE*settings.critterScale/ZOOM,top=crTop(p);
  o.save();bbAt(o,p.x,0,p.y,p.x,p.y);o.translate(p.x,p.y);o.scale(V,V);drawHealthBar(o,p,9,r*1.7);o.restore();
  if(p.oobT>0){let left=Math.max(0,settings.oobKillTime-p.oobT),u=clamp(p.oobT/settings.oobKillTime,0,1),on=oobBlinkOn(p),n=String(Math.max(1,Math.ceil(left))),fs=Math.round(OOB_DIGIT*(1+.5*u));
   o.save();bbAt(o,p.x,top,p.y,p.x,p.y);frogFrame(o,p);let y=-fs*.5-8;o.font=`900 ${fs}px system-ui,sans-serif`;o.textAlign='center';o.textBaseline='middle';o.lineJoin='round';o.lineWidth=fs*.16;o.strokeStyle=PAL.ink;o.strokeText(n,0,y);o.fillStyle=on?'#fff':p.color;o.fillText(n,0,y);o.restore()}
  else if(p.tut){o.save();bbAt(o,p.x,top+6,p.y,p.x,p.y+(-2.45*r*PLAYER_VISUAL_SCALE-8)/ZOOM);drawTutorialBubble(p);o.restore()}
  else if(settings.nameTags){let tag=p.name.split(' ')[0];o.save();pxAt(o,p.x,top,p.y);o.font='900 13px system-ui,sans-serif';let w=o.measureText(tag).width+12;o.translate(0,-13);o.fillStyle=PAL.ink;o.beginPath();o.roundRect(-w/2,-9,w,19,8);o.fill();o.fillStyle=p.color;o.beginPath();o.roundRect(-w/2+2,-7,w-4,15,6);o.fill();o.fillStyle='#fff';o.textAlign='center';o.textBaseline='middle';o.lineWidth=3;o.strokeStyle=PAL.ink;o.strokeText(tag,0,1);o.fillText(tag,0,1);o.restore()}
- if(settings.fxCarThreat&&p.threat){let k=clamp(1-p.threat.t/settings.carThreatLead,0,1),c=TELEGRAPH_RGB[p.threat.type]||TELEGRAPH_RGB.car,R=11+3*k+Math.sin(t*20)*1.5;o.save();pxAt(o,p.x,top,p.y);o.translate(24,-26);o.fillStyle=PAL.ink;o.beginPath();o.arc(0,0,R+3,0,TAU);o.fill();o.fillStyle=`rgb(${c})`;o.beginPath();o.arc(0,0,R,0,TAU);o.fill();o.font=`900 ${Math.round(R*1.5)}px system-ui,sans-serif`;o.textAlign='center';o.textBaseline='middle';o.fillStyle=PAL.ink;o.fillText('!',0,1);o.restore()}}
+ // Grab rings (pass 5 fixes): X39.03's hitbox rings, upright beside the tag (the grabber's left, the victim's right). The grabber's white ring empties as its
+ // hold runs out; the victim's ring in its colour fills with each mash press, rimmed gold while it can counter.
+ if(p.holding||p.heldBy){let hold=!!p.holding,k=hold?clamp(p.holdT/settings.grabHoldTime,0,1):clamp((p.mash||0)/settings.grabBreakPresses,0,1),R=10;o.save();pxAt(o,p.x,top,p.y);o.translate(hold?-30:30,-26);o.lineCap='round';
+  o.fillStyle=PAL.ink;o.beginPath();o.arc(0,0,R+6,0,TAU);o.fill();o.lineWidth=5;o.strokeStyle='rgba(255,255,255,.2)';o.beginPath();o.arc(0,0,R,0,TAU);o.stroke();
+  o.strokeStyle=hold?'#fff':p.color;o.beginPath();o.arc(0,0,R,-Math.PI/2,-Math.PI/2+k*TAU);o.stroke();
+  if(!hold&&p.mashFx>0){o.globalAlpha=p.mashFx/MASH_FX;o.lineWidth=2;o.strokeStyle='#fff';o.beginPath();o.arc(0,0,R+9,0,TAU);o.stroke();o.globalAlpha=1}
+  if(!hold&&p.canCounter&&p.counterT>0){o.lineWidth=3;o.strokeStyle=PARRY_GOLD;o.beginPath();o.arc(0,0,R+6,0,TAU);o.stroke()}o.restore()}
+ if(settings.fxCarThreat&&p.threat){let k=clamp(1-p.threat.t/settings.carThreatLead,0,1),c=TELEGRAPH_RGB[p.threat.type]||TELEGRAPH_RGB.car,R=11+3*k+Math.sin(t*20)*1.5;o.save();pxAt(o,p.x,top,p.y);o.translate(p.heldBy?58:24,-26);o.fillStyle=PAL.ink;o.beginPath();o.arc(0,0,R+3,0,TAU);o.fill();o.fillStyle=`rgb(${c})`;o.beginPath();o.arc(0,0,R,0,TAU);o.fill();o.font=`900 ${Math.round(R*1.5)}px system-ui,sans-serif`;o.textAlign='center';o.textBaseline='middle';o.fillStyle=PAL.ink;o.fillText('!',0,1);o.restore()}}
 // The round-end iris in screen space: the window closes to a circle on the winner.
 function drawIris3D(o){if(phase!=='roundEnd'||!settings.irisOut||!roundWinner||flow)return;let el=(performance.now()-roundEndAt)/1000,k=clamp((el-(ROUND_END_BEAT-IRIS_TIME))/IRIS_TIME,0,1);if(k<=0)return;
  let w=roundWinner,c=w.alive?w:spawns[w.baseSlot],q=project(c.x,CR.mid*crR(w),c.y),rad=Math.hypot(innerWidth,innerHeight)*(1-k)**2*ovD;o.save();o.setTransform(1,0,0,1,0,0);o.beginPath();o.rect(0,0,ov3d.width,ov3d.height);o.arc(q.x*ovD,q.y*ovD,Math.max(0,rad),0,TAU,true);o.fillStyle='#140c1c';o.fill();if(rad>4){o.beginPath();o.arc(q.x*ovD,q.y*ovD,rad,0,TAU);o.lineWidth=6*ovD;o.strokeStyle=w.color;o.stroke()}o.restore()}

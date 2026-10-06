@@ -174,7 +174,7 @@ Each entry here is that build's spec. There is no separate issue tracker; see `d
 
 | ID | Planned version | Class | Spec | Status |
 | --- | --- | --- | --- | --- |
-| X39.04 | `0.28.0+X39.04` | Experiment | [X39.04 — 3D](Specs/X39.04-3d.md) | building (pass 5 of 6 landed) |
+| X39.04 | `0.28.0+X39.04` | Experiment | [X39.04 — 3D](Specs/X39.04-3d.md) | building (pass 5 fixes landed; pass 6 next) |
 
 ## Experiments
 
@@ -227,6 +227,8 @@ Each entry here is that build's spec. There is no separate issue tracker; see `d
 - GDD v0.2's 2D View lock, its "No 3D" scope line and AGENTS.md's "2D for now" are relaxed for the view. The simulation stays 2D and the view stays one fixed, shared camera during play.
 - The camera may move outside play (precedent X38.05).
 - AGENTS.md "preserve City styling": the storybook town is restyled after Happy Tree Friends, with identical layout and collision. No Happy Tree Friends characters are copied.
+- Pass 5 fixes (2026-10-06): each species keeps X39.03's own face and markings instead of the spec's first shared Happy Tree Friends anatomy, so the cat and frog no longer read as mice.
+- One rule change, at the designer's request: picking up a part, an eyeball or the crown restarts its lifetime (`partPickRefresh`, on by default; off restores X39.03's rule).
 
 **X39.03.** Built on 2026-10-06 from a grilling session, after X39.02 lagged on the second designer's PC. That PC was driving a 30 Hz TV over HDMI, which caps the frame rate and adds latency that no code change removes. The build stays Open until it is played on that setup and on a main monitor with the F2 overlay. Deviations for this experiment only:
 - X39.02's deviations carry over. Rules are identical.
