@@ -7,7 +7,7 @@ Where the HTML prototype stands on the way to **Prototype 1.0**, the build hande
 - **Evidence:** `Playtests/` holds the session logs.
 - **This document** says what must be proven next and how close each milestone is.
 
-**Current position (2026-10-04):** M1 Core Combat, in progress. The latest integration is I37 (v0.26.0). The next is I38 (planned v0.27.0).
+**Current position (2026-10-06):** M1 Core Combat, in progress. The latest integration is I39 (v0.28.0). X39.01 tests traffic waves and car-hit grace on top of it.
 
 ## Purpose and scope
 

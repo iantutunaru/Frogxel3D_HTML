@@ -96,6 +96,7 @@ Milestones apply from build 37 onward. Dates are first commits.
 | I36 | 0.25.0 | Feature | 2026-09-29 | Ianis | CK | Held Block with stamina |
 | I37 | 0.26.0 | Feature | 2026-10-02 | Ianis | CK · M1 | Avenue, median, death effects, portraits, frog scale, Parry, round limit, charged Push; Dash off |
 | I38 | 0.27.0 | Feature | 2026-10-04 | Ianis | CK · M1 | Loadout baseline: X37.02–X37.06 merged; 2026-10-04 tuning baseline as defaults; Dash removed; first `BUILD` stamp |
+| I39 | 0.28.0 | Feature | 2026-10-06 | Ianis | CK · M1 | Promotes X38.11: melee and a health pool, slapstick storybook town, character select and onboarding, match polish, tunnels and HUD, readable bounds |
 
 ### Integration notes
 
@@ -130,6 +131,17 @@ The I23 review recorded them as unresolved.
 **I35.** Knockback steering deliberately breaks the earlier rule that knockback locks all input.
 
 **I36.** Block is not in GDD v0.1. Its closest relative there is the Shield pickup.
+
+**I39.** Promotes X38.11 unchanged except its `BUILD` stamp, title, labels and JSON `prototype` name. Both designers signed off on 2026-10-06 after a playtest. It contains the whole X38.01 → 02 → 06 → 07 → 08 → 09 → 10 → 11 chain.
+- **Accepted baseline deviations from GDD v0.2**, carried by every build from here until the GDD catches up:
+  - Health and melee (X38.06). Contact with traffic is no longer lethal, and players can hurt each other directly; this breaks Pillar 2 (one offensive verb) and the §1/§7 lethal-contact rule.
+  - Grab and throw return (X38.06).
+  - Slapstick gore and a pastel storybook town in place of the City styling (X38.07).
+  - The cream storybook menus, the Phase pad default R1 (X38.08), and the Boomerang Fu-style tally, awards and pause screens (X38.09).
+  - Tunnel traffic with decks (X38.10).
+  - Out-of-bounds deaths at the ends (X38.11).
+- A GDD v0.3 rewrite to absorb these is follow-up work.
+- Open report: the first-round tutorial showed Phase as R2. It was not reproduced in X38.11, where the bubble reads the live binding. The builds before X38.08 default Phase to R2. The designer is testing further.
 
 **I38.** Built from X37.06 on 2026-10-04 from a `draft` spec, at the owner's request. The second designer's sign-off is still to be recorded.
 - Defaults are the [2026-10-04 tuning baseline](Playtests/2026-10-04-tuning-baseline.md), with `carParryEnabled` and `carParryTrucks` on.
@@ -190,19 +202,28 @@ Each entry here is that build's spec. There is no separate issue tracker; see `d
 | X37.04 | `37-experiment-04-player-size` | Ianis | X37.03 | `playerSize` scales the hitbox | Adopted → I38 (size 2) |
 | X37.05 | `37-experiment-05-ability-loadout` | Ianis | X37.02 + X37.04 | Per-player loadout: Block+Parry or Phase | Adopted → I38 |
 | X37.06 | `37-experiment-06-car-parry` | Ianis | X37.05 | Parry destroys vehicles | Adopted → I38 (base) |
-| X38.01 | `38-experiment-01-mash-friendly-defence` | Ianis | I38 | Mash-tolerant parry, phase safe exit and entry minimum, defence cues ([spec](Specs/shipped/X38.01-mash-friendly-defence.md)) | Open |
-| X38.02 | `38-experiment-02-character-select` | Ianis | X38.01 | Vector portraits matching the avatars, character pick, ready plus hold-to-start lobby ([spec](Specs/shipped/X38.02-character-select.md)) | Open |
-| X38.03 | `38-experiment-03-zone-reskin` | Ianis | X38.02 | Grim S.T.A.L.K.E.R.-style Zone reskin (mutants and a BTR as traffic, Cordon look) with level-2 violence, identical rules ([spec](Specs/shipped/X38.03-zone-reskin.md)) | Open |
-| X38.04 | `38-experiment-04-zone-3d` | Ianis | X38.03 (renderer from X36.I10) | The Zone reskin in a hand-written WebGL2 3D view, rules identical; `renderMode` 2D restores X38.03's look ([spec](Specs/shipped/X38.04-zone-3d.md)) | Open |
-| X38.05 | `38-experiment-05-zone-slice` | Ianis | X38.04 | X38.04 polished into a finished slice in five passes (flow, onboarding, feel, audio, visuals), rules identical, with a vibecoding log ([spec](Specs/shipped/X38.05-zone-slice.md)) | Open |
-| X38.06 | `38-experiment-06-melee-health` | Ianis | X38.02 | Light and Heavy strikes, a grapple with throw, mash break and counter, a 100 HP health pool, shared stamina, and weight- and speed-scaled car damage ([spec](Specs/shipped/X38.06-melee-health.md)) | Open |
-| X38.07 | `38-experiment-07-slapstick-gore` | Ianis | X38.06 | Cute-gore slapstick restyle: chibi critters, ragdolls and cause-based dismemberment, throwable parts, a pastel storybook town, moral cards ([spec](Specs/shipped/X38.07-slapstick-gore.md)) | Open |
-| X38.08 | `38-experiment-08-onboarding-polish` | Ianis | X38.07 | Key Bindings page, a per-player first-round tutorial, a cleaner character select with a start circle and a Controls overlay, comic death bursts instead of the HUD caption, a Boomerang Fu-style main menu, music at 15%; rules identical ([spec](Specs/shipped/X38.08-onboarding-polish.md)) | Open |
-| X38.09 | `38-experiment-09-match-polish` | Ianis | X38.08 | Cat ear fix, smaller neutral comic bursts under players and traffic, a crown for the last round's winner (a throwable part on death), the town drawn past the arena with dashed invisible walls and traffic beyond them, paved park plazas, smaller HUD cards, Boomerang Fu-style round tally, match awards and pause; rules identical ([spec](Specs/shipped/X38.09-match-polish.md)) | **Parked**: superseded by X38.10; revisit at the table playtest |
-| X38.10 | `38-experiment-10-tunnels-and-hud` | Ianis | X38.09 | Raised paved decks over side tunnels the traffic comes out of, only flat decor beyond the fences, tall player cards in side gutters, a new match clock, a crown-on-cushion tally centrepiece and a cream Audio panel; rules identical ([spec](Specs/shipped/X38.10-tunnels-and-hud.md)) | Open |
-| X38.11 | `38-experiment-11-readable-bounds` | Ianis | X38.10 | Soft side edges with a 3 s out-of-bounds death (accelerating blink, countdown, ring-out credit, close calls) or an A/B kerb wall, building rows instead of the plaza fences, everything outside play dimmed, Bounds settings and four awards ([spec](Specs/shipped/X38.11-readable-bounds.md)) | Open |
+| X38.01 | `38-experiment-01-mash-friendly-defence` | Ianis | I38 | Mash-tolerant parry, phase safe exit and entry minimum, defence cues ([spec](Specs/shipped/X38.01-mash-friendly-defence.md)) | Adopted → I39 |
+| X38.02 | `38-experiment-02-character-select` | Ianis | X38.01 | Vector portraits matching the avatars, character pick, ready plus hold-to-start lobby ([spec](Specs/shipped/X38.02-character-select.md)) | Adopted → I39 |
+| X38.03 | `38-experiment-03-zone-reskin` | Ianis | X38.02 | Grim S.T.A.L.K.E.R.-style Zone reskin (mutants and a BTR as traffic, Cordon look) with level-2 violence, identical rules ([spec](Specs/shipped/X38.03-zone-reskin.md)) | **Rejected**: Zone theme won't return; kept as a learning detour on vibe-coding limits and future depth |
+| X38.04 | `38-experiment-04-zone-3d` | Ianis | X38.03 (renderer from X36.I10) | The Zone reskin in a hand-written WebGL2 3D view, rules identical; `renderMode` 2D restores X38.03's look ([spec](Specs/shipped/X38.04-zone-3d.md)) | **Rejected**: Zone theme won't return; kept as a learning detour on vibe-coding limits and future depth |
+| X38.05 | `38-experiment-05-zone-slice` | Ianis | X38.04 | X38.04 polished into a finished slice in five passes (flow, onboarding, feel, audio, visuals), rules identical, with a vibecoding log ([spec](Specs/shipped/X38.05-zone-slice.md)) | **Rejected**: Zone theme won't return; kept as a learning detour on vibe-coding limits and future depth |
+| X38.06 | `38-experiment-06-melee-health` | Ianis | X38.02 | Light and Heavy strikes, a grapple with throw, mash break and counter, a 100 HP health pool, shared stamina, and weight- and speed-scaled car damage ([spec](Specs/shipped/X38.06-melee-health.md)) | Adopted → I39 |
+| X38.07 | `38-experiment-07-slapstick-gore` | Ianis | X38.06 | Cute-gore slapstick restyle: chibi critters, ragdolls and cause-based dismemberment, throwable parts, a pastel storybook town, moral cards ([spec](Specs/shipped/X38.07-slapstick-gore.md)) | Adopted → I39 |
+| X38.08 | `38-experiment-08-onboarding-polish` | Ianis | X38.07 | Key Bindings page, a per-player first-round tutorial, a cleaner character select with a start circle and a Controls overlay, comic death bursts instead of the HUD caption, a Boomerang Fu-style main menu, music at 15%; rules identical ([spec](Specs/shipped/X38.08-onboarding-polish.md)) | Adopted → I39 |
+| X38.09 | `38-experiment-09-match-polish` | Ianis | X38.08 | Cat ear fix, smaller neutral comic bursts under players and traffic, a crown for the last round's winner (a throwable part on death), the town drawn past the arena with dashed invisible walls and traffic beyond them, paved park plazas, smaller HUD cards, Boomerang Fu-style round tally, match awards and pause; rules identical ([spec](Specs/shipped/X38.09-match-polish.md)) | Adopted → I39 (via X38.10) |
+| X38.10 | `38-experiment-10-tunnels-and-hud` | Ianis | X38.09 | Raised paved decks over side tunnels the traffic comes out of, only flat decor beyond the fences, tall player cards in side gutters, a new match clock, a crown-on-cushion tally centrepiece and a cream Audio panel; rules identical ([spec](Specs/shipped/X38.10-tunnels-and-hud.md)) | Adopted → I39 |
+| X38.11 | `38-experiment-11-readable-bounds` | Ianis | X38.10 | Soft side edges with a 3 s out-of-bounds death (accelerating blink, countdown, ring-out credit, close calls) or an A/B kerb wall, building rows instead of the plaza fences, everything outside play dimmed, Bounds settings and four awards ([spec](Specs/shipped/X38.11-readable-bounds.md)) | Adopted → I39 |
+| X39.01 | `39-experiment-01-combat-focus` | Ianis | I39 | Instant resume, doubled health and damage, per-type vehicle speed and damage with slow-lane trucks, authored traffic waves (rush, lull, warning, escalating patterns), and a short car-hit stagger with traffic grace, plus Waves stats and four awards ([spec](Specs/shipped/X39.01-combat-focus.md)) | Open |
 
 ### Experiment notes
+
+**X39.01.** Built on 2026-10-06 from the designers' notes after the I39 playtest. It stays Open until a table playtest of full matches. Deviations for this experiment only:
+- I39's accepted baseline deviations carry over.
+- GDD controls: resuming is instant (`resumeDelay` 0) instead of a 3 s countdown.
+- GDD flow: with waves on, no traffic runs during the countdown.
+- GDD Traffic (PROTOTYPE DEFAULT): waves of authored patterns replace steady lanes. Speed and damage are set per vehicle type, and trucks keep to the outer lane.
+- X38.06: flat car damage replaces the weight × speed formula. A short stagger along the car, with traffic grace, replaces the sideways throw.
+- Rolling roadblock was agreed as two trucks side by side. The slow-lane rule allows one truck per carriageway, so it runs one truck each way.
 
 **X38.11.** A rule change at the arena's ends and a presentation pass, built on 2026-10-06 from the designer's review of X38.10 against Boomerang Fu. It stays Open until a table playtest of full matches. Deviations for this experiment only:
 - X38.10's deviations carry over.
