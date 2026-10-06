@@ -701,7 +701,7 @@
       <section class="cat" data-cat="perf"><div class="cat-controls">
         <h3>3D view</h3>
         <div class="control"><span>Renderer (2D restores X39.03's look)</span><span class="seg" data-seg="renderMode"><button type="button" data-v="3d">3D</button><button type="button" data-v="2d">2D</button></span></div>
-        <label class="check" data-needs="r3d"><input data-setting="shadows" type="checkbox"> Soft shadows (Low quality always uses the ground discs alone)</label>
+        <label class="check" data-needs="r3d"><input data-setting="shadows" type="checkbox"> Soft shadows (Low: the town's shadows only, with soft blobs under critters, cars and remains)</label>
         <label class="check" data-needs="r3d"><input data-setting="outlines" type="checkbox"> Outlines (a darker shade of each part's own colour)</label>
         <label class="control" data-needs="r3dOutline"><span>Outline width</span><input data-setting="outlineWidth" type="range" min="0.5" max="4" step="0.25"><output></output></label>
         <label class="control" data-needs="r3d"><span>Critter size (3D figure only; the hitbox never changes)</span><input data-setting="critterScale" type="range" min="1" max="2.4" step="0.05"><output></output></label>
@@ -711,6 +711,7 @@
         <p id="qualityDesc" class="mode-desc"></p>
         <label class="control" data-needs="autoQ"><span>Auto: drop to Low above (late frames)</span><input data-setting="autoLatePct" type="range" min="2" max="50" step="1"><output></output></label>
         <label class="control" data-needs="autoQ"><span>Auto: each window (two in a row)</span><input data-setting="autoWindow" type="range" min="1" max="10" step="0.5"><output></output></label>
+        <label class="control" data-needs="r3d"><span>Low: 3D render scale (the pinned overlay stays sharp)</span><input data-setting="lowRenderScale" type="range" min="0.5" max="1" step="0.05"><output></output></label>
         <h3>Latency &amp; diagnostics</h3>
         <label class="check"><input data-setting="lowLatencyCanvas" type="checkbox"> Low-latency canvas (experimental: frames may tear, and Chrome may not grant it; the F2 overlay says)</label>
         <label class="check"><input data-setting="perfOverlay" type="checkbox"> Performance overlay (toggle with F2 anywhere)</label>
@@ -844,7 +845,7 @@ const WAVE_PATTERNS=freezeDeep([
   fxDamageFlash:true,fxHealthBars:true,fxDamageLook:true,fxDamageNumbers:false,comicScale:1,
   goreLevel:2,partLife:6,partPickRefresh:true,poolFade:12,footprints:true,footprintFade:4,maxParts:48,ragdollBounce:.35,groundFriction:3.5,kickStrength:240,puntStrength:520,throwSpeed:720,reactions:true,reactionRadius:180,irisOut:true,moralCard:true,voiceBlips:true,music:true,musicVolume:.15,musicDuck:.65,masterVolume:1,sfxVolume:1,voiceVolume:1,
   quality:'auto',lowLatencyCanvas:false,perfOverlay:false,autoLatePct:10,autoWindow:3,
-  renderMode:'3d',shadows:true,outlines:true,outlineWidth:2.5,critterScale:1,nameTags:true,cameraPitch:55,cameraFov:26,cameraMargin:0,cameraZoom:1.25});
+  renderMode:'3d',shadows:true,outlines:true,outlineWidth:2.5,critterScale:1,nameTags:true,lowRenderScale:.75,cameraPitch:55,cameraFov:26,cameraMargin:0,cameraZoom:1.25});
 // zoneScorerId is the lone player in the zone after the last step (-1 when empty or contested); zoneKingId is the last
 // lone occupant, kept while the zone is contested (see updateZone); zoneCount is how many players were inside.
 let simTime=0,settings={...DEFAULTS},joined=[],players=[],cars=[],keys=new Set(),phase='lobby',round=1,phaseTime=0,last=0,raf=0,previewRaf=0,roundData=[],audioOn=true,audioCtx=null,roundWinner=null,zoneScorerId=-1,zoneKingId=-1,zoneCount=0,roundRestarts=0,overtime=false;
@@ -862,6 +863,16 @@ const QUALITY_MODES=['auto','high','low'],DPR_CAP_HIGH=2,LOW_MAX_PIXELS=1920*108
 function lowQuality(){return settings.quality==='low'||settings.quality==='auto'&&autoLow}
 function qualityName(){return lowQuality()?'low':'high'}
 function renderDpr(){let d=devicePixelRatio||1;if(!lowQuality())return Math.min(d,DPR_CAP_HIGH);return Math.min(1,d,Math.sqrt(LOW_MAX_PIXELS/Math.max(1,innerWidth*innerHeight)))}
+// X39.04 pass 6: the 3D view's pixel density. High caps the view at HIGH3D_MAX_PIXELS (about 2560×1440), so a hi-DPI or
+// very large window never renders more than that; Low renders at X39.03's Low density times lowRenderScale, upscaled.
+// The pinned overlay (#ov3d) keeps renderDpr(), so its text stays sharp.
+const HIGH3D_MAX_PIXELS=2560*1440,SHADOW_LOW=1024;
+function worldDpr(){let d=devicePixelRatio||1;if(!lowQuality())return Math.min(d,DPR_CAP_HIGH,Math.sqrt(HIGH3D_MAX_PIXELS/Math.max(1,innerWidth*innerHeight)));return renderDpr()*settings.lowRenderScale}
+// The world canvas's shadows by quality. High: a SHADOW_SIZE map whose static part is drawn once and copied in each frame
+// before the moving casters. Low: the town's static map alone at SHADOW_LOW, drawn once; moving things get blob shadows
+// on the floor decals instead. Off: no map (blobs for the moving things, as Low).
+function shadowArgs(){let on=settings.shadows,low=lowQuality();return{shadowOn:on,shadowStatic:on&&low,shadowSize:low?SHADOW_LOW:SHADOW_SIZE}}
+function shadowInfo(){return!settings.shadows?{mode:'off',size:null}:lowQuality()?{mode:'cached+blobs',size:SHADOW_LOW}:{mode:'map',size:SHADOW_SIZE}}
 function particleAmt(){return settings.particleAmount*(lowQuality()?.5:1)}
 function partCap(){return lowQuality()?Math.max(1,Math.round(settings.maxParts/2)):settings.maxParts}
 function decalCap(){return lowQuality()?DECAL_CAP/2:DECAL_CAP}
@@ -1174,8 +1185,8 @@ const TRAFFIC_NEEDS={r3d:()=>settings.renderMode==='3d',r3dOutline:()=>settings.
 function needsOn(k){return TRAFFIC_NEEDS[k]?TRAFFIC_NEEDS[k]():!!settings[k]}
 function bindSettings(){for(let el of $$('[data-setting]')){let k=el.dataset.setting;el.checked=!!settings[k];el.value=settings[k];el.oninput=()=>{settings[k]=el.type==='checkbox'?el.checked:+el.value;updateSettingsUI()}}updateSettingsUI()}
 const FMT_SECONDS=['killCreditTime','healthRegenDelay','lightStartup','lightActive','lightRecovery','lightFlinch','heavyStartup','heavyActive','heavyRecovery','heavyFlinch','grabStartup','grabMissRecovery','grabHoldTime','grabCounterWindow','grabImmunity'],FMT_PERCENT=['lightMoveScale','grabDragScale','throwSteerScale','blockLightCost','blockHeavyCost','staminaLightCost','staminaHeavyCost','staminaGrabCost'];
-function fmtSetting(k,v){if(k==='renderMode')return v==='3d'?'3D':'2D';if(k==='critterScale'||k==='cameraZoom'||k==='comicScale')return `${v.toFixed(2)}×`;if(k==='outlineWidth'||k==='cameraMargin')return `${v}u`;if(k==='cameraPitch'||k==='cameraFov')return `${v}°`;if(k==='autoLatePct')return `${v}%`;if(k==='autoWindow')return `${v}s`;if(k==='carSpeed')return `${v}u/s`;if(k==='sportCarSpeed')return `${v}×`;if(k==='carDamage')return `${v} hp`;if(k==='carHitForce')return `${v} per hp`;if(['taxiSpeed','truckSpeed','sportSpeed'].includes(k))return `${v}u/s`;if(['taxiDamage','truckDamage','sportDamage'].includes(k))return `${v} hp`;if(k==='carHitThrow')return `${v}u`;if(k==='carHitGrace'||k==='resumeDelay')return v?`${v}s`:'off';if(['firstRushDelay','rushDuration','lullDuration','rushWarnTime','waveCarGap','patternBeat','rushPatternGap'].includes(k))return `${v}s`;if(k==='lullTrickle')return v?`${v} per 10s`:'off';if(k==='escalateEvery')return `every ${v} rush${v===1?'':'es'}`;if(k==='sideEdges')return v?'Soft':'Wall';if(k==='oobDepth')return `${v}u`;if(k==='oobKillTime')return `${v}s`;if(k==='goreLevel')return ['Off','Cartoon','Full'][v]??String(v);if(k==='reactionRadius')return `${v}u`;if(['partLife','poolFade','footprintFade'].includes(k))return `${v}s`;if(k==='maxParts')return `${v} parts`;if(['musicVolume','masterVolume','sfxVolume','voiceVolume'].includes(k))return `${Math.round(v*100)}%`;if(k==='musicDuck')return v?`${Math.round(v*100)}%`:'off';if(k==='ragdollBounce')return `${Math.round(v*100)}%`;if(k==='groundFriction')return `${v}×`;if(['kickStrength','puntStrength','throwSpeed'].includes(k))return `${v}u/s`;if(FMT_SECONDS.includes(k))return `${v}s`;if(FMT_PERCENT.includes(k))return `${Math.round(v*100)}%`;if(['lightReach','heavyReach','heavyStep','grabReach'].includes(k))return `${v}u`;if(k==='lightArc'||k==='heavyArc')return `${v}°`;if(k==='heavyTurnRate')return v?`${v}°/s`:'locked';if(['lightKnockback','heavyKnockback'].includes(k))return `${v}u/s`;if(['maxHealth','lightDamage','heavyDamage','throwDamage'].includes(k))return `${v} hp`;if(k==='slamDamage')return v?`${v} hp`:'off';if(k==='healthRegen')return v?`${v} hp/s`:'off';if(k==='grabBreakPresses')return `${v} press${v===1?'':'es'}`;if(k==='startHoldTime')return v?`${v}s`:'press';if(k==='parryWhiffCost')return `${Math.round(v*100)}%`;if(k==='phaseMinEnter')return v?`${Math.round(v*100)}%`:'off';if(k==='carThreatLead')return `${v}s`;if(k==='pushChargeMin'||k==='pushChargeMoveScale')return `${Math.round(v*100)}%`;if(k==='pushChargeCurve')return `k ${v}`;if(k==='pushMinGap'||k==='pushChargeTime')return `${v}s`;if(k==='roundTimeLimit')return v?fmtClock(v):'off';if(k==='parryStaminaDrain')return `${Math.round(v*100)}%`;if(k==='carSpawnJitter')return `±${v}s`;if(k==='truckChance')return `${v}%`;if(k==='obstacleDensity')return v?'Normal':'Sparse';if(k==='medianWidth')return v?`${v}u`:'none';if(k==='zoneDrainRate')return `${v}s/s`;if(k==='hitStopMs')return v?`${v}ms`:'off';if(k==='knockbackSteerRate')return `${v}°/s`;if(k==='worldZoom'||k==='playerSize')return `${v.toFixed(2)}×`;if(k==='blockPadButton'||k==='phasePadButton')return v?'trigger':'bumper';if(k==='phaseMoveScale')return v?`${Math.round(v*100)}%`:'rooted';if(k==='phaseWarnTime'||k==='phaseBreakTime')return v?`${v}s`:'off';if(['phaseDuration','phaseRegenTime','phaseRegenDelay'].includes(k))return `${v}s`;if(['sportSpawnMultiplier','blockSlideFriction','blockMotionScale','blockBubbleRadius','particleAmount','shakeIntensity','rumbleIntensity'].includes(k))return `${v}×`;if(k==='blockStartCost'||k==='blockHitCost')return `${Math.round(v*100)}%`;if(['blockDuration','blockRegenTime','blockRegenDelay','blockBreakTime','parryWindow','parryCooldown','parryStunTime','zoneFillTime','respawnDelay','pushRecovery','pushLungeDuration','carSpawnInterval','carTelegraphLead','respawnWarnTime','dropInTime'].includes(k))return `${v}s`;if(['pushLungeDistance','zoneRadius'].includes(k))return `${v}u`;if(['knockbackStopSpeed'].includes(k))return `${v}u/s`;if(k==='pushMomentumScale')return `${v}×`;return String(v)}
-const QUALITY_DESC={auto:'Starts every match on High and drops to Low for the rest of that match if too many frames miss the display\'s refresh in two windows in a row.',high:'Full detail at up to 2× pixel density, drawn as X39.02.',low:'1× pixel density (capped at 1080p), no bubble glow, half the particles, gore and remains.'};
+function fmtSetting(k,v){if(k==='renderMode')return v==='3d'?'3D':'2D';if(k==='critterScale'||k==='cameraZoom'||k==='comicScale'||k==='lowRenderScale')return `${v.toFixed(2)}×`;if(k==='outlineWidth'||k==='cameraMargin')return `${v}u`;if(k==='cameraPitch'||k==='cameraFov')return `${v}°`;if(k==='autoLatePct')return `${v}%`;if(k==='autoWindow')return `${v}s`;if(k==='carSpeed')return `${v}u/s`;if(k==='sportCarSpeed')return `${v}×`;if(k==='carDamage')return `${v} hp`;if(k==='carHitForce')return `${v} per hp`;if(['taxiSpeed','truckSpeed','sportSpeed'].includes(k))return `${v}u/s`;if(['taxiDamage','truckDamage','sportDamage'].includes(k))return `${v} hp`;if(k==='carHitThrow')return `${v}u`;if(k==='carHitGrace'||k==='resumeDelay')return v?`${v}s`:'off';if(['firstRushDelay','rushDuration','lullDuration','rushWarnTime','waveCarGap','patternBeat','rushPatternGap'].includes(k))return `${v}s`;if(k==='lullTrickle')return v?`${v} per 10s`:'off';if(k==='escalateEvery')return `every ${v} rush${v===1?'':'es'}`;if(k==='sideEdges')return v?'Soft':'Wall';if(k==='oobDepth')return `${v}u`;if(k==='oobKillTime')return `${v}s`;if(k==='goreLevel')return ['Off','Cartoon','Full'][v]??String(v);if(k==='reactionRadius')return `${v}u`;if(['partLife','poolFade','footprintFade'].includes(k))return `${v}s`;if(k==='maxParts')return `${v} parts`;if(['musicVolume','masterVolume','sfxVolume','voiceVolume'].includes(k))return `${Math.round(v*100)}%`;if(k==='musicDuck')return v?`${Math.round(v*100)}%`:'off';if(k==='ragdollBounce')return `${Math.round(v*100)}%`;if(k==='groundFriction')return `${v}×`;if(['kickStrength','puntStrength','throwSpeed'].includes(k))return `${v}u/s`;if(FMT_SECONDS.includes(k))return `${v}s`;if(FMT_PERCENT.includes(k))return `${Math.round(v*100)}%`;if(['lightReach','heavyReach','heavyStep','grabReach'].includes(k))return `${v}u`;if(k==='lightArc'||k==='heavyArc')return `${v}°`;if(k==='heavyTurnRate')return v?`${v}°/s`:'locked';if(['lightKnockback','heavyKnockback'].includes(k))return `${v}u/s`;if(['maxHealth','lightDamage','heavyDamage','throwDamage'].includes(k))return `${v} hp`;if(k==='slamDamage')return v?`${v} hp`:'off';if(k==='healthRegen')return v?`${v} hp/s`:'off';if(k==='grabBreakPresses')return `${v} press${v===1?'':'es'}`;if(k==='startHoldTime')return v?`${v}s`:'press';if(k==='parryWhiffCost')return `${Math.round(v*100)}%`;if(k==='phaseMinEnter')return v?`${Math.round(v*100)}%`:'off';if(k==='carThreatLead')return `${v}s`;if(k==='pushChargeMin'||k==='pushChargeMoveScale')return `${Math.round(v*100)}%`;if(k==='pushChargeCurve')return `k ${v}`;if(k==='pushMinGap'||k==='pushChargeTime')return `${v}s`;if(k==='roundTimeLimit')return v?fmtClock(v):'off';if(k==='parryStaminaDrain')return `${Math.round(v*100)}%`;if(k==='carSpawnJitter')return `±${v}s`;if(k==='truckChance')return `${v}%`;if(k==='obstacleDensity')return v?'Normal':'Sparse';if(k==='medianWidth')return v?`${v}u`:'none';if(k==='zoneDrainRate')return `${v}s/s`;if(k==='hitStopMs')return v?`${v}ms`:'off';if(k==='knockbackSteerRate')return `${v}°/s`;if(k==='worldZoom'||k==='playerSize')return `${v.toFixed(2)}×`;if(k==='blockPadButton'||k==='phasePadButton')return v?'trigger':'bumper';if(k==='phaseMoveScale')return v?`${Math.round(v*100)}%`:'rooted';if(k==='phaseWarnTime'||k==='phaseBreakTime')return v?`${v}s`:'off';if(['phaseDuration','phaseRegenTime','phaseRegenDelay'].includes(k))return `${v}s`;if(['sportSpawnMultiplier','blockSlideFriction','blockMotionScale','blockBubbleRadius','particleAmount','shakeIntensity','rumbleIntensity'].includes(k))return `${v}×`;if(k==='blockStartCost'||k==='blockHitCost')return `${Math.round(v*100)}%`;if(['blockDuration','blockRegenTime','blockRegenDelay','blockBreakTime','parryWindow','parryCooldown','parryStunTime','zoneFillTime','respawnDelay','pushRecovery','pushLungeDuration','carSpawnInterval','carTelegraphLead','respawnWarnTime','dropInTime'].includes(k))return `${v}s`;if(['pushLungeDistance','zoneRadius'].includes(k))return `${v}u`;if(['knockbackStopSpeed'].includes(k))return `${v}u/s`;if(k==='pushMomentumScale')return `${v}×`;return String(v)}
+const QUALITY_DESC={auto:'Starts every match on High and drops to Low for the rest of that match if too many frames miss the display\'s refresh in two windows in a row.',high:'Full detail at up to 2× pixel density, drawn as X39.02. In 3D the view is capped at about 2560×1440 pixels, with a 2048 shadow map.',low:'1× pixel density (capped at 1080p), no bubble glow, half the particles, gore and remains. In 3D the view renders at the Low render scale, the town keeps its shadows from a 1024 map drawn once, and critters, cars and remains get blob shadows.'};
 function updateSettingsUI(){renderPatternList();$('#drainRule').textContent=`Timers pause · outside, they ${settings.zoneDrainRate>0?'drain':'hold'}`;$('#blockHint').textContent=settings.carParryEnabled?'Tap on impact to parry pushes & cars':'Tap on impact to parry';for(let el of $$('[data-setting]')){let k=el.dataset.setting;if(el.type==='checkbox')el.checked=settings[k];else el.value=settings[k];let o=el.parentElement.querySelector('output');if(o)o.textContent=fmtSetting(k,settings[k])}for(let b of $$('[data-seg] button'))b.classList.toggle('on',String(settings[b.parentElement.dataset.seg])===b.dataset.v);for(let el of $$('[data-terrain]'))el.hidden=!terrainActive(el.dataset.terrain);for(let el of $$('[data-needs]'))el.classList.toggle('off',!needsOn(el.dataset.needs));$('#trafficModeDesc').textContent=TRAFFIC_INFO[settings.trafficMode].desc;placeLayout();drawPreviews();drawZonePreview();drawSteerPreview();drawScalePreview();drawRoadPreview();drawObstaclePreview();drawObstacleClassPreview();applyQuality();syncRenderMode();$('#qualityDesc').textContent=QUALITY_DESC[settings.quality]}
 // The zone sits on the avenue's centre line, over the median; the preview counts the lanes it reaches on each side.
 function drawZonePreview(){
@@ -3573,12 +3584,12 @@ function perfFrame(now){let dt=now-perf.last;perf.last=now;if(!(dt>0&&dt<250))re
 function perfWindowReset(){let w=perf.win;w.t=0;w.dts.length=0}
 function perfGrace(ms){if(perfMatch)perfMatch.graceUntil=performance.now()+ms;perf.bad=0;perfWindowReset()}
 // Auto tries High again at every match start.
-function perfStartMatch(){autoLow=false;applyQuality();let now=performance.now();perfMatch={t0:now,graceUntil:now+1500,frames:0,ms:0,worst:0,late:0,hist:new Uint32Array(PERF_BINS),peakCars:0,startQuality:qualityName(),autoAt:null,autoAtRound:null};perf.bad=0;perfWindowReset()}
+function perfStartMatch(){autoLow=false;applyQuality();let now=performance.now();perfMatch={t0:now,graceUntil:now+1500,frames:0,ms:0,worst:0,late:0,hist:new Uint32Array(PERF_BINS),peakCars:0,startQuality:qualityName(),autoAt:null,autoAtRound:null,v3:perf3dFresh()};perf.bad=0;perfWindowReset();if(WG)skinPrewarm()}
 // 1% low is the 99th-percentile frame time as frames per second.
 function perfStats(m=perfMatch){if(!m||!m.frames)return null;let need=Math.max(1,Math.ceil(m.frames*.01)),acc=0,p99=m.worst;for(let b=PERF_BINS-1;b>=0;b--){acc+=m.hist[b];if(acc>=need){p99=Math.min(m.worst,(b+1)/2);break}}
  return{avgFps:+(m.frames/(m.ms/1000)).toFixed(1),onePercentLowFps:+(1000/p99).toFixed(1),worstFrameMs:+m.worst.toFixed(1),lateFramePct:+(m.late/m.frames*100).toFixed(1)}}
 function perfJSON(){let b=$('#backdrop'),m=perfMatch,st=perfStats()||{avgFps:null,onePercentLowFps:null,worstFrameMs:null,lateFramePct:null};
- return{build:BUILD.id,userAgent:navigator.userAgent,displayHz:+(1000/perf.refreshMs).toFixed(1),devicePixelRatio:devicePixelRatio||1,renderDpr:+renderDpr().toFixed(3),window:[innerWidth,innerHeight],renderer:is3D()?'3d':'2d',worldCanvas:is3D()?[world.width,world.height]:null,arenaCanvas:[canvas.width,canvas.height],backdropCanvas:[b.width,b.height],qualitySetting:settings.quality,startQuality:m?.startQuality??null,finalQuality:qualityName(),autoSwitchedAt:m?.autoAt==null?null:{round:m.autoAtRound,seconds:m.autoAt},lowLatencyCanvas:{setting:settings.lowLatencyCanvas,active:desyncActive()},frames:m?.frames??0,...st,peakCars:m?.peakCars??0}}
+ return{build:BUILD.id,userAgent:navigator.userAgent,displayHz:+(1000/perf.refreshMs).toFixed(1),devicePixelRatio:devicePixelRatio||1,renderDpr:+renderDpr().toFixed(3),window:[innerWidth,innerHeight],renderer:is3D()?'3d':'2d',worldCanvas:is3D()?[world.width,world.height]:null,arenaCanvas:[canvas.width,canvas.height],backdropCanvas:[b.width,b.height],qualitySetting:settings.quality,startQuality:m?.startQuality??null,finalQuality:qualityName(),autoSwitchedAt:m?.autoAt==null?null:{round:m.autoAtRound,seconds:m.autoAt},lowLatencyCanvas:{setting:settings.lowLatencyCanvas,active:desyncActive()},frames:m?.frames??0,...st,peakCars:m?.peakCars??0,view3d:view3dJSON()}}
 // F2 overlay: the last PERF_RING frames, the canvases and the match so far, refreshed four times a second.
 function perfHudTick(now){let el=$('#perfHud');if(el.hidden!==!settings.perfOverlay)el.hidden=!settings.perfOverlay;if(!settings.perfOverlay||now<perf.hudAt)return;perf.hudAt=now+250;
  let n=perf.n,sum=0,worst=0,late=0,ring=perf.ring;for(let k=0;k<n;k++){let v=ring[k];sum+=v;worst=Math.max(worst,v);if(v>perf.refreshMs*LATE_K)late++}
@@ -3589,7 +3600,7 @@ worst ${f(worst)} ms · late ${n?f(late/n*100):'0'}% · steps/frame ${f(perf.ste
 arena ${canvas.width}×${canvas.height} · backdrop ${b.width}×${b.height} · DPR ${+dpr.toFixed(2)}→${+renderDpr().toFixed(2)}
 cars ${cars.length} · fx ${g.fx.length} · remains ${g.remains.length} · decals ${g.decals.length} · drops ${g.drops.length}
 low-latency canvas ${settings.lowLatencyCanvas?(desyncActive()?'on':'asked, not granted'):'off'}${st?`
-match ${f(st.avgFps)} fps · 1% low ${f(st.onePercentLowFps)} · late ${f(st.lateFramePct)}%${perfMatch.autoAt!=null?` · Auto→Low R${perfMatch.autoAtRound} ${perfMatch.autoAt}s`:''}`:''}`}
+match ${f(st.avgFps)} fps · 1% low ${f(st.onePercentLowFps)} · late ${f(st.lateFramePct)}%${perfMatch.autoAt!=null?` · Auto→Low R${perfMatch.autoAtRound} ${perfMatch.autoAt}s`:''}`:''}`;if(is3D())el.textContent+='\n'+perf3dHud()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseMatch('')});
 // Form fields keep their own keys; gameplay keys have no default action on buttons, so buttons stay game-ready.
 function isFormField(t){return t instanceof Element&&!!t.closest('input,textarea,select,[contenteditable]')}
@@ -3723,11 +3734,16 @@ function makeTex(src,mip){let t=gl.createTexture();uploadTex(t,src,mip);gl.texPa
  if(mip){gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);if(R3.aniso)gl.texParameterf(gl.TEXTURE_2D,R3.aniso.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(8,gl.getParameter(R3.aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)))}else gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);return t}
 // Re-uploads a canvas into a texture, reallocating only when its size changed.
 function uploadTex(t,src,mip){gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);if(t.w===src.width&&t.h===src.height)gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,src);else{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);t.w=src.width;t.h=src.height}if(mip)gl.generateMipmap(gl.TEXTURE_2D)}
+// A size×size depth texture (compared on lookup) and its framebuffer: one shadow map.
+function depthTarget(size){let tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,size,size);for(let [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE],[gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL]])gl.texParameteri(gl.TEXTURE_2D,k,v);
+ let fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,tex,0);gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);gl.bindFramebuffer(gl.FRAMEBUFFER,null);return{tex,fb}}
+// The current context's shadow maps of one size (pass 6): the frame's (dyn) and, once statics are drawn, the statics' own
+// (st), with the statics mesh and light it was drawn for.
+function shadowMaps(size){return R3.sms[size]??={dyn:depthTarget(size),st:null,stMesh:null,stLight:null}}
 // A context with its programs, unit shapes, a shadow map shadowSize square and a 1×1 white texture.
 function createGL(canvas,opts,shadowSize){let g=canvas.getContext('webgl2',opts);if(!g)return null;let G={gl:g,canvas,shadowSize};useGL(G);
  try{G.aniso=gl.getExtension('EXT_texture_filter_anisotropic');G.main=program(MAIN_VS,MAIN_FS);G.shadow=program(SHADOW_VS,SHADOW_FS);G.meshes={};for(let k in SHAPE)G.meshes[k]=shapeMesh(SHAPE[k]);
-  G.depth=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,G.depth);gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,shadowSize,shadowSize);for(let [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE],[gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL]])gl.texParameteri(gl.TEXTURE_2D,k,v);
-  G.fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,G.fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,G.depth,0);gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+  G.sms={};G.uc={};shadowMaps(shadowSize);
   let w=document.createElement('canvas');w.width=w.height=1;let wx=w.getContext('2d');wx.fillStyle='#fff';wx.fillRect(0,0,1,1);G.white=makeTex(w,false);wx.clearRect(0,0,1,1);G.blank=makeTex(w,false);G.skin=new Map();G.dyn=[];G.dynI=0}
  catch(e){console.error('WebGL2 setup failed',e);return null}return G}
 // Light: a high, clear-day sun from the west-north-west, tipped a little toward the camera so the north façades stay in
@@ -3752,22 +3768,43 @@ function PM(list,mesh,meshO,m,mo,col,o={}){let c4=col.length===4?col:[col[0],col
 // current context, reused from the start once a scene has been drawn.
 function dynMesh(g){let i=R3.dynI++%512,m=R3.dyn[i];
  if(!m){m=R3.dyn[i]={vao:gl.createVertexArray(),bufs:[]};gl.bindVertexArray(m.vao);for(let [loc,size] of [[0,3],[1,3],[2,3],[3,2]]){let b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,size,gl.FLOAT,false,0,0);m.bufs.push(b)}m.bufs.push(gl.createBuffer())}
- gl.bindVertexArray(m.vao);[g.p,g.n,g.c,g.uv].forEach((d,k)=>{gl.bindBuffer(gl.ARRAY_BUFFER,m.bufs[k]);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(d),gl.DYNAMIC_DRAW)});
- gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,m.bufs[4]);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(g.i),gl.DYNAMIC_DRAW);gl.bindVertexArray(null);m.count=g.i.length;return m}
+ gl.bindVertexArray(m.vao);[g.p,g.n,g.c,g.uv].forEach((d,k)=>{gl.bindBuffer(gl.ARRAY_BUFFER,m.bufs[k]);gl.bufferData(gl.ARRAY_BUFFER,d instanceof Float32Array?d:new Float32Array(d),gl.DYNAMIC_DRAW)});
+ gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,m.bufs[4]);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,g.i instanceof Uint32Array?g.i:new Uint32Array(g.i),gl.DYNAMIC_DRAW);gl.bindVertexArray(null);m.count=g.i.length;return m}
 // A smooth tapered tube along a Catmull–Rom curve through pts with radius rs[i] at each, rounded at both ends; u runs
 // along it (0 at the base) and v round it. grow widens it for its outline hull.
-function tubeGeo(pts,rs,grow=0,N=24,S=12){let n=pts.length,P=i=>i<0?pts[0].map((v,k)=>2*v-pts[1][k]):i>=n?pts[n-1].map((v,k)=>2*v-pts[n-2][k]):pts[i],Rr=i=>rs[clamp(i,0,n-1)],
-  cr=(a,b,c,d,t)=>.5*(2*b+(-a+c)*t+(2*a-5*b+4*c-d)*t*t+(-a+3*b-3*c+d)*t*t*t),at=s=>{let i=Math.min(n-2,Math.floor(s)),t=s-i,p=[0,1,2].map(k=>cr(P(i-1)[k],P(i)[k],P(i+1)[k],P(i+2)[k],t));return{p,r:Math.max(.001,cr(Rr(i-1),Rr(i),Rr(i+1),Rr(i+2),t))+grow}};
- let rings=[];for(let k=0;k<=N;k++)rings.push(at(k/N*(n-1)));
+// Pass 6: the centreline is built once and shared by the tube and its outline hull: N+1 rings at even steps along the
+// curve, each with its radius, tangent and a parallel-transported frame.
+function tubeRings(pts,rs,N){let n=pts.length,P=i=>i<0?pts[0].map((v,k)=>2*v-pts[1][k]):i>=n?pts[n-1].map((v,k)=>2*v-pts[n-2][k]):pts[i],Rr=i=>rs[clamp(i,0,n-1)],
+  cr=(a,b,c,d,t)=>.5*(2*b+(-a+c)*t+(2*a-5*b+4*c-d)*t*t+(-a+3*b-3*c+d)*t*t*t),rings=[];
+ for(let k=0;k<=N;k++){let s=k/N*(n-1),i=Math.min(n-2,Math.floor(s)),t=s-i,a=P(i-1),b=P(i),c=P(i+1),d=P(i+2);rings.push({p:[cr(a[0],b[0],c[0],d[0],t),cr(a[1],b[1],c[1],d[1],t),cr(a[2],b[2],c[2],d[2],t)],r:Math.max(.001,cr(Rr(i-1),Rr(i),Rr(i+1),Rr(i+2),t))})}
  for(let k=0;k<=N;k++){let a=rings[Math.max(0,k-1)].p,b=rings[Math.min(N,k+1)].p;rings[k].T=nrm3(sub3(b,a))}
  let N0=nrm3(cross3(rings[0].T,Math.abs(rings[0].T[2])>.9?[0,1,0]:[0,0,1]));
- for(let r of rings){N0=nrm3(sub3(N0,r.T.map(v=>v*dot3(N0,r.T))));r.N=N0;r.B=cross3(r.T,N0)}
- let s0=rings[0],s1=rings[N],cap=(r,sg)=>[3,2,1].map(q=>{let a=q/4*Math.PI/2;return{...r,p:add3(r.p,r.T.map(v=>v*sg*r.r*Math.sin(a))),r:r.r*Math.cos(a),k:sg*Math.sin(a)}}),
-  all=[...cap(s0,-1),...rings.map(r=>({...r,k:0})),...cap(s1,1).reverse()];all.unshift({...s0,p:add3(s0.p,s0.T.map(v=>-v*s0.r)),r:0,k:-1});all.push({...s1,p:add3(s1.p,s1.T.map(v=>v*s1.r)),r:0,k:1});
- let g=geo(),L=0,ls=[0];for(let k=1;k<all.length;k++){L+=Math.hypot(...sub3(all[k].p,all[k-1].p));ls.push(L)}
- all.forEach((r,k)=>{let c=Math.sqrt(1-r.k*r.k);for(let j=0;j<=S;j++){let a=j/S*TAU,ca=Math.cos(a),sa=Math.sin(a),rad=[r.N[0]*ca+r.B[0]*sa,r.N[1]*ca+r.B[1]*sa,r.N[2]*ca+r.B[2]*sa];
-  g.p.push(r.p[0]+rad[0]*r.r,r.p[1]+rad[1]*r.r,r.p[2]+rad[2]*r.r);g.n.push(...nrm3(add3(rad.map(v=>v*c),r.T.map(v=>v*r.k))));g.c.push(1,1,1);g.uv.push(ls[k]/(L||1),j/S)}});
- for(let k=0;k<all.length-1;k++)for(let j=0;j<S;j++){let a=k*(S+1)+j,b=a+S+1,c=b+1,d=a+1;g.i.push(a,d,c,a,c,b)}return g}
+ for(let r of rings){let T=r.T,d=dot3(N0,T);N0=nrm3([N0[0]-T[0]*d,N0[1]-T[1]*d,N0[2]-T[2]*d]);r.N=N0;r.B=cross3(T,N0)}return rings}
+// The tube (radius grown by grow, for a hull) round its rings, rounded at both ends by three cap rows and a tip; u runs
+// along it by length, v round it. Written straight into typed arrays; the index list is shared by every tube of a size.
+const TUBE_IDX=new Map();
+function tubeFromRings(rings,grow,S){let N=rings.length-1,s0=rings[0],s1=rings[N],r0=s0.r+grow,r1=s1.r+grow,rows=[],row=(q,p,r,k)=>rows.push({p,r,k,T:q.T,N:q.N,B:q.B}),off=(q,d)=>[q.p[0]+q.T[0]*d,q.p[1]+q.T[1]*d,q.p[2]+q.T[2]*d];
+ row(s0,off(s0,-r0),0,-1);for(let q=3;q>=1;q--){let a=q/4*Math.PI/2,sn=Math.sin(a);row(s0,off(s0,-r0*sn),r0*Math.cos(a),-sn)}
+ for(let q of rings)row(q,q.p,q.r+grow,0);
+ for(let q=1;q<=3;q++){let a=q/4*Math.PI/2,sn=Math.sin(a);row(s1,off(s1,r1*sn),r1*Math.cos(a),sn)}row(s1,off(s1,r1),0,1);
+ let R=rows.length,V=R*(S+1),p=new Float32Array(V*3),n=new Float32Array(V*3),uv=new Float32Array(V*2),L=0,ls=[0];
+ for(let k=1;k<R;k++){let a=rows[k].p,b=rows[k-1].p;L+=Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);ls.push(L)}
+ let v=0;for(let k=0;k<R;k++){let q=rows[k],c=Math.sqrt(1-q.k*q.k),T=q.T,Nn=q.N,B=q.B,u=ls[k]/(L||1);
+  for(let j=0;j<=S;j++){let a=j/S*TAU,ca=Math.cos(a),sa=Math.sin(a),x=Nn[0]*ca+B[0]*sa,y=Nn[1]*ca+B[1]*sa,z=Nn[2]*ca+B[2]*sa,nx=x*c+T[0]*q.k,ny=y*c+T[1]*q.k,nz=z*c+T[2]*q.k,l=Math.hypot(nx,ny,nz)||1,v3=v*3;
+   p[v3]=q.p[0]+x*q.r;p[v3+1]=q.p[1]+y*q.r;p[v3+2]=q.p[2]+z*q.r;n[v3]=nx/l;n[v3+1]=ny/l;n[v3+2]=nz/l;uv[v*2]=u;uv[v*2+1]=j/S;v++}}
+ let ik=R+':'+S,idx=TUBE_IDX.get(ik);if(!idx){let a=[];for(let k=0;k<R-1;k++)for(let j=0;j<S;j++){let i=k*(S+1)+j,b=i+S+1;a.push(i,i+1,b+1,i,b+1,b)}idx=new Uint32Array(a);TUBE_IDX.set(ik,idx)}
+ return{p,n,c:new Float32Array(V*3).fill(1),uv,i:idx}}
+// A smooth tapered tube along a Catmull–Rom curve through pts with radius rs[i] at each, rounded at both ends; u runs
+// along it (0 at the base) and v round it. grow widens it for its outline hull.
+function tubeGeo(pts,rs,grow=0,N=24,S=12){return tubeFromRings(tubeRings(pts,rs,N),grow,S)}
+// The tube and its hull (null for no outline) from one centreline.
+function tubePair(pts,rs,grow,N=24,S=12){let r=tubeRings(pts,rs,N);return[tubeFromRings(r,0,S),grow>0?tubeFromRings(r,grow,S):null]}
+// Shapes that keep their form from frame to frame (an eyeball's nerve, the bandage, the menu's debris) are kept as meshes
+// on their context by key, the newest MESH_KEEP, instead of streaming each frame.
+const MESH_KEEP=64;
+function meshCached(key,build){let C=R3.kept??=new Map(),m=C.get(key);if(m){C.delete(key);C.set(key,m);return m}let [g,h]=build();m=[upload(g),h?upload(h):null];C.set(key,m);
+ if(C.size>MESH_KEEP){let [k0,m0]=C.entries().next().value;C.delete(k0);freeMesh(m0[0]);freeMesh(m0[1])}return m}
+function tubeCached(pts,rs,grow){return meshCached('t'+pts.flat().concat(rs,grow).map(v=>v.toFixed(3)).join(),()=>tubePair(pts,rs,grow))}
 // A band hugging an ellipsoid of radii HR (centred on the origin) between unit heights b0 and b1, standing add off it; u
 // runs round from the back (the front at .5), v up.
 function bandGeo(HR,b0,b1,add,S=40,K=5){let g=geo();for(let k=0;k<=K;k++){let b=b0+(b1-b0)*k/K,c=Math.sqrt(Math.max(0,1-b*b));for(let j=0;j<=S;j++){let ph=(j/S-.5)*TAU,d=[c*Math.cos(ph),b,c*Math.sin(ph)],n=nrm3([d[0]/HR[0],d[1]/HR[1],d[2]/HR[2]]);
@@ -3852,13 +3889,20 @@ function skinBuild(key){let [k,sp,a3,a4,a5]=key.split(':');
  if(k==='lid')return rasterSphere(128,64,[sphMark(1,[1,0,0],0,0,.2,.2,.2,SDF.line(qcurve([-.15,.02],[0,.12],[.15,.02]),.04)),sphMark(0,[1,0,0],-.06,-.11,.2,.2,.08,SDF.ell(-.06,-.11,.07,.036,-.3))]);
  if(k==='band'){let rb=.75;return rasterUV(256,32,(u,v)=>[-(u-.5)*TAU*rb,(.5-v)*.22],TAU*rb/256,[{ch:1,f:SDF.ell(.28,0,.12,.07,.3)},{ch:0,f:SDF.line([[-.42,-.11],[-.32,.11]],.025)},{ch:0,f:SDF.line([[.1,-.11],[.2,.11]],.025)}])}
  return{w:1,h:1,d:new Uint8Array(4)}}
-function skinGet(key){let s=skinData.get(key);if(!s){s=skinBuild(key);skinData.set(key,s)}return s}
+// Builds are timed; a top-level build during match play (not the prewarm) counts in the results JSON.
+let skinDepth=0,skinWarming=false;
+function skinGet(key){let s=skinData.get(key);if(!s){let t0=performance.now();skinDepth++;try{s=skinBuild(key)}finally{skinDepth--}skinData.set(key,s);if(!skinDepth&&!skinWarming&&perf3dLive()){let m=perfMatch.v3;m.skinN++;m.skinMs+=performance.now()-t0}}return s}
+// Pass 6: every skin a match can show for the species in play (each face at every injury tier, at the current gore
+// level, and the ears, torso, tail, lid and bandage) is built in idle slices from the match start, so none is built in
+// the middle of play.
+function skinPrewarm(){let g=goreFull()?1:0,keys=['tail','lid','band',`bB:${g}`];for(let sp of new Set(players.map(p=>p.sp))){keys.push('hA:'+sp,'tA:'+sp,`tB:${sp}:${g}`);if(sp==='rat'||sp==='cat')keys.push('eA:'+sp,`eB:${sp}:${g}`);for(let f of ['n','horror','annoyed','strain','dead'])for(let tier=0;tier<4;tier++)keys.push(`hB:${sp}:${f}:${tier}:${g}`)}
+ keys=keys.filter(k=>!skinData.has(k));let step=()=>{let t0=performance.now();skinWarming=true;try{while(keys.length&&performance.now()-t0<6)skinGet(keys.shift())}finally{skinWarming=false}if(keys.length)setTimeout(step,20)};if(keys.length)setTimeout(step,0)}
 // Builds the always-seen skins' pixels in idle time after load, so a match's first frames don't pay for them.
 function skinWarm(){let keys=['tail','eA:rat','eA:cat'];for(let sp of AV_SPECIES)keys.push('hA:'+sp,'tA:'+sp,`hB:${sp}:n:0:0`,`hB:${sp}:n:0:1`);let step=()=>{let t0=performance.now();while(keys.length&&performance.now()-t0<8)skinGet(keys.shift());if(keys.length)setTimeout(step,30)};setTimeout(step,300)}
-// The texture for a key on the current context (none: the blank one), the oldest dropped past 96.
-function skinTex(key){if(!key)return R3.blank;let t=R3.skin.get(key);if(t)return t;let s=skinGet(key);t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,s.w,s.h,0,gl.RGBA,gl.UNSIGNED_BYTE,s.d);gl.generateMipmap(gl.TEXTURE_2D);
+// The texture for a key on the current context (none: the blank one), the least recently used dropped past 128.
+function skinTex(key){if(!key)return R3.blank;let t=R3.skin.get(key);if(t){R3.skin.delete(key);R3.skin.set(key,t);return t}let s=skinGet(key);t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,s.w,s.h,0,gl.RGBA,gl.UNSIGNED_BYTE,s.d);gl.generateMipmap(gl.TEXTURE_2D);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
- R3.skin.set(key,t);if(R3.skin.size>96){let [k0,t0]=R3.skin.entries().next().value;R3.skin.delete(k0);gl.deleteTexture(t0)}return t}
+ R3.skin.set(key,t);if(R3.skin.size>128){let [k0,t0]=R3.skin.entries().next().value;R3.skin.delete(k0);gl.deleteTexture(t0)}return t}
 function skinOf(s){return{a:skinTex(s.a),b:skinTex(s.b),roles:s.roles}}
 // Role colours (light, dark, pink, white, ink, red, purple, fill) for a part of a critter in body colour c: the torso's
 // ink is a scuff and a torn ear's its edge; purple is the bruise (Full) or the black eye; fill is the horror mouth or
@@ -4051,7 +4095,7 @@ function critter3D(list,o){let R=o.R,pl=crPal(o.color),sp=o.sp,t=o.t,pose=o.pose
   col=c=>o.solid?o.solid:ghost?[c[0],c[1],c[2],alpha]:c,
   tier=o.dmg||0,gf=o.gore??goreFull(),sk=e=>e&&!o.solid?{a:e.a||null,b:e.b||null,roles:crRoles(o.color,e.r||'body',o.face,gf)}:null,
   add=(sh,m,d,c,e={})=>{if(show(G))P(list,sh,m,d,col(c),{pass,ow:e.owAbs??(e.ow===0?0:ow*(e.ow??1)),pull:e.pull,sil:o.sil,cast:!ghost&&(e.cast??true),mode:o.solid||e.flat?1:0,ink:o.solid?o.solidInk:e.ink,wob:o.wob,skin:sk(e.skin)})},
-  tube=(M,pts,rs,c,e={})=>{if(!show(G))return;let k=ow*(e.ow??1),g=dynMesh(tubeGeo(pts,rs)),h=k>0?dynMesh(tubeGeo(pts,rs,k)):null;PM(list,g,h,M,h?M:null,col(c),{pass,sil:o.sil,cast:!ghost,mode:o.solid?1:0,ink:o.solid?o.solidInk:e.ink,wob:o.wob,skin:sk(e.skin)})},
+  tube=(M,pts,rs,c,e={})=>{if(!show(G))return;let k=ow*(e.ow??1),[g0,h0]=tubePair(pts,rs,k),g=dynMesh(g0),h=h0?dynMesh(h0):null;PM(list,g,h,M,h?M:null,col(c),{pass,sil:o.sil,cast:!ghost,mode:o.solid?1:0,ink:o.solid?o.solidInk:e.ink,wob:o.wob,skin:sk(e.skin)})},
   at=(M,x,y,z,rot)=>rot?M4.ch(M,M4.t(x,y,z),rot):M4.mul(M,M4.t(x,y,z)),
   limb=(M,a,b,r,c,e)=>{let s=seg(a,b);add(SHAPE.sphere,M4.mul(M,s.m),[r,s.l/2+r*.7,r],c,e)},
   // A group's frame turned about its joint by its ragdoll flop, about the figure's forward axis (the 2D flop turned in
@@ -4116,7 +4160,7 @@ function critter3D(list,o){let R=o.R,pl=crPal(o.color),sp=o.sp,t=o.t,pose=o.pose
  // and seep are painted; the plaster, bandage and its knot, the lids above, the falling drips and the sweat are meshes.
  if(tier){let drop=(x2,y2,p0,c,r=.045)=>{let u=(t*1.2+p0)%1,s=surf(x2,y2,.04),k=r*(1-u*.5);add(SHAPE.ball,at(Hm,s.p[0]+.05*u,s.p[1]-u*.38,s.p[2]),[k*1.1,k*1.3,k*1.1],c,{ow:0,cast:false})};
   if(gf){let [nx,ny]=fc.nose;if(peng)ny=-1.22;drop(nx-.02,ny+.27,0,rgb(GORE_RED));drop(nx+.04,ny+.19,.5,rgb(GORE_RED));if(tier>=2&&!frog){let [ex2,ey2]=fc.ear;drop(ex2-.12,ey2+.5,.3,rgb(GORE_RED))}
-   if(tier>=3){let bc=-(fc.band-H2[1])/H2[3]+(frog?0:.13),bh=(frog?.11:.09)/H2[3],B=M4.ch(Hm,M4.t(...HC),M4.rz(.12)),cream=[1,.98,.94],ink=rgb('#b9ab93'),g=dynMesh(bandGeo(HR,bc-bh,bc+bh,.04)),hk=ow*.5,h=hk>0?dynMesh(bandGeo(HR,bc-bh-hk/HR[1],bc+bh+hk/HR[1],.04+hk)):null;
+   if(tier>=3){let bc=-(fc.band-H2[1])/H2[3]+(frog?0:.13),bh=(frog?.11:.09)/H2[3],B=M4.ch(Hm,M4.t(...HC),M4.rz(.12)),cream=[1,.98,.94],ink=rgb('#b9ab93'),hk=ow*.5,[g,h]=meshCached('b'+[...HR,bc,bh,hk].map(v=>v.toFixed(4)).join(),()=>[bandGeo(HR,bc-bh,bc+bh,.04),hk>0?bandGeo(HR,bc-bh-hk/HR[1],bc+bh+hk/HR[1],.04+hk):null]);
     if(show('head'))PM(list,g,h,B,h?B:null,col(cream),{pass,sil:o.sil,cast:!ghost,mode:o.solid?1:0,ink:o.solid?o.solidInk:ink,wob:o.wob,skin:o.solid?null:{a:'band',b:null,roles:crRoles(o.color,'band')}});
     let kz=-(HR[2]*Math.sqrt(Math.max(0,1-bc*bc))+.05);for(let k of [-1,1])add(SHAPE.sphere,M4.ch(B,M4.t(-.06,bc*HR[1]+k*.04,kz-.06),M4.rx(k*.7-.2)),[.05,.065,.14],cream,{ink,ow:.5})}}
   else{let [ex2,ey2]=fc.ear,P0=onFace(ex2*.5,ey2+.2,.02);for(let a of [0,Math.PI/2])add(SHAPE.rbox,M4.mul(P0,M4.rx(.6+a)),[.03,.11,.33],rgb('#f3d9b1'),{ink:pl.k,ow:.4});
@@ -4190,7 +4234,7 @@ function remains3D(list,sc,t){let gore=goreFull(),rigid=lowQuality();
     if(pc.kind==='body')Object.assign(o,{pose:'knock',face:'dead',hide:pc.hide,flop:rigid?null:pc.flop,sway:{ta:Math.PI/2}});else Object.assign(o,{only:g,face:g==='head'?'horror':null})}
    critter3D(list,o);continue}
   let M=air?tumbleAt(pc,pc.z+R*.2):lyingAt(pc,R*.18),Q=(sh,x,y,z,d,c,e={})=>P(list,sh,M4.mul(M,M4.t(x*R,y*R,z*R)),d.map(v=>v*R),c,{pass:'r',ow:e.ow??INKW(),mode:e.flat?1:0,ink:e.ink});
-  if(pc.kind==='eye'){Q(SHAPE.sphere,0,0,0,[.2,.2,.2],[1,1,1],{flat:true,ink:rgb('#2a1e33')});Q(SHAPE.ball,.17,.02,0,[.06,.09,.09],rgb('#1a1418'),{flat:true,ow:0});let pts=[[-.15,0,0],[-.34,.07,.02],[-.58,.04,.06]].map(q=>q.map(v=>v*R)),rs=[.05*R,.045*R,.04*R],k=INKW()*.6;PM(list,dynMesh(tubeGeo(pts,rs)),k>0?dynMesh(tubeGeo(pts,rs,k)):null,M,k>0?M:null,rgb(gore?GORE_PINK:'#ffc9d3'),{pass:'r',ink:rgb(gore?GORE_DARK:'#d98c9c')})}
+  if(pc.kind==='eye'){Q(SHAPE.sphere,0,0,0,[.2,.2,.2],[1,1,1],{flat:true,ink:rgb('#2a1e33')});Q(SHAPE.ball,.17,.02,0,[.06,.09,.09],rgb('#1a1418'),{flat:true,ow:0});let pts=[[-.15,0,0],[-.34,.07,.02],[-.58,.04,.06]].map(q=>q.map(v=>v*R)),rs=[.05*R,.045*R,.04*R],k=INKW()*.6,tm=tubeCached(pts,rs,k);PM(list,tm[0],tm[1],M,tm[1]?M:null,rgb(gore?GORE_PINK:'#ffc9d3'),{pass:'r',ink:rgb(gore?GORE_DARK:'#d98c9c')})}
   else if(pc.kind==='gut'){let s=pc.seed||0;for(let i=0;i<5;i++)Q(SHAPE.ball,(i-2)*.16,Math.sin(s+i*1.3)*.04,Math.sin(s*1.4+i)*.1,[.11,.1,.1],rgb(GORE_PINK),{ink:rgb(GORE_DARK)})}
   else if(pc.kind==='crown')crown3D((sh,m,d,c,e={})=>P(list,sh,m,d,c,{pass:'r',ow:e.ow===0?0:INKW()/R,ink:e.ink}),M4.ch(M,M4.s(R),M4.rz(air?0:Math.PI/2*.8)))}
  for(let d of sc.drops)P(list,SHAPE.ball,M4.t(d.x,Math.max(1,d.z),d.y),[d.r,d.r,d.r],rgb(GORE_RED),{pass:'o',ow:0,cast:false,mode:1})}
@@ -4230,12 +4274,14 @@ function cues3D(list,p,t){if(!p.alive)return;let R=crR(p),mid=CR.mid*R,top=crTop
 // ---------- Floor decals ----------
 // Drawn each frame with X39.03's own 2D code, in world units, into the decal texture: the zone, blood, ground rings, the
 // lane telegraphs, spawn pads and each player's disc and rings, without the car-threat "!" (floor3D), which stands over
-// the head instead. Remains and airborne pieces shadow from the shadow map, or as soft ellipses when shadows are off.
+// the head instead. Critters, cars, remains and airborne pieces shadow from the shadow map, or (Low, or shadows off) as
+// soft lilac blobs: critters and airborne or standing remains as ellipses, cars as their footprints.
 let floor3D=false;
 function worldDecals(live){if(!live&&R3.decalClear)return;R3.decalClear=!live;let c=R3.decalCanvas,x=R3.dctx,saved=ctx;ctx=x;floor3D=true;
  try{x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);if(!live)return;x.setTransform(c.width/W,0,0,c.height/H,0,0);let sc=gameScene;
   drawZoneFloor();drawDecals(x,sc);drawZoneRing();let noShadow=!settings.shadows||lowQuality();
   if(noShadow)for(let pc of sc.remains)if((pc.z>2||pc.stand>0)&&!pc.held){x.fillStyle='rgba(45,25,75,.2)';x.beginPath();x.ellipse(pc.x,pc.y,pc.r*.7/(1+pc.z/220),pc.r*.32/(1+pc.z/220),0,0,TAU);x.fill()}
+  if(noShadow)for(let p of players)if(p.alive){let r=crR(p);x.fillStyle='rgba(45,25,75,.26)';x.beginPath();x.ellipse(p.x+r*.45,p.y-r*.12,r*.8,r*.55,0,0,TAU);x.fill()}
   drawFxOver(x,{fx:sc.fx.filter(f=>f.kind==='ring'),remains:[],drops:[]},[]);
   if(noShadow)for(let car of cars)if(carOnArena(car)){let L=VEHICLES[car.type].length;x.save();x.translate(car.x,car.y);x.rotate(car.angle);x.fillStyle='rgba(45,25,75,.22)';x.beginPath();x.roundRect(-L/2,-CAR_WIDTH/2,L,CAR_WIDTH,CAR_WIDTH/2);x.fill();x.restore()}
   drawCarTelegraphs(x);for(let i=0;i<4;i++)drawSpawn(i);for(let p of players)drawChargeAim(p);for(let p of players)drawPlayerGround(x,p)}
@@ -4257,20 +4303,32 @@ function drawPlayerGround(x,p){if(!p.alive)return;let r=p.r*ZOOM,face=Math.atan2
 
 // ---------- Rendering ----------
 function setCommon(u,view,shadowOn,sc){gl.uniformMatrix4fv(u.uVP,false,view.vp);gl.uniformMatrix4fv(u.uLightVP,false,sc.lightVP||IDENT);gl.uniform3fv(u.uSun,sc.sun||SUN);gl.uniform3fv(u.uLit,LIT);gl.uniform3fv(u.uShade,SHADE);gl.uniform3fv(u.uCam,view.eye);
- gl.uniform4fv(u.uTun,sc.tun||[-1e6,1e6,0,0]);gl.uniform2fv(u.uTunH,[DECK_H-DECK_SLAB+1,.14]);gl.uniform1f(u.uTime,performance.now()*.001%1000);gl.uniform1f(u.uWob,0);gl.uniform1f(u.uShadowOn,shadowOn?1:0);gl.uniform1f(u.uTexel,1/R3.shadowSize);gl.uniform1i(u.uTex,0);gl.uniform1i(u.uDecal,1);gl.uniform1i(u.uShadow,2);gl.uniform1i(u.uSkinA,3);gl.uniform1i(u.uSkinB,4);
- let L=sc.lightVP;gl.uniform1f(u.uNOff,L?1.6*2/(Math.hypot(L[0],L[4],L[8])*R3.shadowSize):0)}
+ gl.uniform4fv(u.uTun,sc.tun||[-1e6,1e6,0,0]);gl.uniform2fv(u.uTunH,[DECK_H-DECK_SLAB+1,.14]);gl.uniform1f(u.uTime,performance.now()*.001%1000);gl.uniform1f(u.uWob,0);gl.uniform1f(u.uShadowOn,shadowOn?1:0);gl.uniform1f(u.uTexel,1/(sc.shadowSize||R3.shadowSize));gl.uniform1i(u.uTex,0);gl.uniform1i(u.uDecal,1);gl.uniform1i(u.uShadow,2);gl.uniform1i(u.uSkinA,3);gl.uniform1i(u.uSkinB,4);
+ let L=sc.lightVP;gl.uniform1f(u.uNOff,L?1.6*2/(Math.hypot(L[0],L[4],L[8])*(sc.shadowSize||R3.shadowSize)):0)}
 // Binds a skin entry's two textures and role colours (mode 4).
 function useSkin(u,s){gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,s.a);gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,s.b);gl.activeTexture(gl.TEXTURE0);gl.uniform3fv(u['uRole[0]'],s.roles)}
-function drawMesh(u,mesh,m,col,mode,vc=1,wob=0,pull=0){gl.uniformMatrix4fv(u.uModel,false,m);gl.uniform4fv(u.uColor,col);gl.uniform1i(u.uMode,mode);gl.uniform1f(u.uVcol,vc);gl.uniform1f(u.uWob,wob);gl.uniform1f(u.uPull,pull);gl.bindVertexArray(mesh.vao);gl.drawElements(gl.TRIANGLES,mesh.count,gl.UNSIGNED_INT,0)}
+// Pass 6: uniforms and the vertex array are set only when they change from the previous draw (R3.uc, reset by
+// renderScene), and the scene's draws and triangles are counted (R3.st).
+function drawMesh(u,mesh,m,col,mode,vc=1,wob=0,pull=0){let c=R3.uc;gl.uniformMatrix4fv(u.uModel,false,m);
+ if(c.r!==col[0]||c.g!==col[1]||c.b!==col[2]||c.a!==col[3]){gl.uniform4fv(u.uColor,col);c.r=col[0];c.g=col[1];c.b=col[2];c.a=col[3]}
+ if(c.mode!==mode){gl.uniform1i(u.uMode,mode);c.mode=mode}if(c.vc!==vc){gl.uniform1f(u.uVcol,vc);c.vc=vc}if(c.wob!==wob){gl.uniform1f(u.uWob,wob);c.wob=wob}if(c.pull!==pull){gl.uniform1f(u.uPull,pull);c.pull=pull}
+ if(c.vao!==mesh.vao){gl.bindVertexArray(mesh.vao);c.vao=mesh.vao}gl.drawElements(gl.TRIANGLES,mesh.count,gl.UNSIGNED_INT,0);let s=R3.st;if(s){s.draws++;s.tris+=mesh.count/3}}
 // Renders a scene into a viewport of the world canvas. view: vp, eye, x, y, w, h, clear (rgba). sc: grounds ([{mesh,
 // tex, decal}]), statics ([[mesh, hull]]), list, lightVP, shadowOn, outlines, tun (the tunnels' box) and sun. Floor decals are
 // not shown through props: blood would stain hedges and lamp posts, and hidden critters already show as silhouettes.
 function renderScene(view,sc){let list=sc.list||[],statics=sc.statics||[],shadowOn=!!sc.shadowOn&&!!sc.lightVP,outlines=sc.outlines!==false;
  gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);gl.cullFace(gl.BACK);gl.disable(gl.BLEND);gl.depthMask(true);gl.depthFunc(gl.LEQUAL);
- if(shadowOn){let {p,u}=R3.shadow;gl.bindFramebuffer(gl.FRAMEBUFFER,R3.fb);gl.viewport(0,0,R3.shadowSize,R3.shadowSize);gl.disable(gl.SCISSOR_TEST);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(p);gl.uniformMatrix4fv(u.uLightVP,false,sc.lightVP);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.5,3);
-  let sd=(mesh,m)=>{gl.uniformMatrix4fv(u.uModel,false,m);gl.bindVertexArray(mesh.vao);gl.drawElements(gl.TRIANGLES,mesh.count,gl.UNSIGNED_INT,0)};for(let [m] of statics)sd(m,IDENT);for(let e of list)if(e.cast&&e.pass!=='t')sd(e.mesh,e.m);gl.disable(gl.POLYGON_OFFSET_FILL);gl.bindFramebuffer(gl.FRAMEBUFFER,null)}
- let {p,u}=R3.main,cc=view.clear;gl.viewport(view.x,view.y,view.w,view.h);gl.enable(gl.SCISSOR_TEST);gl.scissor(view.x,view.y,view.w,view.h);gl.clearColor(cc[0],cc[1],cc[2],cc[3]);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(p);setCommon(u,view,shadowOn,sc);
- gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,R3.depth);gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,R3.blank);gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,R3.blank);
+ let size=sc.shadowSize||R3.shadowSize,S=shadowMaps(size),depthTex=S.dyn.tex,st=R3.st={draws:0,tris:0};sc.shadowSize=size;
+ if(shadowOn){let {p,u}=R3.shadow,st0=statics[0]?.[0]||null;gl.viewport(0,0,size,size);gl.disable(gl.SCISSOR_TEST);gl.useProgram(p);gl.uniformMatrix4fv(u.uLightVP,false,sc.lightVP);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.5,3);
+  let sd=(mesh,m)=>{gl.uniformMatrix4fv(u.uModel,false,m);gl.bindVertexArray(mesh.vao);gl.drawElements(gl.TRIANGLES,mesh.count,gl.UNSIGNED_INT,0);st.draws++;st.tris+=mesh.count/3};
+  // Pass 6: the statics' depth is drawn once into their own map (again only when the statics or the light change), then
+  // copied into the frame's map before the moving casters. Low (shadowStatic) samples the statics' map alone.
+  if(st0&&(S.stMesh!==st0||S.stLight!==sc.lightVP)){S.st??=depthTarget(size);gl.bindFramebuffer(gl.FRAMEBUFFER,S.st.fb);gl.clear(gl.DEPTH_BUFFER_BIT);for(let [m] of statics)sd(m,IDENT);S.stMesh=st0;S.stLight=sc.lightVP}
+  if(st0&&sc.shadowStatic)depthTex=S.st.tex;
+  else{gl.bindFramebuffer(gl.FRAMEBUFFER,S.dyn.fb);if(st0){gl.bindFramebuffer(gl.READ_FRAMEBUFFER,S.st.fb);gl.blitFramebuffer(0,0,size,size,0,0,size,size,gl.DEPTH_BUFFER_BIT,gl.NEAREST)}else gl.clear(gl.DEPTH_BUFFER_BIT);for(let e of list)if(e.cast&&e.pass!=='t')sd(e.mesh,e.m)}
+  gl.disable(gl.POLYGON_OFFSET_FILL);gl.bindFramebuffer(gl.FRAMEBUFFER,null)}
+ let {p,u}=R3.main,cc=view.clear;gl.viewport(view.x,view.y,view.w,view.h);gl.enable(gl.SCISSOR_TEST);gl.scissor(view.x,view.y,view.w,view.h);gl.clearColor(cc[0],cc[1],cc[2],cc[3]);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(p);setCommon(u,view,shadowOn,sc);R3.uc={wob:0};
+ gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,depthTex);gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,R3.blank);gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,R3.blank);
  for(let gr of sc.grounds||[]){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,gr.decal||R3.white);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,gr.tex);gl.uniform1f(u.uDecalOn,gr.decal?1:0);drawMesh(u,gr.mesh,IDENT,WHITE4,2)}
  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,R3.white);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,R3.white);
  let outline=e=>{if(e.mo)drawMesh(u,e.meshO||e.mesh,e.mo,e.ink,1,0,e.wob,e.pull)},body=e=>{if(e.skin&&e.mode===4)useSkin(u,e.skin);drawMesh(u,e.mesh,e.m,e.col,e.mode,1,e.wob)};
@@ -4294,14 +4352,40 @@ function collect3D(t,dt){let list=[],sc=gameScene;for(let car of cars)car3D(list
 let last3D=0;
 function draw3D(){let now=performance.now(),dt=Math.min(.1,(now-(last3D||now))/1000),t=now*.001;last3D=now;lerpBegin();
  try{useGL(WG);resizeWorld();if(!cam)layout3D();ensureStatics();cam.vpLive=null;
-  let k0=pxPerUnit(W/2,0,H/2)||1,sh=shakeOffset(gameScene,1/k0);extShake=sh;worldDecals(true);
+  let k0=pxPerUnit(W/2,0,H/2)||1,sh=shakeOffset(gameScene,1/k0);extShake=sh;let c0=performance.now();worldDecals(true);
   let vc=viewCam3D(dt),eye=add3(vc.eye,[sh.x,0,sh.y]),T=add3(vc.T,[sh.x,0,sh.y]),vp=M4.mul(vc.proj,M4.look(eye,T,[0,1,0]));cam.vpLive=vp;
-  renderScene({vp,eye,x:0,y:0,w:world.width,h:world.height,clear:[...SKY3,1]},{grounds:groundsList(),statics:[R3.statics],list:collect3D(t,dt),lightVP:R3.lightVP,shadowOn:settings.shadows&&!lowQuality(),outlines:settings.outlines,tun:tunBox()});
-  drawOverlay3D(t);placeClock3D()}
+  let c1=performance.now(),list=collect3D(t,dt),c2=performance.now();gpuBegin();
+  renderScene({vp,eye,x:0,y:0,w:world.width,h:world.height,clear:[...SKY3,1]},{grounds:groundsList(),statics:[R3.statics],list,lightVP:R3.lightVP,...shadowArgs(),outlines:settings.outlines,tun:tunBox()});
+  gpuEnd();let c3=performance.now();drawOverlay3D(t);placeClock3D();perf3dFrame(now,c0,c1,c2,c3,performance.now())}
  finally{lerpEnd()}}
+// X39.04 pass 6: the game view's frame costs, for the F2 overlay and the results JSON (view3d). Main-thread time runs
+// from draw3D's start to its end, split into the floor decals (drawn and uploaded), the draw list, submitting the scene
+// and the pinned overlay. GPU time is the scene's, from EXT_disjoint_timer_query_webgl2 where Chrome exposes it (one
+// query a frame, read a few frames later without waiting; null without the extension, never estimated). The match
+// totals count match frames outside the pause, as perfFrame does.
+const P3={ring:new Float32Array(PERF_RING),i:0,n:0,gpu:new Float32Array(PERF_RING),gi:0,gn:0,split:[0,0,0,0],draws:0,tris:0,q:[],cur:null,ext:undefined};
+function perf3dFresh(){return{frames:0,ms:0,worst:0,hist:new Uint32Array(PERF_BINS),split:[0,0,0,0],draws:0,tris:0,gpuN:0,gpuMs:0,gpuHist:new Uint32Array(PERF_BINS),skinN:0,skinMs:0}}
+function perf3dLive(){return!!perfMatch?.v3&&matchLive&&!paused&&inMatchPlay()}
+function gpuExt(){if(P3.ext===undefined)P3.ext=WG?WG.gl.getExtension('EXT_disjoint_timer_query_webgl2')||null:null;return P3.ext}
+function gpuBegin(){let x=gpuExt();if(!x||P3.q.length>8)return;P3.cur=gl.createQuery();gl.beginQuery(x.TIME_ELAPSED_EXT,P3.cur)}
+function gpuEnd(){let x=P3.ext;if(!x)return;if(P3.cur){gl.endQuery(x.TIME_ELAPSED_EXT);P3.q.push(P3.cur);P3.cur=null}let bad=gl.getParameter(x.GPU_DISJOINT_EXT);
+ while(P3.q.length&&gl.getQueryParameter(P3.q[0],gl.QUERY_RESULT_AVAILABLE)){let q=P3.q.shift(),ms=gl.getQueryParameter(q,gl.QUERY_RESULT)/1e6;gl.deleteQuery(q);if(bad)continue;
+  P3.gpu[P3.gi]=ms;P3.gi=(P3.gi+1)%PERF_RING;P3.gn=Math.min(PERF_RING,P3.gn+1);if(perf3dLive()){let m=perfMatch.v3;m.gpuN++;m.gpuMs+=ms;m.gpuHist[Math.min(PERF_BINS-1,Math.floor(ms*10))]++}}}
+function perf3dFrame(t0,c0,c1,c2,c3,c4){let tot=c4-t0,sp=[c1-c0,c2-c1,c3-c2,c4-c3];P3.ring[P3.i]=tot;P3.i=(P3.i+1)%PERF_RING;P3.n=Math.min(PERF_RING,P3.n+1);for(let k=0;k<4;k++)P3.split[k]=P3.n>1?P3.split[k]*.95+sp[k]*.05:sp[k];P3.draws=WG.st?.draws||0;P3.tris=WG.st?.tris||0;
+ if(!perf3dLive())return;let m=perfMatch.v3;m.frames++;m.ms+=tot;m.worst=Math.max(m.worst,tot);m.hist[Math.min(PERF_BINS-1,Math.floor(tot*10))]++;for(let k=0;k<4;k++)m.split[k]+=sp[k];m.draws+=P3.draws;m.tris+=P3.tris}
+// The 99th-percentile time of a 0.1 ms histogram of n frames.
+function histP99(h,n){let need=Math.max(1,Math.ceil(n*.01)),acc=0;for(let b=h.length-1;b>=0;b--){acc+=h[b];if(acc>=need)return(b+1)/10}return 0}
+function view3dJSON(){if(!is3D())return null;let m=perfMatch?.v3,f=m?.frames||0,r=v=>+v.toFixed(2);
+ return{cpuMs:f?{avg:r(m.ms/f),p99:r(histP99(m.hist,f)),worst:r(m.worst),decals:r(m.split[0]/f),list:r(m.split[1]/f),submit:r(m.split[2]/f),overlay:r(m.split[3]/f)}:null,
+  gpuMs:m?.gpuN?{avg:r(m.gpuMs/m.gpuN),p99:r(histP99(m.gpuHist,m.gpuN))}:null,gpuTimer:!!gpuExt(),drawCalls:f?Math.round(m.draws/f):null,triangles:f?Math.round(m.tris/f):null,
+  shadow:shadowInfo(),renderScale:+(world.width/Math.max(1,innerWidth)).toFixed(3),lowRenderScale:settings.lowRenderScale,overlayCanvas:[ov3d.width,ov3d.height],skinBuilds:{count:m?.skinN??0,ms:r(m?.skinMs??0)}}}
+function perf3dHud(){let n=P3.n,s=0,w=0,g=0,f=v=>v.toFixed(2),sp=P3.split,sh=shadowInfo();for(let k=0;k<n;k++){s+=P3.ring[k];w=Math.max(w,P3.ring[k])}for(let k=0;k<P3.gn;k++)g+=P3.gpu[k];
+ return`3d cpu ${n?f(s/n):'-'} ms (worst ${f(w)}) · decals ${f(sp[0])} · list ${f(sp[1])} · submit ${f(sp[2])} · overlay ${f(sp[3])}
+3d gpu ${P3.gn?f(g/P3.gn)+' ms':gpuExt()?'-':'n/a (no timer)'} · draws ${P3.draws} · tris ${Math.round(P3.tris/1000)}k · shadow ${sh.mode}${sh.size?' '+sh.size:''}
+world ${world.width}×${world.height} · overlay ${ov3d.width}×${ov3d.height} · skins built in match ${perfMatch?.v3?.skinN??0}`}
 // Behind the menus: the empty town from the arena camera (pass 3 brings it to life).
 function drawBackdrop3D(){if(!WG)return;useGL(WG);resizeWorld();if(!cam)layout3D();ensureStatics();cam.vpLive=null;worldDecals(false);
- renderScene({vp:cam.vp,eye:cam.eye,x:0,y:0,w:world.width,h:world.height,clear:[...SKY3,1]},{grounds:groundsList(),statics:[R3.statics],list:[],lightVP:R3.lightVP,shadowOn:settings.shadows&&!lowQuality(),outlines:settings.outlines,tun:tunBox()})}
+ renderScene({vp:cam.vp,eye:cam.eye,x:0,y:0,w:world.width,h:world.height,clear:[...SKY3,1]},{grounds:groundsList(),statics:[R3.statics],list:[],lightVP:R3.lightVP,...shadowArgs(),outlines:settings.outlines,tun:tunBox()})}
 function draw(){if(is3D())draw3D();else draw2D()}
 
 // ---------- Camera and layout ----------
@@ -4318,7 +4402,7 @@ function fitCamera(cw,ch,rw,rh,o={}){let pitch=(o.pitch??settings.cameraPitch)*M
 function projectWith(c,x,y,z,steady){let q=M4.ap(!steady&&c.vpLive||c.vp,x,y,z);return{x:(q[0]/q[3]*.5+.5)*c.cw,y:(.5-q[1]/q[3]*.5)*c.ch}}
 function project(x,y,z,steady){return projectWith(cam,x,y,z,steady)}
 function pxPerUnit(x,y,z){let a=project(x,y,z),b=project(x+1,y,z);return Math.hypot(b.x-a.x,b.y-a.y)}
-function resizeWorld(){let d=renderDpr(),w=Math.max(1,Math.round(innerWidth*d)),h=Math.max(1,Math.round(innerHeight*d));if(world.width!==w||world.height!==h){world.width=w;world.height=h}}
+function resizeWorld(){let d=worldDpr(),w=Math.max(1,Math.round(innerWidth*d)),h=Math.max(1,Math.round(innerHeight*d));if(world.width!==w||world.height!==h){world.width=w;world.height=h}}
 // In 3D the camera frames the play area (between the building rows, edge to edge) in the 2D layout's arena box scaled
 // by cameraZoom, centred, so the gutter cards and the callouts keep their places; above 1 the camera comes closer and
 // the play area's ends pass under the side gutters. The north row's façades stand in the top band.
@@ -4430,9 +4514,9 @@ function menuBand3D(t,w,h,C,laneV,u,pedS,pr,ped,car,pedI,e){if(!WG)return;useGL(
   if(ped.state==='stand'||ped.state==='drop'){let kk=ped.state==='drop'?ped.t/.4:1;critter3D(list,{sp:pi,color:pc,x:X(pedS),y:(1-kk*kk)*laneV*2.6/k,z:laneZ,yaw:face,R,t:t*1.3,seed:5})}
   else if(ped.state==='fly')critter3D(list,{sp:pi,color:pc,root:M4.ch(M4.t(X(ped.s),(laneV-ped.v)/k+R*1.2,laneZ),M4.rz(-ped.spin),M4.s(R),M4.t(0,-1.2,0)),R,pose:'knock',t,face:'horror'});
   if(car)car3D(list,{x:X(car.s),y:laneZ,angle:0,type:'car',length:CAR_LENGTH,menu:true})}
- renderScene({vp,eye,x:0,y:0,w:world.width,h:world.height,clear:[...MENU_SKY,1]},{grounds:groundsList(),statics:[R3.statics],list,lightVP:R3.lightVP,shadowOn:settings.shadows&&!lowQuality(),outlines:settings.outlines,tun:tunBox()})}
+ renderScene({vp,eye,x:0,y:0,w:world.width,h:world.height,clear:[...MENU_SKY,1]},{grounds:groundsList(),statics:[R3.statics],list,lightVP:R3.lightVP,...shadowArgs(),outlines:settings.outlines,tun:tunBox()})}
 // The menu's debris as 3D: a torn ear, an eyeball on its nerve and a tail, about 40 units across like X39.03's drawings.
-function drawDebris3D(x,d){let list=[],c=d.c?rgb(d.c):[1,1,1],Q=(sh,m,dd,cc,ow)=>P(list,sh,m,dd,cc,{pass:'r',ow:ow??INKW()}),T=(pts,rs,cc)=>{let k=INKW();PM(list,dynMesh(tubeGeo(pts,rs)),k>0?dynMesh(tubeGeo(pts,rs,k)):null,IDENT,k>0?IDENT:null,cc,{pass:'r'})};useGL(UG);
+function drawDebris3D(x,d){let list=[],c=d.c?rgb(d.c):[1,1,1],Q=(sh,m,dd,cc,ow)=>P(list,sh,m,dd,cc,{pass:'r',ow:ow??INKW()}),T=(pts,rs,cc)=>{let tm=tubeCached(pts,rs,INKW());PM(list,tm[0],tm[1],IDENT,tm[1]?IDENT:null,cc,{pass:'r'})};useGL(UG);
  if(d.k==='eye'){Q(SHAPE.sphere,IDENT,[13,13,13],[1,1,1]);Q(SHAPE.ball,M4.t(11,2,0),[4,6,6],rgb('#1a1418'),0);T([[-10,0,0],[-18,-6,2],[-27,-9,5]],[3.2,2.9,2.6],rgb(GORE_PINK))}
  else if(d.k==='ear'){Q(SHAPE.sphere,IDENT,[5,20,17],c);Q(SHAPE.sphere,M4.t(3,1,0),[3,13,11],rgb('#ff9cba'),0);Q(SHAPE.sphere,M4.t(0,-19,0),[7,3,13],rgb(GORE_RED),0)}
  else{T([[-22,-8,0],[-10,6,0],[4,-6,0],[18,8,0]],[5.2,4.8,4.3,3.6],c);Q(SHAPE.sphere,M4.t(-23,-9.5,0),[4.6,4.6,4.6],rgb(GORE_RED),0)}
@@ -4455,7 +4539,7 @@ function viewCam3D(dt){let w=roundWinner,won=!!w&&w.roundWins>=settings.roundWin
 // iris. X39.03's drawing runs unchanged in a frame whose origin is a projected world point and whose scale is that
 // point's pixels per world unit; the tags and badges keep a fixed pixel size.
 let ovD=1;
-function ovBegin(){let w=world.width,h=world.height;if(ov3d.width!==w||ov3d.height!==h){ov3d.width=w;ov3d.height=h}ovD=w/Math.max(1,innerWidth);let o=ov3d.getContext('2d');o.setTransform(1,0,0,1,0,0);o.clearRect(0,0,w,h);return o}
+function ovBegin(){let d=renderDpr(),w=Math.max(1,Math.round(innerWidth*d)),h=Math.max(1,Math.round(innerHeight*d));if(ov3d.width!==w||ov3d.height!==h){ov3d.width=w;ov3d.height=h}ovD=w/Math.max(1,innerWidth);let o=ov3d.getContext('2d');o.setTransform(1,0,0,1,0,0);o.clearRect(0,0,w,h);return o}
 // Maps the 2D point (ax, ay) onto the world point (wx, wy, wz), upright and facing the camera.
 function bbAt(o,wx,wy,wz,ax,ay){let s=project(wx,wy,wz),k=pxPerUnit(wx,wy,wz)*ovD;o.setTransform(k,0,0,k,s.x*ovD-k*ax,s.y*ovD-k*ay);return k}
 // A frame in CSS pixels whose origin is the projected world point.
