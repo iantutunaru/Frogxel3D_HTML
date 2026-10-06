@@ -214,8 +214,15 @@ Each entry here is that build's spec. There is no separate issue tracker; see `d
 | X38.10 | `38-experiment-10-tunnels-and-hud` | Ianis | X38.09 | Raised paved decks over side tunnels the traffic comes out of, only flat decor beyond the fences, tall player cards in side gutters, a new match clock, a crown-on-cushion tally centrepiece and a cream Audio panel; rules identical ([spec](Specs/shipped/X38.10-tunnels-and-hud.md)) | Adopted → I39 |
 | X38.11 | `38-experiment-11-readable-bounds` | Ianis | X38.10 | Soft side edges with a 3 s out-of-bounds death (accelerating blink, countdown, ring-out credit, close calls) or an A/B kerb wall, building rows instead of the plaza fences, everything outside play dimmed, Bounds settings and four awards ([spec](Specs/shipped/X38.11-readable-bounds.md)) | Adopted → I39 |
 | X39.01 | `39-experiment-01-combat-focus` | Ianis | I39 | Instant resume, doubled health and damage, per-type vehicle speed and damage with slow-lane trucks, authored traffic waves (rush, lull, warning, escalating patterns), and a short car-hit stagger with traffic grace, plus Waves stats and four awards ([spec](Specs/shipped/X39.01-combat-focus.md)) | Open |
+| X39.02 | `39-experiment-02-traffic-modes` | Ianis | X39.01 | Four traffic modes switched in the lobby by a ready player's Light or in Settings: Classic (I39's lanes, damage and throw), Steady (X39.01 steady lanes), Waves (X39.01) and Random (waves with no escalation) ([spec](Specs/shipped/X39.02-traffic-modes.md)) | Open |
 
 ### Experiment notes
+
+**X39.02.** Built on 2026-10-06 from a grilling session, to compare traffic patterns back to back in one build. It stays Open until a table playtest of full matches in each mode. Deviations for this experiment only:
+- X39.01's deviations carry over.
+- Classic mode restores I39's traffic rules inside an X39.01 build: lane speeds, trucks in either avenue lane, weight × speed damage and the 45° throw, with no stagger or grace. Its defaults (`carDamage` 80, `carHitForce` 10) keep I39's hits to KO and throw distances at 200 hp.
+- Random mode keeps the wave cycle but draws every pattern evenly, with no escalation and no hard-only overtime.
+- The lobby: a ready player's Light cycles the shared traffic mode instead of playing the locked beep.
 
 **X39.01.** Built on 2026-10-06 from the designers' notes after the I39 playtest. It stays Open until a table playtest of full matches. Deviations for this experiment only:
 - I39's accepted baseline deviations carry over.
