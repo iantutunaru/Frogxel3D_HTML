@@ -198,8 +198,15 @@ Each entry here is that build's spec. There is no separate issue tracker; see `d
 | X38.06 | `38-experiment-06-melee-health` | Ianis | X38.02 | Light and Heavy strikes, a grapple with throw, mash break and counter, a 100 HP health pool, shared stamina, and weight- and speed-scaled car damage ([spec](Specs/shipped/X38.06-melee-health.md)) | Open |
 | X38.07 | `38-experiment-07-slapstick-gore` | Ianis | X38.06 | Cute-gore slapstick restyle: chibi critters, ragdolls and cause-based dismemberment, throwable parts, a pastel storybook town, moral cards ([spec](Specs/shipped/X38.07-slapstick-gore.md)) | Open |
 | X38.08 | `38-experiment-08-onboarding-polish` | Ianis | X38.07 | Key Bindings page, a per-player first-round tutorial, a cleaner character select with a start circle and a Controls overlay, comic death bursts instead of the HUD caption, a Boomerang Fu-style main menu, music at 15%; rules identical ([spec](Specs/shipped/X38.08-onboarding-polish.md)) | Open |
+| X38.09 | `38-experiment-09-match-polish` | Ianis | X38.08 | Cat ear fix, smaller neutral comic bursts under players and traffic, a crown for the last round's winner (a throwable part on death), the town drawn past the arena with dashed invisible walls and traffic beyond them, paved park plazas, smaller HUD cards, Boomerang Fu-style round tally, match awards and pause; rules identical ([spec](Specs/shipped/X38.09-match-polish.md)) | Open |
 
 ### Experiment notes
+
+**X38.09.** Presentation only; rules are identical to X38.08. Built on 2026-10-06; it stays Open until a table playtest of full matches. Deviations for this experiment only:
+- X38.08's deviations carry over.
+- AGENTS.md on-screen prototype label: the build label leaves the gameplay HUD for the pause menu (and stays in the main menu, title and JSON).
+- AGENTS.md post-match summary: the required stats table sits behind a Stats pill on the round tally and awards screens.
+- The tally, awards and pause screens follow the Boomerang Fu references instead of the dark arcade UI.
 
 **X38.08.** Presentation, onboarding and input setup only; rules are identical to X38.07. Built on 2026-10-06; it stays Open until a table playtest with first-time players. Deviations for this experiment only:
 - X38.07's deviations carry over.
