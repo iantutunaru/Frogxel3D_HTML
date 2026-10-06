@@ -197,8 +197,14 @@ Each entry here is that build's spec. There is no separate issue tracker; see `d
 | X38.05 | `38-experiment-05-zone-slice` | Ianis | X38.04 | X38.04 polished into a finished slice in five passes (flow, onboarding, feel, audio, visuals), rules identical, with a vibecoding log ([spec](Specs/shipped/X38.05-zone-slice.md)) | Open |
 | X38.06 | `38-experiment-06-melee-health` | Ianis | X38.02 | Light and Heavy strikes, a grapple with throw, mash break and counter, a 100 HP health pool, shared stamina, and weight- and speed-scaled car damage ([spec](Specs/shipped/X38.06-melee-health.md)) | Open |
 | X38.07 | `38-experiment-07-slapstick-gore` | Ianis | X38.06 | Cute-gore slapstick restyle: chibi critters, ragdolls and cause-based dismemberment, throwable parts, a pastel storybook town, moral cards ([spec](Specs/shipped/X38.07-slapstick-gore.md)) | Open |
+| X38.08 | `38-experiment-08-onboarding-polish` | Ianis | X38.07 | Key Bindings page, a per-player first-round tutorial, a cleaner character select with a start circle and a Controls overlay, comic death bursts instead of the HUD caption, a Boomerang Fu-style main menu, music at 15%; rules identical ([spec](Specs/shipped/X38.08-onboarding-polish.md)) | Open |
 
 ### Experiment notes
+
+**X38.08.** Presentation, onboarding and input setup only; rules are identical to X38.07. Built on 2026-10-06; it stays Open until a table playtest with first-time players. Deviations for this experiment only:
+- X38.07's deviations carry over.
+- AGENTS.md styling: the main menu, character select, Key Bindings page and their overlays use a cream storybook look; Settings, Audio, pause, results and the HUD stay dark.
+- The gamepad's Phase button defaults to R1, like Block.
 
 **X38.07.** Mostly presentation; remains are cosmetic and never affect gameplay. Built in seven passes on 2026-10-05; it stays Open until a table playtest against X38.06. Deviations for this experiment only:
 - X38.06's deviations carry over.
