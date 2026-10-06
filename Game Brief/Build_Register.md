@@ -172,7 +172,9 @@ Each entry here is that build's spec. There is no separate issue tracker; see `d
 - When a build ships, rewrite its entry as an ordinary Register entry above.
 - An entry longer than about 15 lines moves to `Game Brief/Specs/<ID>-<slug>.md` and is linked from here.
 
-*None.* Add rows as `| ID | Planned version | Class | Spec | Status |`.
+| ID | Planned version | Class | Spec | Status |
+| --- | --- | --- | --- | --- |
+| X39.04 | `0.28.0+X39.04` | Experiment | [X39.04 — 3D](Specs/X39.04-3d.md) | building (pass 1 of 5 landed) |
 
 ## Experiments
 
@@ -216,8 +218,15 @@ Each entry here is that build's spec. There is no separate issue tracker; see `d
 | X39.01 | `39-experiment-01-combat-focus` | Ianis | I39 | Instant resume, doubled health and damage, per-type vehicle speed and damage with slow-lane trucks, authored traffic waves (rush, lull, warning, escalating patterns), and a short car-hit stagger with traffic grace, plus Waves stats and four awards ([spec](Specs/shipped/X39.01-combat-focus.md)) | Open |
 | X39.02 | `39-experiment-02-traffic-modes` | Ianis | X39.01 | Four traffic modes switched in the lobby by a ready player's Light or in Settings: Classic (I39's lanes, damage and throw), Steady (X39.01 steady lanes), Waves (X39.01) and Random (waves with no escalation) ([spec](Specs/shipped/X39.02-traffic-modes.md)) | Open |
 | X39.03 | `39-experiment-03-performance` | Ianis | X39.02 | Same rules and High look at a fraction of the frame cost: arena canvas at on-screen size, backdrop repainted only on change, vehicle and comic sprites, pause freeze, interpolation above 80 Hz; Quality Auto/High/Low, a low-latency canvas option, an F2 performance overlay and a `performance` block in the results JSON ([spec](Specs/shipped/X39.03-performance.md)) | Open |
+| X39.04 | `39-experiment-04-3d` | Ianis | X39.03 (renderer core from X38.05) | The game in a hand-written WebGL2 3D view with rules identical: a Happy Tree Friends look (cel shading, outlines in each part's darker shade, lilac shadows, critters whose body is their slot colour) under a fixed Boomerang Fu-style camera, built in five passes; `renderMode` 2D restores X39.03 ([spec](Specs/X39.04-3d.md)) | Open |
 
 ### Experiment notes
+
+**X39.04.** Built from a grilling session on 2026-10-06, in five passes with a designer first look after each; pass 1 (renderer, arena, critters, vehicles) landed the same day. It stays Open until a table playtest against the in-build 2D toggle. Deviations for this experiment only:
+- X39.03's deviations carry over. Rules are identical.
+- GDD v0.2's 2D View lock, its "No 3D" scope line and AGENTS.md's "2D for now" are relaxed for the view. The simulation stays 2D and the view stays one fixed, shared camera during play.
+- The camera may move outside play (precedent X38.05).
+- AGENTS.md "preserve City styling": the storybook town is restyled after Happy Tree Friends, with identical layout and collision. No Happy Tree Friends characters are copied.
 
 **X39.03.** Built on 2026-10-06 from a grilling session, after X39.02 lagged on the second designer's PC. That PC was driving a 30 Hz TV over HDMI, which caps the frame rate and adds latency that no code change removes. The build stays Open until it is played on that setup and on a main monitor with the F2 overlay. Deviations for this experiment only:
 - X39.02's deviations carry over. Rules are identical.

@@ -142,8 +142,8 @@ These are recorded here and never gate an HTML milestone.
 
 | Question | Source |
 | --- | --- |
-| Camera: fixed top-down, slight isometric, or 3D follow? | GDD v0.1 §1 view; X36.I03, X36.I10, X38.04 |
-| Art direction for frogs and avatars | X36.I05, X37.03 |
+| Camera: fixed top-down, slight isometric, or 3D follow? | GDD v0.1 §1 view; X36.I03, X36.I10, X38.04, X39.04 |
+| Art direction for frogs and avatars | X36.I05, X37.03, X39.04 |
 | Online play | Boomerang Fu was criticised for lacking it |
 | Bots | Out of scope for the HTML prototype |
 | Cosmetics and progression | Out of scope for the HTML prototype |
