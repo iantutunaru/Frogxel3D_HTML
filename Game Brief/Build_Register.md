@@ -200,8 +200,14 @@ Each entry here is that build's spec. There is no separate issue tracker; see `d
 | X38.08 | `38-experiment-08-onboarding-polish` | Ianis | X38.07 | Key Bindings page, a per-player first-round tutorial, a cleaner character select with a start circle and a Controls overlay, comic death bursts instead of the HUD caption, a Boomerang Fu-style main menu, music at 15%; rules identical ([spec](Specs/shipped/X38.08-onboarding-polish.md)) | Open |
 | X38.09 | `38-experiment-09-match-polish` | Ianis | X38.08 | Cat ear fix, smaller neutral comic bursts under players and traffic, a crown for the last round's winner (a throwable part on death), the town drawn past the arena with dashed invisible walls and traffic beyond them, paved park plazas, smaller HUD cards, Boomerang Fu-style round tally, match awards and pause; rules identical ([spec](Specs/shipped/X38.09-match-polish.md)) | **Parked**: superseded by X38.10; revisit at the table playtest |
 | X38.10 | `38-experiment-10-tunnels-and-hud` | Ianis | X38.09 | Raised paved decks over side tunnels the traffic comes out of, only flat decor beyond the fences, tall player cards in side gutters, a new match clock, a crown-on-cushion tally centrepiece and a cream Audio panel; rules identical ([spec](Specs/shipped/X38.10-tunnels-and-hud.md)) | Open |
+| X38.11 | `38-experiment-11-readable-bounds` | Ianis | X38.10 | Soft side edges with a 3 s out-of-bounds death (accelerating blink, countdown, ring-out credit, close calls) or an A/B kerb wall, building rows instead of the plaza fences, everything outside play dimmed, Bounds settings and four awards ([spec](Specs/shipped/X38.11-readable-bounds.md)) | Open |
 
 ### Experiment notes
+
+**X38.11.** A rule change at the arena's ends and a presentation pass, built on 2026-10-06 from the designer's review of X38.10 against Boomerang Fu. It stays Open until a table playtest of full matches. Deviations for this experiment only:
+- X38.10's deviations carry over.
+- GDD §7 "the only cause of death is overlapping a vehicle" (PROTOTYPE DEFAULT): staying past an out-of-bounds line for `oobKillTime` also kills. This is consistent with the LOCKED rule "players shove; the environment kills".
+- Building rows replace the plaza fences on the same line.
 
 **X38.10.** Presentation only; rules are identical to X38.09. Built on 2026-10-06 from the designer's review of X38.09; it stays Open until a table playtest of full matches. Deviations for this experiment only:
 - X38.09's deviations carry over.
