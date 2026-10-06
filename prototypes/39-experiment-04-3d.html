@@ -842,7 +842,7 @@ const WAVE_PATTERNS=freezeDeep([
   blockLightCost:.2,blockHeavyCost:.6,
   grabStartup:.12,grabReach:30,grabMissRecovery:.4,grabHoldTime:2,grabDragScale:.5,throwDamage:20,throwSteerScale:.5,grabBreakPresses:6,grabCounterWindow:.2,grabImmunity:.6,
   sharedStamina:true,staminaLightCost:.1,staminaHeavyCost:.3,staminaGrabCost:.2,
-  fxDamageFlash:true,fxHealthBars:true,fxDamageLook:true,fxDamageNumbers:false,comicScale:1,
+  fxDamageFlash:true,fxHealthBars:true,fxDamageLook:true,fxDamageNumbers:false,comicScale:1.3,
   goreLevel:2,partLife:6,partPickRefresh:true,poolFade:12,footprints:true,footprintFade:4,maxParts:48,ragdollBounce:.35,groundFriction:3.5,kickStrength:240,puntStrength:520,throwSpeed:720,reactions:true,reactionRadius:180,irisOut:true,moralCard:true,voiceBlips:true,music:true,musicVolume:.15,musicDuck:.65,masterVolume:1,sfxVolume:1,voiceVolume:1,
   quality:'auto',lowLatencyCanvas:false,perfOverlay:false,autoLatePct:10,autoWindow:3,
   renderMode:'3d',shadows:true,outlines:true,outlineWidth:2.5,critterScale:1,nameTags:true,lowRenderScale:.75,cameraPitch:55,cameraFov:26,cameraMargin:0,cameraZoom:1.25});
@@ -3725,6 +3725,11 @@ void main(){
  if(uMode==2&&uDecalOn>.5){vec4 d=texture(uDecal,vUV);c=mix(c,d.rgb,d.a);}
  c*=tunnel();
  o=vec4(c,a);}`;
+// A screen-filling triangle showing a texture (the comic layer), straight alpha, canvas rows top first.
+const QUAD_VS=`#version 300 es
+out vec2 vUV;void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2))*2.-1.;vUV=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}`;
+const QUAD_FS=`#version 300 es
+precision mediump float;in vec2 vUV;uniform sampler2D uTex;out vec4 o;void main(){o=texture(uTex,vUV);}`;
 const SHADOW_VS=`#version 300 es
 layout(location=0)in vec3 aPos;uniform mat4 uLightVP,uModel;void main(){gl_Position=uLightVP*uModel*vec4(aPos,1.);}`;
 const SHADOW_FS=`#version 300 es
@@ -3742,7 +3747,7 @@ function depthTarget(size){let tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_
 function shadowMaps(size){return R3.sms[size]??={dyn:depthTarget(size),st:null,stMesh:null,stLight:null}}
 // A context with its programs, unit shapes, a shadow map shadowSize square and a 1×1 white texture.
 function createGL(canvas,opts,shadowSize){let g=canvas.getContext('webgl2',opts);if(!g)return null;let G={gl:g,canvas,shadowSize};useGL(G);
- try{G.aniso=gl.getExtension('EXT_texture_filter_anisotropic');G.main=program(MAIN_VS,MAIN_FS);G.shadow=program(SHADOW_VS,SHADOW_FS);G.meshes={};for(let k in SHAPE)G.meshes[k]=shapeMesh(SHAPE[k]);
+ try{G.aniso=gl.getExtension('EXT_texture_filter_anisotropic');G.main=program(MAIN_VS,MAIN_FS);G.shadow=program(SHADOW_VS,SHADOW_FS);G.quad=program(QUAD_VS,QUAD_FS);G.meshes={};for(let k in SHAPE)G.meshes[k]=shapeMesh(SHAPE[k]);
   G.sms={};G.uc={};shadowMaps(shadowSize);
   let w=document.createElement('canvas');w.width=w.height=1;let wx=w.getContext('2d');wx.fillStyle='#fff';wx.fillRect(0,0,1,1);G.white=makeTex(w,false);wx.clearRect(0,0,1,1);G.blank=makeTex(w,false);G.skin=new Map();G.dyn=[];G.dynI=0}
  catch(e){console.error('WebGL2 setup failed',e);return null}return G}
@@ -4056,6 +4061,10 @@ function crPal(color){let c=crPalCache.get(color);if(c)return c;if(crPalCache.si
  c={b,d:mixc(b,ink,.4),l:mixc(b,[1,1,1],.68),f:mixc(b,ink,.16),w:[1,1,1],k:rgb('#1a1418'),m:rgb('#4a1028'),p:rgb('#ff9cba'),o:rgb('#ffa53a'),n:rgb('#e0305a'),eyeOl:rgb('#2a1e33')};crPalCache.set(color,c);return c}
 // Poses whose legs keep walking while the critter moves (pass 5 fixes): the upper body holds its pose.
 const CR_LEG_WALK=new Set(['idle','charge','push','block','jab','windup','swing','reach','hold','throw','flinch']);
+// Carrying a part (pass 6 fixes): poses whose arms give way to the carry. Head and torso go up in both hands overhead;
+// anything smaller is brandished in the right hand. Held, stunned, knocked back, flinching and throwing keep their arms.
+// The carry arms bend at an elbow held out to the side, so they clear the head: hand (h) and elbow (e), +z to the side.
+const CARRY_ARMS=new Set(['idle','walk','charge','push','block','jab','windup','swing','reach']),CARRY_ARM={big:{h:[.04,2.95,.9],e:[-.02,1.75,1.02]},small:{h:[.15,2.15,1.06],e:[.05,1.45,.95]}};
 // Hands per pose: [forward, up, out to the side]. Walk swings the idle hands.
 const ARM3={idle:[.1,.62,.66],charge:[-.34,.74,.6],push:[.8,1.02,.34],block:[.52,1.74,.3],knock:[-.05,1.62,.8],stun:[.04,.5,.68],windup:[-.38,1.64,.42],swing:[.84,.9,.3],reach:[.8,1.12,.36],hold:[.6,1.44,.34],held:[.1,1.66,.82],throw:[.64,1.74,.3],flinch:[.34,1.64,.48]};
 // Rig groups (X38.07's rig parts) and their joints in figure units: ragdoll flops turn about the joints, severed parts
@@ -4068,7 +4077,8 @@ const CR_JOINT={head:[0,1.22,0],armL:[.02,1.02,-.42],armR:[.02,1.02,.42],legL:[.
  CR_STUMP_N={head:[0,1,0],armL:[0,0,-1],armR:[0,0,1],legL:[0,-1,0],legR:[0,-1,0],tail:[-1,0,0]};
 // o: {sp, color, x, z, y (lift), yaw, R, pose, t, walk, phase, charge, full, face, crown, alpha, sil, tilt {x, z, a},
 // squash, dmg, seed, wob, sway ({ta, tb, ea}: tail yaw and lift and ear tilt, from the springs), look ([x, y] toward a screen point, for a critter facing the camera), solid (a flat
-// silhouette colour, with solidInk)}. Faces: horror, annoyed, strain, dead, blink, happy. Remains also pass root (a world matrix in place of x, z and yaw, already scaled by R), hide
+// silhouette colour, with solidInk), carry ('big' or 'small': the arms of a carry) and out (receives the body frame Bm
+// and the hands in it, for the carried part)}. Faces: horror, annoyed, strain, dead, blink, happy. Remains also pass root (a world matrix in place of x, z and yaw, already scaled by R), hide
 // (rig groups left out, each capped with a stump), only (one group alone, with its own stump), flop ({group: {a}}) and
 // gore (Full level: red stumps; otherwise bloodless pink).
 function critter3D(list,o){let R=o.R,pl=crPal(o.color),sp=o.sp,t=o.t,pose=o.pose||'idle',w=pose==='walk'?o.walk??1:0,wl=pose==='walk'?w:CR_LEG_WALK.has(pose)?o.walk||0:0,ph=o.phase||0,swing=Math.sin(ph)*w,alpha=o.alpha??1,ghost=alpha<1,
@@ -4117,9 +4127,11 @@ function critter3D(list,o){let R=o.R,pl=crPal(o.color),sp=o.sp,t=o.t,pose=o.pose
  // Body: the belly is painted (and, hurt, the scratches or scuffs).
  G='torso';frames.torso=Bm;add(SHAPE.skin,at(Bm,0,.7,0),[.5,.56,.48],pl.b,{skin:{a:'tA:'+sp,b:tier?`tB:${sp}:${gf?1:0}`:null,r:'torso'}});
  // Arms: a short limb from the shoulder to a mitten (the penguin's flippers are flat and dark).
- for(let s of [-1,1]){G=s<0?'armL':'armR';let A=frames[G]=J(Bm,G),hd=pose==='jab'?(s>0?[.92,1.1,.22]:[.04,.7,.66]):(ARM3[pose]||ARM3.idle).slice();if(pose==='walk'||pose==='idle'){hd[0]+=-s*swing*.24;hd[1]+=Math.abs(swing)*.04}
-  let sh=[.02,1.02,s*.42],hand=[hd[0],hd[1],s*hd[2]];
-  if(peng){let g=seg(sh,hand);add(SHAPE.sphere,M4.mul(A,g.m),[.1,g.l*.62,.2],pl.d)}else{let g=seg(sh,hand);add(SHAPE.sphere,M4.mul(A,g.m),[.12,g.l/2+.06,.12],pl.b,{ow:.7});add(SHAPE.sphere,at(A,...hand),[.17,.16,.16],pl.b,{ow:.7})}}
+ let hands={};for(let s of [-1,1]){G=s<0?'armL':'armR';let A=frames[G]=J(Bm,G),hd=pose==='jab'?(s>0?[.92,1.1,.22]:[.04,.7,.66]):(ARM3[pose]||ARM3.idle).slice();
+  let ca=o.carry&&CARRY_ARMS.has(pose)&&(o.carry==='big'||s>0)?CARRY_ARM[o.carry]:null;if(ca)hd=ca.h.slice();else if(pose==='walk'||pose==='idle'){hd[0]+=-s*swing*.24;hd[1]+=Math.abs(swing)*.04}
+  let sh=[.02,1.02,s*.42],hand=hands[s<0?'L':'R']=[hd[0],hd[1],s*hd[2]],path=ca?[sh,[ca.e[0],ca.e[1],s*ca.e[2]],hand]:[sh,hand];
+  for(let i=1;i<path.length;i++){let g=seg(path[i-1],path[i]);if(peng)add(SHAPE.sphere,M4.mul(A,g.m),[.1,g.l*.62,.2],pl.d);else add(SHAPE.sphere,M4.mul(A,g.m),[.12,g.l/2+.06,.12],pl.b,{ow:.7})}if(!peng)add(SHAPE.sphere,at(A,...hand),[.17,.16,.16],pl.b,{ow:.7})}
+ if(o.out)Object.assign(o.out,{Bm,hands});
  // Head: everything above the neck nods with the walk. Its markings, mouth and injuries are painted (hA, hB); points
  // of X39.03's front view map onto the head's surface (onFace: a frame on the surface, +x out of it, +y up it).
  G='head';let Hm=frames.head=J(M4.ch(Bm,M4.t(0,1.25,0),M4.rz(Math.sin(ph*2)*.03*w),M4.t(0,-1.25,0)),'head'),fc=AV_FACE[sp],H2=fc.head,HC=frog?[0,1.84,0]:[0,1.95,0],HR=frog?[.8,.62,.98]:[.84,.8,.84],
@@ -4188,9 +4200,13 @@ function playerCritter(list,p,t,dt){let cheer=phase==='roundEnd'&&p===roundWinne
  for(let [k,v,T,lo,hi] of [['ta','va',clamp(-yr*.09,-1,1),-1.1,1.1],['tb','vb',.25*walk+.4*kb-.08,-.25,.7],['ea','ve',-.45*walk-.3*kb,-.8,.4]]){q[v]+=(60*(T-q[k])-9*q[v])*dt;q[k]=clamp(q[k]+q[v]*dt,lo,hi)}
  let tilt=pose==='knock'&&!cheer&&(p.kx||p.ky)?{x:kn.x,z:kn.y,a:.38}:p.carGraceT>0?{x:1,z:0,a:Math.sin(t*28)*.22*p.carGraceT/Math.max(.01,settings.carHitGrace)}:null;
  p.gait3=(p.gait3??p.id*1.7)+dt*14*(.45+.55*walk);
- critter3D(list,{sp:avSpecies(p),color:avatarColor(p),x:p.x,z:p.y,yaw:p.yaw3+(p.spinFx>0?(1-p.spinFx/SPIN_FX)*TAU*(p.avFlip||1):0),R:crR(p),pose,t,walk,phase:p.gait3,
+ let ck=p.carry?carryKind(p.carry):null,out=ck?{}:null,yaw3=p.yaw3+(p.spinFx>0?(1-p.spinFx/SPIN_FX)*TAU*(p.avFlip||1):0);
+ critter3D(list,{sp:avSpecies(p),color:avatarColor(p),x:p.x,z:p.y,yaw:yaw3,R:crR(p),pose,t,walk,phase:p.gait3,
   charge:p.chargeT!=null?clamp(p.chargeT/settings.pushChargeTime,0,1):0,full:p.chargeT!=null&&chargeStrength(p.chargeT)>=.999,face:cheer?'happy':p.horrorT>0?'horror':p.annoyT>0?'annoyed':pose==='charge'?'strain':null,y:cheer?Math.abs(Math.sin(t*6))*crR(p)*.35:0,
-  crown:isCrowned(p),alpha:ghostAlpha(ph),wob:ph?.on?2.2:0,sway:{ta:q.ta,tb:q.tb,ea:q.ea},sil:rgb(p.color),tilt,squash:p.landT>0?landSquash(p.landT/LAND_TIME):0,dmg:dmgTier(p),seed:p.id})}
+  crown:isCrowned(p),alpha:ghostAlpha(ph),wob:ph?.on?2.2:0,sway:{ta:q.ta,tb:q.tb,ea:q.ea},sil:rgb(p.color),tilt,squash:p.landT>0?landSquash(p.landT/LAND_TIME):0,dmg:dmgTier(p),seed:p.id,carry:ck,out});
+ p.c3=ck?{Bm:out.Bm,hands:out.hands,R:crR(p),yaw:yaw3,kind:ck}:null}
+// What a carried remain needs (pass 6 fixes): 'big' (a head or torso, both hands overhead) or 'small'.
+function carryKind(pc){return pc.kind==='part'&&CARRY_UP[pc.g]!=null?'big':'small'}
 // The respawn drop-in: the critter falls onto its spawn point in its last dropInTime, flailing.
 function dropIn3D(list,p,t){if(p.alive||!settings.fxRespawn||p.respawn>settings.dropInTime)return;let s=spawnOf(p),k=clamp(p.respawn/settings.dropInTime,0,1);
  critter3D(list,{sp:avSpecies(p),color:p.color,x:s.x,z:s.y,y:DROP_HEIGHT*1.4*k*k,yaw:Math.atan2(-(H/2-s.y),W/2-s.x),R:crR(p),pose:'knock',t,face:'horror',sil:rgb(p.color),seed:p.id})}
@@ -4226,17 +4242,40 @@ function car3D(list,car){let type=car.type||'car',L=VEHICLES[type].length,w=CAR_
 function lyingAt(pc,up){let hx=Math.sin(pc.a),hz=-Math.cos(pc.a);return M4.basis([pc.x,up,pc.y],[0,1,0],[hx,0,hz],[hz,0,-hx])}
 function tumbleAt(pc,y){pc.tk??=Math.random()*TAU;return M4.ch(M4.t(pc.x,y,pc.y),M4.axis(Math.cos(pc.tk),.35,Math.sin(pc.tk),pc.a))}
 const REST_UP={head:.8,torso:.5,body:.5,armL:.2,armR:.2,legL:.2,legR:.2,tail:.1};
+// Pass 6 fixes: a carried remain in its carrier's hands (p.c3, the carrier's body frame and hands from critter3D). A
+// head or torso sits upright on both hands overhead, facing the carrier's way; a limb or tail is gripped at its stump
+// and points up and out like a club; an eyeball dangles from the raised hand by its nerve, swinging; the crown sits on
+// the raised hand. Parts get a root for critter3D (figure units); eyes and crowns a world frame. On release the drawn
+// part eases from the hand to its simulated place over CARRY_EASE (presentation only).
+const CARRY_UP={head:.5,torso:.45},CARRY_DIR=nrm3([.3,1,.35]),CARRY_EASE=.12;
+function carryFrame(pc,c3,R,t){let k=R/c3.R,hs=c3.hands;
+ if(pc.kind==='part'){let g=pc.g,c=CR_CENTRE[g];
+  if(CARRY_UP[g]!=null)return M4.ch(c3.Bm,M4.t((hs.L[0]+hs.R[0])/2,(hs.L[1]+hs.R[1])/2+CARRY_UP[g],(hs.L[2]+hs.R[2])/2),M4.s(k),M4.t(-c[0],-c[1],-c[2]));
+  let j=CR_JOINT[g],d=nrm3(sub3(c,j)),ax=cross3(d,CARRY_DIR),an=Math.acos(clamp(dot3(d,CARRY_DIR),-1,1));
+  return M4.ch(c3.Bm,M4.t(...hs.R),M4.s(k),Math.hypot(ax[0],ax[1],ax[2])>1e-4?M4.axis(ax[0],ax[1],ax[2],an):IDENT,M4.t(-j[0],-j[1],-j[2]))}
+ let h=M4.ap(c3.Bm,...hs.R);
+ if(pc.kind==='eye')return M4.ch(M4.t(h[0],h[1],h[2]),M4.ry(c3.yaw),M4.rx(Math.sin(t*5)*.25),M4.rz(-1.15),M4.t(.58*R,-.04*R,-.06*R));
+ return M4.ch(M4.t(h[0],h[1]+.12*c3.R,h[2]),M4.ry(c3.yaw))}
+// The world point standing for a remain's simulated place, airborne, and its drawn twin in a frame from carryFrame.
+function carryAnchor(pc,R){return[pc.x,pc.z+R*(pc.kind==='part'?REST_UP[pc.g]??.3:.2),pc.y]}
+function carryDrawn(pc,M){if(pc.kind!=='part')return[M[12],M[13],M[14]];let c=CR_CENTRE[pc.g];return M4.ap(M,c[0],c[1],c[2])}
+// The release offset, a translation easing to nothing (null once done); while carried it records the offset.
+function carryEase(pc,M,R,t){if(M){let a=carryAnchor(pc,R),d=carryDrawn(pc,M);pc.rel3={off:[d[0]-a[0],d[1]-a[1],d[2]-a[2]],t0:null};return null}
+ let r=pc.rel3;if(!r)return null;r.t0??=t;let k=(t-r.t0)/CARRY_EASE;if(k>=1||k<0){pc.rel3=null;return null}let e=1-(1-(1-k)*(1-k));return M4.t(r.off[0]*e,r.off[1]*e,r.off[2]*e)}
+// The height the carried thing reaches over the carrier, in world units (the tag and badges stand above it).
+function carryTop(p){let c=p.c3,pc=p.carry;if(!c||!pc)return 0;return c.R*(pc.kind==='part'?(pc.g==='head'?4.45:pc.g==='torso'?4:3.1):pc.kind==='eye'?2.4:2.75)}
 function remains3D(list,sc,t){let gore=goreFull(),rigid=lowQuality();
  for(let pc of sc.remains){let left=pc.life-pc.t;if(left<1&&Math.floor(pc.t*14)%2)continue;let R=pc.r*settings.critterScale,air=pc.z>1||!!pc.held,sil=null;
+  let hc=pc.held?.c3&&pc.held.carry===pc?pc.held.c3:null,HM=hc?carryFrame(pc,hc,R,t):null,pre=carryEase(pc,HM,R,t);
   if(pc.kind==='body'||pc.kind==='part'){let g=pc.kind==='body'?'body':pc.g,c=CR_CENTRE[g]||CR_CENTRE.body,base,o={sp:pc.sp,color:pc.color,R,t:pc.t,gore,sil,seed:pc.owner};
    if(pc.kind==='body'&&pc.stand>0){pc.ys??=Math.random()*TAU;base=M4.ch(M4.t(pc.x,0,pc.y),M4.ry(pc.ys),M4.s(R));Object.assign(o,{root:base,pose:'knock',walk:1,phase:pc.t*14,hide:pc.hide})}
-   else{base=air?tumbleAt(pc,pc.z+R*REST_UP[g]):lyingAt(pc,R*(REST_UP[g]??.3));o.root=M4.ch(base,M4.s(R),M4.t(-c[0],-c[1],-c[2]));
+   else{base=air?tumbleAt(pc,pc.z+R*REST_UP[g]):lyingAt(pc,R*(REST_UP[g]??.3));if(pre)base=M4.mul(pre,base);o.root=HM||M4.ch(base,M4.s(R),M4.t(-c[0],-c[1],-c[2]));
     if(pc.kind==='body')Object.assign(o,{pose:'knock',face:'dead',hide:pc.hide,flop:rigid?null:pc.flop,sway:{ta:Math.PI/2}});else Object.assign(o,{only:g,face:g==='head'?'horror':null})}
    critter3D(list,o);continue}
-  let M=air?tumbleAt(pc,pc.z+R*.2):lyingAt(pc,R*.18),Q=(sh,x,y,z,d,c,e={})=>P(list,sh,M4.mul(M,M4.t(x*R,y*R,z*R)),d.map(v=>v*R),c,{pass:'r',ow:e.ow??INKW(),mode:e.flat?1:0,ink:e.ink});
+  let M=HM||(air?tumbleAt(pc,pc.z+R*.2):lyingAt(pc,R*.18));if(pre)M=M4.mul(pre,M);let Q=(sh,x,y,z,d,c,e={})=>P(list,sh,M4.mul(M,M4.t(x*R,y*R,z*R)),d.map(v=>v*R),c,{pass:'r',ow:e.ow??INKW(),mode:e.flat?1:0,ink:e.ink});
   if(pc.kind==='eye'){Q(SHAPE.sphere,0,0,0,[.2,.2,.2],[1,1,1],{flat:true,ink:rgb('#2a1e33')});Q(SHAPE.ball,.17,.02,0,[.06,.09,.09],rgb('#1a1418'),{flat:true,ow:0});let pts=[[-.15,0,0],[-.34,.07,.02],[-.58,.04,.06]].map(q=>q.map(v=>v*R)),rs=[.05*R,.045*R,.04*R],k=INKW()*.6,tm=tubeCached(pts,rs,k);PM(list,tm[0],tm[1],M,tm[1]?M:null,rgb(gore?GORE_PINK:'#ffc9d3'),{pass:'r',ink:rgb(gore?GORE_DARK:'#d98c9c')})}
   else if(pc.kind==='gut'){let s=pc.seed||0;for(let i=0;i<5;i++)Q(SHAPE.ball,(i-2)*.16,Math.sin(s+i*1.3)*.04,Math.sin(s*1.4+i)*.1,[.11,.1,.1],rgb(GORE_PINK),{ink:rgb(GORE_DARK)})}
-  else if(pc.kind==='crown')crown3D((sh,m,d,c,e={})=>P(list,sh,m,d,c,{pass:'r',ow:e.ow===0?0:INKW()/R,ink:e.ink}),M4.ch(M,M4.s(R),M4.rz(air?0:Math.PI/2*.8)))}
+  else if(pc.kind==='crown')crown3D((sh,m,d,c,e={})=>P(list,sh,m,d,c,{pass:'r',ow:e.ow===0?0:INKW()/R,ink:e.ink}),M4.ch(M,M4.s(R),M4.rz(air||HM?0:Math.PI/2*.8)))}
  for(let d of sc.drops)P(list,SHAPE.ball,M4.t(d.x,Math.max(1,d.z),d.y),[d.r,d.r,d.r],rgb(GORE_RED),{pass:'o',ow:0,cast:false,mode:1})}
 
 // ---------- Effects ----------
@@ -4333,6 +4372,10 @@ function renderScene(view,sc){let list=sc.list||[],statics=sc.statics||[],shadow
  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,R3.white);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,R3.white);
  let outline=e=>{if(e.mo)drawMesh(u,e.meshO||e.mesh,e.mo,e.ink,1,0,e.wob,e.pull)},body=e=>{if(e.skin&&e.mode===4)useSkin(u,e.skin);drawMesh(u,e.mesh,e.m,e.col,e.mode,1,e.wob)};
  for(let [m,h] of statics){drawMesh(u,m,IDENT,WHITE4,0);if(outlines&&h){gl.cullFace(gl.FRONT);drawMesh(u,h,IDENT,WHITE4,1,1);gl.cullFace(gl.BACK)}}
+ // Pass 6 fixes: the comic layer (sc.comicTex, a screen-sized canvas) over the floor and the town, writing no depth, so
+ // everything drawn after it (all that moves) passes in front.
+ if(sc.comicTex){let q=R3.quad;gl.useProgram(q.p);gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,sc.comicTex);gl.uniform1i(q.u.uTex,5);gl.disable(gl.DEPTH_TEST);gl.depthMask(false);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+  gl.bindVertexArray(null);gl.drawArrays(gl.TRIANGLES,0,3);R3.st.draws++;gl.disable(gl.BLEND);gl.depthMask(true);gl.enable(gl.DEPTH_TEST);gl.activeTexture(gl.TEXTURE0);gl.useProgram(p);R3.uc.vao=null}
  let opaque=[],chars=[],trans=[],ghosts=[];for(let e of list)(e.pass==='r'?chars:e.pass==='t'?trans:e.pass==='g'?ghosts:opaque).push(e);
  for(let e of opaque)body(e);if(outlines){gl.cullFace(gl.FRONT);for(let e of opaque)outline(e);gl.cullFace(gl.BACK)}
  // Silhouettes: critters and vehicles hidden behind scenery or each other show through, critters in their slot colour
@@ -4354,8 +4397,8 @@ function draw3D(){let now=performance.now(),dt=Math.min(.1,(now-(last3D||now))/1
  try{useGL(WG);resizeWorld();if(!cam)layout3D();ensureStatics();cam.vpLive=null;
   let k0=pxPerUnit(W/2,0,H/2)||1,sh=shakeOffset(gameScene,1/k0);extShake=sh;let c0=performance.now();worldDecals(true);
   let vc=viewCam3D(dt),eye=add3(vc.eye,[sh.x,0,sh.y]),T=add3(vc.T,[sh.x,0,sh.y]),vp=M4.mul(vc.proj,M4.look(eye,T,[0,1,0]));cam.vpLive=vp;
-  let c1=performance.now(),list=collect3D(t,dt),c2=performance.now();gpuBegin();
-  renderScene({vp,eye,x:0,y:0,w:world.width,h:world.height,clear:[...SKY3,1]},{grounds:groundsList(),statics:[R3.statics],list,lightVP:R3.lightVP,...shadowArgs(),outlines:settings.outlines,tun:tunBox()});
+  let comicTex=drawComics3D(),c1=performance.now(),list=collect3D(t,dt),c2=performance.now();gpuBegin();
+  renderScene({vp,eye,x:0,y:0,w:world.width,h:world.height,clear:[...SKY3,1]},{grounds:groundsList(),statics:[R3.statics],list,lightVP:R3.lightVP,...shadowArgs(),outlines:settings.outlines,tun:tunBox(),comicTex});
   gpuEnd();let c3=performance.now();drawOverlay3D(t);placeClock3D();perf3dFrame(now,c0,c1,c2,c3,performance.now())}
  finally{lerpEnd()}}
 // X39.04 pass 6: the game view's frame costs, for the F2 overlay and the results JSON (view3d). Main-thread time runs
@@ -4535,11 +4578,19 @@ function viewCam3D(dt){let w=roundWinner,won=!!w&&w.roundWins>=settings.roundWin
 
 // ---------- Upright overlay ----------
 // The upright 2D cues pinned over the 3D view on #ov3d: health bars, the out-of-bounds countdown, tutorial bubbles, the
-// car-threat "!", name tags, comic bursts and stamps, cartoon stars and damage numbers, debug labels and the round-end
-// iris. X39.03's drawing runs unchanged in a frame whose origin is a projected world point and whose scale is that
+// car-threat "!", name tags, cartoon stars and damage numbers, debug labels and the round-end iris (comic bursts and
+// stamps moved into the scene in the pass 6 fixes: drawComics3D). X39.03's drawing runs unchanged in a frame whose origin is a projected world point and whose scale is that
 // point's pixels per world unit; the tags and badges keep a fixed pixel size.
 let ovD=1;
 function ovBegin(){let d=renderDpr(),w=Math.max(1,Math.round(innerWidth*d)),h=Math.max(1,Math.round(innerHeight*d));if(ov3d.width!==w||ov3d.height!==h){ov3d.width=w;ov3d.height=h}ovD=w/Math.max(1,innerWidth);let o=ov3d.getContext('2d');o.setTransform(1,0,0,1,0,0);o.clearRect(0,0,w,h);return o}
+// Pass 6 fixes: death bursts and stamps draw on their own canvas (same size as the overlay), laid into the 3D scene over
+// the floor and the town but under everything that moves (renderScene's comic pass), so critters, vehicles, remains,
+// effects and cues pass in front of them. Damage numbers and stars stay on the overlay.
+const comicCv=document.createElement('canvas');
+function drawComics3D(){let fx=gameScene.fx.filter(f=>f.kind==='stamp'||f.kind==='comic');if(!fx.length)return null;let d=renderDpr(),w=Math.max(1,Math.round(innerWidth*d)),h=Math.max(1,Math.round(innerHeight*d));
+ if(comicCv.width!==w||comicCv.height!==h){comicCv.width=w;comicCv.height=h}ovD=w/Math.max(1,innerWidth);let o=comicCv.getContext('2d'),saved=ctx;ctx=o;o.setTransform(1,0,0,1,0,0);o.clearRect(0,0,w,h);
+ try{for(let f of fx){o.save();bbAt(o,f.x,0,f.y,f.x,f.y);drawBursts(o,{fx:[f]});o.restore()}}finally{ctx=saved}
+ if(!R3.comicTex)R3.comicTex=makeTex(comicCv,false);else uploadTex(R3.comicTex,comicCv);return R3.comicTex}
 // Maps the 2D point (ax, ay) onto the world point (wx, wy, wz), upright and facing the camera.
 function bbAt(o,wx,wy,wz,ax,ay){let s=project(wx,wy,wz),k=pxPerUnit(wx,wy,wz)*ovD;o.setTransform(k,0,0,k,s.x*ovD-k*ax,s.y*ovD-k*ay);return k}
 // A frame in CSS pixels whose origin is the projected world point.
@@ -4548,15 +4599,14 @@ function crTop(p){return(CR_TOP[avSpecies(p)]||CR.top)*crR(p)}
 function drawOverlay3D(t){let o=ovBegin(),saved=ctx,sc=gameScene;ctx=o;
  try{for(let p of players)overlayPlayer(o,p,t);
   for(let f of sc.fx){o.save();
-   if(f.kind==='stamp'||f.kind==='comic'){bbAt(o,f.x,0,f.y,f.x,f.y);drawBursts(o,{fx:[f]})}
-   else if(f.kind==='star'||f.kind==='num'){bbAt(o,f.x,f.kind==='num'?0:18,f.y,f.x,f.y);drawFxOver(o,{fx:[f],remains:[],drops:[]},[])}
+   if(f.kind==='star'||f.kind==='num'){bbAt(o,f.x,f.kind==='num'?0:18,f.y,f.x,f.y);drawFxOver(o,{fx:[f],remains:[],drops:[]},[])}
    o.restore()}
   if(settings.debugOverlay)for(let p of players){if(!p.alive)continue;o.save();bbAt(o,p.x,0,p.y,p.x,p.y);let ph=p.phaseState,s=`C${p.charges} ${p.ability==='phase'?`P${Math.round(ph.meter*100)}${ph.on?' ON':''}${ph.lock>0?' X'+ph.lock.toFixed(1):''}`:`B${Math.round(p.block.stamina*100)}${p.block.lock>0?' L'+p.block.lock.toFixed(1):''}`}`;frogFrame(o,p);o.font='700 26px ui-monospace,Consolas,monospace';o.textAlign='center';o.textBaseline='top';o.lineWidth=5;o.strokeStyle=PAL.ink;o.fillStyle='#fff';o.strokeText(s,0,p.r*ZOOM*PLAYER_VISUAL_SCALE+16);o.fillText(s,0,p.r*ZOOM*PLAYER_VISUAL_SCALE+16);o.restore()}
   drawIris3D(o)}
  finally{ctx=saved}}
 // One player's upright cues: the health bar at the feet (X39.03's, in the avatar's own frame), then over the head the
 // out-of-bounds digit, the tutorial bubble, or else the name tag, with the grab ring and the car-threat badge beside it.
-function overlayPlayer(o,p,t){if(!p.alive)return;let r=p.r*ZOOM,V=PLAYER_VISUAL_SCALE*settings.critterScale/ZOOM,top=crTop(p);
+function overlayPlayer(o,p,t){if(!p.alive)return;let r=p.r*ZOOM,V=PLAYER_VISUAL_SCALE*settings.critterScale/ZOOM,top=Math.max(crTop(p),carryTop(p));
  o.save();bbAt(o,p.x,0,p.y,p.x,p.y);o.translate(p.x,p.y);o.scale(V,V);drawHealthBar(o,p,9,r*1.7);o.restore();
  if(p.oobT>0){let left=Math.max(0,settings.oobKillTime-p.oobT),u=clamp(p.oobT/settings.oobKillTime,0,1),on=oobBlinkOn(p),n=String(Math.max(1,Math.ceil(left))),fs=Math.round(OOB_DIGIT*(1+.5*u));
   o.save();bbAt(o,p.x,top,p.y,p.x,p.y);frogFrame(o,p);let y=-fs*.5-8;o.font=`900 ${fs}px system-ui,sans-serif`;o.textAlign='center';o.textBaseline='middle';o.lineJoin='round';o.lineWidth=fs*.16;o.strokeStyle=PAL.ink;o.strokeText(n,0,y);o.fillStyle=on?'#fff':p.color;o.fillText(n,0,y);o.restore()}
