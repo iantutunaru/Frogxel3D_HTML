@@ -2,12 +2,16 @@
 
 Where the HTML prototype stands on the way to **Prototype 1.0**, the build handed to Unity as the game's working specification.
 
-- **Design authority:** `Frogxel_GDD_v0.2.md` says what the game is.
+- **Design authority:** `Frogxel_GDD_v0.3.md` says what the game is.
 - **Build history:** `Build_Register.md` says what each build contains.
 - **Evidence:** `Playtests/` holds the session logs.
 - **This document** says what must be proven next and how close each milestone is.
 
-**Current position (2026-10-06):** M1 Core Combat, in progress. The latest integration is I39 (v0.28.0). X39.01 tests traffic waves and car-hit grace on top of it.
+**Current position (2026-10-06):** M1 Core Combat, in progress. The latest integration is I39 (v0.28.0), described by GDD v0.3. Four experiments are open on top of it:
+- X39.01: combat focus (doubled health, per-vehicle damage, traffic waves, car-hit stagger with grace, instant resume)
+- X39.02: four traffic modes in one build (Classic, Steady, Waves, Random)
+- X39.03: rendering performance and Quality levels
+- X39.04: a fixed-camera 3D view (building; awaiting the pass 6 first look)
 
 ## Purpose and scope
 
@@ -20,7 +24,7 @@ Not proven here (see [Unity open questions](#unity-open-questions)):
 - bots
 - cosmetics and progression
 
-Experiments in these areas are allowed, but they never gate a milestone.
+Experiments in these areas are allowed, but they never gate a milestone. I39's storybook town and cute-gore look is a PROTOTYPE DEFAULT that makes playtests read and feel like a finished game; it feeds the Unity art-direction question and is not itself proven here.
 
 ## Milestones
 
@@ -28,7 +32,7 @@ Each milestone locks a layer before the next one is built on top of it. A milest
 
 | # | Milestone | Proves | Status |
 | --- | --- | --- | --- |
-| M1 | Core Combat | Movement, Push, defensive loadout, and hazard interaction feel are locked | **In progress** |
+| M1 | Core Combat | Movement, Push, melee, health, defensive loadout, and traffic and edge interaction feel are locked | **In progress** |
 | M2 | Modes | At least 3 modes are fun with the M1 combat set | Not started |
 | M3 | Arenas | At least 4 arenas with distinct hazard identities | Not started |
 | M4 | Variation layer | Choices that change how rounds play (power-ups and/or loadouts) | Not started; PLAYTEST |
@@ -40,8 +44,8 @@ Each milestone locks a layer before the next one is built on top of it. A milest
 Tested in **King of the Hill** on the City avenue. M2 re-checks combat in every new mode.
 
 **Exit criteria**
-- Push (charged, 2 charges), the defensive loadout, and car interaction pass the playtest gate in at least 2 sessions, at least 1 of them with players from outside the team.
-- Every M1 rule in GDD v0.2 is LOCKED or explicitly deferred.
+- Push, melee (Light, Heavy, Grab/Throw), the defensive loadout, health, and the traffic and edge interactions pass the playtest gate in 2 sessions, at least 1 of them with players from outside the team.
+- Every M1 rule in GDD v0.3 is LOCKED or explicitly deferred.
 - A tuning baseline is stamped into the integration build's defaults.
 
 **Decisions so far**
@@ -56,19 +60,35 @@ Tested in **King of the Hill** on the City avenue. M2 re-checks combat in every 
 | Zone fill time | **20 s**, PROTOTYPE DEFAULT | 2026-10-04 | Designer decision |
 | Avenue median | **Removed** (`medianWidth: 0`) | 2026-10-04 | Tuning baseline; reverses X36.I06 |
 | Push lunge | **300 u over 0.25 s** | 2026-10-04 | Tuning baseline |
+| Mash-friendly defence | **Keep:** mash-tolerant parry, Phase safe exit and entry minimum, defence cues | 2026-10-06 | X38.01, in I39; answers the 2026-10-04 casual-player complaint |
+| Health and melee | **Keep:** 100 HP pool, Light and Heavy strikes, shared stamina. Reverses the LOCKED "no health; contact is lethal", Pillar 2 "one offensive verb" and the non-goal "no health-bar combat" | 2026-10-06 | X38.06, in I39; [I39 sign-off](Playtests/2026-10-06.md) |
+| Grab and throw | **Back:** grab, drag, throw, mash break and counter. Reverses the I35 removal and "players can't hurt each other directly" | 2026-10-06 | X38.06, in I39 |
+| Out-of-bounds death | **Keep:** soft side edges; 3 s past the line kills | 2026-10-06 | X38.11, in I39 |
+| Phase pad button | **R1**, like Block | 2026-10-06 | X38.08, in I39 |
 
 **Open questions**
 1. Is the loadout pair balanced? Watch pick rates and win rates per loadout across sessions.
 2. Should car parry include trucks (`carParryTrucks`)?
 3. Round structure: 20 s fill with respawns, or shorter one-life rounds? This decides how a variation layer pays off (see [depth targets](#depth-targets)).
-4. Do Push and the loadouts still read clearly at 4 players with avatars at size 2?
+4. Do the moveset and the loadouts still read clearly at 4 players with avatars at size 2?
+5. Does every verb earn its button? Check per-verb use in the Combat stats; Light and Heavy are the likeliest pair to merge.
+6. Health and damage scale: I39's 100 HP, or X39.01's doubled 200?
+7. Traffic pattern: steady, waves or random? (X39.02)
+8. Car hits: I39's fling, or X39.01's stagger with traffic grace?
+9. Does melee pull fights off the zone?
+10. Side edges: Soft or Wall? (X38.11's A/B, `sideEdges`)
 
-**Next step.** Run the M1 playtest gate against I38. In the same sessions, A/B X38.01 (mash-friendly defence) with casual and outside-team players; its pass/fail rule is in `Specs/shipped/X38.01-mash-friendly-defence.md`.
+**Next step.** The table playtest on 2026-10-07:
+- Lead with X39.02. Its Classic mode is I39's traffic, so one build compares I39 with X39.01's Steady and Waves, and Random. This answers open questions 6–8.
+- Add X39.04 against its 2D toggle if pass 6 passes the designer's first look.
+- Run X39.03 on the 30 Hz TV setup if the same PC is used.
+- Name any players from outside the team in the log, so the session can count toward the gate.
+- Log it in `Playtests/2026-10-07.md` with the results JSON alongside.
 
 ### M2 Modes
 
 - King of the Hill stays.
-- Prize Runner (parked in GDD v0.2) comes back here, rebuilt on M1 combat.
+- Prize Runner (parked in GDD v0.3) comes back here, rebuilt on M1 combat.
 - A third mode is still to be chosen. Candidates: elimination (last frog standing), a team mode, or a carry-and-hold mode like Boomerang Fu's Golden Boomerang.
 
 ### M3 Arenas
@@ -109,12 +129,12 @@ Most of its depth comes from **short rounds multiplied by power-ups that stack**
 
 The HTML prototype has to prove the *depth*. Unity then builds the *volume*.
 
-| Axis | HTML Prototype 1.0 | Unity launch | Now (I37 / pending I38) |
+| Axis | HTML Prototype 1.0 | Unity launch | Now (I39) |
 | --- | --- | --- | --- |
-| Core verbs | 3–4 locked | Same | Push (charged), Block+Parry or Phase |
+| Core verbs | ≤ 5 locked, each earning its button | Same | 5: Push (charged), Light, Heavy, Grab/Throw, Block+Parry or Phase |
 | Variation layer | ≥ 8 meaningful options with combination rules; ≥ 3 tested combinations | 12–16 | 2 loadouts |
 | Modes | ≥ 3 | 4+ | 1 (King of the Hill) |
-| Arenas | ≥ 4, each with a different hazard identity | 30+ | 1 (City avenue) |
+| Arenas | ≥ 4, each with a different hazard identity | 30+ | 1 (City avenue, storybook look) |
 | Match setup | Win target, scoring rule, per-option toggles, teams, one handicap | Plus assists and map select | Win target, round time limit |
 
 The variation-layer row counts power-ups and loadouts together, because power-ups are unconfirmed (see M4).
@@ -132,7 +152,7 @@ A milestone, mechanic, or experiment counts as **proven** when it meets both con
 | Skill expression | Did better play visibly win more? |
 | Another round | Did people want to play again immediately? |
 
-**Supporting evidence.** Use stats from the results JSON (Shared, King of the Hill, Push, Block & Parry, Death & Respawn, City) to check for dominant strategies. A warning sign is one loadout or tactic winning more than 60% of rounds across sessions.
+**Supporting evidence.** Use stats from the results JSON (Shared, King of the Hill, Push, Block & Parry, Phase, Combat, Grapple, Bounds, Death & Respawn, City) to check for dominant strategies. A warning sign is one loadout or tactic winning more than 60% of rounds across sessions.
 
 Log every session in `Playtests/YYYY-MM-DD.md` using `Playtests/_template.md`, with the exported results JSON saved alongside.
 
@@ -143,7 +163,7 @@ These are recorded here and never gate an HTML milestone.
 | Question | Source |
 | --- | --- |
 | Camera: fixed top-down, slight isometric, or 3D follow? | GDD v0.1 §1 view; X36.I03, X36.I10, X38.04, X39.04 |
-| Art direction for frogs and avatars | X36.I05, X37.03, X39.04 |
+| Art direction for frogs and avatars | X36.I05, X37.03, X38.07 (storybook cute-gore, in I39), X39.04 |
 | Online play | Boomerang Fu was criticised for lacking it |
 | Bots | Out of scope for the HTML prototype |
 | Cosmetics and progression | Out of scope for the HTML prototype |
@@ -155,6 +175,7 @@ Earlier direction changes, newest first. Details are in `Build_Register.md`.
 
 | Build | Change |
 | --- | --- |
+| I39 (v0.28.0) | No-health shove game → health-and-melee brawl on the zone; storybook cute-gore look; out-of-bounds edges. GDD v0.3 |
 | I34 (v0.23.0) | Prize-runner → King of the Hill. Prize-running is parked as a future M2 mode |
 | I32 (v0.21.0) | Water and bollards era ends; open plaza with cars as the only hazard |
 | I15 (v0.10.0) | Dungeon → City |

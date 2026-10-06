@@ -2,7 +2,7 @@
 
 Every integration build and experiment, with its version, status, and owner. Read this before creating a build. Update it in the same change that creates a build or settles an experiment.
 
-- Design authority: `Frogxel_GDD_v0.2.md`
+- Design authority: `Frogxel_GDD_v0.3.md`
 - Milestones and depth targets: `Roadmap.md`
 - Playtest evidence: `Playtests/`
 
@@ -53,6 +53,7 @@ Era is the design direction at the time:
 - **DP**: Dungeon prize-runner
 - **CP**: City prize-runner
 - **CK**: City King of the Hill
+- **CM**: City melee King of the Hill: health, melee and the storybook cute-gore look
 
 Milestones apply from build 37 onward. Dates are first commits.
 
@@ -96,7 +97,7 @@ Milestones apply from build 37 onward. Dates are first commits.
 | I36 | 0.25.0 | Feature | 2026-09-29 | Ianis | CK | Held Block with stamina |
 | I37 | 0.26.0 | Feature | 2026-10-02 | Ianis | CK · M1 | Avenue, median, death effects, portraits, frog scale, Parry, round limit, charged Push; Dash off |
 | I38 | 0.27.0 | Feature | 2026-10-04 | Ianis | CK · M1 | Loadout baseline: X37.02–X37.06 merged; 2026-10-04 tuning baseline as defaults; Dash removed; first `BUILD` stamp |
-| I39 | 0.28.0 | Feature | 2026-10-06 | Ianis | CK · M1 | Promotes X38.11: melee and a health pool, slapstick storybook town, character select and onboarding, match polish, tunnels and HUD, readable bounds |
+| I39 | 0.28.0 | Feature | 2026-10-06 | Ianis | CM · M1 | Promotes X38.11: melee and a health pool, slapstick storybook town, character select and onboarding, match polish, tunnels and HUD, readable bounds |
 
 ### Integration notes
 
@@ -133,17 +134,17 @@ The I23 review recorded them as unresolved.
 **I36.** Block is not in GDD v0.1. Its closest relative there is the Shield pickup.
 
 **I39.** Promotes X38.11 unchanged except its `BUILD` stamp, title, labels and JSON `prototype` name. Both designers signed off on 2026-10-06 after a playtest. It contains the whole X38.01 → 02 → 06 → 07 → 08 → 09 → 10 → 11 chain.
-- **Accepted baseline deviations from GDD v0.2**, carried by every build from here until the GDD catches up:
+- **Baseline changes from GDD v0.2.** GDD v0.3 (2026-10-06) absorbs them, so they are no longer deviations:
   - Health and melee (X38.06). Contact with traffic is no longer lethal, and players can hurt each other directly; this breaks Pillar 2 (one offensive verb) and the §1/§7 lethal-contact rule.
   - Grab and throw return (X38.06).
   - Slapstick gore and a pastel storybook town in place of the City styling (X38.07).
   - The cream storybook menus, the Phase pad default R1 (X38.08), and the Boomerang Fu-style tally, awards and pause screens (X38.09).
   - Tunnel traffic with decks (X38.10).
   - Out-of-bounds deaths at the ends (X38.11).
-- A GDD v0.3 rewrite to absorb these is follow-up work.
-- Open report: the first-round tutorial showed Phase as R2. It was not reproduced in X38.11, where the bubble reads the live binding. The builds before X38.08 default Phase to R2. The designer is testing further.
+- The sign-off playtest is logged in [Playtests/2026-10-06.md](Playtests/2026-10-06.md).
+- Closed report: the first-round tutorial showed Phase as R2. It was not reproduced in X38.11, where the bubble reads the live binding; the builds before X38.08 default Phase to R2. Closed on 2026-10-06.
 
-**I38.** Built from X37.06 on 2026-10-04 from a `draft` spec, at the owner's request. The second designer's sign-off is still to be recorded.
+**I38.** Built from X37.06 on 2026-10-04 from a `draft` spec, at the owner's request. The second designer's sign-off was given; its date was not recorded.
 - Defaults are the [2026-10-04 tuning baseline](Playtests/2026-10-04-tuning-baseline.md), with `carParryEnabled` and `carParryTrucks` on.
 - Slider ranges are widened: `zoneRadius` minimum 45, `pushForce` maximum 4000.
 - Dash, its inputs (G, `.`, pad B), and its settings are gone. Imported settings that still carry them list them as ignored.
@@ -222,7 +223,7 @@ Each entry here is that build's spec. There is no separate issue tracker; see `d
 
 ### Experiment notes
 
-**X39.04.** Built from a grilling session on 2026-10-06, in five passes with a designer first look after each; pass 1 (renderer, arena, critters, vehicles) landed the same day. It stays Open until a table playtest against the in-build 2D toggle. Deviations for this experiment only:
+**X39.04.** Built from a grilling session on 2026-10-06, in six passes with a designer first look after each; pass 1 (renderer, arena, critters, vehicles) landed the same day. It stays Open until a table playtest against the in-build 2D toggle. Deviations for this experiment only:
 - X39.03's deviations carry over. Rules are identical.
 - GDD v0.2's 2D View lock, its "No 3D" scope line and AGENTS.md's "2D for now" are relaxed for the view. The simulation stays 2D and the view stays one fixed, shared camera during play.
 - The camera may move outside play (precedent X38.05).

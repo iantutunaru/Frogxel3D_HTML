@@ -1,5 +1,7 @@
 # Frogxel
 
+> **Frozen on 2026-10-06.** Replaced by `Frogxel_GDD_v0.3.md`, which describes I39. This document describes I38 and is kept as history.
+
 **Game Design Document v0.2. Draft for designer review**
 **Genre:** Competitive 2–4 player local party arena game
 
@@ -12,7 +14,7 @@
 | Primary mode | King of the Hill, free-for-all |
 | Arena | City avenue |
 | Default round | First to 20 s of solo zone time; match is first to 2 round wins |
-| Status | Design authority for the HTML prototype. Replaces v0.1 |
+| Status | Frozen; replaced by v0.3. Was the design authority from 2026-10-04 to 2026-10-06 |
 
 ## 0. Document guide
 

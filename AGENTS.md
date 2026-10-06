@@ -16,7 +16,7 @@ This is a single-context repository. See `docs/agents/domain.md`.
 
 ### Design authority
 
-Before designing or changing gameplay, read `Game Brief/Frogxel_GDD_v0.2.md` and the current milestone in `Game Brief/Roadmap.md`. `Game Brief/Multiplayer_Prize_Runner_GDD_v0.1.md` is frozen history; consult it only for parked designs that v0.2 points to. Treat the GDD's decision labels as follows:
+Before designing or changing gameplay, read `Game Brief/Frogxel_GDD_v0.3.md` and the current milestone in `Game Brief/Roadmap.md`. `Game Brief/Frogxel_GDD_v0.2.md` and `Game Brief/Multiplayer_Prize_Runner_GDD_v0.1.md` are frozen history; consult them only for parked designs or earlier rules that v0.3 points to. Treat the GDD's decision labels as follows:
 
 - `LOCKED`: preserve the rule unless the user explicitly requests a deviation. Identify any requested deviation in the handoff.
 - `PROTOTYPE DEFAULT`: use it as the initial behavior or value and expose it for tuning where practical.
@@ -36,14 +36,14 @@ Build integration prototypes that test the game loop as a whole. Keep every main
 
 ### Build register and versions
 
-Every new integration build or experiment gets an entry in `Game Brief/Build_Register.md` in the same change, following the version rules, IDs, and statuses defined there. Settling an experiment updates its status there. Stamp each build's `BUILD` constant (`id`, `build`, `version`) into the `<title>`, the on-screen prototype label, and the settings and results JSON exports; warn on settings import when the file's `id` differs.
+Every new integration build or experiment gets an entry in `Game Brief/Build_Register.md` in the same change, following the version rules, IDs, and statuses defined there. Settling an experiment updates its status there. Stamp each build's `BUILD` constant (`id`, `build`, `version`) into the `<title>`, the on-screen prototype label (shown in the main menu and pause menu, not on the gameplay HUD), and the settings and results JSON exports; warn on settings import when the file's `id` differs.
 
 ### Runtime and presentation
 
 - Target current desktop Google Chrome.
-- Implement the game in 2D for now, using a fixed shared gameplay view. Use Dungeon styling for the original arena and preserve the established City styling when extending the City prototypes.
+- Implement the game in 2D for now, using a fixed shared gameplay view. Use Dungeon styling for the original arena. Preserve the established storybook town styling (I39's pastel City avenue) when extending the City prototypes.
 - Adapt the layout to the browser viewport and ensure it fits and remains usable at 1280x720 or larger.
-- Favor gameplay readability: distinct player colors, clear prize states, visible carrier state, hazard telegraphs, and restrained effects.
+- Favor gameplay readability: distinct player colors, clear prize states, visible carrier state, hazard telegraphs, and effects that never hide play.
 - Support 2–4 local human players through gamepads and a shared keyboard. Do not add bots.
 - Begin with a simple join screen where players claim slots before the match starts.
 
@@ -53,8 +53,8 @@ Every new integration build or experiment gets an entry in `Game Brief/Build_Reg
 - Add live previews to settings sections when a preview materially helps a designer understand the value.
 - Store defaults in the HTML file and reset to them on each load. Do not use cookies, `localStorage`, IndexedDB, or other browser persistence.
 - Support settings export and import as JSON.
-- Record score, prizes banked, prizes dropped, deaths, pushes landed, carrier interceptions, and time spent carrying for each player. Show these in a post-match summary and include them in the results JSON export. Version-specific statistics may be added without removing the shared fields.
-- Do not add an in-prototype test guide or version-notes panel.
+- Record score, prizes banked, prizes dropped, deaths, pushes landed, carrier interceptions, and time spent carrying for each player. Show these in a post-match summary, which may sit behind a Stats pill on the round tally and awards screens, and include them in the results JSON export. Version-specific statistics may be added without removing the shared fields.
+- Do not add an in-prototype test guide or version-notes panel. Player-facing onboarding (tutorial bubbles, Controls and Tips overlays) is game UI and is allowed.
 
 ### Handoff and verification
 
