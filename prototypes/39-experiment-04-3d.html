@@ -701,6 +701,8 @@
         <label class="check" data-needs="r3d"><input data-setting="outlines" type="checkbox"> Outlines (a darker shade of each part's own colour)</label>
         <label class="control" data-needs="r3dOutline"><span>Outline width</span><input data-setting="outlineWidth" type="range" min="0.5" max="4" step="0.25"><output></output></label>
         <label class="control" data-needs="r3d"><span>Critter size (3D figure only; the hitbox never changes)</span><input data-setting="critterScale" type="range" min="1" max="2.4" step="0.05"><output></output></label>
+        <label class="check" data-needs="r3d"><input data-setting="nameTags" type="checkbox"> Name tags over the critters</label>
+        <label class="control" data-needs="r3d"><span>Camera zoom (past the arena box; the play area's ends may pass under the side cards)</span><input data-setting="cameraZoom" type="range" min="0.8" max="1.8" step="0.05"><output></output></label>
         <label class="control" data-needs="r3d"><span>Camera pitch</span><input data-setting="cameraPitch" type="range" min="35" max="80" step="1"><output></output></label>
         <label class="control" data-needs="r3d"><span>Camera field of view</span><input data-setting="cameraFov" type="range" min="12" max="45" step="1"><output></output></label>
         <label class="control" data-needs="r3d"><span>Camera margin</span><input data-setting="cameraMargin" type="range" min="-120" max="200" step="10"><output></output></label>
@@ -834,7 +836,7 @@ const WAVE_PATTERNS=freezeDeep([
   fxDamageFlash:true,fxHealthBars:true,fxDamageLook:true,fxDamageNumbers:false,
   goreLevel:2,partLife:6,poolFade:12,footprints:true,footprintFade:4,maxParts:48,ragdollBounce:.35,groundFriction:3.5,kickStrength:240,puntStrength:520,throwSpeed:720,reactions:true,reactionRadius:180,irisOut:true,moralCard:true,voiceBlips:true,music:true,musicVolume:.15,musicDuck:.65,masterVolume:1,sfxVolume:1,voiceVolume:1,
   quality:'auto',lowLatencyCanvas:false,perfOverlay:false,autoLatePct:10,autoWindow:3,
-  renderMode:'3d',shadows:true,outlines:true,outlineWidth:2.5,critterScale:1.6,cameraPitch:55,cameraFov:26,cameraMargin:0});
+  renderMode:'3d',shadows:true,outlines:true,outlineWidth:2.5,critterScale:1.6,nameTags:true,cameraPitch:55,cameraFov:26,cameraMargin:0,cameraZoom:1.25});
 // zoneScorerId is the lone player in the zone after the last step (-1 when empty or contested); zoneKingId is the last
 // lone occupant, kept while the zone is contested (see updateZone); zoneCount is how many players were inside.
 let simTime=0,settings={...DEFAULTS},joined=[],players=[],cars=[],keys=new Set(),phase='lobby',round=1,phaseTime=0,last=0,raf=0,previewRaf=0,roundData=[],audioOn=true,audioCtx=null,roundWinner=null,zoneScorerId=-1,zoneKingId=-1,zoneCount=0,roundRestarts=0,overtime=false;
@@ -1160,7 +1162,7 @@ const TRAFFIC_NEEDS={r3d:()=>settings.renderMode==='3d',r3dOutline:()=>settings.
 function needsOn(k){return TRAFFIC_NEEDS[k]?TRAFFIC_NEEDS[k]():!!settings[k]}
 function bindSettings(){for(let el of $$('[data-setting]')){let k=el.dataset.setting;el.checked=!!settings[k];el.value=settings[k];el.oninput=()=>{settings[k]=el.type==='checkbox'?el.checked:+el.value;updateSettingsUI()}}updateSettingsUI()}
 const FMT_SECONDS=['killCreditTime','healthRegenDelay','lightStartup','lightActive','lightRecovery','lightFlinch','heavyStartup','heavyActive','heavyRecovery','heavyFlinch','grabStartup','grabMissRecovery','grabHoldTime','grabCounterWindow','grabImmunity'],FMT_PERCENT=['lightMoveScale','grabDragScale','throwSteerScale','blockLightCost','blockHeavyCost','staminaLightCost','staminaHeavyCost','staminaGrabCost'];
-function fmtSetting(k,v){if(k==='renderMode')return v==='3d'?'3D':'2D';if(k==='critterScale')return `${v.toFixed(2)}×`;if(k==='outlineWidth'||k==='cameraMargin')return `${v}u`;if(k==='cameraPitch'||k==='cameraFov')return `${v}°`;if(k==='autoLatePct')return `${v}%`;if(k==='autoWindow')return `${v}s`;if(k==='carSpeed')return `${v}u/s`;if(k==='sportCarSpeed')return `${v}×`;if(k==='carDamage')return `${v} hp`;if(k==='carHitForce')return `${v} per hp`;if(['taxiSpeed','truckSpeed','sportSpeed'].includes(k))return `${v}u/s`;if(['taxiDamage','truckDamage','sportDamage'].includes(k))return `${v} hp`;if(k==='carHitThrow')return `${v}u`;if(k==='carHitGrace'||k==='resumeDelay')return v?`${v}s`:'off';if(['firstRushDelay','rushDuration','lullDuration','rushWarnTime','waveCarGap','patternBeat','rushPatternGap'].includes(k))return `${v}s`;if(k==='lullTrickle')return v?`${v} per 10s`:'off';if(k==='escalateEvery')return `every ${v} rush${v===1?'':'es'}`;if(k==='sideEdges')return v?'Soft':'Wall';if(k==='oobDepth')return `${v}u`;if(k==='oobKillTime')return `${v}s`;if(k==='goreLevel')return ['Off','Cartoon','Full'][v]??String(v);if(k==='reactionRadius')return `${v}u`;if(['partLife','poolFade','footprintFade'].includes(k))return `${v}s`;if(k==='maxParts')return `${v} parts`;if(['musicVolume','masterVolume','sfxVolume','voiceVolume'].includes(k))return `${Math.round(v*100)}%`;if(k==='musicDuck')return v?`${Math.round(v*100)}%`:'off';if(k==='ragdollBounce')return `${Math.round(v*100)}%`;if(k==='groundFriction')return `${v}×`;if(['kickStrength','puntStrength','throwSpeed'].includes(k))return `${v}u/s`;if(FMT_SECONDS.includes(k))return `${v}s`;if(FMT_PERCENT.includes(k))return `${Math.round(v*100)}%`;if(['lightReach','heavyReach','heavyStep','grabReach'].includes(k))return `${v}u`;if(k==='lightArc'||k==='heavyArc')return `${v}°`;if(k==='heavyTurnRate')return v?`${v}°/s`:'locked';if(['lightKnockback','heavyKnockback'].includes(k))return `${v}u/s`;if(['maxHealth','lightDamage','heavyDamage','throwDamage'].includes(k))return `${v} hp`;if(k==='slamDamage')return v?`${v} hp`:'off';if(k==='healthRegen')return v?`${v} hp/s`:'off';if(k==='grabBreakPresses')return `${v} press${v===1?'':'es'}`;if(k==='startHoldTime')return v?`${v}s`:'press';if(k==='parryWhiffCost')return `${Math.round(v*100)}%`;if(k==='phaseMinEnter')return v?`${Math.round(v*100)}%`:'off';if(k==='carThreatLead')return `${v}s`;if(k==='pushChargeMin'||k==='pushChargeMoveScale')return `${Math.round(v*100)}%`;if(k==='pushChargeCurve')return `k ${v}`;if(k==='pushMinGap'||k==='pushChargeTime')return `${v}s`;if(k==='roundTimeLimit')return v?fmtClock(v):'off';if(k==='parryStaminaDrain')return `${Math.round(v*100)}%`;if(k==='carSpawnJitter')return `±${v}s`;if(k==='truckChance')return `${v}%`;if(k==='obstacleDensity')return v?'Normal':'Sparse';if(k==='medianWidth')return v?`${v}u`:'none';if(k==='zoneDrainRate')return `${v}s/s`;if(k==='hitStopMs')return v?`${v}ms`:'off';if(k==='knockbackSteerRate')return `${v}°/s`;if(k==='worldZoom'||k==='playerSize')return `${v.toFixed(2)}×`;if(k==='blockPadButton'||k==='phasePadButton')return v?'trigger':'bumper';if(k==='phaseMoveScale')return v?`${Math.round(v*100)}%`:'rooted';if(k==='phaseWarnTime'||k==='phaseBreakTime')return v?`${v}s`:'off';if(['phaseDuration','phaseRegenTime','phaseRegenDelay'].includes(k))return `${v}s`;if(['sportSpawnMultiplier','blockSlideFriction','blockMotionScale','blockBubbleRadius','particleAmount','shakeIntensity','rumbleIntensity'].includes(k))return `${v}×`;if(k==='blockStartCost'||k==='blockHitCost')return `${Math.round(v*100)}%`;if(['blockDuration','blockRegenTime','blockRegenDelay','blockBreakTime','parryWindow','parryCooldown','parryStunTime','zoneFillTime','respawnDelay','pushRecovery','pushLungeDuration','carSpawnInterval','carTelegraphLead','respawnWarnTime','dropInTime'].includes(k))return `${v}s`;if(['pushLungeDistance','zoneRadius'].includes(k))return `${v}u`;if(['knockbackStopSpeed'].includes(k))return `${v}u/s`;if(k==='pushMomentumScale')return `${v}×`;return String(v)}
+function fmtSetting(k,v){if(k==='renderMode')return v==='3d'?'3D':'2D';if(k==='critterScale'||k==='cameraZoom')return `${v.toFixed(2)}×`;if(k==='outlineWidth'||k==='cameraMargin')return `${v}u`;if(k==='cameraPitch'||k==='cameraFov')return `${v}°`;if(k==='autoLatePct')return `${v}%`;if(k==='autoWindow')return `${v}s`;if(k==='carSpeed')return `${v}u/s`;if(k==='sportCarSpeed')return `${v}×`;if(k==='carDamage')return `${v} hp`;if(k==='carHitForce')return `${v} per hp`;if(['taxiSpeed','truckSpeed','sportSpeed'].includes(k))return `${v}u/s`;if(['taxiDamage','truckDamage','sportDamage'].includes(k))return `${v} hp`;if(k==='carHitThrow')return `${v}u`;if(k==='carHitGrace'||k==='resumeDelay')return v?`${v}s`:'off';if(['firstRushDelay','rushDuration','lullDuration','rushWarnTime','waveCarGap','patternBeat','rushPatternGap'].includes(k))return `${v}s`;if(k==='lullTrickle')return v?`${v} per 10s`:'off';if(k==='escalateEvery')return `every ${v} rush${v===1?'':'es'}`;if(k==='sideEdges')return v?'Soft':'Wall';if(k==='oobDepth')return `${v}u`;if(k==='oobKillTime')return `${v}s`;if(k==='goreLevel')return ['Off','Cartoon','Full'][v]??String(v);if(k==='reactionRadius')return `${v}u`;if(['partLife','poolFade','footprintFade'].includes(k))return `${v}s`;if(k==='maxParts')return `${v} parts`;if(['musicVolume','masterVolume','sfxVolume','voiceVolume'].includes(k))return `${Math.round(v*100)}%`;if(k==='musicDuck')return v?`${Math.round(v*100)}%`:'off';if(k==='ragdollBounce')return `${Math.round(v*100)}%`;if(k==='groundFriction')return `${v}×`;if(['kickStrength','puntStrength','throwSpeed'].includes(k))return `${v}u/s`;if(FMT_SECONDS.includes(k))return `${v}s`;if(FMT_PERCENT.includes(k))return `${Math.round(v*100)}%`;if(['lightReach','heavyReach','heavyStep','grabReach'].includes(k))return `${v}u`;if(k==='lightArc'||k==='heavyArc')return `${v}°`;if(k==='heavyTurnRate')return v?`${v}°/s`:'locked';if(['lightKnockback','heavyKnockback'].includes(k))return `${v}u/s`;if(['maxHealth','lightDamage','heavyDamage','throwDamage'].includes(k))return `${v} hp`;if(k==='slamDamage')return v?`${v} hp`:'off';if(k==='healthRegen')return v?`${v} hp/s`:'off';if(k==='grabBreakPresses')return `${v} press${v===1?'':'es'}`;if(k==='startHoldTime')return v?`${v}s`:'press';if(k==='parryWhiffCost')return `${Math.round(v*100)}%`;if(k==='phaseMinEnter')return v?`${Math.round(v*100)}%`:'off';if(k==='carThreatLead')return `${v}s`;if(k==='pushChargeMin'||k==='pushChargeMoveScale')return `${Math.round(v*100)}%`;if(k==='pushChargeCurve')return `k ${v}`;if(k==='pushMinGap'||k==='pushChargeTime')return `${v}s`;if(k==='roundTimeLimit')return v?fmtClock(v):'off';if(k==='parryStaminaDrain')return `${Math.round(v*100)}%`;if(k==='carSpawnJitter')return `±${v}s`;if(k==='truckChance')return `${v}%`;if(k==='obstacleDensity')return v?'Normal':'Sparse';if(k==='medianWidth')return v?`${v}u`:'none';if(k==='zoneDrainRate')return `${v}s/s`;if(k==='hitStopMs')return v?`${v}ms`:'off';if(k==='knockbackSteerRate')return `${v}°/s`;if(k==='worldZoom'||k==='playerSize')return `${v.toFixed(2)}×`;if(k==='blockPadButton'||k==='phasePadButton')return v?'trigger':'bumper';if(k==='phaseMoveScale')return v?`${Math.round(v*100)}%`:'rooted';if(k==='phaseWarnTime'||k==='phaseBreakTime')return v?`${v}s`:'off';if(['phaseDuration','phaseRegenTime','phaseRegenDelay'].includes(k))return `${v}s`;if(['sportSpawnMultiplier','blockSlideFriction','blockMotionScale','blockBubbleRadius','particleAmount','shakeIntensity','rumbleIntensity'].includes(k))return `${v}×`;if(k==='blockStartCost'||k==='blockHitCost')return `${Math.round(v*100)}%`;if(['blockDuration','blockRegenTime','blockRegenDelay','blockBreakTime','parryWindow','parryCooldown','parryStunTime','zoneFillTime','respawnDelay','pushRecovery','pushLungeDuration','carSpawnInterval','carTelegraphLead','respawnWarnTime','dropInTime'].includes(k))return `${v}s`;if(['pushLungeDistance','zoneRadius'].includes(k))return `${v}u`;if(['knockbackStopSpeed'].includes(k))return `${v}u/s`;if(k==='pushMomentumScale')return `${v}×`;return String(v)}
 const QUALITY_DESC={auto:'Starts every match on High and drops to Low for the rest of that match if too many frames miss the display\'s refresh in two windows in a row.',high:'Full detail at up to 2× pixel density, drawn as X39.02.',low:'1× pixel density (capped at 1080p), no bubble glow, half the particles, gore and remains.'};
 function updateSettingsUI(){renderPatternList();$('#drainRule').textContent=`Timers pause · outside, they ${settings.zoneDrainRate>0?'drain':'hold'}`;$('#blockHint').textContent=settings.carParryEnabled?'Tap on impact to parry pushes & cars':'Tap on impact to parry';for(let el of $$('[data-setting]')){let k=el.dataset.setting;if(el.type==='checkbox')el.checked=settings[k];else el.value=settings[k];let o=el.parentElement.querySelector('output');if(o)o.textContent=fmtSetting(k,settings[k])}for(let b of $$('[data-seg] button'))b.classList.toggle('on',String(settings[b.parentElement.dataset.seg])===b.dataset.v);for(let el of $$('[data-terrain]'))el.hidden=!terrainActive(el.dataset.terrain);for(let el of $$('[data-needs]'))el.classList.toggle('off',!needsOn(el.dataset.needs));$('#trafficModeDesc').textContent=TRAFFIC_INFO[settings.trafficMode].desc;placeLayout();drawPreviews();drawZonePreview();drawSteerPreview();drawScalePreview();drawRoadPreview();drawObstaclePreview();drawObstacleClassPreview();applyQuality();syncRenderMode();$('#qualityDesc').textContent=QUALITY_DESC[settings.quality]}
 // The zone sits on the avenue's centre line, over the median; the preview counts the lanes it reaches on each side.
@@ -2870,7 +2872,7 @@ function drawDefenceCues(x,r,p){let b=p.block;x.save();x.lineCap='round';
  if(b&&p.ability==='block'&&settings.fxParryReady){let R=r+7;if(b.lock>0){let u=1-clamp(b.lock/settings.blockBreakTime,0,1);x.lineWidth=5;x.strokeStyle='rgba(21,23,26,.35)';x.beginPath();x.arc(0,0,R,0,TAU);x.stroke();if(u>.001){x.lineWidth=3;x.strokeStyle=PHASE_GREY;x.beginPath();x.arc(0,0,R,-Math.PI/2,-Math.PI/2+u*TAU);x.stroke()}}else if(parryReady(b))drawParryNotch(x,r+17,Math.atan2(p.fy,p.fx))}
  if(settings.fxParryWhiff&&p.whiffFx>0){let k=p.whiffFx/WHIFF_FX;x.globalAlpha=k;x.lineWidth=4;x.strokeStyle=PHASE_GREY;x.beginPath();x.arc(0,0,r*settings.blockBubbleRadius*(1+.15*(1-k)),0,TAU);x.stroke();x.globalAlpha=1}
  if(p.phaseDenyFx>0){x.globalAlpha=p.phaseDenyFx/DENY_FX;x.lineWidth=6;x.strokeStyle=PHASE_GREY;x.beginPath();x.arc(0,0,r+7,0,TAU);x.stroke();x.globalAlpha=1}
- if(settings.fxCarThreat&&p.threat){let k=clamp(1-p.threat.t/settings.carThreatLead,0,1),rgb=TELEGRAPH_RGB[p.threat.type]||TELEGRAPH_RGB.car,R=r+19+3*Math.sin(performance.now()*.02),bx=R*.72,by=-R*.72;x.lineWidth=7;x.strokeStyle='rgba(15,19,24,.5)';x.beginPath();x.arc(0,0,R,0,TAU);x.stroke();x.lineWidth=3+2*k;x.strokeStyle=`rgba(${rgb},${.45+.55*k})`;x.stroke();x.font='900 18px system-ui';x.textAlign='center';x.textBaseline='middle';x.lineWidth=4;x.strokeStyle=PAL.ink;x.strokeText('!',bx,by);x.fillStyle=`rgb(${rgb})`;x.fillText('!',bx,by)}
+ if(settings.fxCarThreat&&p.threat){let k=clamp(1-p.threat.t/settings.carThreatLead,0,1),rgb=TELEGRAPH_RGB[p.threat.type]||TELEGRAPH_RGB.car,R=r+19+3*Math.sin(performance.now()*.02),bx=R*.72,by=-R*.72;x.lineWidth=7;x.strokeStyle='rgba(15,19,24,.5)';x.beginPath();x.arc(0,0,R,0,TAU);x.stroke();x.lineWidth=3+2*k;x.strokeStyle=`rgba(${rgb},${.45+.55*k})`;x.stroke();if(!floor3D){x.font='900 18px system-ui';x.textAlign='center';x.textBaseline='middle';x.lineWidth=4;x.strokeStyle=PAL.ink;x.strokeText('!',bx,by);x.fillStyle=`rgb(${rgb})`;x.fillText('!',bx,by)}}
  x.restore()}
 function drawPlayer(p,x=ctx){drawPlayerAvatar(p,x)}
 // X38.11 out-of-bounds cue, in the frog's pixel frame: a ring in the player's colour that blinks with the body
@@ -3108,11 +3110,25 @@ function deathComic(scene,p,style){let [word,tag]=DEATH_COMIC[style]||['OOPS!','
 function drawComic(x,o,R,k){let pop=k<.1?.25+k/.1*.95:k<.2?1.2-(k-.1)/.1*.2:1,wob=Math.sin(k*26)*(1-k)*.06,fade=k>.75?1-(k-.75)/.25:1,s=comicSprite(x,o,R);
  x.save();x.globalAlpha*=fade;x.translate(0,-k*R*.3);x.rotate((o.tilt||0)*.4+wob);x.scale(pop,pop);x.drawImage(s.c,-s.hw,-s.top,s.w,s.h);x.restore()}
 const comicSprites=new Map();
-function comicSprite(x,o,R){let m=x.getTransform(),ps=Math.max(.05,Math.round(Math.hypot(m.a,m.b)*120)/100),key=[o.word,o.tag||'',o.fill,o.ink,o.seed||0,o.tilt||0,R,ps].join('|'),s=comicSprites.get(key);if(s)return s;
+function comicSprite(x,o,R){let m=x.getTransform(),ps=Math.max(.05,Math.round(Math.hypot(m.a,m.b)*120)/100),key=[is3D()?'htf':'',o.word,o.tag||'',o.fill,o.ink,o.seed||0,o.tilt||0,R,ps].join('|'),s=comicSprites.get(key);if(s)return s;
  if(comicSprites.size>=48)comicSprites.clear();let hw=R*1.9,top=R*1.6,bot=R*1.6;
  if(o.tag){let ts=Math.max(R*.24,15);x.save();x.font=`900 ${ts}px system-ui,sans-serif`;hw=Math.max(hw,(x.measureText(o.tag).width+ts*1.2)/2+4);x.restore();bot=Math.max(bot,R*1.12+ts*1.55+4)}
- let c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(2*hw*ps));c.height=Math.max(1,Math.ceil((top+bot)*ps));let y=c.getContext('2d');y.setTransform(ps,0,0,ps,hw*ps,top*ps);comicArt(y,o,R);
+ let c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(2*hw*ps));c.height=Math.max(1,Math.ceil((top+bot)*ps));let y=c.getContext('2d');y.setTransform(ps,0,0,ps,hw*ps,top*ps);(is3D()?comicArtHTF:comicArt)(y,o,R);
  s={c,hw,top,w:c.width/ps,h:c.height/ps};comicSprites.set(key,s);return s}
+// X39.04: in 3D the burst is a chunky Happy Tree Friends cartoon cloud instead of the halftone comic star: puffy lobes
+// with a thick ink outline and a drop shadow, a soft highlight, a few speed ticks and a fat outlined word.
+function comicArtHTF(x,o,R){let rnd=i=>{let v=Math.sin((o.seed||0)*12.9898+i*78.233)*43758.5453;return v-Math.floor(v)},ink=PAL.ink,lobes=[];
+ for(let i=0;i<9;i++){let a=i/9*TAU+rnd(i)*.3;lobes.push([Math.cos(a)*R*1.18,Math.sin(a)*R*.8,R*(.36+rnd(i+9)*.12)])}
+ let cloud=()=>{x.beginPath();x.ellipse(0,0,R*1.25,R*.88,0,0,TAU);for(let [lx,ly,lr] of lobes){x.moveTo(lx+lr,ly);x.arc(lx,ly,lr,0,TAU)}};
+ x.save();x.lineCap='round';x.lineJoin='round';x.strokeStyle=ink;x.lineWidth=R*.11;
+ for(let i=0;i<5;i++){let a=-Math.PI*.92+i*Math.PI*.46+rnd(i+30)*.2,d0=R*1.5,d1=R*1.78;x.beginPath();x.moveTo(Math.cos(a)*d0,Math.sin(a)*d0*.78);x.lineTo(Math.cos(a)*d1,Math.sin(a)*d1*.78);x.stroke()}
+ x.save();x.translate(R*.08,R*.12);cloud();x.fillStyle=ink;x.fill();x.restore();
+ cloud();x.lineWidth=R*.17;x.stroke();cloud();x.fillStyle=o.fill;x.fill();
+ x.save();cloud();x.clip();x.fillStyle='rgba(255,255,255,.6)';x.beginPath();x.ellipse(-R*.5,-R*.48,R*.5,R*.2,-.3,0,TAU);x.fill();x.restore();
+ let fs=R*.7;x.font=`900 ${fs}px "Arial Black","Segoe UI Black",system-ui,sans-serif`;let w=x.measureText(o.word).width,max=R*2.05;if(w>max)fs*=max/w;x.font=`900 ${fs}px "Arial Black","Segoe UI Black",system-ui,sans-serif`;
+ x.save();x.rotate((o.tilt||0)-.06);x.textAlign='center';x.textBaseline='middle';x.fillStyle=ink;x.fillText(o.word,fs*.08,fs*.12);x.lineWidth=fs*.24;x.strokeText(o.word,0,0);x.fillStyle=o.ink;x.fillText(o.word,0,0);x.restore();
+ if(o.tag){let ts=Math.max(R*.24,15);x.font=`900 ${ts}px system-ui,sans-serif`;let tw=x.measureText(o.tag).width+ts*1.2,ty=R*1.12;x.fillStyle=ink;x.beginPath();x.roundRect(-tw/2,ty,tw,ts*1.55,ts*.5);x.fill();x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.fillText(o.tag,0,ty+ts*.82)}
+ x.restore()}
 function comicArt(x,o,R){let rnd=i=>{let v=Math.sin((o.seed||0)*12.9898+i*78.233)*43758.5453;return v-Math.floor(v)},n=12,pts=[];x.save();
  for(let i=0;i<n*2;i++){let a=i/(n*2)*TAU-Math.PI/2,rr=i%2?.6+rnd(i)*.12:1+rnd(i)*.18;pts.push([Math.cos(a)*rr*R*1.3,Math.sin(a)*rr*R*.95])}
  let star=()=>{x.beginPath();pts.forEach(([px,py],i)=>i?x.lineTo(px,py):x.moveTo(px,py));x.closePath()},ink=PAL.ink;
@@ -3614,7 +3630,11 @@ const SHAPE=(()=>{
   let add=(a,b,c)=>{let n=nrm3(cross3(sub3(b,a),sub3(c,a))),m=[(a[0]+b[0]+c[0])/3,(a[1]+b[1]+c[1])/3,(a[2]+b[2]+c[2])/3];if(dot3(n,sub3(m,C))<0){[b,c]=[c,b];n=n.map(v=>-v)}let k=g.p.length/3;g.p.push(...a,...b,...c);g.n.push(...n,...n,...n);g.i.push(k,k+1,k+2)},
    L=profile.map(([x,y])=>[x,y,-hw(y)]),R=profile.map(([x,y])=>[x,y,hw(y)]),n=profile.length;
   for(let i=1;i<n-1;i++){add(R[0],R[i],R[i+1]);add(L[0],L[i],L[i+1])}for(let i=0;i<n;i++){let j=(i+1)%n;add(L[i],R[i],R[j]);add(L[i],R[j],L[j])}return g}
- return{box,rbox:rbox(20,12,.3),sphere:sphere(18,12),ball:sphere(9,6),cyl:cyl(16,true),tube:cyl(40,false),cone:cyl(14,true,0),frustum:cyl(14,true,.55),gable:prism([[-.5,-.5],[.5,-.5],[0,.5]],()=>.5,[1,1,1])}})();
+ // A flat star in x–z (points at radius 1, notches at ri) with thickness along y (±.5), wound outward from its centre.
+ function star(n,ri){let g={p:[],n:[],i:[],grow:[1,2,1]},pts=[];for(let i=0;i<2*n;i++){let a=i/(2*n)*TAU-Math.PI/2,r=i%2?ri:1;pts.push([Math.cos(a)*r,Math.sin(a)*r])}
+  let add=(a,b,c)=>{let nn=nrm3(cross3(sub3(b,a),sub3(c,a))),m=[(a[0]+b[0]+c[0])/3,(a[1]+b[1]+c[1])/3,(a[2]+b[2]+c[2])/3];if(dot3(nn,m)<0){[b,c]=[c,b];nn=nn.map(v=>-v)}let k=g.p.length/3;g.p.push(...a,...b,...c);g.n.push(...nn,...nn,...nn);g.i.push(k,k+1,k+2)};
+  for(let i=0;i<pts.length;i++){let [ax,az]=pts[i],[bx,bz]=pts[(i+1)%pts.length];add([0,.5,0],[ax,.5,az],[bx,.5,bz]);add([0,-.5,0],[ax,-.5,az],[bx,-.5,bz]);add([ax,.5,az],[bx,.5,bz],[bx,-.5,bz]);add([ax,.5,az],[bx,-.5,bz],[ax,-.5,az])}return g}
+ return{box,rbox:rbox(20,12,.3),star:star(5,.45),sphere:sphere(18,12),ball:sphere(9,6),cyl:cyl(16,true),tube:cyl(40,false),cone:cyl(14,true,0),frustum:cyl(14,true,.55),gable:prism([[-.5,-.5],[.5,-.5],[0,.5]],()=>.5,[1,1,1])}})();
 const SHAPE_KEY=new Map(Object.entries(SHAPE).map(([k,v])=>[v,k]));
 // CPU geometry: positions, normals, colours and ground UVs. geoAdd bakes a shape through a matrix; normals use the
 // cofactor of the matrix so non-uniform scales keep them perpendicular.
@@ -3631,10 +3651,11 @@ function shapeMesh(sh){let g=geo();geoAdd(g,sh,M4.id(),[1,1,1]);return upload(g)
 // A flat quad from (x0,z0) to (x1,z1) at height y; uv is the world rectangle its texture spans (the quad by default).
 function quadMesh(x0,z0,x1,z1,y=0,uv=[x0,z0,x1,z1]){let g=geo();geoAdd(g,{p:[0,0,0,1,0,0,1,0,1,0,0,1],n:[0,1,0,0,1,0,0,1,0,0,1,0],i:[0,2,1,0,3,2]},M4.ch(M4.t(x0,y,z0),M4.s(x1-x0,1,z1-z0)),[1,1,1],(x,z)=>[(x-uv[0])/(uv[2]-uv[0]),(z-uv[1])/(uv[3]-uv[1])]);return upload(g)}
 
+// uWob shimmers a phasing ghost: its vertices sway sideways with height and time.
 const MAIN_VS=`#version 300 es
 layout(location=0)in vec3 aPos;layout(location=1)in vec3 aNor;layout(location=2)in vec3 aCol;layout(location=3)in vec2 aUV;
-uniform mat4 uVP,uModel,uLightVP;out vec3 vNor,vWorld,vCol;out vec2 vUV;out vec4 vLight;
-void main(){vec4 w=uModel*vec4(aPos,1.);vNor=transpose(inverse(mat3(uModel)))*aNor;vWorld=w.xyz;vCol=aCol;vUV=aUV;vLight=uLightVP*w;gl_Position=uVP*w;}`;
+uniform mat4 uVP,uModel,uLightVP;uniform float uWob,uTime;out vec3 vNor,vWorld,vCol;out vec2 vUV;out vec4 vLight;
+void main(){vec4 w=uModel*vec4(aPos,1.);if(uWob>0.){w.x+=sin(w.y*.23+uTime*11.)*uWob;w.z+=cos(w.y*.19+uTime*8.)*uWob*.6;}vNor=transpose(inverse(mat3(uModel)))*aNor;vWorld=w.xyz;vCol=aCol;vUV=aUV;vLight=uLightVP*w;gl_Position=uVP*w;}`;
 // Modes: 0 lit, 1 flat (outlines, eyes, teeth, silhouettes), 2 textured ground (lit, then the decal layer laid on top),
 // 3 fresnel glass. Lighting is hard two-band cel
 // shading: the sunny side takes uLit, the rest uShade (a cool lilac), and shadows blend softly between them. Inside the
@@ -3681,10 +3702,11 @@ function lightFor(x0,x1,z0,z1,h,sun=SUN){let C=[(x0+x1)/2,0,(z0+z1)/2],lv=M4.loo
 
 // ---------- Draw lists ----------
 // Entries: mesh, model matrix, colour, outline matrix (mo, in the part's darker shade unless ink overrides it), pass ('o'
-// opaque, 'r' critters and vehicles, drawn after their silhouettes, 't' transparent), whether it casts a shadow, and its
-// silhouette colour when hidden behind scenery (sil). ow is the outline width in the part's own units.
+// opaque, 'r' critters and vehicles, drawn after their silhouettes, 'g' phase ghosts, 't' transparent), whether it casts a shadow, and its
+// silhouette colour when hidden behind scenery (sil) and its phase shimmer (wob). ow is the outline width in the part's
+// own units.
 function P(list,sh,m,d,col,o={}){let mesh=R3.meshes[SHAPE_KEY.get(sh)],ow=o.ow??INKW(),c4=col.length===4?col:[col[0],col[1],col[2],1];
- list.push({mesh,m:M4.mul(m,M4.s(d[0],d[1],d[2])),mo:ow>0?M4.mul(m,M4.s(d[0]+sh.grow[0]*ow,d[1]+sh.grow[1]*ow,d[2]+sh.grow[2]*ow)):null,col:c4,pass:o.pass||'o',cast:o.cast??true,sil:o.sil||null,mode:o.mode??0,ink:o.ink?[...o.ink,1]:[...olOf(c4),1]})}
+ list.push({mesh,m:M4.mul(m,M4.s(d[0],d[1],d[2])),mo:ow>0?M4.mul(m,M4.s(d[0]+sh.grow[0]*ow,d[1]+sh.grow[1]*ow,d[2]+sh.grow[2]*ow)):null,col:c4,pass:o.pass||'o',cast:o.cast??true,sil:o.sil||null,mode:o.mode??0,ink:o.ink?[...o.ink,1]:[...olOf(c4),1],wob:o.wob||0})}
 // World outline width in world units (outlineWidth); 0 when outlines are off.
 function INKW(){return settings.outlines?settings.outlineWidth:0}
 
@@ -3810,10 +3832,17 @@ function crPal(color){let c=crPalCache.get(color);if(c)return c;if(crPalCache.si
  c={b,d:mixc(b,ink,.4),l:mixc(b,[1,1,1],.68),f:mixc(b,ink,.16),w:[1,1,1],k:rgb('#1a1418'),m:rgb('#4a1028'),p:rgb('#ff9cba'),o:rgb('#ffa53a'),n:rgb('#e0305a'),eyeOl:rgb('#2a1e33')};crPalCache.set(color,c);return c}
 // Hands per pose: [forward, up, out to the side]. Walk swings the idle hands.
 const ARM3={idle:[.1,.62,.66],charge:[-.34,.74,.6],push:[.8,1.02,.34],block:[.52,1.74,.3],knock:[-.05,1.62,.8],stun:[.04,.5,.68],windup:[-.38,1.64,.42],swing:[.84,.9,.3],reach:[.8,1.12,.36],hold:[.6,1.44,.34],held:[.1,1.66,.82],throw:[.64,1.74,.3],flinch:[.34,1.64,.48]};
+// Rig groups (X38.07's rig parts) and their joints in figure units: ragdoll flops turn about the joints, severed parts
+// centre on CR_CENTRE, and stumps sit on the joints facing CR_STUMP_N (away from the torso).
+const CR_JOINT={head:[0,1.22,0],armL:[.02,1.02,-.42],armR:[.02,1.02,.42],legL:[.04,.3,-.27],legR:[.04,.3,.27],tail:[-.42,.38,0]},
+ CR_CENTRE={head:[0,1.95,0],torso:[0,.7,0],armL:[.06,.82,-.55],armR:[.06,.82,.55],legL:[.06,.16,-.27],legR:[.06,.16,.27],tail:[-.72,.72,0],body:[0,1.1,0]},
+ CR_STUMP_N={head:[0,1,0],armL:[0,0,-1],armR:[0,0,1],legL:[0,-1,0],legR:[0,-1,0],tail:[-1,0,0]};
 // o: {sp, color, x, z, y (lift), yaw, R, pose, t, walk, phase, charge, full, face, crown, alpha, sil, tilt {x, z, a},
-// squash, dmg, seed}.
+// squash, dmg, seed, wob}. Remains also pass root (a world matrix in place of x, z and yaw, already scaled by R), hide
+// (rig groups left out, each capped with a stump), only (one group alone, with its own stump), flop ({group: {a}}) and
+// gore (Full level: red stumps; otherwise bloodless pink).
 function critter3D(list,o){let R=o.R,pl=crPal(o.color),sp=o.sp,t=o.t,pose=o.pose||'idle',w=pose==='walk'?o.walk??1:0,ph=o.phase||0,swing=Math.sin(ph)*w,alpha=o.alpha??1,ghost=alpha<1,
-  pass=ghost?'t':'r',ow=ghost?0:INKW()/R,sq=o.squash||0,frog=sp==='frog',peng=sp==='penguin';
+  pass=ghost?'g':'r',ow=ghost?0:INKW()/R,sq=o.squash||0,frog=sp==='frog',peng=sp==='penguin',G='torso',show=g=>!(o.hide&&o.hide.has(g))&&(!o.only||o.only===g);
  let sx=1,sy=1,lean=0,roll=0,dx=0,lift=0;
  if(pose==='idle'){sy=1+Math.sin(t*2.6+(o.seed||0))*.03;sx=2-sy}
  else if(pose==='charge'){let k=o.charge??1;lean=-(.1+.22*k);dx=-.08*k;sy=1-.06*k;if(o.full)dx+=Math.sin(t*70)*.03}
@@ -3831,53 +3860,75 @@ function critter3D(list,o){let R=o.R,pl=crPal(o.color),sp=o.sp,t=o.t,pose=o.pose
  else if(pose==='flinch'){sx=1.05;sy=.92;lean=-.25}
  if(o.dmg>=3&&(pose==='idle'||pose==='walk'))roll+=Math.sin(t*2.2)*.07;
  let bob=Math.abs(Math.sin(ph))*.07*w,tilt=o.tilt?M4.axis(o.tilt.z,0,-o.tilt.x,o.tilt.a):IDENT,
-  root=M4.ch(M4.t(o.x,(o.y||0)+lift*R,o.z),tilt,M4.ry(o.yaw),M4.s(R*(1+.35*sq),R*(1-.3*sq),R*(1+.35*sq))),
+  root=o.root||M4.ch(M4.t(o.x,(o.y||0)+lift*R,o.z),tilt,M4.ry(o.yaw),M4.s(R*(1+.35*sq),R*(1-.3*sq),R*(1+.35*sq))),
   Bm=M4.ch(root,M4.t(dx,bob,0),M4.t(0,.5,0),M4.rx(roll),M4.rz(-lean),M4.t(0,-.5,0),M4.s(sx,sy,sx)),
   col=c=>ghost?[c[0],c[1],c[2],alpha]:c,
-  add=(sh,m,d,c,e={})=>P(list,sh,m,d,col(c),{pass,ow:e.ow===0?0:ow*(e.ow??1),sil:o.sil,cast:!ghost&&(e.cast??true),mode:e.flat?1:0,ink:e.ink}),
+  add=(sh,m,d,c,e={})=>{if(show(G))P(list,sh,m,d,col(c),{pass,ow:e.ow===0?0:ow*(e.ow??1),sil:o.sil,cast:!ghost&&(e.cast??true),mode:e.flat?1:0,ink:e.ink,wob:o.wob})},
   at=(M,x,y,z,rot)=>rot?M4.ch(M,M4.t(x,y,z),rot):M4.mul(M,M4.t(x,y,z)),
-  limb=(M,a,b,r,c,e)=>{let s=seg(a,b);add(SHAPE.cyl,M4.mul(M,s.m),[r,s.l,r],c,e)};
- // Feet step with the walk; the penguin's are orange.
- for(let s of [-1,1]){let q=ph+(s>0?0:Math.PI),fwd=Math.sin(q)*.26*w+(pose==='push'||pose==='swing'?s*.12:0),up=Math.max(0,Math.cos(q))*.12*w;add(SHAPE.sphere,at(root,fwd+.06,.12+up,s*.27),[.27,.13,.19],peng?pl.o:pl.f)}
+  limb=(M,a,b,r,c,e)=>{let s=seg(a,b);add(SHAPE.cyl,M4.mul(M,s.m),[r,s.l,r],c,e)},
+  // A group's frame turned about its joint by its ragdoll flop, about the figure's forward axis (the 2D flop turned in
+  // the front view's plane).
+  J=(M,g)=>{let f=o.flop?.[g];if(!f)return M;let j=CR_JOINT[g];return M4.ch(M,M4.t(j[0],j[1],j[2]),M4.rx(f.a*(g==='head'?.5:1)),M4.t(-j[0],-j[1],-j[2]))},
+  frames={};
+ // Feet step with the walk; the penguin's are orange. Ragdolls and a severed leg keep a short shin.
+ for(let s of [-1,1]){G=s<0?'legL':'legR';let L=frames[G]=J(root,G),q=ph+(s>0?0:Math.PI),fwd=Math.sin(q)*.26*w+(pose==='push'||pose==='swing'?s*.12:0),up=Math.max(0,Math.cos(q))*.12*w;
+  add(SHAPE.sphere,at(L,fwd+.06,.12+up,s*.27),[.27,.13,.19],peng?pl.o:pl.f);if(o.only===G||o.flop)limb(L,[.04,.3,s*.27],[fwd+.04,.14+up,s*.27],.11,pl.b,{ow:.7})}
  // Tails behind the body.
- if(sp==='rat'){let pts=[[-.42,.36],[-.78,.3],[-1.02,.52],[-1,.88],[-.84,1.08]];for(let i=1;i<pts.length;i++)limb(Bm,[pts[i-1][0],pts[i-1][1]+Math.sin(t*3+i)*.02,0],[pts[i][0],pts[i][1],Math.sin(t*2.4+i)*.06],.05,pl.p,{ow:.6})}
- else if(sp==='cat'){let pts=[[-.42,.42],[-.78,.56],[-.86,.94],[-.72,1.22],[-.56,1.3]];for(let i=1;i<pts.length;i++)limb(Bm,[pts[i-1][0],pts[i-1][1],Math.sin(t*2+i*.7)*.08],[pts[i][0],pts[i][1],Math.sin(t*2+i*.7+.7)*.08],.09,pl.b,{ow:.7});add(SHAPE.sphere,at(Bm,-.56,1.3,Math.sin(t*2+3.5)*.08),[.1,.1,.1],pl.d,{ow:.6})}
- else if(peng)add(SHAPE.cone,at(Bm,-.46,.3,0,M4.rz(Math.PI*.62)),[.2,.3,.16],pl.d);
+ G='tail';let Bt=frames.tail=J(Bm,'tail');
+ if(sp==='rat'){let pts=[[-.42,.36],[-.78,.3],[-1.02,.52],[-1,.88],[-.84,1.08]];for(let i=1;i<pts.length;i++)limb(Bt,[pts[i-1][0],pts[i-1][1]+Math.sin(t*3+i)*.02,0],[pts[i][0],pts[i][1],Math.sin(t*2.4+i)*.06],.05,pl.p,{ow:.6})}
+ else if(sp==='cat'){let pts=[[-.42,.42],[-.78,.56],[-.86,.94],[-.72,1.22],[-.56,1.3]];for(let i=1;i<pts.length;i++)limb(Bt,[pts[i-1][0],pts[i-1][1],Math.sin(t*2+i*.7)*.08],[pts[i][0],pts[i][1],Math.sin(t*2+i*.7+.7)*.08],.09,pl.b,{ow:.7});add(SHAPE.sphere,at(Bt,-.56,1.3,Math.sin(t*2+3.5)*.08),[.1,.1,.1],pl.d,{ow:.6})}
+ else if(peng)add(SHAPE.cone,at(Bt,-.46,.3,0,M4.rz(Math.PI*.62)),[.2,.3,.16],pl.d);
  // Body and belly.
- add(SHAPE.sphere,at(Bm,0,.7,0),[.5,.56,.48],pl.b);add(SHAPE.sphere,at(Bm,.2,.66,0),[.32,.4,.36],peng?pl.w:pl.l,{ow:.5});
+ G='torso';frames.torso=Bm;add(SHAPE.sphere,at(Bm,0,.7,0),[.5,.56,.48],pl.b);add(SHAPE.sphere,at(Bm,.2,.66,0),[.32,.4,.36],peng?pl.w:pl.l,{ow:.5});
  // Arms: a short limb from the shoulder to a mitten (the penguin's flippers are flat and dark).
- for(let s of [-1,1]){let hd=pose==='jab'?(s>0?[.92,1.1,.22]:[.04,.7,.66]):(ARM3[pose]||ARM3.idle).slice();if(pose==='walk'||pose==='idle'){hd[0]+=-s*swing*.24;hd[1]+=Math.abs(swing)*.04}
+ for(let s of [-1,1]){G=s<0?'armL':'armR';let A=frames[G]=J(Bm,G),hd=pose==='jab'?(s>0?[.92,1.1,.22]:[.04,.7,.66]):(ARM3[pose]||ARM3.idle).slice();if(pose==='walk'||pose==='idle'){hd[0]+=-s*swing*.24;hd[1]+=Math.abs(swing)*.04}
   let sh=[.02,1.02,s*.42],hand=[hd[0],hd[1],s*hd[2]];
-  if(peng){let g=seg(sh,hand);add(SHAPE.sphere,M4.ch(Bm,g.m,M4.t(0,0,0)),[.1,g.l*.62,.2],pl.d)}else{limb(Bm,sh,hand,.1,pl.b,{ow:.7});add(SHAPE.sphere,at(Bm,...hand),[.19,.17,.17],pl.b)}}
+  if(peng){let g=seg(sh,hand);add(SHAPE.sphere,M4.mul(A,g.m),[.1,g.l*.62,.2],pl.d)}else{limb(A,sh,hand,.1,pl.b,{ow:.7});add(SHAPE.sphere,at(A,...hand),[.19,.17,.17],pl.b)}}
  // Head: everything above the neck nods with the walk.
- let Hm=M4.ch(Bm,M4.t(0,1.25,0),M4.rz(Math.sin(ph*2)*.03*w),M4.t(0,-1.25,0));
+ G='head';let Hm=frames.head=J(M4.ch(Bm,M4.t(0,1.25,0),M4.rz(Math.sin(ph*2)*.03*w),M4.t(0,-1.25,0)),'head');
  if(frog){add(SHAPE.sphere,at(Hm,0,1.84,0),[.8,.62,.98],pl.b);for(let s of [-1,1])add(SHAPE.sphere,at(Hm,.24,2.3,s*.42),[.3,.3,.3],pl.b)}
  else add(SHAPE.sphere,at(Hm,0,1.95,0),[.84,.8,.84],pl.b);
- // Species: rat round ears (pink inside) and a light muzzle; cat pointed ears; penguin a white face and an orange beak.
+ // Species: rat round ears (pink inside) and a light muzzle; cat pointed ears; penguin a white face and a tuft.
  if(sp==='rat'){for(let s of [-1,1]){let e=M4.rx(s*.42);add(SHAPE.sphere,at(Hm,-.08,2.66,s*.56,e),[.1,.38,.36],pl.b);add(SHAPE.sphere,at(Hm,-.02,2.66,s*.56,e),[.06,.25,.23],pl.p,{ow:0})}add(SHAPE.sphere,at(Hm,.52,1.7,0),[.32,.24,.38],pl.l,{ow:.5})}
  else if(sp==='cat'){for(let s of [-1,1]){let e=M4.rx(s*.36);add(SHAPE.cone,at(Hm,-.04,2.68,s*.48,e),[.25,.48,.21],pl.b);add(SHAPE.cone,at(Hm,.06,2.64,s*.47,e),[.14,.32,.08],pl.p,{ow:0})}add(SHAPE.sphere,at(Hm,.52,1.7,0),[.3,.22,.36],pl.l,{ow:.5})}
  else if(peng){for(let s of [-1,1])add(SHAPE.sphere,at(Hm,.42,2,s*.24),[.42,.46,.34],pl.w,{ow:.5});add(SHAPE.cone,at(Hm,0,2.78,0,M4.rz(.3)),[.07,.22,.07],pl.b,{ow:.6})}
  // Cheek tufts.
  if(!frog)for(let s of [-1,1])add(SHAPE.cone,at(Hm,.06,1.66,s*.78,M4.ch(M4.rx(s*Math.PI/2),M4.rz(.25))),[.15,.3,.12],pl.b,{ow:.7});
- // Eyes: big white half-ellipsoids bulging past the head (on bumps for the frog), pupils, shines and lids.
+ // Eyes: big white half-ellipsoids bulging past the head (on bumps for the frog), pupils, shines and lids. Faces:
+ // horror pinprick pupils, annoyed half lids, strain closed lids, dizzy orbiting pupils, dead × eyes.
  let ex=frog?.4:.64,ey=frog?2.36:2.06,ez=frog?.42:.26,er=frog?[.2,.24,.21]:[.24,.32,.25],face=o.face,dizzy=pose==='stun';
  for(let s of [-1,1]){let E=at(Hm,ex,ey,s*ez,M4.ry(-s*.22));add(SHAPE.sphere,E,er,pl.w,{flat:true,ink:pl.eyeOl,ow:.8});
   let px=er[0]-.01,py=0,pz=-s*.04,pr=face==='horror'?.4:1;if(dizzy){let a=t*9*s;py=Math.cos(a)*.08;pz+=Math.sin(a)*.08}
-  if(face==='strain'){add(SHAPE.sphere,at(E,.01,0,0),[er[0]+.015,er[1]+.015,er[2]+.015],pl.b,{ow:.5});add(SHAPE.box,at(E,er[0]+.02,0,0,M4.rx(s*.35)),[.02,.04,er[2]*1.4],pl.k,{flat:true,ow:0})}
+  if(face==='dead')for(let k of [-1,1])add(SHAPE.box,at(E,er[0]+.01,0,0,M4.rx(k*.78)),[.03,.05,er[1]*1.15],pl.k,{flat:true,ow:0});
+  else if(face==='strain'){add(SHAPE.sphere,at(E,.01,0,0),[er[0]+.015,er[1]+.015,er[2]+.015],pl.b,{ow:.5});add(SHAPE.box,at(E,er[0]+.02,0,0,M4.rx(s*.35)),[.02,.04,er[2]*1.4],pl.k,{flat:true,ow:0})}
   else{add(SHAPE.sphere,at(E,px,py,pz),[.05,.12*pr,.09*pr],pl.k,{flat:true,ow:0});if(face!=='horror')add(SHAPE.ball,at(E,px+.02,py+.08,pz-s*.04),[.03,.03,.03],pl.w,{flat:true,ow:0});
    if(face==='annoyed')add(SHAPE.sphere,at(E,.01,.16,0,M4.rx(-s*.4)),[er[0]+.02,er[1]*.55,er[2]+.02],pl.b,{ow:.5})}}
- // Nose, mouth and buck teeth (the penguin has its beak instead; the frog has nostrils).
+ // Nose, mouth and buck teeth (the penguin has its beak instead; the frog has nostrils). Dead: a flat mouth and a tongue.
  if(peng)add(SHAPE.cone,at(Hm,.9,1.74,0,M4.rz(-Math.PI/2)),[.13,.32,.11],pl.o);
- else{let mx=frog?.74:.82,my=frog?1.6:1.6,mw=frog?.46:.19;
+ else{let mx=frog?.74:.82,my=1.6,mw=frog?.46:.19;
   if(frog)for(let s of [-1,1])add(SHAPE.ball,at(Hm,.78,1.84,s*.1),[.025,.025,.025],pl.k,{flat:true,ow:0});
   else{for(let s of [-1,1])add(SHAPE.ball,at(Hm,.9,1.83,s*.045),[.062,.062,.05],pl.n,{ow:0});add(SHAPE.cone,at(Hm,.9,1.76,0,M4.rx(Math.PI)),[.085,.11,.05],pl.n,{ow:0})}
   if(face==='horror')add(SHAPE.sphere,at(Hm,mx,my-.02,0),[.05,.13,.1],pl.m,{flat:true,ow:0});
-  else if(face==='annoyed'||face==='strain')add(SHAPE.box,at(Hm,mx+.02,my,0,M4.rx(face==='annoyed'?.12:0)),[.03,.035,mw*1.1],pl.k,{flat:true,ow:0});
+  else if(face==='annoyed'||face==='strain'||face==='dead')add(SHAPE.box,at(Hm,mx+.02,my,0,M4.rx(face==='annoyed'?.12:0)),[.03,.035,mw*1.1],pl.k,{flat:true,ow:0});
   else add(SHAPE.sphere,at(Hm,mx,my,0),[.05,.075,mw],pl.m,{flat:true,ow:0});
-  if(face!=='annoyed'&&face!=='strain')for(let s of [-1,1])add(SHAPE.box,at(Hm,mx+.035,my-.03,s*.045),[.04,.12,.08],pl.w,{flat:true,ow:.5,ink:pl.eyeOl});
+  if(face==='dead')add(SHAPE.sphere,at(Hm,mx+.03,my-.1,.04),[.04,.1,.07],rgb('#ff6f8e'),{ow:.4});
+  else if(face!=='annoyed'&&face!=='strain')for(let s of [-1,1])add(SHAPE.box,at(Hm,mx+.035,my-.03,s*.045),[.04,.12,.08],pl.w,{flat:true,ow:.5,ink:pl.eyeOl});
   if(face==='strain'||frog)for(let s of [-1,1])add(SHAPE.sphere,at(Hm,frog?.5:.6,1.68,s*(frog?.6:.5)),[.05,.07,.11],pl.p,{flat:true,ow:0})}
+ // Injuries by health tier (X38.07's fxDamageLook): a nosebleed (a plaster when gore isn't Full), a bruised eye, then a
+ // bandage round the head with a red seep.
+ if(o.dmg>=1&&!peng&&!frog){let gf=goreFull();add(SHAPE.sphere,at(Hm,.86,1.7,.07),[.03,gf?.07:.035,gf?.035:.08],gf?rgb(GORE_RED):rgb('#ffd9b0'),{ow:gf?0:.4})}
+ if(o.dmg>=2)add(SHAPE.sphere,at(Hm,ex-.02,ey-.02,-ez,M4.ry(.22)),[er[0]*.98,er[1]*1.12,er[2]*1.12],rgb('#7b4a8f'),{ow:0});
+ if(o.dmg>=3){let hy=frog?2.0:2.3;add(SHAPE.tube,at(Hm,0,hy,0,M4.rz(.12)),[frog?.84:.82,.16,frog?1.0:.82],[1,.98,.94],{ow:.5});if(goreFull())add(SHAPE.ball,at(Hm,.3,hy+.02,.74),[.08,.06,.06],rgb(GORE_RED),{ow:0})}
  // The previous round's winner wears the crown between the ears.
- if(o.crown){let cy=(CR_TOP[sp]||CR.top)-.12,C=at(Hm,-.04,cy,0,M4.rz(-.12)),gold=rgb('#ffcf3f');add(SHAPE.frustum,C,[.32,.2,.32],gold);for(let k=0;k<3;k++){let a=k/3*TAU;add(SHAPE.cone,at(C,Math.cos(a)*.22,.17,Math.sin(a)*.22),[.08,.16,.08],gold);add(SHAPE.ball,at(C,Math.cos(a)*.22,.27,Math.sin(a)*.22),[.035,.035,.035],rgb('#fff3b0'),{ow:0})}add(SHAPE.ball,at(C,.3,0,0),[.05,.05,.05],rgb('#ff5c7c'),{ow:0})}}
+ if(o.crown)crown3D(add,at(Hm,-.04,(CR_TOP[sp]||CR.top)-.12,0,M4.rz(-.12)));
+ // Stumps where groups came off: on the body for every hidden group, and on a severed group at its own joint.
+ let sc=o.gore?rgb(GORE_RED):rgb('#ffc9d3'),stump=(M,g,flip)=>{let j=CR_JOINT[g],n=CR_STUMP_N[g].map(v=>v*(flip?-1:1)),s=seg(j.map((v,i)=>v-n[i]*.03),j.map((v,i)=>v+n[i]*.03)),rr=g==='head'?.3:g==='tail'?.06:.12;
+  P(list,SHAPE.sphere,M4.mul(M,s.m),[rr,.07,rr],col(sc),{pass,ow:0,cast:false,sil:o.sil});P(list,SHAPE.ball,M4.mul(M,M4.t(j[0]+n[0]*.06,j[1]+n[1]*.06,j[2]+n[2]*.06)),[rr*.38,rr*.38,rr*.38],col([1,.98,.94]),{pass,ow:0,cast:false})};
+ if(o.hide&&show('torso'))for(let g of o.hide)if(CR_JOINT[g])stump(Bm,g,false);
+ if(o.only&&CR_JOINT[o.only])stump(frames[o.only],o.only,true);
+ if(o.only==='torso')for(let g of ['head','armL','armR','legL','legR'])stump(Bm,g,false)}
+// A gold crown with three points, pearls and a ruby, its base on the frame C's origin (figure units).
+function crown3D(add,C){let gold=rgb('#ffcf3f');add(SHAPE.frustum,C,[.32,.2,.32],gold);for(let k=0;k<3;k++){let a=k/3*TAU;add(SHAPE.cone,M4.mul(C,M4.t(Math.cos(a)*.22,.17,Math.sin(a)*.22)),[.08,.16,.08],gold);add(SHAPE.ball,M4.mul(C,M4.t(Math.cos(a)*.22,.27,Math.sin(a)*.22)),[.035,.035,.035],rgb('#fff3b0'),{ow:0})}add(SHAPE.ball,M4.mul(C,M4.t(.3,0,0)),[.05,.05,.05],rgb('#ff5c7c'),{ow:0})}
 // A live player: pose, facing (turned smoothly toward the sim's facing), knockback tilt, spin, landing squash, the
 // phase ghost and the damage tint all come from the same state the 2D avatar reads.
 function crR(p){return p.r*PLAYER_VISUAL_SCALE*settings.critterScale}
@@ -3886,7 +3937,7 @@ function playerCritter(list,p,t,dt){let pose=avPose(p),ph=p.phaseState,kn=norm(p
  let tilt=pose==='knock'?{x:kn.x,z:kn.y,a:.38}:p.carGraceT>0?{x:1,z:0,a:Math.sin(t*28)*.22*p.carGraceT/Math.max(.01,settings.carHitGrace)}:null;
  critter3D(list,{sp:avSpecies(p),color:avatarColor(p),x:p.x,z:p.y,yaw:p.yaw3+(p.spinFx>0?(1-p.spinFx/SPIN_FX)*TAU*(p.avFlip||1):0),R:crR(p),pose,t,walk:clamp(len(p.vx||0,p.vy||0)/settings.moveSpeed,0,1),phase:t*14+p.id*1.7,
   charge:p.chargeT!=null?clamp(p.chargeT/settings.pushChargeTime,0,1):0,full:p.chargeT!=null&&chargeStrength(p.chargeT)>=.999,face:p.horrorT>0?'horror':p.annoyT>0?'annoyed':pose==='charge'?'strain':null,
-  crown:isCrowned(p),alpha:ghostAlpha(ph),sil:rgb(p.color),tilt,squash:p.landT>0?landSquash(p.landT/LAND_TIME):0,dmg:dmgTier(p),seed:p.id})}
+  crown:isCrowned(p),alpha:ghostAlpha(ph),wob:ph?.on?2.2:0,sil:rgb(p.color),tilt,squash:p.landT>0?landSquash(p.landT/LAND_TIME):0,dmg:dmgTier(p),seed:p.id})}
 // The respawn drop-in: the critter falls onto its spawn point in its last dropInTime, flailing.
 function dropIn3D(list,p,t){if(p.alive||!settings.fxRespawn||p.respawn>settings.dropInTime)return;let s=spawnOf(p),k=clamp(p.respawn/settings.dropInTime,0,1);
  critter3D(list,{sp:avSpecies(p),color:p.color,x:s.x,z:s.y,y:DROP_HEIGHT*1.4*k*k,yaw:Math.atan2(-(H/2-s.y),W/2-s.x),R:crR(p),pose:'knock',t,face:'horror',sil:rgb(p.color),seed:p.id})}
@@ -3913,17 +3964,73 @@ function car3D(list,car){let type=car.type||'car',L=VEHICLES[type].length,w=CAR_
   for(let s of [-1,1])for(let i=0,a=-L/2+12;a<L/2-14;i++,a+=4)for(let row=0;row<2;row++)add(SHAPE.box,a+2,19+row*3,s*(w/2+.3),[4,3,.8],(i+row)%2?'#ffffff':PAL.ink,{ow:0});
   add(SHAPE.rbox,-6,47,0,[9,7,22],PAL.taxiSign);for(let s of [-1,1])add(SHAPE.ball,L/2-1,19,s*(w/2-7),[3.5,3.5,3.5],PAL.headlight,{flat:true,ow:.5});add(SHAPE.rbox,L/2,11,0,[4,6,w+1],PAL.bumper);add(SHAPE.rbox,-L/2,11,0,[4,6,w+1],PAL.bumper)}}
 
+// ---------- Remains ----------
+// X38.07's remains in 3D, presentation only as before. Positions, fake height z, spin a and the limb flops are X39.03's
+// own (stepRemains); only the drawing is new. A ragdoll lies on its back, head along a, × eyes up, its limbs flopping
+// about their joints; a headless body stands spurting first (stand), then falls. A severed part is its rig group alone
+// with a stump: it tumbles about its own axis in the air and lies flat once grounded. Eyeballs trail their nerve, guts
+// are a pink chain and the dropped crown is the worn one. At Low quality the flops stay rigid.
+function lyingAt(pc,up){let hx=Math.sin(pc.a),hz=-Math.cos(pc.a);return M4.basis([pc.x,up,pc.y],[0,1,0],[hx,0,hz],[hz,0,-hx])}
+function tumbleAt(pc,y){pc.tk??=Math.random()*TAU;return M4.ch(M4.t(pc.x,y,pc.y),M4.axis(Math.cos(pc.tk),.35,Math.sin(pc.tk),pc.a))}
+const REST_UP={head:.8,torso:.5,body:.5,armL:.2,armR:.2,legL:.2,legR:.2,tail:.1};
+function remains3D(list,sc,t){let gore=goreFull(),rigid=lowQuality();
+ for(let pc of sc.remains){let left=pc.life-pc.t;if(left<1&&Math.floor(pc.t*14)%2)continue;let R=pc.r*settings.critterScale,air=pc.z>1||!!pc.held,sil=null;
+  if(pc.kind==='body'||pc.kind==='part'){let g=pc.kind==='body'?'body':pc.g,c=CR_CENTRE[g]||CR_CENTRE.body,base,o={sp:pc.sp,color:pc.color,R,t:pc.t,gore,sil,seed:pc.owner};
+   if(pc.kind==='body'&&pc.stand>0){pc.ys??=Math.random()*TAU;base=M4.ch(M4.t(pc.x,0,pc.y),M4.ry(pc.ys),M4.s(R));Object.assign(o,{root:base,pose:'knock',walk:1,phase:pc.t*14,hide:pc.hide})}
+   else{base=air?tumbleAt(pc,pc.z+R*REST_UP[g]):lyingAt(pc,R*(REST_UP[g]??.3));o.root=M4.ch(base,M4.s(R),M4.t(-c[0],-c[1],-c[2]));
+    if(pc.kind==='body')Object.assign(o,{pose:'knock',face:'dead',hide:pc.hide,flop:rigid?null:pc.flop});else Object.assign(o,{only:g,face:g==='head'?'horror':null})}
+   critter3D(list,o);continue}
+  let M=air?tumbleAt(pc,pc.z+R*.2):lyingAt(pc,R*.18),Q=(sh,x,y,z,d,c,e={})=>P(list,sh,M4.mul(M,M4.t(x*R,y*R,z*R)),d.map(v=>v*R),c,{pass:'r',ow:e.ow??INKW(),mode:e.flat?1:0,ink:e.ink});
+  if(pc.kind==='eye'){Q(SHAPE.sphere,0,0,0,[.2,.2,.2],[1,1,1],{flat:true,ink:rgb('#2a1e33')});Q(SHAPE.ball,.17,.02,0,[.06,.09,.09],rgb('#1a1418'),{flat:true,ow:0});let s=seg([-.15*R,0,0],[-.55*R,.06*R,.05*R]);P(list,SHAPE.cyl,M4.mul(M,s.m),[.05*R,s.l,.05*R],rgb(gore?GORE_PINK:'#ffc9d3'),{pass:'r',ow:INKW()*.6,ink:rgb(gore?GORE_DARK:'#d98c9c')})}
+  else if(pc.kind==='gut'){let s=pc.seed||0;for(let i=0;i<5;i++)Q(SHAPE.ball,(i-2)*.16,Math.sin(s+i*1.3)*.04,Math.sin(s*1.4+i)*.1,[.11,.1,.1],rgb(GORE_PINK),{ink:rgb(GORE_DARK)})}
+  else if(pc.kind==='crown')crown3D((sh,m,d,c,e={})=>P(list,sh,m,d,c,{pass:'r',ow:e.ow===0?0:INKW()/R,ink:e.ink}),M4.ch(M,M4.s(R),M4.rz(air?0:Math.PI/2*.8)))}
+ for(let d of sc.drops)P(list,SHAPE.ball,M4.t(d.x,Math.max(1,d.z),d.y),[d.r,d.r,d.r],rgb(GORE_RED),{pass:'o',ow:0,cast:false,mode:1})}
+
+// ---------- Effects ----------
+// X39.03's effects in 3D (scene.fx; positions and timing are the 2D code's): sparks and bits arc up and fall, flashes
+// swell, the truck's boom balloons, smoke poofs puff upward, car-wreck panels tumble, speed streaks stretch, and the
+// protection bubble's pop throws a ring and spikes. Ground rings stay floor decals; stars, numbers and comic bursts
+// stay upright overlays.
+function fx3D(list,fxs){const T={pass:'t',ow:0,cast:false,mode:1};
+ for(let f of fxs){let k=f.t/f.life;switch(f.kind){
+  case'bit':{f.vh??=rand(90,220);let y=Math.max(1.5,10+f.vh*f.t-520*f.t*f.t),r=Math.max(1,f.r*(1-k*.6)*1.4);P(list,SHAPE.ball,M4.t(f.x,y,f.y),[r,r,r],[...rgb(f.color),1],{pass:'o',ow:0,cast:false,mode:1});break}
+  case'flash':{let r=f.r*(.6+.4*k);P(list,SHAPE.sphere,M4.t(f.x,r*.35,f.y),[r,r*.7,r],[1,1,1,.45*(1-k)],T);break}
+  case'boom':{let e=1-(1-k)**3,gy=f.y+f.r*.25,r=f.r*(.3+.9*e),c=f.full?[.86,.12,.22]:[1,.95,.8];P(list,SHAPE.sphere,M4.t(f.x,r*.3,gy),[r*.8,r*.55,r*.8],[...c,.5*(1-k)],T);P(list,SHAPE.tube,M4.t(f.x,3,gy),[r,5,r],[1,1,1,1-k],T);
+   for(let i=0;i<8;i++){let a=i/8*TAU+.3,d=r*.95;P(list,SHAPE.cone,M4.ch(M4.t(f.x+Math.cos(a)*d,r*.25,gy+Math.sin(a)*d),M4.ry(-a),M4.rz(-Math.PI/2)),[f.r*.06,f.r*.3*(1-k*.5),f.r*.06],[...c,.8*(1-k)],T)}break}
+  case'poof':{for(let i=0;i<7;i++){let a=i/7*TAU+.4,d=f.r*(.3+.9*k),r=f.r*(.42-.22*k);P(list,SHAPE.ball,M4.t(f.x+Math.cos(a)*d,f.r*(.45+.7*k)+Math.sin(a*3)*3,f.y+Math.sin(a)*d*.7),[r,r,r],[...(i%2?[1,1,1]:[.9,.88,.93]),.95*(1-k)],{pass:'t',ow:0,cast:false,mode:0})}break}
+  case'panel':{f.vh??=rand(180,320);let y=Math.max(2,18+f.vh*f.t-800*f.t*f.t);P(list,SHAPE.box,M4.ch(M4.t(f.x,y,f.y),M4.ry(-f.rot),M4.rx(f.rot*1.3)),[f.w,2.5,f.h],[...rgb(f.color),1],{pass:'o',ow:INKW()*.6,cast:false});break}
+  case'streak':{let ca=Math.cos(f.angle),sa=Math.sin(f.angle),a0=-f.len*(1+k),a1=-f.len*k*.3,mid=(a0+a1)/2;P(list,SHAPE.box,M4.ch(M4.t(f.x+ca*mid-sa*f.off,24+f.off*.3,f.y+sa*mid+ca*f.off),M4.ry(-f.angle)),[a1-a0,2.4,2.4],[1,1,1,.45*(1-k)],T);break}
+  case'pop':{let p=f.p,R=crR(p)*1.35+10,y=CR.mid*crR(p),c=rgb(f.color),rr=R*(1+k*.8);P(list,SHAPE.tube,M4.t(p.x,y,p.y),[rr,3,rr],[1,1,1,1-k],T);for(let i=0;i<10;i++){let a=i/10*TAU+.2,d=R*(1+k*1.4)+5;P(list,SHAPE.box,M4.ch(M4.t(p.x+Math.cos(a)*d,y,p.y+Math.sin(a)*d),M4.ry(-a)),[10,3,3],[...c,1-k],T)}break}}}}
+
+// ---------- Cues ----------
+// A live player's state in 3D around the critter: Block's glassy dome (shrinking with stamina, flashing white on a
+// blocked hit and gold in the parry window) and its shards when it breaks; the protection bubble in the slot colour
+// with a turning highlight (flickering through a car hit's grace); three gold stars circling a stunned head; charge
+// dust kicked up behind the feet and steam off a full charge. The phase ghost shimmers in critter3D (wob).
+const STAR_GOLD=rgb(PARRY_GOLD);
+function cues3D(list,p,t){if(!p.alive)return;let R=crR(p),mid=CR.mid*R,top=crTop(p),T={pass:'t',ow:0,cast:false,mode:3},C=M4.t(p.x,mid,p.y);
+ if(p.block.blocking){let br=Math.max(R*.4,R*settings.blockBubbleRadius*.78*p.block.stamina),hit=Math.max(p.blockHitFx/BLOCK_HIT_FX,(p.parryFx||0)/PARRY_FX),parry=inParryWindow(p.block)||p.parryFx>0,c=mixc(parry?STAR_GOLD:[.82,.93,1],[1,1,1],hit*.6);
+  P(list,SHAPE.sphere,C,[br,br*.92,br],[...c,.5+.4*hit],T);if(parry)P(list,SHAPE.tube,M4.t(p.x,mid-br*.35,p.y),[br*.94,4,br*.94],[...STAR_GOLD,.85],{...T,mode:1})}
+ if(p.blockBreakFx>0){let k=p.blockBreakFx/BLOCK_BREAK_FX,br=R*settings.blockBubbleRadius*.78*(1+(1-k)*.9);for(let i=0;i<10;i++){let a=i/10*TAU+i,e=(i%3-1)*.6;P(list,SHAPE.box,M4.ch(M4.t(p.x+Math.cos(a)*br,mid+Math.sin(e)*br,p.y+Math.sin(a)*br),M4.ry(-a+t*6),M4.rz(i)),[10,7,2],[1,1,1,k],{...T,mode:1})}}
+ let prot=p.protected&&settings.fxProtectBubble,grace=p.carGraceT>0&&Math.floor(t*12)%2===0;
+ if(prot||grace){let pr=R*1.45+Math.sin(t*5)*1.5,c=rgb(p.color);P(list,SHAPE.sphere,C,[pr,pr*.95,pr],[...c,.55],T);P(list,SHAPE.tube,M4.ch(C,M4.ry(t*2.4),M4.rx(.5)),[pr*1.01,3,pr*1.01],[1,1,1,.7],{...T,mode:1})}
+ if(p.stunT>0)for(let i=0;i<3;i++){let a=t*5+i*TAU/3,sm=M4.ch(M4.t(p.x+Math.cos(a)*R*.85,top+R*.2+Math.sin(a*2)*R*.06,p.y+Math.sin(a)*R*.85),M4.ry(t*4+i),M4.rx(Math.PI/2));P(list,SHAPE.star,sm,[R*.2,R*.06,R*.2],STAR_GOLD,{pass:'r',ow:INKW()*.6,cast:false,ink:rgb(PAL.ink)})}
+ if(p.chargeT!=null&&settings.pushChargeEnabled&&p.alive){let full=chargeStrength(p.chargeT)>=.999;for(let i=0;i<3;i++){let u=(t*2.2+i/3)%1,d=R*(.55+u*.9),r=R*(.1+.14*u);P(list,SHAPE.ball,M4.t(p.x-p.fx*d+(i-1)*p.fy*R*.25,R*(.12+u*.35),p.y-p.fy*d-(i-1)*p.fx*R*.25),[r,r,r],[.94,.89,.77,(1-u)*.8],{pass:'t',ow:0,cast:false,mode:0})}
+  if(full)for(let i=0;i<2;i++){let u=(t*1.6+i/2)%1,r=R*(.12+.14*u);P(list,SHAPE.ball,M4.t(p.x+(i?.3:-.3)*R,top+u*R*.8,p.y),[r,r,r],[1,1,1,(1-u)*.85],{pass:'t',ow:0,cast:false,mode:1})}}}
+
 // ---------- Floor decals ----------
-// Drawn each frame with X39.03's own 2D code, in world units, into the decal texture: the zone, blood and remains on the
-// ground, ground rings, the lane telegraphs, spawn pads and each player's disc and rings.
-function worldDecals(live){let c=R3.decalCanvas,x=R3.dctx,saved=ctx;ctx=x;
+// Drawn each frame with X39.03's own 2D code, in world units, into the decal texture: the zone, blood, ground rings, the
+// lane telegraphs, spawn pads and each player's disc and rings, without the car-threat "!" (floor3D), which stands over
+// the head instead. Remains and airborne pieces shadow from the shadow map, or as soft ellipses when shadows are off.
+let floor3D=false;
+function worldDecals(live){let c=R3.decalCanvas,x=R3.dctx,saved=ctx;ctx=x;floor3D=true;
  try{x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);if(!live)return;x.setTransform(c.width/W,0,0,c.height/H,0,0);let sc=gameScene;
-  drawZoneFloor();drawDecals(x,sc);drawZoneRing();drawRemains(x,sc,false);
-  for(let pc of sc.remains)if((pc.z>2||pc.stand>0)&&!pc.held){x.fillStyle='rgba(45,25,75,.2)';x.beginPath();x.ellipse(pc.x,pc.y,pc.r*.7/(1+pc.z/220),pc.r*.32/(1+pc.z/220),0,0,TAU);x.fill()}
+  drawZoneFloor();drawDecals(x,sc);drawZoneRing();let noShadow=!settings.shadows||lowQuality();
+  if(noShadow)for(let pc of sc.remains)if((pc.z>2||pc.stand>0)&&!pc.held){x.fillStyle='rgba(45,25,75,.2)';x.beginPath();x.ellipse(pc.x,pc.y,pc.r*.7/(1+pc.z/220),pc.r*.32/(1+pc.z/220),0,0,TAU);x.fill()}
   drawFxOver(x,{fx:sc.fx.filter(f=>f.kind==='ring'),remains:[],drops:[]},[]);
-  if(!settings.shadows||lowQuality())for(let car of cars)if(carOnArena(car)){let L=VEHICLES[car.type].length;x.save();x.translate(car.x,car.y);x.rotate(car.angle);x.fillStyle='rgba(45,25,75,.22)';x.beginPath();x.roundRect(-L/2,-CAR_WIDTH/2,L,CAR_WIDTH,CAR_WIDTH/2);x.fill();x.restore()}
+  if(noShadow)for(let car of cars)if(carOnArena(car)){let L=VEHICLES[car.type].length;x.save();x.translate(car.x,car.y);x.rotate(car.angle);x.fillStyle='rgba(45,25,75,.22)';x.beginPath();x.roundRect(-L/2,-CAR_WIDTH/2,L,CAR_WIDTH,CAR_WIDTH/2);x.fill();x.restore()}
   drawCarTelegraphs(x);for(let i=0;i<4;i++)drawSpawn(i);for(let p of players)drawChargeAim(p);for(let p of players)drawPlayerGround(x,p)}
- finally{ctx=saved}uploadTex(R3.decalTex,c)}
+ finally{ctx=saved;floor3D=false}uploadTex(R3.decalTex,c)}
 // A player's floor cues, from X39.03's drawPlayerAvatar: a filled disc in the slot colour (Boomerang Fu's player glow),
 // the hitbox ring (dashed while phasing), knockback and protection rings, the facing arrow with the charge arrow, the
 // phase arc, the defence and combat cues, the out-of-bounds ring and the immunity flash.
@@ -3941,8 +4048,8 @@ function drawPlayerGround(x,p){if(!p.alive)return;let r=p.r*ZOOM,face=Math.atan2
 
 // ---------- Rendering ----------
 function setCommon(u,view,shadowOn,sc){gl.uniformMatrix4fv(u.uVP,false,view.vp);gl.uniformMatrix4fv(u.uLightVP,false,sc.lightVP||IDENT);gl.uniform3fv(u.uSun,SUN);gl.uniform3fv(u.uLit,LIT);gl.uniform3fv(u.uShade,SHADE);gl.uniform3fv(u.uCam,view.eye);
- gl.uniform4fv(u.uTun,sc.tun||[-1e6,1e6,0,0]);gl.uniform2fv(u.uTunH,[DECK_H-DECK_SLAB+1,.14]);gl.uniform1f(u.uShadowOn,shadowOn?1:0);gl.uniform1f(u.uTexel,1/R3.shadowSize);gl.uniform1i(u.uTex,0);gl.uniform1i(u.uDecal,1);gl.uniform1i(u.uShadow,2)}
-function drawMesh(u,mesh,m,col,mode,vc=1){gl.uniformMatrix4fv(u.uModel,false,m);gl.uniform4fv(u.uColor,col);gl.uniform1i(u.uMode,mode);gl.uniform1f(u.uVcol,vc);gl.bindVertexArray(mesh.vao);gl.drawElements(gl.TRIANGLES,mesh.count,gl.UNSIGNED_INT,0)}
+ gl.uniform4fv(u.uTun,sc.tun||[-1e6,1e6,0,0]);gl.uniform2fv(u.uTunH,[DECK_H-DECK_SLAB+1,.14]);gl.uniform1f(u.uTime,performance.now()*.001%1000);gl.uniform1f(u.uWob,0);gl.uniform1f(u.uShadowOn,shadowOn?1:0);gl.uniform1f(u.uTexel,1/R3.shadowSize);gl.uniform1i(u.uTex,0);gl.uniform1i(u.uDecal,1);gl.uniform1i(u.uShadow,2)}
+function drawMesh(u,mesh,m,col,mode,vc=1,wob=0){gl.uniformMatrix4fv(u.uModel,false,m);gl.uniform4fv(u.uColor,col);gl.uniform1i(u.uMode,mode);gl.uniform1f(u.uVcol,vc);gl.uniform1f(u.uWob,wob);gl.bindVertexArray(mesh.vao);gl.drawElements(gl.TRIANGLES,mesh.count,gl.UNSIGNED_INT,0)}
 // Renders a scene into a viewport of the world canvas. view: vp, eye, x, y, w, h, clear (rgba). sc: grounds ([{mesh,
 // tex, decal}]), statics ([[mesh, hull]]), list, lightVP, shadowOn, outlines and tun (the tunnels' box). Floor decals are
 // not shown through props: blood would stain hedges and lamp posts, and hidden critters already show as silhouettes.
@@ -3954,21 +4061,23 @@ function renderScene(view,sc){let list=sc.list||[],statics=sc.statics||[],shadow
  gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,R3.depth);
  for(let gr of sc.grounds||[]){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,gr.decal||R3.white);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,gr.tex);gl.uniform1f(u.uDecalOn,gr.decal?1:0);drawMesh(u,gr.mesh,IDENT,WHITE4,2)}
  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,R3.white);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,R3.white);
- let outline=e=>{if(e.mo)drawMesh(u,e.mesh,e.mo,e.ink,1,0)};
+ let outline=e=>{if(e.mo)drawMesh(u,e.mesh,e.mo,e.ink,1,0,e.wob)};
  for(let [m,h] of statics){drawMesh(u,m,IDENT,WHITE4,0);if(outlines&&h){gl.cullFace(gl.FRONT);drawMesh(u,h,IDENT,WHITE4,1,1);gl.cullFace(gl.BACK)}}
- let opaque=[],chars=[],trans=[];for(let e of list)(e.pass==='r'?chars:e.pass==='t'?trans:opaque).push(e);
- for(let e of opaque)drawMesh(u,e.mesh,e.m,e.col,e.mode);if(outlines){gl.cullFace(gl.FRONT);for(let e of opaque)outline(e);gl.cullFace(gl.BACK)}
+ let opaque=[],chars=[],trans=[],ghosts=[];for(let e of list)(e.pass==='r'?chars:e.pass==='t'?trans:e.pass==='g'?ghosts:opaque).push(e);
+ for(let e of opaque)drawMesh(u,e.mesh,e.m,e.col,e.mode,1,e.wob);if(outlines){gl.cullFace(gl.FRONT);for(let e of opaque)outline(e);gl.cullFace(gl.BACK)}
  // Silhouettes: critters and vehicles hidden behind scenery or each other show through, critters in their slot colour
  // and vehicles in their telegraph colour. Drawn before the figures themselves, so a figure never silhouettes on its own
  // parts.
- gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.depthFunc(gl.GREATER);for(let e of chars)if(e.sil)drawMesh(u,e.mesh,e.m,[e.sil[0],e.sil[1],e.sil[2],.5],1,0);gl.depthFunc(gl.LEQUAL);gl.depthMask(true);gl.disable(gl.BLEND);
- for(let e of chars)drawMesh(u,e.mesh,e.m,e.col,e.mode);if(outlines){gl.cullFace(gl.FRONT);for(let e of chars)outline(e);gl.cullFace(gl.BACK)}
- gl.enable(gl.BLEND);gl.depthMask(false);gl.disable(gl.CULL_FACE);for(let e of trans)drawMesh(u,e.mesh,e.m,e.col,e.mode);gl.depthMask(true);gl.enable(gl.CULL_FACE);gl.disable(gl.BLEND);gl.disable(gl.SCISSOR_TEST);gl.bindVertexArray(null)}
+ gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.depthFunc(gl.GREATER);for(let e of chars)if(e.sil)drawMesh(u,e.mesh,e.m,[e.sil[0],e.sil[1],e.sil[2],.5],1,0,e.wob);gl.depthFunc(gl.LEQUAL);gl.depthMask(true);gl.disable(gl.BLEND);
+ for(let e of chars)drawMesh(u,e.mesh,e.m,e.col,e.mode,1,e.wob);if(outlines){gl.cullFace(gl.FRONT);for(let e of chars)outline(e);gl.cullFace(gl.BACK)}
+ // Phase ghosts: a depth-only pass first, so only each ghost's front surface draws, see-through as one shape.
+ if(ghosts.length){gl.colorMask(false,false,false,false);for(let e of ghosts)drawMesh(u,e.mesh,e.m,e.col,e.mode,1,e.wob);gl.colorMask(true,true,true,true);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);for(let e of ghosts)drawMesh(u,e.mesh,e.m,e.col,e.mode,1,e.wob);gl.depthMask(true);gl.disable(gl.BLEND)}
+ gl.enable(gl.BLEND);gl.depthMask(false);gl.disable(gl.CULL_FACE);for(let e of trans)drawMesh(u,e.mesh,e.m,e.col,e.mode,1,e.wob);gl.depthMask(true);gl.enable(gl.CULL_FACE);gl.disable(gl.BLEND);gl.disable(gl.SCISSOR_TEST);gl.bindVertexArray(null)}
 function groundsList(){return[{mesh:R3.outer,tex:R3.outerTex},{mesh:R3.ground,tex:R3.floorTex,decal:R3.decalTex},{mesh:R3.deckL,tex:R3.deckTex},{mesh:R3.deckR,tex:R3.deckTex}]}
 function tunBox(){return[0,W,H/2,MAIN_ROAD_HALF+2]}
 const SKY3=rgb(PAL.land);
-// The arena's 3D list: vehicles, then each live critter (and any dropping in).
-function collect3D(t,dt){let list=[];for(let car of cars)car3D(list,car);for(let p of players){if(p.alive)playerCritter(list,p,t,dt);else dropIn3D(list,p,t)}return list}
+// The arena's 3D list: vehicles, each live critter with its cues (and any dropping in), the remains and the effects.
+function collect3D(t,dt){let list=[],sc=gameScene;for(let car of cars)car3D(list,car);for(let p of players){if(p.alive){playerCritter(list,p,t,dt);cues3D(list,p,t)}else dropIn3D(list,p,t)}remains3D(list,sc,t);fx3D(list,sc.fx);return list}
 // The game view, called each frame by the loop. Screen shake jitters the camera by the 2D shake's worth of ground.
 let last3D=0;
 function draw3D(){let now=performance.now(),dt=Math.min(.1,(now-(last3D||now))/1000),t=now*.001;last3D=now;lerpBegin();
@@ -3998,54 +4107,52 @@ function projectWith(c,x,y,z,steady){let q=M4.ap(!steady&&c.vpLive||c.vp,x,y,z);
 function project(x,y,z,steady){return projectWith(cam,x,y,z,steady)}
 function pxPerUnit(x,y,z){let a=project(x,y,z),b=project(x+1,y,z);return Math.hypot(b.x-a.x,b.y-a.y)}
 function resizeWorld(){let d=renderDpr(),w=Math.max(1,Math.round(innerWidth*d)),h=Math.max(1,Math.round(innerHeight*d));if(world.width!==w||world.height!==h){world.width=w;world.height=h}}
-// In 3D the camera frames the play area (between the building rows, edge to edge) in the 2D layout's arena box, so the
-// HUD, the gutter cards and the callouts keep their places; the north row's façades stand in the box's top band.
+// In 3D the camera frames the play area (between the building rows, edge to edge) in the 2D layout's arena box scaled
+// by cameraZoom, centred, so the gutter cards and the callouts keep their places; above 1 the camera comes closer and
+// the play area's ends pass under the side gutters. The north row's façades stand in the top band.
 function playRect3D(){let v=fenceV();return[0,H/2-v,W,H/2+v]}
-function layout3D(){if(!WG)return;resizeWorld();cam=fitCamera(innerWidth,innerHeight,arenaW,arenaH,{rect:playRect3D()})}
+function layout3D(){if(!WG)return;resizeWorld();cam=fitCamera(innerWidth,innerHeight,arenaW*settings.cameraZoom,arenaH*settings.cameraZoom,{rect:playRect3D()})}
 // The match clock stands on the town hall, its foot on the hall's building line.
-function clockTop3D(el){let q=project(W/2,0,H/2-fenceV(),true);return Math.max(4,q.y-arenaTop-el.offsetHeight-6)+'px'}
+function clockTop3D(el){let q=project(W/2,0,H/2-fenceV(),true);return Math.max(4-arenaTop,q.y-arenaTop-el.offsetHeight-6)+'px'}
 // Re-placed each frame once the clock has a size: a layout made while the game screen was hidden measures it as 0.
 function placeClock3D(){let el=$('#clockBlock');if(!el.offsetHeight)return;let v=clockTop3D(el);if(el.style.top!==v)el.style.top=v}
 // Switching renderer, or a camera change, refits the view.
 let renderKey='';
-function syncRenderMode(){if(!WG&&settings.renderMode==='3d')settings.renderMode='2d';let on=is3D();document.body.classList.toggle('r3d',on);let key=[on,settings.cameraPitch,settings.cameraFov,settings.cameraMargin].join();if(key===renderKey)return;renderKey=key;cam=null;layout()}
+function syncRenderMode(){if(!WG&&settings.renderMode==='3d')settings.renderMode='2d';let on=is3D();document.body.classList.toggle('r3d',on);let key=[on,settings.cameraPitch,settings.cameraFov,settings.cameraMargin,settings.cameraZoom].join();if(key===renderKey)return;renderKey=key;cam=null;layout()}
 function initRenderer(){WG=createGL(world,{antialias:true,alpha:false,powerPreference:'high-performance'},SHADOW_SIZE);
  if(!WG){settings.renderMode='2d';document.body.insertAdjacentHTML('beforeend','<div class="glnote" id="glnote">WebGL2 could not start, so this build is showing the 2D view. Use current desktop Chrome with hardware acceleration for 3D.</div>');setTimeout(()=>$('#glnote')?.remove(),9000)}
  document.body.classList.toggle('r3d',is3D())}
 
 // ---------- Upright overlay ----------
-// X39.03's upright 2D cues pinned over the 3D view on #ov3d: bubbles, stun stars, health bars, the out-of-bounds
-// countdown, tutorial bubbles, comic bursts, airborne remains and effects, debug labels and the round-end iris. Each is
-// drawn in a frame whose origin is a projected world point and whose scale is that point's pixels per world unit, so
-// X39.03's drawing code runs unchanged and stays crisp.
+// The upright 2D cues pinned over the 3D view on #ov3d: health bars, the out-of-bounds countdown, tutorial bubbles, the
+// car-threat "!", name tags, comic bursts and stamps, cartoon stars and damage numbers, debug labels and the round-end
+// iris. X39.03's drawing runs unchanged in a frame whose origin is a projected world point and whose scale is that
+// point's pixels per world unit; the tags and badges keep a fixed pixel size.
 let ovD=1;
 function ovBegin(){let w=world.width,h=world.height;if(ov3d.width!==w||ov3d.height!==h){ov3d.width=w;ov3d.height=h}ovD=w/Math.max(1,innerWidth);let o=ov3d.getContext('2d');o.setTransform(1,0,0,1,0,0);o.clearRect(0,0,w,h);return o}
 // Maps the 2D point (ax, ay) onto the world point (wx, wy, wz), upright and facing the camera.
 function bbAt(o,wx,wy,wz,ax,ay){let s=project(wx,wy,wz),k=pxPerUnit(wx,wy,wz)*ovD;o.setTransform(k,0,0,k,s.x*ovD-k*ax,s.y*ovD-k*ay);return k}
+// A frame in CSS pixels whose origin is the projected world point.
+function pxAt(o,wx,wy,wz){let s=project(wx,wy,wz);o.setTransform(ovD,0,0,ovD,s.x*ovD,s.y*ovD)}
 function crTop(p){return(CR_TOP[avSpecies(p)]||CR.top)*crR(p)}
 function drawOverlay3D(t){let o=ovBegin(),saved=ctx,sc=gameScene;ctx=o;
  try{for(let p of players)overlayPlayer(o,p,t);
-  for(let pc of sc.remains){let up=pc.z>2||pc.stand>0||!!pc.held;if(!up)continue;let left=pc.life-pc.t;if(left<1&&Math.floor(pc.t*14)%2)continue;o.save();bbAt(o,pc.x,pc.z,pc.y,pc.x,pc.y);o.translate(pc.x,pc.y);o.rotate(pc.a);drawPiece(o,pc);o.restore()}
-  o.fillStyle=GORE_RED;for(let d of sc.drops){bbAt(o,d.x,d.z,d.y,d.x,d.y);o.beginPath();o.arc(d.x,d.y,d.r,0,TAU);o.fill()}
-  for(let f of sc.fx){if(f.kind==='ring')continue;o.save();
+  for(let f of sc.fx){o.save();
    if(f.kind==='stamp'||f.kind==='comic'){bbAt(o,f.x,0,f.y,f.x,f.y);drawBursts(o,{fx:[f]})}
-   else if(f.kind==='pop'&&f.p){let p=f.p,R=p.r*ZOOM*PLAYER_VISUAL_SCALE;let ay=p.y+avMid(R)/ZOOM;bbAt(o,p.x,CR.mid*crR(p),p.y,p.x,ay);o.translate(p.x,ay);o.scale(settings.critterScale,settings.critterScale);o.translate(-p.x,-ay);drawFxOver(o,{fx:[f],remains:[],drops:[]},[])}
-   else if(f.x!=null){bbAt(o,f.x,f.kind==='num'?0:18,f.y,f.x,f.y);drawFxOver(o,{fx:[f],remains:[],drops:[]},[])}
+   else if(f.kind==='star'||f.kind==='num'){bbAt(o,f.x,f.kind==='num'?0:18,f.y,f.x,f.y);drawFxOver(o,{fx:[f],remains:[],drops:[]},[])}
    o.restore()}
   if(settings.debugOverlay)for(let p of players){if(!p.alive)continue;o.save();bbAt(o,p.x,0,p.y,p.x,p.y);let ph=p.phaseState,s=`C${p.charges} ${p.ability==='phase'?`P${Math.round(ph.meter*100)}${ph.on?' ON':''}${ph.lock>0?' X'+ph.lock.toFixed(1):''}`:`B${Math.round(p.block.stamina*100)}${p.block.lock>0?' L'+p.block.lock.toFixed(1):''}`}`;frogFrame(o,p);o.font='700 26px ui-monospace,Consolas,monospace';o.textAlign='center';o.textBaseline='top';o.lineWidth=5;o.strokeStyle=PAL.ink;o.fillStyle='#fff';o.strokeText(s,0,p.r*ZOOM*PLAYER_VISUAL_SCALE+16);o.fillText(s,0,p.r*ZOOM*PLAYER_VISUAL_SCALE+16);o.restore()}
   drawIris3D(o)}
  finally{ctx=saved}}
-// One player's upright cues, each in the 2D avatar's own frame (r = hitbox × ZOOM, scaled by the visual scale and the
-// 3D critter's extra size) at the matching point on the 3D critter: bubbles at its middle, stun stars at its head,
-// the health bar and charge dust at its feet, and the out-of-bounds digit and tutorial bubble over its head.
-function overlayPlayer(o,p,t){if(!p.alive)return;let r=p.r*ZOOM,V=PLAYER_VISUAL_SCALE*settings.critterScale/ZOOM,top=crTop(p),mid=CR.mid*crR(p),fr=wy=>{bbAt(o,p.x,wy,p.y,p.x,p.y);o.translate(p.x,p.y);o.scale(V,V)};
- o.save();fr(mid);if(p.protected&&settings.fxProtectBubble)drawProtectBubble(o,{color:p.color,r:r*1.25});if(p.carGraceT>0&&Math.floor(t*12)%2===0)drawProtectBubble(o,{color:p.color,r:r*1.25});
- if(p.block.blocking)drawBlockBubble(o,r,p.block.stamina,Math.max(p.blockHitFx/BLOCK_HIT_FX,(p.parryFx||0)/PARRY_FX),inParryWindow(p.block)||p.parryFx>0);if(p.blockBreakFx>0)drawBlockShards(o,r,p.blockBreakFx/BLOCK_BREAK_FX);o.restore();
- if(p.stunT>0){o.save();fr(top);o.translate(0,r+4);drawStun(o,r);o.restore()}
- o.save();fr(0);drawHealthBar(o,p,9,r*1.7);if(avPose(p)==='charge'){o.translate(0,-AV_FOOT*r);drawChargeDust(o,p,r,t)}o.restore();
+// One player's upright cues: the health bar at the feet (X39.03's, in the avatar's own frame), then over the head the
+// out-of-bounds digit, the tutorial bubble, or else the name tag, with the car-threat badge beside it.
+function overlayPlayer(o,p,t){if(!p.alive)return;let r=p.r*ZOOM,V=PLAYER_VISUAL_SCALE*settings.critterScale/ZOOM,top=crTop(p);
+ o.save();bbAt(o,p.x,0,p.y,p.x,p.y);o.translate(p.x,p.y);o.scale(V,V);drawHealthBar(o,p,9,r*1.7);o.restore();
  if(p.oobT>0){let left=Math.max(0,settings.oobKillTime-p.oobT),u=clamp(p.oobT/settings.oobKillTime,0,1),on=oobBlinkOn(p),n=String(Math.max(1,Math.ceil(left))),fs=Math.round(OOB_DIGIT*(1+.5*u));
   o.save();bbAt(o,p.x,top,p.y,p.x,p.y);frogFrame(o,p);let y=-fs*.5-8;o.font=`900 ${fs}px system-ui,sans-serif`;o.textAlign='center';o.textBaseline='middle';o.lineJoin='round';o.lineWidth=fs*.16;o.strokeStyle=PAL.ink;o.strokeText(n,0,y);o.fillStyle=on?'#fff':p.color;o.fillText(n,0,y);o.restore()}
- if(p.tut){o.save();bbAt(o,p.x,top+6,p.y,p.x,p.y+(-2.45*r*PLAYER_VISUAL_SCALE-8)/ZOOM);drawTutorialBubble(p);o.restore()}}
+ else if(p.tut){o.save();bbAt(o,p.x,top+6,p.y,p.x,p.y+(-2.45*r*PLAYER_VISUAL_SCALE-8)/ZOOM);drawTutorialBubble(p);o.restore()}
+ else if(settings.nameTags){let tag=p.name.split(' ')[0];o.save();pxAt(o,p.x,top,p.y);o.font='900 13px system-ui,sans-serif';let w=o.measureText(tag).width+12;o.translate(0,-13);o.fillStyle=PAL.ink;o.beginPath();o.roundRect(-w/2,-9,w,19,8);o.fill();o.fillStyle=p.color;o.beginPath();o.roundRect(-w/2+2,-7,w-4,15,6);o.fill();o.fillStyle='#fff';o.textAlign='center';o.textBaseline='middle';o.lineWidth=3;o.strokeStyle=PAL.ink;o.strokeText(tag,0,1);o.fillText(tag,0,1);o.restore()}
+ if(settings.fxCarThreat&&p.threat){let k=clamp(1-p.threat.t/settings.carThreatLead,0,1),c=TELEGRAPH_RGB[p.threat.type]||TELEGRAPH_RGB.car,R=11+3*k+Math.sin(t*20)*1.5;o.save();pxAt(o,p.x,top,p.y);o.translate(24,-26);o.fillStyle=PAL.ink;o.beginPath();o.arc(0,0,R+3,0,TAU);o.fill();o.fillStyle=`rgb(${c})`;o.beginPath();o.arc(0,0,R,0,TAU);o.fill();o.font=`900 ${Math.round(R*1.5)}px system-ui,sans-serif`;o.textAlign='center';o.textBaseline='middle';o.fillStyle=PAL.ink;o.fillText('!',0,1);o.restore()}}
 // The round-end iris in screen space: the window closes to a circle on the winner.
 function drawIris3D(o){if(phase!=='roundEnd'||!settings.irisOut||!roundWinner||flow)return;let el=(performance.now()-roundEndAt)/1000,k=clamp((el-(ROUND_END_BEAT-IRIS_TIME))/IRIS_TIME,0,1);if(k<=0)return;
  let w=roundWinner,c=w.alive?w:spawns[w.baseSlot],q=project(c.x,CR.mid*crR(w),c.y),rad=Math.hypot(innerWidth,innerHeight)*(1-k)**2*ovD;o.save();o.setTransform(1,0,0,1,0,0);o.beginPath();o.rect(0,0,ov3d.width,ov3d.height);o.arc(q.x*ovD,q.y*ovD,Math.max(0,rad),0,TAU,true);o.fillStyle='#140c1c';o.fill();if(rad>4){o.beginPath();o.arc(q.x*ovD,q.y*ovD,rad,0,TAU);o.lineWidth=6*ovD;o.strokeStyle=w.color;o.stroke()}o.restore()}

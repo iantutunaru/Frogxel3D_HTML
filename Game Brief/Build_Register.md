@@ -174,7 +174,7 @@ Each entry here is that build's spec. There is no separate issue tracker; see `d
 
 | ID | Planned version | Class | Spec | Status |
 | --- | --- | --- | --- | --- |
-| X39.04 | `0.28.0+X39.04` | Experiment | [X39.04 — 3D](Specs/X39.04-3d.md) | building (pass 1 of 5 landed) |
+| X39.04 | `0.28.0+X39.04` | Experiment | [X39.04 — 3D](Specs/X39.04-3d.md) | building (pass 2 of 5 landed) |
 
 ## Experiments
 
