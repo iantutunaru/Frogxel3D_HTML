@@ -177,6 +177,7 @@ Each entry here is that build's spec. There is no separate issue tracker; see `d
 | --- | --- | --- | --- | --- |
 | X39.04 | `0.28.0+X39.04` | Experiment | [X39.04 — 3D](Specs/X39.04-3d.md) | building (pass 6 fixes built; awaiting first look) |
 | X39.05 | `0.28.0+X39.05` | Experiment | [X39.05 — Trash Talk](Specs/X39.05-trash-talk.md) | building (built; awaiting first look) |
+| X39.06 | `0.28.0+X39.06` | Experiment | [X39.06 — 2D Trash Talk](Specs/X39.06-2d-trash-talk.md) | building (built; awaiting first look) |
 
 ## Experiments
 
@@ -222,8 +223,15 @@ Each entry here is that build's spec. There is no separate issue tracker; see `d
 | X39.03 | `39-experiment-03-performance` | Ianis | X39.02 | Same rules and High look at a fraction of the frame cost: arena canvas at on-screen size, backdrop repainted only on change, vehicle and comic sprites, pause freeze, interpolation above 80 Hz; Quality Auto/High/Low, a low-latency canvas option, an F2 performance overlay and a `performance` block in the results JSON ([spec](Specs/shipped/X39.03-performance.md)) | Open |
 | X39.04 | `39-experiment-04-3d` | Ianis | X39.03 (renderer core from X38.05) | The game in a hand-written WebGL2 3D view with rules identical: a Happy Tree Friends look (cel shading, outlines in each part's darker shade, lilac shadows, critters whose body is their slot colour) under a fixed Boomerang Fu-style camera, built in six passes; `renderMode` 2D restores X39.03 ([spec](Specs/X39.04-3d.md)) | Open |
 | X39.05 | `39-experiment-05-trash-talk` | Ianis | X39.04 | Rude taunts on the D-pad (bleeped swears, mosaic middle finger, `tauntLevel`), flying parts that deal damage and shatter (the crown survives 3 hits), a Smash-style shield centred on the body, longer and wider strikes, and an Election Day framing that makes the zone the Mayor's Seal ([spec](Specs/X39.05-trash-talk.md)) | Open |
+| X39.06 | `39-experiment-06-2d-trash-talk` | Ianis | X39.05 | X39.05's rules and settings in 2D with the 3D renderer removed, and its 3D-only extras redrawn in the storybook 2D style: taunt poses with finger and mosaic, the Smash shield, an overhead or club carry pose, tail and ear springs, name tags with a threat badge, the winner's cheer, cartoon-cloud bursts and gore bouncing off building fronts ([spec](Specs/X39.06-2d-trash-talk.md)) | Open |
 
 ### Experiment notes
+
+**X39.06.** Built on 2026-10-07 from a grilling session, in one pass before a designer first look. It stays Open until a table playtest, which can compare it with X39.05 in 3D. Deviations for this experiment only:
+- X39.05's deviations carry over, except the view: this build is 2D only, as AGENTS.md asks.
+- Gore bounces off the building fronts and deck walls in 2D; X39.04 did this in 3D only.
+- Comic bursts are X39.04's cartoon clouds instead of X39.03's halftone star.
+- The 3D view settings and the Camera tab are gone. Imported X39.04 and X39.05 files list those keys as ignored.
 
 **X39.05.** Built on 2026-10-07 from a grilling session. It stays Open until a table playtest of full matches. Deviations for this experiment only:
 - X39.04's deviations carry over.
