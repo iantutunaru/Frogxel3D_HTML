@@ -7,11 +7,16 @@ Where the HTML prototype stands on the way to **Prototype 1.0**, the build hande
 - **Evidence:** `Playtests/` holds the session logs.
 - **This document** says what must be proven next and how close each milestone is.
 
-**Current position (2026-10-06):** M1 Core Combat, in progress. The latest integration is I39 (v0.28.0), described by GDD v0.3. Four experiments are open on top of it:
+**Current position (2026-10-07):** M1 Core Combat, in progress. The latest integration is I39 (v0.28.0), described by GDD v0.3. Seven experiments are open on top of it:
 - X39.01: combat focus (doubled health, per-vehicle damage, traffic waves, car-hit stagger with grace, instant resume)
 - X39.02: four traffic modes in one build (Classic, Steady, Waves, Random)
 - X39.03: rendering performance and Quality levels
 - X39.04: a fixed-camera 3D view (building; awaiting the pass 6 first look)
+- X39.05: Trash Talk (taunts, damaging parts, Smash shield, longer strikes, Election Day)
+- X39.06: X39.05 in 2D
+- X39.07: critter redesign in 3D. It was playtested on 2026-10-07 with outside players and scored 2.6, which fails the gate ([log](Playtests/2026-10-07.md)).
+
+Nine candidate experiments (C1–C9) from that playtest are drafts in `Build_Register.md` → Planned.
 
 ## Purpose and scope
 
@@ -72,18 +77,32 @@ Tested in **King of the Hill** on the City avenue. M2 re-checks combat in every 
 3. Round structure: 20 s fill with respawns, or shorter one-life rounds? This decides how a variation layer pays off (see [depth targets](#depth-targets)).
 4. Do the moveset and the loadouts still read clearly at 4 players with avatars at size 2?
 5. Does every verb earn its button? Check per-verb use in the Combat stats; Light and Heavy are the likeliest pair to merge.
+   - Evidence from the [2026-10-07 playtest](Playtests/2026-10-07.md):
+     - Players complained of too many buttons.
+     - Light went unused.
+     - Grab felt useless.
+     - Block and Phase felt unnecessary.
+     - Push was the favourite verb, used as a dash to escape, cover distance and start fights.
+   - Tested by C6 (simple controls) and C5 (block vs cars).
 6. Health and damage scale: I39's 100 HP, or X39.01's doubled 200?
 7. Traffic pattern: steady, waves or random? (X39.02)
 8. Car hits: I39's fling, or X39.01's stagger with traffic grace?
 9. Does melee pull fights off the zone?
 10. Side edges: Soft or Wall? (X38.11's A/B, `sideEdges`)
+11. **Readability at 4 players.**
+    - Four players fighting in the centre are hard to read ("the centre is hell"; Readability scored 2 on 2026-10-07).
+    - Expected to be affected by C4 (median centre), C6 (simple controls), and C1 or C2 (stamina).
+12. **Parrying against several attackers.**
+    - A parry can't be timed against three Heavies at once (Skill expression scored 1–2 on 2026-10-07).
+    - Expected to be affected by the same candidates as question 11, and by C3 (damage retune).
 
-**Next step.** The table playtest on 2026-10-07:
-- Lead with X39.02. Its Classic mode is I39's traffic, so one build compares I39 with X39.01's Steady and Waves, and Random. This answers open questions 6–8.
-- Add X39.04 against its 2D toggle if pass 6 passes the designer's first look.
-- Run X39.03 on the 30 Hz TV setup if the same PC is used.
-- Name any players from outside the team in the log, so the session can count toward the gate.
-- Log it in `Playtests/2026-10-07.md` with the results JSON alongside.
+**Evidence on health (2026-10-07).** The classic push-only mode, where one car touch kills, was too punishing for casual players and caused them to drop the game. This supports the 2026-10-06 "Health and melee: Keep" decision.
+
+**Next step.**
+- The designers pick which of C1–C9 to grill and build first (`Build_Register.md` → Planned).
+- Fix X39.07's crown seat (pass 2).
+- At each playtest, save the results JSON, and the settings JSON when it isn't on defaults.
+- Questions 6–8 (health scale, traffic pattern, car hits) are still waiting for X39.02 to be played. On 2026-10-07 only X39.07 was played.
 
 ### M2 Modes
 

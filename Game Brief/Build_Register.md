@@ -177,8 +177,107 @@ Each entry here is that build's spec. There is no separate issue tracker; see `d
 | --- | --- | --- | --- | --- |
 | X39.04 | `0.28.0+X39.04` | Experiment | [X39.04 — 3D](Specs/X39.04-3d.md) | building (pass 6 fixes built; awaiting first look) |
 | X39.05 | `0.28.0+X39.05` | Experiment | [X39.05 — Trash Talk](Specs/X39.05-trash-talk.md) | building (pass 1 fixes built) |
-| X39.07 | `0.28.0+X39.07` | Experiment | [X39.07 — Critter Redesign](Specs/X39.07-critter-redesign.md) | building (pass 1 fixes built) |
+| X39.07 | `0.28.0+X39.07` | Experiment | [X39.07 — Critter Redesign](Specs/X39.07-critter-redesign.md) | building (pass 2 fix planned: crown seat) |
 | X39.06 | `0.28.0+X39.06` | Experiment | [X39.06 — 2D Trash Talk](Specs/X39.06-2d-trash-talk.md) | building (built; awaiting first look) |
+| TBD (C1) | `0.28.0+X39.NN` | Experiment | [C1 — Stamina A](#c1--stamina-a) | draft |
+| TBD (C2) | `0.28.0+X39.NN` | Experiment | [C2 — Stamina B](#c2--stamina-b) | draft |
+| TBD (C3) | `0.28.0+X39.NN` | Experiment | [C3 — Damage and throw retune](#c3--damage-and-throw-retune) | draft |
+| TBD (C4) | `0.28.0+X39.NN` | Experiment | [C4 — Median centre](#c4--median-centre) | draft |
+| TBD (C5) | `0.28.0+X39.NN` | Experiment | [C5 — Block vs cars](#c5--block-vs-cars) | draft |
+| TBD (C6) | `0.28.0+X39.NN` | Experiment | [C6 — Simple controls](#c6--simple-controls) | draft |
+| TBD (C7) | `0.28.0+X39.NN` | Experiment | [C7 — Taunt reward](#c7--taunt-reward) | draft |
+| TBD (C8) | `0.28.0+X39.NN` | Experiment | [C8 — Indicator language](#c8--indicator-language) | draft |
+| TBD (C9) | `0.28.0+X39.NN` | Experiment | [C9 — Warm-up lobby](#c9--warm-up-lobby) | draft |
+
+#### 2026-10-07 playtest candidates
+
+C1–C9 come from the [2026-10-07 playtest](Playtests/2026-10-07.md). Each one is a hypothesis to test, not a decision.
+- Each copies X39.07, so the 3D look stays. A rules-only candidate may copy X39.06 (2D) when that's quicker.
+- A candidate gets its `X39.NN` ID when building starts.
+- Values given here are starting points for its grilling session.
+- Every candidate's playtest also checks the two new M1 open questions: readability at 4 players, and parrying against several attackers.
+
+#### C1 — Stamina A
+
+**Hypothesis.** Stamina feels fair when only defence spends it.
+- Light, Heavy, Grab and Parry cost no stamina, and neither does a missed parry.
+- Stamina is spent only while Block or Phase is held.
+- It regenerates continuously, with no pause after spending, except while it's being held.
+- Tickets: [ ] grilling; [ ] build; [ ] table playtest against X39.07.
+
+#### C2 — Stamina B
+
+**Hypothesis.** A cooldown reads more simply than a meter.
+- There is no stamina.
+- Block and Phase each last a fixed duration, then go on cooldown.
+- Attacks and parries are free.
+- Tickets: [ ] grilling; [ ] build; [ ] table playtest against C1 or X39.07.
+
+#### C3 — Damage and throw retune
+
+**Hypothesis.** Lowering Heavy damage and making throws worth more spreads play across the verbs.
+- Heavy damage comes down. Starting point: 50, which is 4 hits to kill at 200 HP.
+- Throw damage goes up. Starting point: 60.
+- Throws get their own force setting. Starting point: about 1.5× today's distance, about 375 u.
+- A throw into a car or a building deals an impact bonus.
+- Tickets: [ ] grilling; [ ] build; [ ] table playtest against X39.07.
+
+#### C4 — Median centre
+
+**Hypothesis.** Fights read better when no cars run through the zone.
+- A median holds the whole zone, which needs at least 180 u. The width stays exposed (`medianWidth`).
+- Traffic still crosses the arena between the spawns and the zone.
+- This reverses the 2026-10-04 decision "Avenue median: Removed" (`Roadmap.md`) for this experiment only.
+- Tickets: [ ] grilling; [ ] build; [ ] table playtest against X39.07.
+
+#### C5 — Block vs cars
+
+**Hypothesis.** A shield that handles cars makes the defence worth its button and gives players a hiding spot.
+- Players can move while blocking, slowed.
+- An A/B setting decides what happens when a car meets the shield:
+  - the car stops dead and holds up its lane until the block drops;
+  - the car deflects the player sideways with no damage;
+  - the car passes through the player;
+  - the car is destroyed.
+- Each car contact drains stamina.
+- Phase gets the same protection, so the loadouts stay comparable.
+- Tickets: [ ] grilling; [ ] build; [ ] table playtest of each A/B option.
+
+#### C6 — Simple controls
+
+**Hypothesis.** Fewer buttons keep casual players in the game without flattening play.
+- An A/B setting for the attack:
+  - Light removed; Heavy is the only strike.
+  - Light and Heavy on one button: tap for Light, hold for Heavy.
+- Grab and Throw share one button: press to grab, press again to throw.
+- Players can move while taunting.
+- Tickets: [ ] grilling; [ ] build; [ ] table playtest with first-time players.
+
+#### C7 — Taunt reward
+
+**Hypothesis.** A reward turns taunting into a risk-and-reward choice.
+- An A/B setting for what a finished taunt grants:
+  - a Push charge;
+  - a burst of zone score;
+  - stamina;
+  - a short damage buff.
+- Getting hit mid-taunt cancels the reward.
+- Tickets: [ ] grilling; [ ] build; [ ] table playtest.
+
+#### C8 — Indicator language
+
+**Hypothesis.** Players read their state on the arena, without looking at the cards.
+- HP, stamina and Push charges are shown on or around each critter.
+- Not everything is a bar. Options to explore: body state, pips, rings, posture.
+- The cards keep score, round pips and the crown.
+- Tickets: [ ] grilling with preview sheets; [ ] build; [ ] table playtest.
+
+#### C9 — Warm-up lobby
+
+**Hypothesis.** A pressure-free warm-up teaches the controls better than round-1 bubbles.
+- Character select becomes a small playable arena.
+- Joined players move and use every verb on each other and on a training dummy, with button prompts, until everyone is ready.
+- Tickets: [ ] grilling; [ ] build; [ ] table playtest with first-time players.
 
 ## Experiments
 
@@ -233,6 +332,7 @@ Each entry here is that build's spec. There is no separate issue tracker; see `d
 - X39.05's deviations carry over, including its pass 1 fixes.
 - Presentation only, with rules identical. 3D only: the 2D look keeps X39.05's critters.
 - Pass 1 fixes (2026-10-07): the cat's paw beans and the frog's finger dots point along the forearm, so they sit low on a hanging paw (idle, walk, stun) and high on a raised one; the pad still faces forward.
+- Table playtest (2026-10-07) with outside players, on its own rather than against X39.05: rubric 2.6, which fails the gate ([log](Playtests/2026-10-07.md)). Its feedback became candidates C1–C9 under Planned, plus a pass 2 crown fix.
 
 **X39.06.** Built on 2026-10-07 from a grilling session, in one pass before a designer first look. It stays Open until a table playtest, which can compare it with X39.05 in 3D. Deviations for this experiment only:
 - X39.05's deviations carry over, except the view: this build is 2D only, as AGENTS.md asks.
