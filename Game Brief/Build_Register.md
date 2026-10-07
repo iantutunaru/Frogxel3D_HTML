@@ -176,7 +176,7 @@ Each entry here is that build's spec. There is no separate issue tracker; see `d
 | ID | Planned version | Class | Spec | Status |
 | --- | --- | --- | --- | --- |
 | X39.04 | `0.28.0+X39.04` | Experiment | [X39.04 — 3D](Specs/X39.04-3d.md) | building (pass 6 fixes built; awaiting first look) |
-| X39.05 | `0.28.0+X39.05` | Experiment | [X39.05 — Trash Talk](Specs/X39.05-trash-talk.md) | building (built; awaiting first look) |
+| X39.05 | `0.28.0+X39.05` | Experiment | [X39.05 — Trash Talk](Specs/X39.05-trash-talk.md) | building (pass 1 fixes built) |
 | X39.06 | `0.28.0+X39.06` | Experiment | [X39.06 — 2D Trash Talk](Specs/X39.06-2d-trash-talk.md) | building (built; awaiting first look) |
 
 ## Experiments
@@ -240,6 +240,7 @@ Each entry here is that build's spec. There is no separate issue tracker; see `d
 - GDD §11: a new Taunt action on the D-pad and a keyboard key.
 - The zone, its pill, the tutorial goal, the win lines and the morals are reworded as an election. Scoring is unchanged.
 - New art is made for 3D only. The 2D renderer keeps X39.04's look.
+- Pass 1 fixes (2026-10-07): gamepad audio unlock, taunt arms that clear every head and body, and a redesigned penguin (egg body, rockhopper crests, a beak that does its expressions and tongue). The rat, cat and frog follow in X39.07.
 
 **X39.04.** Built from a grilling session on 2026-10-06, in six passes with a designer first look after each; pass 1 (renderer, arena, critters, vehicles) landed the same day. It stays Open until a table playtest against the in-build 2D toggle. Deviations for this experiment only:
 - X39.03's deviations carry over. Rules are identical.
