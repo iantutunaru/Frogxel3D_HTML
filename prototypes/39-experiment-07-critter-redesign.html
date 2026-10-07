@@ -4260,7 +4260,12 @@ function critter3D(list,o){let R=o.R,pl=crPal(o.color),sp=o.sp,t=o.t,pose=o.pose
  let hands={};for(let s of [-1,1]){G=s<0?'armL':'armR';let A=frames[G]=J(Bm,G),hd=pose==='jab'?(s>0?[.92,1.1,.22]:[.04,.7,.66]):pose==='taunt'?tauntHand(o.taunt,s,t,sp):(ARM3[pose]||ARM3.idle).slice();
   let ca=o.carry&&CARRY_ARMS.has(pose)&&(o.carry==='big'||s>0)?CARRY_ARM[o.carry]:null;if(ca)hd=ca.h.slice();else if(pose==='walk'||pose==='idle'){hd[0]+=-s*swing*.24;hd[1]+=Math.abs(swing)*.04}
   if(frog&&pose!=='taunt'&&!ca)hd[2]+=hd[1]>1.2?.42:.3;let te=pose==='taunt'&&!ca?tauntElbow(o.taunt,s,sp):null,sh=[.02,1.02,s*(peng?.58:frog?.62:.42)],hand=hands[s<0?'L':'R']=[hd[0],hd[1],s*hd[2]],path=ca?[sh,[ca.e[0],ca.e[1],s*ca.e[2]],hand]:te?[sh,[te[0],te[1],s*te[2]],hand]:[sh,hand];
-  for(let i=1;i<path.length;i++){let g=seg(path[i-1],path[i]);if(peng){let a=path[i-1],b=path[i],f=Math.min(1,.95/Math.max(.01,g.l));g=seg(a,a.map((v,j)=>v+(b[j]-v)*f));add(SHAPE.sphere,M4.mul(A,g.m),[.08,g.l*.5+.1,.27],pl.d)}else add(SHAPE.sphere,M4.mul(A,g.m),[.12,g.l/2+.06,.12],pl.b,{ow:.7})}if(!peng)add(isCat||frog?SHAPE.skin:SHAPE.sphere,at(A,...hand),[.17,.16,.16],rat?pl.p:isCat?pl.w:pl.b,{ow:.7,skin:isCat||frog?{a:'pA:'+sp,r:'paw'}:null})}
+  for(let i=1;i<path.length;i++){let g=seg(path[i-1],path[i]);if(peng){let a=path[i-1],b=path[i],f=Math.min(1,.95/Math.max(.01,g.l));g=seg(a,a.map((v,j)=>v+(b[j]-v)*f));add(SHAPE.sphere,M4.mul(A,g.m),[.08,g.l*.5+.1,.27],pl.d)}else add(SHAPE.sphere,M4.mul(A,g.m),[.12,g.l/2+.06,.12],pl.b,{ow:.7})}
+  // X39.07 pass 1: the painted pad still faces forward, but its beans (the frog's finger dots) turn about the facing
+  // axis to point along the forearm, so they sit low on a hanging paw and high on a raised one; a forearm reaching
+  // forward leans them up, palm out.
+  let fa=path[path.length-2],pawUp=M4.rx(Math.atan2(hand[2]-fa[2],hand[1]-fa[1]+.6*Math.max(0,hand[0]-fa[0])));
+  if(!peng)add(isCat||frog?SHAPE.skin:SHAPE.sphere,at(A,...hand,isCat||frog?pawUp:null),[.17,.16,.16],rat?pl.p:isCat?pl.w:pl.b,{ow:.7,skin:isCat||frog?{a:'pA:'+sp,r:'paw'}:null})}
  if(o.out)Object.assign(o.out,{Bm,hands});
  // X39.05: the taunting hand's finger (up, censored, at Rude; a thumb down at Cheeky).
  if(pose==='taunt'&&o.taunt?.kind==='finger'&&!peng){G='armR';let h=hands.R,up=o.taunt.rude?1:-1;add(SHAPE.sphere,at(frames.armR,h[0]+.03,h[1]+up*.2,h[2]),[.06,.15,.06],rat?pl.p:isCat?pl.w:pl.b,{ow:.6})}
