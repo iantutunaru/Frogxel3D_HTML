@@ -3315,7 +3315,15 @@ function musicDuck(){if(!musicGain||!audioCtx)return;let t=audioCtx.currentTime,
  musicGain.holdEnd=hold;musicGain.ducking=hold+DIP_BACK;for(let [p,v0,v1] of [[g,low,musicLevel()],[fq,cut,20000]]){p.cancelScheduledValues(t);p.setValueAtTime(p.value,t);if(p.value>v0+1e-4)p.linearRampToValueAtTime(v0,t+DIP_DOWN);p.setValueAtTime(v0,hold);p.linearRampToValueAtTime(v1,hold+DIP_BACK)}}
 setInterval(musicTick,100);
 // Browsers only start audio after a gesture; the first key, click or pad press wakes it.
-function markGesture(){userGestured=true;if(audioCtx?.state==='suspended')audioCtx.resume()}for(let ev of ['pointerdown','keydown'])window.addEventListener(ev,markGesture,{capture:true});
+// X39.05: a gamepad press counts too (polled with the music tick, on every screen), a suspended context is asked to
+// resume on every tick and on focus, and if Chrome still holds it (pad presses don't always unlock audio) one toast
+// asks for a key or click.
+let audioHintShown=false,audioStuckT=0;
+function resumeAudio(){if(audioCtx?.state==='suspended')audioCtx.resume().catch(()=>{})}
+function markGesture(){userGestured=true;resumeAudio()}for(let ev of ['pointerdown','keydown','mousedown','touchend','click'])window.addEventListener(ev,markGesture,{capture:true});window.addEventListener('focus',resumeAudio);
+function padGestureTick(){if(!userGestured)for(let g of navigator.getGamepads?.()||[])if(g?.buttons.some(b=>b.pressed)){userGestured=true;break}
+ if(!userGestured||!audioCtx||audioCtx.state!=='suspended'){audioStuckT=0;return}resumeAudio();if((audioStuckT+=.1)>1.5&&!audioHintShown&&audioOn&&settings.music){audioHintShown=true;toast('Press any key or click to turn the sound on',3200)}}
+setInterval(padGestureTick,100);
 // Death and respawn feedback. Presentation only: rules and timings are Experiment Ianis 01's. A scene holds one view's
 // short-lived effects, remains, screen shake and hit-stop: the arena (gameScene) or the settings preview. Each vehicle uses the same
 // vocabulary at its own weight: trucks hit hardest, sports cars are sharp and streaky, taxis sit between.
