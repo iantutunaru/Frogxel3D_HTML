@@ -1388,12 +1388,28 @@ function drawIndicatorPreview(){let c=$('#indicatorPreview');if(!c)return;let x=
  x.fillStyle=on?'#8d99a7':'#ff8b8b';x.font='11px system-ui';x.fillText(on?`Guard arc: ${settings.indicatorVisibility==='always'?'always shown':'shown only while not full'} · ${GUARD_INFO[settings.guardRecharge]} guard`:'X39.09 cards: these cues are off (the health bar is back)',8,236)}
 function drawHallPreview(){let c=$('#hallPreview');if(!c)return;let x=c.getContext('2d'),T=performance.now()*.001,on=critterHud(),ink=PAL.ink;
  x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.clearRect(0,0,500,250);x.fillStyle='#cfe3f0';x.fillRect(0,0,500,250);if(!on)x.globalAlpha=.3;
- let hy=84,hh=74,cx=250,gy=hy+hh,cw=80,arch=(ax,ay,w,h,col)=>{x.fillStyle=col;x.fillRect(ax-w/2,ay-h,w,h);x.beginPath();x.arc(ax,ay-h,w/2,Math.PI,0);x.fill()};
- x.fillStyle='#ee8fb2';x.beginPath();x.moveTo(0,hy);x.lineTo(12,hy-22);x.lineTo(488,hy-22);x.lineTo(500,hy);x.closePath();x.fill();x.fillStyle='#f6ecd6';x.fillRect(0,hy,500,hh);
- for(let s of [-1,1]){let a=cx+s*cw,n=5,w=(250-cw)/n;x.fillStyle='#e6d8bc';for(let k=0;k<=n;k++)x.fillRect(a+s*w*k-1.5,hy,3,hh);
-  for(let k=0;k<n;k++){let mx=a+s*w*(k+.5);if(k===2){arch(mx,gy,17,34,'#fffaf0');arch(mx,gy,13,32,'#6b528c')}else{arch(mx,gy-16,15,30,'#fffaf0');arch(mx,gy-18,11,26,'#9fc4e8')}}}
- x.fillStyle='#fbf3e2';x.fillRect(cx-cw,hy,2*cw,hh);x.fillStyle='#e6d8bc';for(let k=0;k<=4;k++)x.fillRect(cx-cw+k*cw/2-2,hy,4,hh);for(let s of [-1,1]){arch(cx+s*60,gy,19,36,'#fffaf0');arch(cx+s*60,gy,15,34,'#6b528c')}
- x.fillStyle='#fffaf0';x.fillRect(0,hy,500,6);x.beginPath();x.moveTo(cx-cw*.8,hy);x.lineTo(cx,hy-30);x.lineTo(cx+cw*.8,hy);x.closePath();x.fill();x.fillStyle='#bfb4a6';x.fillRect(0,gy,500,4);x.fillStyle='#efd8aa';x.fillRect(0,gy+4,500,210-gy-4);
+ // X39.10 pass 3: the five-part hall in elevation: garden fences, pavilions, link wings, and the centre block's portico
+ // under the clock tower (the frog crest under the X39.09 cards).
+ let hy=72,cx=250,gy=158,sy=100,teal='#6aa3a6',wall='#fff3e0',trim='#fffaf0',pil='#f1e1c3',glass='#9fc4e8',brick='#c9704f',
+  arch=(ax,ay,w,h,col)=>{x.fillStyle=col;x.fillRect(ax-w/2,ay-h,w,h);x.beginPath();x.arc(ax,ay-h,w/2,Math.PI,0);x.fill()},
+  sq=(mx,y,w,h)=>{x.fillStyle=trim;x.fillRect(mx-w/2-2,y-2,w+4,h+4);x.fillStyle=glass;x.fillRect(mx-w/2,y,w,h);x.fillStyle=trim;x.fillRect(mx-.75,y,1.5,h);x.fillStyle=brick;x.fillRect(mx-w/2,y+h+2,w,3)},
+  hip=(x0,x1,y0,y1,inset)=>{x.fillStyle=teal;x.beginPath();x.moveTo(x0,y0);x.lineTo(x0+inset,y1);x.lineTo(x1-inset,y1);x.lineTo(x1,y0);x.closePath();x.fill()};
+ for(let [a,b] of [[0,30],[470,500]]){x.fillStyle='#8fc98a';x.fillRect(a,gy-26,b-a,26);x.fillStyle='#4f9c55';x.beginPath();x.arc((a+b)/2,gy-24,10,0,TAU);x.fill();
+  x.fillStyle=brick;x.fillRect(a,gy-8,b-a,8);x.fillStyle='#3f7f86';for(let px=a+3;px<b;px+=5)x.fillRect(px,gy-28,1.5,20);x.fillRect(a,gy-26,b-a,1.5);x.fillStyle=brick;let pp=a<cx?b-5:a+5;x.fillRect(pp-4,gy-34,8,34);x.fillStyle='#eadfcb';x.fillRect(pp-5,gy-36,10,3)}
+ hip(60,440,hy,hy-18,14);for(let [a,b] of [[30,100],[400,470]])hip(a-3,b+3,hy,hy-26,10);
+ x.fillStyle=wall;x.fillRect(30,hy,440,gy-hy);
+ for(let a of [100,320]){for(let k=0;k<=2;k++){x.fillStyle=pil;x.fillRect(a+40*k-1.5,hy,3,gy-hy)}for(let k=0;k<2;k++){let mx=a+40*(k+.5);arch(mx,gy-12,16,28,trim);arch(mx,gy-14,12,24,glass);sq(mx,hy+8,12,12)}}
+ for(let [a,b] of [[30,100],[400,470]]){let mx=(a+b)/2;x.fillStyle='#efd9b6';for(let k=0;k<7;k++){let y=hy+3+k*12,w=k%2?5:8;x.fillRect(a,y,w,9);x.fillRect(b-w,y,w,9)}
+  arch(mx,gy,18,30,trim);arch(mx,gy,14,28,'#6b528c');sq(mx-14,hy+8,10,12);sq(mx+14,hy+8,10,12);
+  x.fillStyle=trim;x.beginPath();x.moveTo(a-2,hy);x.lineTo(mx,hy-18);x.lineTo(b+2,hy);x.closePath();x.fill();x.fillStyle=glass;x.beginPath();x.arc(mx,hy-6,4,0,TAU);x.fill()}
+ for(let s of [-1,1]){let mx=cx+s*55;x.fillStyle=pil;x.fillRect(cx+s*70-1.5,hy,3,gy-hy);arch(mx,gy-12,16,28,trim);arch(mx,gy-14,12,24,glass);sq(mx,hy+8,12,12)}
+ x.fillStyle=trim;x.fillRect(30,sy,440,3);x.fillRect(28,hy-2,444,5);
+ x.fillStyle='#e6d9c2';x.fillRect(cx-36,gy-6,72,6);arch(cx,gy-6,26,30,trim);arch(cx,gy-6,22,28,'#6b528c');x.fillStyle=trim;for(let k of [-27,-9,9,27])x.fillRect(cx+k-3,sy+4,6,gy-sy-10);x.fillRect(cx-38,sy-4,76,9);
+ x.fillStyle=wall;x.fillRect(cx-28,30,56,sy-34);x.fillStyle=pil;x.fillRect(cx-28,30,4,sy-34);x.fillRect(cx+24,30,4,sy-34);x.fillStyle=trim;x.fillRect(cx-32,27,64,5);
+ x.fillStyle=teal;x.beginPath();x.moveTo(cx-32,27);x.lineTo(cx,8);x.lineTo(cx+32,27);x.closePath();x.fill();x.fillStyle='#e0a92e';x.beginPath();x.arc(cx,7,3,0,TAU);x.fill();
+ if(!on){x.fillStyle='#e0a92e';x.beginPath();x.arc(cx,64,25,0,TAU);x.fill();x.fillStyle='#fffaf0';x.beginPath();x.arc(cx,64,21,0,TAU);x.fill();x.fillStyle='#6cc46a';x.beginPath();x.ellipse(cx,68,12,9,0,0,TAU);x.fill();
+  for(let s of [-1,1]){x.fillStyle='#6cc46a';x.beginPath();x.arc(cx+s*6,58,5,0,TAU);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(cx+s*6,58,3,0,TAU);x.fill();x.fillStyle=ink;x.beginPath();x.arc(cx+s*6,58,1.4,0,TAU);x.fill()}}
+ x.fillStyle=brick;x.fillRect(30,gy-5,cx-66,5);x.fillRect(cx+36,gy-5,184,5);x.fillStyle='#bfb4a6';x.fillRect(0,gy,500,4);x.fillStyle='#efd8aa';x.fillRect(0,gy+4,500,210-gy-4);
  let N=Math.max(1,settings.roundWins),wins=[1,0,Math.min(N,2)],fills=[0,1,2].map(i=>clamp(.5+.5*Math.sin(T*.55+i*1.6),0,1)),xs=[60,196,304,440],base=196,colTop=176,top=20;
  for(let i=0;i<4;i++){let px=xs[i],side=i<2?-1:1;x.fillStyle='#c9704f';x.fillRect(px-8,colTop,16,base-colTop);x.fillStyle='#ecd9bd';for(let y=colTop+5;y<base;y+=5)x.fillRect(px-8,y,16,1);x.fillStyle='#f3e6c8';x.fillRect(px-10,colTop-4,20,5);
   x.fillStyle='#e9e2d4';x.fillRect(px-1.5,top,3,colTop-4-top);x.fillStyle='#ffcf3f';x.beginPath();x.arc(px,top-1,3.5,0,TAU);x.fill();
@@ -1401,13 +1417,13 @@ function drawHallPreview(){let c=$('#hallPreview');if(!c)return;let x=c.getConte
   let fw=52,fh=32,low=colTop-14,y=low-fh-(low-fh-top-6)*fills[i],col=colors[i],wv=u=>Math.sin(T*5.5-u*4.2)*5*u*(.35+.65*u);
   x.fillStyle=col;x.strokeStyle=ink;x.lineWidth=2;x.beginPath();x.moveTo(px,y);for(let k=0;k<=10;k++){let u=k/10;x.lineTo(px+side*fw*u,y+wv(u))}for(let k=10;k>=0;k--){let u=k/10;x.lineTo(px+side*fw*u,y+fh+wv(u))}x.closePath();x.fill();x.stroke();
   for(let j=0;j<N;j++){let u=(j+1)/(N+1),sx=px+side*fw*u,sy=y+fh/2+wv(u),sr=Math.min(7,fw/(N*2.6)),won=j<wins[i];x.beginPath();for(let q=0;q<10;q++){let a=-Math.PI/2+q*Math.PI/5,rr=q%2?sr*.45:sr;x.lineTo(sx+Math.cos(a)*rr,sy+Math.sin(a)*rr)}x.closePath();x.fillStyle=won?'#fff3b0':hexMix(col,'#2a1e33',.38);x.fill();x.lineWidth=1.2;x.strokeStyle=ink;x.stroke()}}
- let lim=settings.roundTimeLimit;if(on){let R=26,cy=hy-6,el=(T*6)%Math.max(60,lim||60);x.fillStyle='#d99a2b';x.beginPath();x.arc(cx,cy,R+5,0,TAU);x.fill();x.fillStyle='#fffaf0';x.beginPath();x.arc(cx,cy,R,0,TAU);x.fill();
+ let lim=settings.roundTimeLimit;if(on){let R=22,cy=64,el=(T*6)%Math.max(60,lim||60);x.fillStyle='#d99a2b';x.beginPath();x.arc(cx,cy,R+5,0,TAU);x.fill();x.fillStyle='#fffaf0';x.beginPath();x.arc(cx,cy,R,0,TAU);x.fill();
   if(lim){let f=clamp((lim-el)/lim,0,1),hot=lim-el<=URGENT_TIME;x.fillStyle=hot?'#ff4f5e':'#ffcf73';x.beginPath();x.moveTo(cx,cy);x.arc(cx,cy,R*.94,-Math.PI/2,-Math.PI/2+f*TAU);x.closePath();x.fill()}
   x.fillStyle=ink;for(let k=0;k<12;k++){let a=k/12*TAU;x.save();x.translate(cx+Math.sin(a)*R*.82,cy-Math.cos(a)*R*.82);x.rotate(a);x.fillRect(-1,-3,2,k%3?4:7);x.restore()}
   x.lineCap='round';for(let [a,L,w] of [[el/720*TAU,.56,4],[el/60*TAU,.84,2.5]]){x.lineWidth=w;x.strokeStyle=ink;x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+Math.sin(a)*R*L,cy-Math.cos(a)*R*L);x.stroke()}x.lineCap='butt'}
  x.globalAlpha=1;x.fillStyle='#2a2430';x.fillRect(0,214,500,36);x.fillStyle=on?'#eee':'#ff8b8b';x.font='12px system-ui';
  if(on){x.fillText(`Flags rise with each vote fill (0–${settings.zoneFillTime}s) and swell every ${FILL_MILESTONE}s · stars: round wins, first to ${settings.roundWins}`,8,229);x.fillText(`Clock: round time (hands: 1 min, 12 min)${lim?` · wedge: ${lim}s limit, red for the last ${URGENT_TIME}s`:' · a time limit adds a wedge'}`,8,245)}
- else x.fillText('X39.09 cards: bare flagpoles and no hall clock; the clock block and cards are back',8,236)}
+ else x.fillText('X39.09 cards: bare poles, frog crest on the tower; cards and clock block are back',8,236)}
 function drawBlockPreview(){
  let x=$('#blockPreview').getContext('2d'),{pts,marks,total}=blockTrace(),now=(performance.now()*.001)%total,cur=pts[Math.min(pts.length-1,Math.floor(now*60))],gx=150,gw=336,gy=18,gh=100,tx=t=>gx+t/total*gw,sy=s=>gy+gh-clamp(s,0,1)*gh;
  x.clearRect(0,0,500,226);x.fillStyle='#13161a';x.fillRect(0,0,500,226);
@@ -4330,16 +4346,16 @@ function INKW(){return settings.outlines?settings.outlineWidth:0}
 // X39.03's street drawing; everything that stands up is geometry, with the same footprints as the 2D drawing.
 const DECAL_S=.75,FLOOR_S=1.25,DECK_H=84,DECK_SLAB=16,DECK_LEN=1900;
 function rows3D(){let u=buildingUnit(),v=fenceV();return{u,v,yT:H/2-v,yB:H/2+v,F:FACADE_U*u,D:2.4*u}}
-function staticKey3D(){return JSON.stringify([W,H,MAIN_ROAD_HALF,MEDIAN_HALF,PLAYER_R,settings.sideEdges,settings.oobDepth,INKW(),obstacles.map(o=>[o.kind,o.ax|0,o.ay|0,o.bx|0,o.by|0])])}
+function staticKey3D(){return JSON.stringify([W,H,MAIN_ROAD_HALF,MEDIAN_HALF,PLAYER_R,settings.sideEdges,settings.oobDepth,INKW(),Math.round(hallPlan().cy),obstacles.map(o=>[o.kind,o.ax|0,o.ay|0,o.bx|0,o.by|0])])}
 function outRect3D(){return{x0:-DECK_LEN-300,z0:-1700,x1:W+DECK_LEN+300,z1:H+1300,s:.2}}
 function ensureStatics(){let key=staticKey3D();if(key===R3.staticKey&&R3.statics)return;R3.staticKey=key;
- for(let m of R3.statics||[])freeMesh(m);for(let k of ['ground','outer','deckL','deckR','apron'])freeMesh(R3[k]);for(let k of ['floorTex','outerTex','deckTex','decalTex','apronTex'])if(R3[k])gl.deleteTexture(R3[k]);
+ for(let m of [...R3.statics||[],...R3.extras||[]])freeMesh(m);for(let k of ['ground','outer','deckL','deckR','apron'])freeMesh(R3[k]);for(let k of ['floorTex','outerTex','deckTex','decalTex','apronTex'])if(R3[k])gl.deleteTexture(R3[k]);
  let o=outRect3D(),r=rows3D(),dr={x0:-DECK_LEN,y0:DECK_Z0,x1:W+DECK_LEN,y1:DECK_Z1};
  R3.floorTex=makeTex(buildFloor3D(),true);R3.outerTex=makeTex(buildOuter3D(o),true);R3.deckTex=makeTex(buildDeckCanvas(dr),true);
  R3.decalCanvas??=document.createElement('canvas');R3.decalCanvas.width=Math.round(W*DECAL_S);R3.decalCanvas.height=Math.round(H*DECAL_S);R3.dctx=R3.decalCanvas.getContext('2d');R3.decalTex=makeTex(R3.decalCanvas,false);
  R3.ground=quadMesh(0,0,W,H);R3.outer=quadMesh(o.x0,o.z0,o.x1,o.z1,-.6);
  R3.deckL=quadMesh(-DECK_LEN,DECK_Z0,0,DECK_Z1,DECK_H+.4,[dr.x0,dr.y0,dr.x1,dr.y1]);let ar={x0:0,y0:r.yB+LOW_D*r.u-4,x1:W,y1:DECK_Z1};R3.apronTex=makeTex(buildApronCanvas(ar),true);R3.apron=quadMesh(ar.x0,ar.y0,ar.x1,ar.y1,.3);R3.deckR=quadMesh(W,DECK_Z0,W+DECK_LEN,DECK_Z1,DECK_H+.4,[dr.x0,dr.y0,dr.x1,dr.y1]);
- let w=buildWorld3D();R3.statics=[upload(w.g),upload(w.h)];R3.lightVP=lightFor(-560,W+560,-520,H+300,340)}
+ let w=buildWorld3D();R3.statics=[upload(w.g),upload(w.h)];R3.extras=w.xg.i.length?[upload(w.xg),upload(w.xh)]:null;R3.lightVP=lightFor(-560,W+560,-520,H+300,340)}
 // ---------- Floor textures ----------
 // The arena floor is X39.03's street drawing without anything that stands up: lawn, sidewalks, the avenue and its
 // markings, the zebras, the ground decor and the side aprons (their dashed line when soft).
@@ -4356,15 +4372,15 @@ function buildApronCanvas(R){let s=.32,T=PLAZA_TILE,c=document.createElement('ca
  x.fillStyle=PAL.plazaJoint;x.fillRect(R.x0,R.y0,R.x1-R.x0,R.y1-R.y0);for(let cx=Math.floor((R.x0-W/2)/T)-1;cx<=Math.ceil((R.x1-W/2)/T)+1;cx++)for(let ry=Math.floor((R.y0-H/2)/T)-1;ry<=Math.ceil((R.y1-H/2)/T)+1;ry++){x.fillStyle=PAL.plaza[Math.floor(previewRand(cx*31+ry*17+555)*97)%PAL.plaza.length];x.fillRect(W/2+cx*T+1.5,H/2+ry*T+1.5,T-3,T-3)}
  x.fillStyle=OUTSIDE_DIM;x.fillRect(R.x0,R.y0,R.x1-R.x0,R.y1-R.y0);return c}
 // ---------- Static geometry ----------
-function buildWorld3D(){let g=geo(),h=geo(),ow=INKW(),B=(sh,m,d,col,k=1,hd)=>bake(g,h,sh,m,d,typeof col==='string'?rgb(col):col,ow*k,hd),
-  box=(x0,y0,z0,x1,y1,z1,col,k=1,sh=SHAPE.box)=>B(sh,M4.t((x0+x1)/2,(y0+y1)/2,(z0+z1)/2),[Math.abs(x1-x0),Math.abs(y1-y0),Math.abs(z1-z0)],col,k);
+function buildWorld3D(){let g=geo(),h=geo(),xg=geo(),xh=geo(),ow=INKW(),baker=(g,h)=>{let B=(sh,m,d,col,k=1,hd)=>bake(g,h,sh,m,d,typeof col==='string'?rgb(col):col,ow*k,hd);return{B,box:(x0,y0,z0,x1,y1,z1,col,k=1,sh=SHAPE.box)=>B(sh,M4.t((x0+x1)/2,(y0+y1)/2,(z0+z1)/2),[Math.abs(x1-x0),Math.abs(y1-y0),Math.abs(z1-z0)],col,k)}},
+  {B,box}=baker(g,h),X=baker(xg,xh);
  // X39.04 pass 5: the arena is a closed box, as in 2D. Both rows stop at its ends (a building cut by an end keeps the
  // part inside, as the 2D canvas clipped it) and the raised decks fill everything beyond.
  let r=rows3D(),clip=b=>{let x0=Math.max(0,b.x),x1=Math.min(W,b.x+b.w);return x1-x0>.4*r.u?{...b,x:x0,w:x1-x0}:null};
- for(let row of [0,1]){roofLog=[];for(let b0 of buildingRow(r.u,0,W,row)){let b=clip(b0);if(b)row?lowRoof3D(B,box,b,r):b.hall?hall3D(B,box,b,r):shop3D(B,box,b,r)}roofParapets(B,roofLog)}roofLog=null;
+ for(let row of [0,1]){roofLog=[];for(let b0 of buildingRow(r.u,0,W,row)){let b=clip(b0);if(b)row?lowRoof3D(B,box,b,r):b.hall?hall3D(B,box,b,r,X):shop3D(B,box,b,r)}roofParapets(B,roofLog)}roofLog=null;
  decks3D(B,box,r);if(MEDIAN_HALF>0)podium3D(B,box);if(settings.sideEdges<=0)kerbWalls3D(box,r);
  for(let ob of obstacles)furniture3D(B,ob);
- backdrop3D(B,box,r);return{g,h}}
+ backdrop3D(B,box,r);return{g,h,xg,xh}}
 // North row: full-height shopfronts facing the arena, as X38.11 drew them: wall, cornice, plinth, a door at one end, a
 // shop window across the rest under a striped scalloped awning, and a gabled roof (dimmed, like the 2D roofs).
 function shop3D(B,box,b,r){let {u,yT,F,D}=r,h=previewRand(b.i*3.1+.5),wall=BLD.walls[Math.floor(h*BLD.walls.length)],door=BLD.doors[Math.floor(previewRand(b.i*1.7+9)*BLD.doors.length)],awn=PAL.awnings[Math.floor(previewRand(b.i*4.3+1)*PAL.awnings.length)],X=b.x,Wd=b.w,dh=DOOR_H_U*u,left=h<.5;
@@ -4392,28 +4408,106 @@ function roof3D(B,cx,y0,cz,w,d,rh,col,two){let c=mixc(rgb(col),rgb('#5b4d73'),.1
 // parapet a little above both, in the taller one's darker shade, caps every join (pass 5 fixes).
 function roofParapets(B,log){log.sort((a,b)=>a.x0-b.x0);for(let i=1;i<log.length;i++){let a=log[i-1],b=log[i];if(Math.abs(a.x1-b.x0)>1)continue;let t=a.rh>=b.rh?a:b,y0=Math.min(a.y0,b.y0),rh=Math.max(a.y0+a.rh,b.y0+b.rh)-y0+4,d=Math.max(a.d,b.d)+3;
  B(SHAPE.gable,M4.ch(M4.t(a.x1,y0+rh/2-2,t.cz),M4.ry(Math.PI/2)),[d,rh,5],mixc(t.c,rgb('#2a1e33'),.3),.6)}}
-// The town hall (X39.10 pass 2: the whole north row, one building). Cream plaster in pilastered bays (hallBays): each
-// wing bay a tall arched window, each wing's middle bay a door under a fanlight. The centre block, the old hall, steps
-// forward under a pediment: a door with an arched fanlight either side of a plain central board (the match clock stands
-// over it). One cornice and one roof run the whole length, over a step along its foot.
-function hall3D(B,box,b,r){let {u,yT,F,D}=r,X=b.x,Wd=b.w,cx=W/2,hw=HALL_U*u/2,dh=DOOR_H_U*u,fz=yT+.1*u,
-  fan=(mx,z)=>{B(SHAPE.cyl,M4.ch(M4.t(mx,dh,z+.02*u),M4.rx(Math.PI/2)),[u/2+.07*u,.04*u,u/2+.07*u],BLD.trim,.5);B(SHAPE.cyl,M4.ch(M4.t(mx,dh,z+.05*u),M4.rx(Math.PI/2)),[u/2-.08*u,.04*u,u/2-.08*u],PAL.glass,0)};
- box(X,0,yT-D,X+Wd,F,yT,BLD.hall);
- for(let g of hallBays(b,u)){for(let k=0;k<=g.n;k++){let px=g.a+g.s*g.w*k;box(Math.max(X,px-.08*u),0,yT,Math.min(X+Wd,px+.08*u),F,yT+.07*u,BLD.hallTrim,.5)}
-  for(let k=0;k<g.n;k++){let mx=g.a+g.s*g.w*(k+.5);if(k===g.door){door3D(B,box,mx-u/2,yT,u,dh,'#6b528c');fan(mx,yT)}else hallWindow3D(B,box,mx,yT,u,dh)}}
- box(cx-hw,0,yT-.02*u,cx+hw,F,fz,BLD.hall,.6);for(let k=0;k<=6;k++){let px=cx-hw+2*hw*k/6;if(Math.abs(Math.abs(px-cx)-1.95*u)<.75*u)continue;box(px-.09*u,0,fz,px+.09*u,F,fz+.08*u,BLD.hallTrim,.5)}
- box(X,F-.16*u,yT-.08*u,X+Wd,F+.05*u,yT+.16*u,BLD.trim,.7);box(cx-hw-.08*u,F-.18*u,fz-.04*u,cx+hw+.08*u,F+.07*u,fz+.14*u,BLD.trim,.7);
- B(SHAPE.gable,M4.t(cx,F+.52*u,fz-.02*u),[2*hw*.62,.9*u,.3*u],BLD.trim,.7);B(SHAPE.gable,M4.t(cx,F+.47*u,fz+.03*u),[2*hw*.5,.62*u,.3*u],BLD.hallTrim,0);
- roof3D(B,X+Wd/2,F+.06*u,yT-D/2-.1*u,Wd,D+.1*u,.8*u,'#ee8fb2');
- box(cx-1.15*u,.3*u,fz,cx+1.15*u,F-.35*u,fz+.1*u,BLD.trim,.6);
- for(let s of [-1,1]){let mx=cx+s*1.95*u;door3D(B,box,mx-u/2,fz,u,dh,'#6b528c');fan(mx,fz)}
- box(X-.1*u,0,yT,X+Wd+.1*u,.14*u,yT+.3*u,BLD.plinth,.6);box(cx-hw-.1*u,0,fz,cx+hw+.1*u,.14*u,fz+.3*u,BLD.plinth,.6)}
-// A wing bay's window: a cream frame and sill, glass under a round arch, a cross of glazing bars.
-function hallWindow3D(B,box,mx,yT,u,dh){let w=.31*u,y0=.42*u,y1=dh-.2*u;
- box(mx-w-.06*u,y0-.06*u,yT,mx+w+.06*u,y1,yT+.05*u,BLD.trim,.6);box(mx-w,y0,yT+.03*u,mx+w,y1,yT+.07*u,PAL.glass,0);
- B(SHAPE.cyl,M4.ch(M4.t(mx,y1,yT+.02*u),M4.rx(Math.PI/2)),[w+.06*u,.04*u,w+.06*u],BLD.trim,.5);B(SHAPE.cyl,M4.ch(M4.t(mx,y1,yT+.05*u),M4.rx(Math.PI/2)),[w,.04*u,w],PAL.glass,0);
- box(mx-.025*u,y0,yT+.06*u,mx+.025*u,y1+w*.9,yT+.09*u,BLD.trim,0);box(mx-w,(y0+y1)/2-.025*u,yT+.06*u,mx+w,(y0+y1)/2+.025*u,yT+.09*u,BLD.trim,0);
- box(mx-w-.12*u,y0-.12*u,yT,mx+w+.12*u,y0-.04*u,yT+.12*u,BLD.trim,.5)}
+// X39.10 pass 3: the town hall in five parts, storybook civic. Two storeys (HALL.F doors) of cream plaster on a terracotta
+// brick plinth (the flag columns' brick) under slate-teal hipped roofs. The centre block carries a shallow four-column
+// portico (double door under a segmental fanlight, three steps) and the clock tower, which rises from the portico's
+// entablature through the eave to a pyramid roof and a gold finial. Its top stays inside the frame (hallPlan lowers the
+// clock up to half a door when the camera leaves less room). Link wings run in bays of about HALL.bay doors, arched windows
+// below and square windows above. An end pavilion stands just inside each side line, stepped forward, quoined, under a
+// front gable with a round window and its own hipped roof. Beyond each pavilion a garden fence (a low brick wall,
+// slate-teal railings with gold tips, capped brick piers) runs to the arena's end in front of a dimmed garden. Window
+// boxes, flowers and the topiary are extras, dropped on Low. Collision is unchanged: nothing stands proud of the old
+// plinth (.3 door past the building line).
+const HALL={F:2.8,G:1.9,D:1.6,bay:2,pavW:2.7,pav:.15,cen:.1,tow:.2,porW:2.6,ent:2.12,CR:.72,cap:.12,roof:.78,fin:.22,tdep:.6,tilt:.2,plinth:.22},
+ HCOL={wall:'#fff3e0',pil:'#f1e1c3',quoin:'#efd9b6',roof:'#6aa3a6',stone:'#eadfcb',door:'#6b528c',gold:'#e0a92e',rail:'#3f7f86',lawn:'#8fc98a',hedge:'#4f9c55',soil:'#9a7660'};
+// Convex hipped roof (and, k 0, a pyramid) spanning ±.5: the ridge runs ±k along x at the top. Flat-shaded, cached.
+const hipShapes=new Map();
+function hipShape(k){k=Math.round(clamp(k,0,.5)*200)/200;let s=hipShapes.get(k);if(s)return s;s={p:[],n:[],i:[],grow:[2,2,2]};
+ let b=[[-.5,-.5,-.5],[.5,-.5,-.5],[.5,-.5,.5],[-.5,-.5,.5]],r0=[-k,.5,0],r1=[k,.5,0],C=[0,-.1,0],
+  add=(a,bb,c)=>{let n=nrm3(cross3(sub3(bb,a),sub3(c,a)));if(!isFinite(n[0]))return;if(dot3(n,sub3(a,C))<0){[bb,c]=[c,bb];n=n.map(v=>-v)}let q=s.p.length/3;s.p.push(...a,...bb,...c);s.n.push(...n,...n,...n);s.i.push(q,q+1,q+2)};
+ add(b[3],b[2],r1);add(b[3],r1,r0);add(b[0],b[1],r1);add(b[0],r1,r0);add(b[0],b[3],r0);add(b[1],b[2],r1);add(b[0],b[1],b[2]);add(b[0],b[2],b[3]);
+ hipShapes.set(k,s);return s}
+// A hipped roof w wide and d deep on (cx, y0, cz), rising rh, its hips at 45° in plan (or ridge k: 0 is a pyramid).
+function hipRoof3D(B,cx,y0,cz,w,d,rh,col,k=Math.max(0,(w-d)/2/w)){B(hipShape(k),M4.t(cx,y0+rh/2,cz),[w,rh,d],mixc(rgb(col),rgb('#5b4d73'),.12),.8)}
+// How high a point above the hall's centre at depth z (the tower's finial, over the middle of the tower) can
+// stand and stay 4 px inside the top of the frame.
+function hallHeadroom(z){if(!cam)return 1e9;let lo=0,hi=4000;for(let i=0;i<30;i++){let m=(lo+hi)/2;if(project(W/2,m,z,true).y>=4)lo=m;else hi=m}return lo}
+function hallPlan(r=rows3D()){let {u,yT}=r,tz=yT+HALL.tow*u,CR=HALL.CR*u,cy=(HALL.ent+.08)*u+CR,over=cy+CR+(HALL.cap+HALL.roof+HALL.fin)*u-hallHeadroom(yT+(HALL.tow-HALL.tdep/2)*u);if(over>0)cy-=Math.min(over,.5*u);
+ let hw=HALL_U*u/2,e=clamp(settings.oobDepth,0,W/2-hw),pw=W/2-hw-e-HALL.pavW*u>=1.2*u?HALL.pavW*u:0;
+ return{u,yT,F:HALL.F*u,G:HALL.G*u,D:HALL.D*u,tz,CR,cy,tb:cy+CR+HALL.cap*u,hw,e,pw}}
+// The clock's frame on the tower (x right, y out of the face, z down it), tilted HALL.tilt back so it reads from the
+// steep camera; the crest (statics) and the clock (civic) share it.
+function hallClockFrame(P){let t=HALL.tilt,nv=[0,Math.sin(t),Math.cos(t)],rt=[1,0,0];return M4.basis([W/2,P.cy,P.tz+.46*P.u],rt,nv,cross3(rt,nv))}
+function hall3D(B,box,b,r,X){let P=hallPlan(r),{u,yT,F,G,D,tz,CR,tb,hw,e,pw}=P,cx=W/2,pl=HALL.plinth*u,back=yT-D,pa=HALL.porW*u/2,ent=HALL.ent*u,secs=[];
+ // Sections along the front: [x0, x1, front, kind]. Links reach the pavilions (or the side lines without them).
+ for(let s of [-1,1]){let a=cx+s*hw,z=s<0?e+pw:W-e-pw;if(Math.abs(z-a)>.5*u)secs.push([Math.min(a,z),Math.max(a,z),yT,'link']);if(pw)secs.push(s<0?[e,e+pw,yT+HALL.pav*u,'pav']:[W-e-pw,W-e,yT+HALL.pav*u,'pav'])}
+ secs.push([cx-hw,cx-pa,yT+HALL.cen*u,'cen'],[cx+pa,cx+hw,yT+HALL.cen*u,'cen']);
+ let rz=yT-.05*u;box(e,0,back,W-e,F,rz,HCOL.wall);box(cx-pa,ent,rz,cx+pa,F,yT+HALL.cen*u,HCOL.wall);
+ for(let [x0,x1,fz,k] of secs){if(k==='pav')box(x0,0,back-.1*u,x1,F,fz,HCOL.wall);else box(x0,0,rz,x1,F,fz,HCOL.wall);
+  box(x0,0,fz-.02*u,x1,pl,fz+.08*u,FLAG_BRICK,.6);box(x0-.01*u,pl-.04*u,fz,x1+.01*u,pl+.02*u,fz+.1*u,HCOL.stone,.5);
+  box(x0,G,fz,x1,G+.1*u,fz+.06*u,BLD.trim,.5);box(x0-.03*u,F-.14*u,fz-.06*u,x1+.03*u,F+.04*u,fz+.12*u,BLD.trim,.7)}
+ // Link wings: pilastered bays, an arched window below and a square one (with a window box) above.
+ for(let [x0,x1,fz,k] of secs){if(k!=='link')continue;let n=Math.max(1,Math.round((x1-x0)/(HALL.bay*u))),bw=(x1-x0)/n;
+  for(let i=0;i<=n;i++){let px=x0+bw*i;box(Math.max(x0,px-.08*u),pl,fz,Math.min(x1,px+.08*u),F-.14*u,fz+.06*u,HCOL.pil,.5)}
+  for(let i=0;i<n;i++){let mx=x0+bw*(i+.5);archWindow3D(B,box,mx,fz,u,.5*u,G-.48*u,.33*u);squareWindow3D(B,box,X,mx,fz,u,G+.16*u,F-.24*u,.27*u)}}
+ // Centre block sides: a window pair each, pilasters at their ends.
+ for(let [x0,x1,fz,k] of secs){if(k!=='cen')continue;let mx=(x0+x1)/2;for(let px of [x0,x1])box(px-.09*u,pl,fz,px+.09*u,F-.14*u,fz+.06*u,HCOL.pil,.5);
+  archWindow3D(B,box,mx,fz,u,.5*u,G-.48*u,.33*u);squareWindow3D(B,box,X,mx,fz,u,G+.16*u,F-.24*u,.27*u)}
+ // Pavilions: quoins, a door under a fanlight, two windows above, a front gable with a round window, a hipped roof.
+ for(let [x0,x1,fz,k] of secs){if(k!=='pav')continue;let mx=(x0+x1)/2,qh=(F-.14*u-pl)/8;
+  for(let [cxr,s] of [[x0,1],[x1,-1]])for(let i=0;i<8;i++){let w=(i%2?.22:.34)*u,y0=pl+i*qh+.02*u;box(s>0?cxr-.03*u:cxr-w,y0,fz-w,s>0?cxr+w:cxr+.03*u,y0+qh-.05*u,fz+.03*u,HCOL.quoin,.4)}
+  hallDoor3D(B,box,mx,fz,pl,u,1,1.3*u);for(let s of [-1,1])squareWindow3D(B,box,X,mx+s*.62*u,fz,u,G+.16*u,F-.24*u,.25*u);
+  B(SHAPE.gable,M4.t(mx,F+.31*u,fz-.06*u),[x1-x0+.08*u,.62*u,.24*u],BLD.trim,.7);B(SHAPE.gable,M4.t(mx,F+.29*u,fz-.02*u),[x1-x0-.3*u,.44*u,.24*u],HCOL.wall,0);
+  let oc=M4.rx(Math.PI/2);B(SHAPE.cyl,M4.ch(M4.t(mx,F+.24*u,fz+.1*u),oc),[.19*u,.04*u,.19*u],BLD.trim,.5);B(SHAPE.cyl,M4.ch(M4.t(mx,F+.24*u,fz+.12*u),oc),[.13*u,.04*u,.13*u],PAL.glass,0);
+  hipRoof3D(B,mx,F+.02*u,(back-.2*u+fz+.16*u)/2,x1-x0+.24*u,fz+.16*u-(back-.2*u),.98*u,HCOL.roof)}
+ // One hipped roof over the links and the centre block (its ends under the pavilions' roofs).
+ let rx0=pw?e+pw*.5:e,rx1=pw?W-e-pw*.5:W-e;hipRoof3D(B,(rx0+rx1)/2,F+.02*u,(back-.1*u+yT+.16*u)/2,rx1-rx0,yT+.16*u-(back-.1*u),.6*u,HCOL.roof);
+ // Portico: three steps, four columns on bases under capitals, the entablature, and a double door under a fanlight.
+ box(cx-pa,0,rz,cx+pa,pl,yT+.06*u,HCOL.stone,.5);box(cx-pa-.05*u,0,yT+.06*u,cx+pa+.05*u,.14*u,yT+.17*u,HCOL.stone,.5);box(cx-pa-.1*u,0,yT+.17*u,cx+pa+.1*u,.07*u,yT+.28*u,HCOL.stone,.5);
+ hallDoor3D(B,box,cx,rz,pl,u,1.3,1.32*u);
+ for(let k of [-.42,-.14,.14,.42]){let px=cx+k*2*pa,cz=yT+.13*u;box(px-.16*u,pl,cz-.16*u,px+.16*u,pl+.09*u,cz+.16*u,BLD.trim,.5);B(SHAPE.cyl,M4.t(px,(pl+.09*u+G-.04*u)/2,cz),[.13*u,G-.04*u-pl-.09*u,.13*u],BLD.trim,.6);box(px-.18*u,G-.06*u,cz-.18*u,px+.18*u,G+.04*u,cz+.18*u,BLD.trim,.5)}
+ box(cx-pa-.06*u,G+.04*u,rz,cx+pa+.06*u,ent,yT+.25*u,BLD.trim,.7);box(cx-pa-.06*u,ent-.08*u,yT+.22*u,cx+pa+.06*u,ent,yT+.3*u,HCOL.pil,.5);
+ // Tower: a body with corner pilasters from the entablature up, a cornice, a pyramid roof, a gold finial; a drum and
+ // the frog crest where the clock stands (the clock covers the crest under the On-critter HUD).
+ let tbz=tz-HALL.tdep*u;box(cx-1.1*u,ent,tbz,cx+1.1*u,tb,tz,HCOL.wall,.7);for(let s of [-1,1])box(cx+s*1.1*u-.1*u,ent,tz-.05*u,cx+s*1.1*u+.1*u,tb,tz+.04*u,HCOL.pil,.5);
+ box(cx-1.24*u,tb-.08*u,tbz-.1*u,cx+1.24*u,tb+.06*u,tz+.12*u,BLD.trim,.7);hipRoof3D(B,cx,tb+.04*u,(tbz+tz)/2,2.5*u,tz-tbz+.24*u,HALL.roof*u,HCOL.roof,0);
+ B(SHAPE.cyl,M4.t(cx,tb+(HALL.roof+.08)*u,(tbz+tz)/2),[.025*u,.18*u,.025*u],HCOL.gold,.4);B(SHAPE.ball,M4.t(cx,tb+(HALL.roof+HALL.fin-.08)*u,(tbz+tz)/2),[.08*u,.08*u,.08*u],HCOL.gold,.5);
+ let Fc=hallClockFrame(P),at=(x,y,z)=>M4.mul(Fc,M4.t(x,y,z));B(SHAPE.cyl,at(0,-11-.18*u,0),[CR+10,.36*u,CR+10],BLD.trim,.6);
+ B(SHAPE.cyl,at(0,-10,0),[CR+6,3,CR+6],HCOL.gold,.6);B(SHAPE.cyl,at(0,-9.5,0),[CR-1,3,CR-1],'#fffaf0',0);
+ B(SHAPE.ball,at(0,-8.4,CR*.12),[CR*.55,2,CR*.42],'#6cc46a',.5);for(let s of [-1,1]){B(SHAPE.ball,at(s*CR*.3,-8,-CR*.3),[CR*.24,2.2,CR*.24],'#6cc46a',.5);B(SHAPE.ball,at(s*CR*.3,-7.4,-CR*.32),[CR*.15,1.6,CR*.15],'#ffffff',0);B(SHAPE.ball,at(s*CR*.28,-7,-CR*.33),[CR*.07,1.2,CR*.07],PAL.ink,0)}
+ B(SHAPE.box,at(0,-7.6,CR*.26),[CR*.42,1.2,CR*.05],'#2f6d3a',0);for(let s of [-1,1])B(SHAPE.star,at(s*CR*.62,-8.2,CR*.3),[CR*.13,1.5,CR*.13],HCOL.gold,.3);
+ // Garden fences beyond the pavilions, and the gardens behind them.
+ if(e>.6*u)for(let s of [-1,1])hallGarden3D(B,box,X,s,e,yT,u)}
+// A door (wd doors wide, double when wider than one) of height dh on a sill at y0, under a fanlight, at front z.
+function hallDoor3D(B,box,mx,z,y0,u,wd,dh){let hw=wd*u/2,oc=M4.rx(Math.PI/2);box(mx-hw-.07*u,y0,z,mx+hw+.07*u,y0+dh+.07*u,z+.05*u,BLD.trim,.6);
+ let n=wd>1.1?2:1,lw=2*hw/n;for(let i=0;i<n;i++){let x0=mx-hw+lw*i;box(x0+.01*u,y0,z+.04*u,x0+lw-.01*u,y0+dh,z+.09*u,HCOL.door,.6);box(x0+.18*u,y0+dh-.6*u,z+.08*u,x0+lw-.18*u,y0+dh-.15*u,z+.11*u,PAL.glass,0);B(SHAPE.ball,M4.t(n>1?(i?x0+.12*u:x0+lw-.12*u):x0+lw*.8,y0+dh*.48,z+.12*u),[.06*u,.06*u,.04*u],PAL.lampHead,0)}
+ let fr=Math.min(hw+.07*u,.62*u),fy=Math.min(fr,.36*u);B(SHAPE.cyl,M4.ch(M4.t(mx,y0+dh,z+.02*u),oc),[hw+.07*u,.04*u,fy+.07*u],BLD.trim,.5);B(SHAPE.cyl,M4.ch(M4.t(mx,y0+dh,z+.05*u),oc),[hw-.06*u,.04*u,fy-.06*u],PAL.glass,0);
+ box(mx-hw-.12*u,0,z,mx+hw+.12*u,y0,z+.3*u,HCOL.stone,.5)}
+// An arched window: frame and sill, glass under a round arch, a cross of glazing bars.
+function archWindow3D(B,box,mx,z,u,y0,y1,w){let oc=M4.rx(Math.PI/2);
+ box(mx-w-.06*u,y0-.06*u,z,mx+w+.06*u,y1,z+.05*u,BLD.trim,.6);box(mx-w,y0,z+.03*u,mx+w,y1,z+.07*u,PAL.glass,0);
+ B(SHAPE.cyl,M4.ch(M4.t(mx,y1,z+.02*u),oc),[w+.06*u,.04*u,w+.06*u],BLD.trim,.5);B(SHAPE.cyl,M4.ch(M4.t(mx,y1,z+.05*u),oc),[w,.04*u,w],PAL.glass,0);
+ box(mx-.025*u,y0,z+.06*u,mx+.025*u,y1+w*.9,z+.09*u,BLD.trim,0);box(mx-w,(y0+y1)/2-.025*u,z+.06*u,mx+w,(y0+y1)/2+.025*u,z+.09*u,BLD.trim,0);
+ box(mx-w-.12*u,y0-.12*u,z,mx+w+.12*u,y0-.04*u,z+.12*u,BLD.trim,.5)}
+// A square upper window: frame, glass, glazing bars, a sill and a lintel; its window box of flowers is an extra (X).
+function squareWindow3D(B,box,X,mx,z,u,y0,y1,w){box(mx-w-.06*u,y0-.06*u,z,mx+w+.06*u,y1+.06*u,z+.05*u,BLD.trim,.6);box(mx-w,y0,z+.03*u,mx+w,y1,z+.07*u,PAL.glass,0);
+ box(mx-.025*u,y0,z+.06*u,mx+.025*u,y1,z+.09*u,BLD.trim,0);box(mx-w,(y0+y1)/2-.022*u,z+.06*u,mx+w,(y0+y1)/2+.022*u,z+.09*u,BLD.trim,0);
+ box(mx-w-.1*u,y1+.06*u,z,mx+w+.1*u,y1+.12*u,z+.1*u,BLD.trim,.5);box(mx-w-.1*u,y0-.12*u,z,mx+w+.1*u,y0-.06*u,z+.12*u,BLD.trim,.5);
+ if(!X)return;X.box(mx-w,y0-.24*u,z+.02*u,mx+w,y0-.12*u,z+.18*u,FLAG_BRICK,.5);
+ for(let i=0;i<5;i++){let fx=mx-w+(i+.5)*2*w/5;X.B(SHAPE.ball,M4.t(fx,y0-.1*u,z+.11*u),[.07*u,.06*u,.06*u],'#5aa05a',0);X.B(SHAPE.ball,M4.t(fx,y0-.06*u,z+.14*u),[.045*u,.045*u,.045*u],PAL.canopies[(i+Math.round(mx))%PAL.canopies.length],.3)}}
+// The garden fence from a pavilion's outer corner to the arena's end (side s), and the dimmed garden behind it.
+function hallGarden3D(B,box,X,s,e,yT,u){let x0=s<0?0:W-e,x1=s<0?e:W,dim=c=>mixc(rgb(c),rgb('#5b4d73'),.2),piers=[],nb=Math.max(1,Math.round((e-.36*u)/(2*u)));
+ for(let i=0;i<=nb;i++)piers.push(x0+.18*u+(e-.36*u)*i/nb);
+ box(x0,0,4,x1,1.2,yT-.12*u,dim(HCOL.lawn),0);B(SHAPE.rbox,M4.t((x0+x1)/2,.26*u,4+.26*u),[e-.1*u,.52*u,.5*u],dim(HCOL.hedge),.6);
+ B(SHAPE.rbox,M4.t(s<0?x0+.24*u:x1-.24*u,.24*u,(4+yT)/2),[.44*u,.48*u,yT-4-.4*u],dim(HCOL.hedge),.6);
+ box(x0+.5*u,0,yT-.82*u,x1-.5*u,.1*u,yT-.38*u,dim(HCOL.soil),.4);
+ box(x0,0,yT-.12*u,x1,.3*u,yT+.1*u,FLAG_BRICK,.6);box(x0,.28*u,yT-.14*u,x1,.34*u,yT+.12*u,HCOL.stone,.5);
+ box(x0,.86*u,yT-.04*u,x1,.92*u,yT+.02*u,HCOL.rail,.4);box(x0,.42*u,yT-.04*u,x1,.47*u,yT+.02*u,HCOL.rail,.4);
+ for(let x=x0+.1*u;x<x1-.05*u;x+=.17*u){if(piers.some(p=>Math.abs(p-x)<.24*u))continue;box(x-.022*u,.34*u,yT-.03*u,x+.022*u,.98*u,yT+.01*u,HCOL.rail,.4);B(SHAPE.cone,M4.t(x,1.03*u,yT-.01*u),[.045*u,.1*u,.045*u],HCOL.gold,0)}
+ for(let p of piers){box(p-.18*u,0,yT-.18*u,p+.18*u,1.2*u,yT+.16*u,FLAG_BRICK,.6);box(p-.23*u,1.2*u,yT-.23*u,p+.23*u,1.3*u,yT+.21*u,HCOL.stone,.6);B(SHAPE.ball,M4.t(p,1.42*u,yT-.01*u),[.13*u,.13*u,.13*u],HCOL.stone,.6)}
+ if(!X)return;let mx=(x0+x1)/2;
+ for(let i=0;i<6;i++)X.B(SHAPE.ball,M4.t(x0+.65*u+(e-1.3*u)*(i+.5)/6,.16*u,yT-.6*u+(i%2?.1:-.1)*u),[.09*u,.08*u,.09*u],dim(PAL.canopies[i%PAL.canopies.length]),.3);
+ if(e>=1.3*u){let tz=yT-1.5*u;X.B(SHAPE.cyl,M4.t(mx,.3*u,tz),[.06*u,.6*u,.06*u],dim('#8a6248'),.5);X.B(SHAPE.sphere,M4.t(mx,.86*u,tz),[.4*u,.4*u,.4*u],dim(PAL.canopies[s<0?0:3]),.7)}}
 // South row (pass 5): low, closed buildings seen from above as X39.03 drew them: a wall a third of a door tall, a dark
 // eave lip toward the arena and a low gabled roof in the 2D roof colours, the odd chimney. Under .7 u in all, so they
 // never hide play. Pass 5 fixes: LOW_D deep, so the roofs run off the bottom of the frame as X39.03's shops did, with
@@ -4926,7 +5020,7 @@ function civicBuild(){let g=geo(),h=geo(),ow=INKW(),B=(sh,m,d,col,k=1)=>bake(g,h
   for(let i=0,n=7;i<n;i++){let u=(i+.5)/n,y=c.ph*.7-c.ph*.22*4*u*(1-u);B(SHAPE.box,at(po+(pi-po)*u,y-6,pz+6,M4.rx(Math.PI/4)),[1.5,10,10],i%2?'#fff6e0':p.color,.4)}
   for(let k of [-1,1]){let lx=po+k*c.bw*.12;B(SHAPE.box,at(lx,16,40),[3,32,3],'#8a6f5a',.5);B(SHAPE.rbox,at(lx,42,40),[36,26,4],p.color,.6);B(SHAPE.star,at(lx,42,42.4,M4.rx(Math.PI/2)),[8,1.4,8],'#fff6e0',.3)}}
  for(let p of players){let ob=obstacles.find(o=>o.kind==='flagpole'&&o.slot===p.slot);if(ob)flags.push({p,x:ob.ax,z:ob.ay,side:Math.sign(ob.ax-W/2)||1})}
- let cx=W/2,cc=[cx,r.F+.3*r.u,r.yT+.3*r.u],nv=nrm3(sub3(cam.eye,cc)),rt=nrm3(cross3([0,1,0],nv)),up=cross3(nv,rt),CR=Math.max(34,.95*r.u),Fc=M4.basis(cc,rt,nv,cross3(rt,nv));
+ let hp=hallPlan(r),CR=hp.CR,Fc=hallClockFrame(hp);
  B(SHAPE.cyl,M4.mul(Fc,M4.t(0,-3,0)),[CR+7,6,CR+7],'#d99a2b',.8);B(SHAPE.cyl,Fc,[CR,4,CR],'#fffaf0',.6);
  for(let k=0;k<12;k++){let a=k/12*TAU,q=k%3?.84:.8;B(SHAPE.box,M4.ch(Fc,M4.t(Math.sin(a)*q*CR,2.6,-Math.cos(a)*q*CR),M4.ry(Math.PI-a)),[k%3?2.5:4,1.5,k%3?6:11],PAL.ink,0)}
  return{g,h,parts:{camps,flags,clock:{Fc,CR}}}}
@@ -5038,7 +5132,7 @@ function renderScene(view,sc){let list=sc.list||[],statics=sc.statics||[],shadow
   let sd=(mesh,m)=>{gl.uniformMatrix4fv(u.uModel,false,m);gl.bindVertexArray(mesh.vao);gl.drawElements(gl.TRIANGLES,mesh.count,gl.UNSIGNED_INT,0);st.draws++;st.tris+=mesh.count/3};
   // Pass 6: the statics' depth is drawn once into their own map (again only when the statics or the light change), then
   // copied into the frame's map before the moving casters. Low (shadowStatic) samples the statics' map alone.
-  if(st0&&(S.stMesh!==st0||S.stLight!==sc.lightVP)){S.st??=depthTarget(size);gl.bindFramebuffer(gl.FRAMEBUFFER,S.st.fb);gl.clear(gl.DEPTH_BUFFER_BIT);for(let [m] of statics)sd(m,IDENT);S.stMesh=st0;S.stLight=sc.lightVP}
+  if(st0&&(S.stMesh!==st0||S.stN!==statics.length||S.stLight!==sc.lightVP)){S.stN=statics.length;S.st??=depthTarget(size);gl.bindFramebuffer(gl.FRAMEBUFFER,S.st.fb);gl.clear(gl.DEPTH_BUFFER_BIT);for(let [m] of statics)sd(m,IDENT);S.stMesh=st0;S.stLight=sc.lightVP}
   if(st0&&sc.shadowStatic)depthTex=S.st.tex;
   else{gl.bindFramebuffer(gl.FRAMEBUFFER,S.dyn.fb);if(st0){gl.bindFramebuffer(gl.READ_FRAMEBUFFER,S.st.fb);gl.blitFramebuffer(0,0,size,size,0,0,size,size,gl.DEPTH_BUFFER_BIT,gl.NEAREST)}else gl.clear(gl.DEPTH_BUFFER_BIT);for(let e of list)if(e.cast&&e.pass!=='t')sd(e.mesh,e.m)}
   gl.disable(gl.POLYGON_OFFSET_FILL);gl.bindFramebuffer(gl.FRAMEBUFFER,null)}
@@ -5062,6 +5156,8 @@ function renderScene(view,sc){let list=sc.list||[],statics=sc.statics||[],shadow
  // Phase ghosts: a depth-only pass first, so only each ghost's front surface draws, see-through as one shape.
  if(ghosts.length){gl.colorMask(false,false,false,false);for(let e of ghosts)drawMesh(u,e.mesh,e.m,e.col,e.mode,1,e.wob);gl.colorMask(true,true,true,true);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);for(let e of ghosts)body(e);gl.depthMask(true);gl.disable(gl.BLEND)}
  gl.enable(gl.BLEND);gl.depthMask(false);gl.disable(gl.CULL_FACE);for(let e of trans)drawMesh(u,e.mesh,e.m,e.col,e.mode,1,e.wob);gl.depthMask(true);gl.enable(gl.CULL_FACE);gl.disable(gl.BLEND);gl.disable(gl.SCISSOR_TEST);gl.bindVertexArray(null);R3.dynI=0}
+// The town's static meshes: X39.10 pass 3's hall extras (window boxes, flowers, topiary) only above Low.
+function statics3D(){return R3.extras&&!lowQuality()?[R3.statics,R3.extras]:[R3.statics]}
 function groundsList(){return[{mesh:R3.outer,tex:R3.outerTex},{mesh:R3.ground,tex:R3.floorTex,decal:R3.decalTex},{mesh:R3.apron,tex:R3.apronTex},{mesh:R3.deckL,tex:R3.deckTex},{mesh:R3.deckR,tex:R3.deckTex}]}
 function tunBox(){return[0,W,H/2,MAIN_ROAD_HALF+2]}
 const SKY3=rgb(PAL.land);
@@ -5075,7 +5171,7 @@ function draw3D(){let now=performance.now(),dt=Math.min(.1,(now-(last3D||now))/1
   let k0=pxPerUnit(W/2,0,H/2)||1,sh=shakeOffset(gameScene,1/k0);extShake=sh;let c0=performance.now();worldDecals(true);
   let vc=viewCam3D(dt),eye=add3(vc.eye,[sh.x,0,sh.y]),T=add3(vc.T,[sh.x,0,sh.y]),vp=M4.mul(vc.proj,M4.look(eye,T,[0,1,0]));cam.vpLive=vp;
   let comicTex=drawComics3D(),c1=performance.now(),list=collect3D(t,dt),c2=performance.now();gpuBegin();
-  renderScene({vp,eye,x:0,y:0,w:world.width,h:world.height,clear:[...SKY3,1]},{grounds:groundsList(),statics:[R3.statics],list,lightVP:R3.lightVP,...shadowArgs(),outlines:settings.outlines,tun:tunBox(),comicTex});
+  renderScene({vp,eye,x:0,y:0,w:world.width,h:world.height,clear:[...SKY3,1]},{grounds:groundsList(),statics:statics3D(),list,lightVP:R3.lightVP,...shadowArgs(),outlines:settings.outlines,tun:tunBox(),comicTex});
   gpuEnd();let c3=performance.now();drawOverlay3D(t);placeClock3D();perf3dFrame(now,c0,c1,c2,c3,performance.now())}
  finally{lerpEnd()}}
 // X39.04 pass 6: the game view's frame costs, for the F2 overlay and the results JSON (view3d). Main-thread time runs
@@ -5105,7 +5201,7 @@ function perf3dHud(){let n=P3.n,s=0,w=0,g=0,f=v=>v.toFixed(2),sp=P3.split,sh=sha
 world ${world.width}×${world.height} · overlay ${ov3d.width}×${ov3d.height} · skins built in match ${perfMatch?.v3?.skinN??0}`}
 // Behind the menus: the empty town from the arena camera (pass 3 brings it to life).
 function drawBackdrop3D(){if(!WG)return;useGL(WG);resizeWorld();if(!cam)layout3D();ensureStatics();cam.vpLive=null;worldDecals(false);
- renderScene({vp:cam.vp,eye:cam.eye,x:0,y:0,w:world.width,h:world.height,clear:[...SKY3,1]},{grounds:groundsList(),statics:[R3.statics],list:[],lightVP:R3.lightVP,...shadowArgs(),outlines:settings.outlines,tun:tunBox()})}
+ renderScene({vp:cam.vp,eye:cam.eye,x:0,y:0,w:world.width,h:world.height,clear:[...SKY3,1]},{grounds:groundsList(),statics:statics3D(),list:[],lightVP:R3.lightVP,...shadowArgs(),outlines:settings.outlines,tun:tunBox()})}
 // X39.08: 3D only. Without WebGL2 the arena says so instead of drawing.
 function draw(){if(is3D()){draw3D();return}ctx.setTransform(RK,0,0,RK,0,0);ctx.fillStyle='#13161a';ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff';ctx.font='900 48px system-ui';ctx.textAlign='center';ctx.fillText('This build needs WebGL2 (3D only)',W/2,H/2);ctx.textAlign='left'}
 
@@ -5205,7 +5301,7 @@ function drawCameraPreview(){let c=$('#cameraPreview');if(!c||!WG||!UG)return;le
   cv=fitCamera(w,h,aw*settings.cameraZoom,ah*settings.cameraZoom,{rect:playRect3D()}),list=[];
  useGL(UG);ensureStatics();for(let i=0;i<4;i++){let s=spawns[i];if(s)critter3D(list,{sp:AV_SPECIES[i],color:colors[i],x:s.x,z:s.y,yaw:Math.atan2(-(H/2-s.y),W/2-s.x),R:PLAYER_R*PLAYER_VISUAL_SCALE*settings.critterScale,t:1,seed:i})}
  let gc=UG.canvas,pw=c.width,ph=c.height;if(gc.width<pw||gc.height<ph){gc.width=Math.max(gc.width,pw);gc.height=Math.max(gc.height,ph)}
- renderScene({vp:cv.vp,eye:cv.eye,x:0,y:gc.height-ph,w:pw,h:ph,clear:[...SKY3,1]},{grounds:groundsList(),statics:[R3.statics],list,lightVP:R3.lightVP,shadowOn:settings.shadows,outlines:settings.outlines,tun:tunBox()});useGL(WG);
+ renderScene({vp:cv.vp,eye:cv.eye,x:0,y:gc.height-ph,w:pw,h:ph,clear:[...SKY3,1]},{grounds:groundsList(),statics:statics3D(),list,lightVP:R3.lightVP,shadowOn:settings.shadows,outlines:settings.outlines,tun:tunBox()});useGL(WG);
  x.drawImage(gc,0,0,pw,ph,0,0,pw,ph);let k=pw/w;x.save();x.scale(k,k);
  x.setLineDash([14,10]);x.lineWidth=3;x.strokeStyle='rgba(255,255,255,.85)';x.strokeRect(al,at,aw,ah);x.setLineDash([]);
  if(gut){let tw=Math.floor(Math.min(al-2*TALL_PAD,TALL_MAX)),th=h*.36;for(let i=0;i<4;i++){let west=i===0||i===3,north=i<2,cx=west?(al-tw)/2:w-(al+tw)/2,cy=north?TALL_PAD:h-TALL_PAD-th;x.fillStyle=colors[i]+'99';x.beginPath();x.roundRect(cx,cy,tw,th,tw*.08);x.fill();x.fillStyle='#fff';x.font='900 40px system-ui';x.textAlign='center';x.fillText('P'+(i+1),cx+tw/2,cy+th/2+14)}}
@@ -5235,7 +5331,7 @@ function menuBand3D(t,w,h,C,laneV,u,pedS,pr,ped,car,pedI,e){if(!WG)return;useGL(
   if(ped.state==='stand'||ped.state==='drop'){let kk=ped.state==='drop'?ped.t/.4:1;critter3D(list,{sp:pi,color:pc,x:X(pedS),y:(1-kk*kk)*laneV*2.6/k,z:laneZ,yaw:face,R,t:t*1.3,seed:5})}
   else if(ped.state==='fly')critter3D(list,{sp:pi,color:pc,root:M4.ch(M4.t(X(ped.s),(laneV-ped.v)/k+R*1.2,laneZ),M4.rz(-ped.spin),M4.s(R),M4.t(0,-1.2,0)),R,pose:'knock',t,face:'horror'});
   if(car)car3D(list,{x:X(car.s),y:laneZ,angle:0,type:'car',length:CAR_LENGTH,menu:true})}
- renderScene({vp,eye,x:0,y:0,w:world.width,h:world.height,clear:[...MENU_SKY,1]},{grounds:groundsList(),statics:[R3.statics],list,lightVP:R3.lightVP,...shadowArgs(),outlines:settings.outlines,tun:tunBox()})}
+ renderScene({vp,eye,x:0,y:0,w:world.width,h:world.height,clear:[...MENU_SKY,1]},{grounds:groundsList(),statics:statics3D(),list,lightVP:R3.lightVP,...shadowArgs(),outlines:settings.outlines,tun:tunBox()})}
 // The menu's debris as 3D: a torn ear, an eyeball on its nerve and a tail, about 40 units across like X39.03's drawings.
 function drawDebris3D(x,d){let list=[],c=d.c?rgb(d.c):[1,1,1],Q=(sh,m,dd,cc,ow)=>P(list,sh,m,dd,cc,{pass:'r',ow:ow??INKW()}),T=(pts,rs,cc)=>{let tm=tubeCached(pts,rs,INKW());PM(list,tm[0],tm[1],IDENT,tm[1]?IDENT:null,cc,{pass:'r'})};useGL(UG);
  if(d.k==='eye'){Q(SHAPE.sphere,IDENT,[13,13,13],[1,1,1]);Q(SHAPE.ball,M4.t(11,2,0),[4,6,6],rgb('#1a1418'),0);T([[-10,0,0],[-18,-6,2],[-27,-9,5]],[3.2,2.9,2.6],rgb(GORE_PINK))}
