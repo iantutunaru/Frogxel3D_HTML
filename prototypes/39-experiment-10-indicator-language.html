@@ -2789,18 +2789,18 @@ function drawFlatDecor(x,kind,px,py,h){x.save();x.translate(px,py);x.rotate((h-.
  else if(kind==='hop'){x.strokeStyle='rgba(255,255,255,.75)';x.lineWidth=2.4;let S=13;for(let [cx,cy] of [[0,0],[0,-S],[-S/2,-2*S],[S/2,-2*S],[0,-3*S],[-S/2,-4*S],[S/2,-4*S]])x.strokeRect(cx-S/2,cy-S/2+S*2,S,S)}
  x.restore()}
 // X38.10 side decks: past each end of the arena a raised paved park covers the avenue, which runs on under it in a
-// tunnel. Only flat things lie on it (grass and flower beds, leaves, a hopscotch, vent grilles over the tunnel). Its
-// edge facing the arena is a stone coping with a darker lintel over the tunnel mouth; the arena layer draws the shadow
+// tunnel. Only flat things lie on it (grass and flower beds, leaves, a hopscotch; X39.10 pass 5: a lawn over the tunnel
+// instead of vent grilles). Its edge facing the arena is a stone coping; the arena layer draws the shadow
 // it casts (drawDeckShadows) and the dark tunnel mouths the traffic comes out of (drawTunnelMouths).
 const DECK_COPING=16;
-function drawDecks(x,R){let T=PLAZA_TILE,road=roadStrips()[0],E=TUNNEL_EXT;for(let side of [-1,1]){let x0=side<0?R.x0:W+E,x1=side<0?-E:R.x1;if(x1<=x0)continue;x.save();x.beginPath();x.rect(x0,R.y0,x1-x0,R.y1-R.y0);x.clip();
-  x.fillStyle=PAL.plazaJoint;x.fillRect(x0,R.y0,x1-x0,R.y1-R.y0);let c0=Math.floor((x0-W/2)/T)-1,c1=Math.ceil((x1-W/2)/T)+1,r0=Math.floor((R.y0-H/2)/T)-1,r1=Math.ceil((R.y1-H/2)/T)+1;
-  for(let c=c0;c<=c1;c++)for(let r=r0;r<=r1;r++){let h=previewRand(c*31+r*17+(side>0?999:0));x.fillStyle=PAL.plaza[Math.floor(h*97)%PAL.plaza.length];x.fillRect(W/2+c*T+1.5,H/2+r*T+1.5,T-3,T-3)}
-  for(let k=0;k<16;k++){let ax=side<0?-E-70-k*170:W+E+70+k*170;if(ax<x0-40||ax>x1+40)continue;for(let off of [-MAIN_LANES[1],MAIN_LANES[1]])drawFlatDecor(x,'vent',ax,H/2+off,.5)}
-  for(let c=Math.floor(x0/160)-1;c*160<x1+160;c++)for(let r=Math.floor(R.y0/160)-1;r*160<R.y1+160;r++){let h=previewRand(c*13.7+r*29.1+(side>0?5:0));if(h<.35)continue;let px=c*160+80+(previewRand(c+r*3)-.5)*70,py=r*160+80+(previewRand(c*5+r)-.5)*70;if(Math.abs(py-H/2)<road.half+24||(side<0?px>-E-40:px<W+E+40))continue;drawFlatDecor(x,h<.6?'grass':h<.75?'flowers':h<.87?'leaves':'hop',px,py,h)}
+function drawDecks(x,R){let road=roadStrips()[0],E=TUNNEL_EXT;for(let side of [-1,1]){let x0=side<0?R.x0:W+E,x1=side<0?-E:R.x1;if(x1<=x0)continue;x.save();x.beginPath();x.rect(x0,R.y0,x1-x0,R.y1-R.y0);x.clip();
+  // X39.10 pass 5: the whole deck top is one mown lawn, over the road and beside it, with soil beds (deckBeds) that
+  // decks3D plants.
+  let la=H/2-road.half-TUN_HW,s0=la+14-36*Math.ceil((la+14-R.y0)/36);x.fillStyle=PODIUM.grass;x.fillRect(x0,R.y0,x1-x0,R.y1-R.y0);x.fillStyle='rgba(255,255,255,.1)';for(let c=s0;c<R.y1;c+=36)x.fillRect(x0,c,x1-x0,18);
+  x.fillStyle=TUN.soil;for(let [d0,d1,z0,z1] of deckBeds())x.fillRect(side<0?-d1:W+d0,z0,d1-d0,z1-z0);
   x.fillStyle=OUTSIDE_DIM;x.fillRect(x0,R.y0,x1-x0,R.y1-R.y0);
   // X38.11: the coping is a raised wall: a lit top, a darker face toward the arena and a dark lip at its foot.
-  let ex=side<0?-E-DECK_COPING:W+E,face=side<0?ex+DECK_COPING-5:ex;x.fillStyle='#e6d3b2';x.fillRect(ex,R.y0,DECK_COPING,R.y1-R.y0);x.fillStyle='#a8957a';x.fillRect(ex,H/2-road.half-8,DECK_COPING,2*road.half+16);x.fillStyle='rgba(255,255,255,.55)';x.fillRect(side<0?ex:ex+DECK_COPING-3,R.y0,3,R.y1-R.y0);x.fillStyle='#b39a74';x.fillRect(face,R.y0,5,R.y1-R.y0);x.fillStyle='rgba(60,40,30,.45)';x.fillRect(side<0?ex+DECK_COPING-1.5:ex,R.y0,1.5,R.y1-R.y0);
+  let ex=side<0?-E-DECK_COPING:W+E,face=side<0?ex+DECK_COPING-5:ex;x.fillStyle='#e6d3b2';x.fillRect(ex,R.y0,DECK_COPING,R.y1-R.y0);x.fillStyle='rgba(255,255,255,.55)';x.fillRect(side<0?ex:ex+DECK_COPING-3,R.y0,3,R.y1-R.y0);x.fillStyle='#b39a74';x.fillRect(face,R.y0,5,R.y1-R.y0);x.fillStyle='rgba(60,40,30,.45)';x.fillRect(side<0?ex+DECK_COPING-1.5:ex,R.y0,1.5,R.y1-R.y0);
   x.restore()}}
 // The decks' shadow on the arena's own ends, under everything that moves.
 function drawDeckShadows(x){for(let side of [-1,1]){let e=side<0?0:W,g=x.createLinearGradient(e,0,e-side*22,0);g.addColorStop(0,'rgba(40,24,50,.32)');g.addColorStop(1,'rgba(40,24,50,0)');x.fillStyle=g;x.fillRect(side<0?0:W-22,0,22,H)}}
@@ -4374,7 +4374,8 @@ function INKW(){return settings.outlines?settings.outlineWidth:0}
 // ---------- Static world ----------
 // Rebuilt whenever the arena, the avenue, the furniture, the side edges or the outline width change. The floor reuses
 // X39.03's street drawing; everything that stands up is geometry, with the same footprints as the 2D drawing.
-const DECAL_S=.75,FLOOR_S=1.25,DECK_H=84,DECK_SLAB=16,DECK_LEN=1900;
+// X39.10 pass 5: the deck stands 116u (was 84) so the bores clear the ice-cream truck's cone (81u) under a 96u roof.
+const DECAL_S=.75,FLOOR_S=1.25,DECK_H=116,DECK_SLAB=20,DECK_LEN=1900;
 function rows3D(){let u=buildingUnit(),v=fenceV();return{u,v,yT:H/2-v,yB:H/2+v,F:FACADE_U*u,D:2.4*u}}
 function staticKey3D(){return JSON.stringify([W,H,MAIN_ROAD_HALF,MEDIAN_HALF,PLAYER_R,settings.sideEdges,settings.oobDepth,INKW(),Math.round(hallPlan().cy),obstacles.map(o=>[o.kind,o.ax|0,o.ay|0,o.bx|0,o.by|0])])}
 function outRect3D(){return{x0:-DECK_LEN-300,z0:-1700,x1:W+DECK_LEN+300,z1:H+1300,s:.2}}
@@ -4563,38 +4564,74 @@ function lowRoof3D(B,box,b,r){let {u,yB}=r,D=LOW_D*u,X=b.x,Wd=b.w,h=previewRand(
  roof3D(B,X+Wd/2,LH+.02*u,yB+D/2,Wd,D+.1*u,(.42+.1*h)*u,roof,true);
  if(h>.45)box(X+Wd*(.2+.6*previewRand(b.i*2.9))-.13*u,LH,yB+D*.62,X+Wd*(.2+.6*previewRand(b.i*2.9))+.13*u,LH+.55*u,yB+D*.62+.26*u,hexMix(BLD.chimney,BLD.roofShade,.3),.6)}
 // X38.10's side decks, raised: a solid paved block either side of the avenue, a slab over the road (the tunnel the
-// traffic comes out of), a pale coping along the arena edge and a darker lintel over the tunnel mouth. X39.10 pass 4:
-// the face stands TUNNEL_EXT past the arena's end, and behind the north building line the deck steps back to
-// GARDEN_EXT (off the window's top corners), leaving the town hall's gardens room; the coping follows the step.
-const DECK_Z0=-1100,DECK_Z1=2600;
-function decks3D(B,box,r){let road=MAIN_ROAD_HALF,c0=H/2-road,c1=H/2+road,z0=DECK_Z0,z1=DECK_Z1,stone='#d6c9b4',face='#bfae95',cope='#e6d3b2',E=TUNNEL_EXT,G=GARDEN_EXT,C=DECK_COPING;
- for(let side of [-1,1]){let X=v=>side<0?-v:W+v,span=(a,b)=>[Math.min(X(a),X(b)),Math.max(X(a),X(b))],[ga,gb]=span(G,DECK_LEN),[xa,xb]=span(E,DECK_LEN),fx0=X(E)-(side<0?10:1.5),fx1=X(E)+(side<0?1.5:10);
-  box(ga,0,z0,gb,DECK_H,r.yT,stone,.8);box(xa,0,r.yT,xb,DECK_H,c0,stone,.8);box(xa,0,c1,xb,DECK_H,z1,stone,.8);box(xa,DECK_H-DECK_SLAB,c0,xb,DECK_H,c1,stone,.8);
+// traffic comes out of) and a pale coping along the arena edge. X39.10 pass 4: the face stands TUNNEL_EXT past the
+// arena's end, and behind the north building line the deck steps back to GARDEN_EXT (off the window's top corners),
+// leaving the town hall's gardens room; the coping follows the step.
+// X39.10 pass 5: Queensway-style twin bores in warm pale concrete. Over the road (TUN_HW past each edge, its ends
+// turning back into the deck) a plain headwall with a darker band under a parapet, a green pipe railing with the
+// bunting swagged along it, a navy and cream clearance bar across each bore, and a bracket and dark backplate over each
+// lane for its rush lamp (tunnelLamps3D lights the lamps). Inside, each bore's walls are pale tiles with a slate-teal
+// band at critter height for the first TUN_DEPTH; past that the tunnel's fade has it dark. The deck top over the road
+// is one lawn in a low kerb with two beds of silver-green mounds and flower clumps (the lawn and soil are drawDecks').
+const DECK_Z0=-1100,DECK_Z1=2600,TUN_HW=12,TUN_DEPTH=260;
+const TUN={concrete:'#ddd0ba',band:'#b9a688',tile:'#efe7d8',joint:'#d3c6af',teal:'#6aa3a6',rail:'#5aa66b',lamp:'#ffb347',silver:'#b9cdb4',soil:'#9a7660',plate:'#3a3346'};
+// Each bore's span across the avenue (two with a median, one without), each lane's centre, and the roof bed bands
+// (distances behind the face).
+function boreSpans(){let road=MAIN_ROAD_HALF,mh=MEDIAN_HALF;return mh>0?[[H/2-road,H/2-mh],[H/2+mh,H/2+road]]:[[H/2-road,H/2+road]]}
+function laneCentres(){return MAIN_LANES.flatMap(o=>[H/2-o,H/2+o])}
+const TUN_BEDS=[[16,56],[170,210]],TUN_LAMP_Y=()=>(2*DECK_H-DECK_SLAB)/2-1;
+// X39.10 pass 5 fix: every soil bed on the decks' lawn, as [d0, d1, z0, z1] with d the distance past the arena's end:
+// the two across the road, then one along the coping on each side of the road and along the step behind the north
+// building line (drawDecks lays the soil, decks3D plants it).
+function deckBeds(){let r=rows3D(),road=MAIN_ROAD_HALF,a0=H/2-road-TUN_HW,a1=H/2+road+TUN_HW,E=TUNNEL_EXT,G=GARDEN_EXT,C=DECK_COPING,yT=r.yT+C;
+ return[...TUN_BEDS.map(([d0,d1])=>[E+d0,E+d1,a0+8,a1-8]),[E+C+6,E+C+46,yT+6,a0-8],[E+C+6,E+C+46,a1+8,r.yB+700],[E+C+46,G+C+46,yT+6,yT+46],[G+C+6,G+C+46,r.yT-600,yT+6]].filter(b=>b[1]-b[0]>20&&b[3]-b[2]>20)}
+function decks3D(B,box,r){let road=MAIN_ROAD_HALF,c0=H/2-road,c1=H/2+road,z0=DECK_Z0,z1=DECK_Z1,stone='#d6c9b4',face='#bfae95',cope='#e6d3b2',E=TUNNEL_EXT,G=GARDEN_EXT,C=DECK_COPING,
+  BH=DECK_H-DECK_SLAB,a0=c0-TUN_HW,a1=c1+TUN_HW;
+ for(let side of [-1,1]){let X=v=>side<0?-v:W+v,span=(a,b)=>[Math.min(X(a),X(b)),Math.max(X(a),X(b))],[ga,gb]=span(G,DECK_LEN),[xa,xb]=span(E,DECK_LEN),fx0=X(E)-(side<0?10:1.5),fx1=X(E)+(side<0?1.5:10),
+   f=-side,F=X(E),at=(a,b,y0,y1,za,zb,col,k=.6)=>box(F+f*a,y0,za,F+f*b,y1,zb,col,k);
+  box(ga,0,z0,gb,DECK_H,r.yT,stone,.8);box(xa,0,r.yT,xb,DECK_H,c0,stone,.8);box(xa,0,c1,xb,DECK_H,z1,stone,.8);box(xa,BH,c0,xb,DECK_H,c1,stone,.8);
   box(fx0,0,r.yT,fx1,DECK_H*.32,c0,face,.5);box(fx0,0,c1,fx1,DECK_H*.32,r.yB,face,.5);
-  let [ca,cb]=span(E,E+C);box(ca,DECK_H,r.yT,cb,DECK_H+8,z1,cope,.6);[ca,cb]=span(E,G);box(ca,DECK_H,r.yT,cb,DECK_H+8,r.yT+C,cope,.6);[ca,cb]=span(G,G+C);box(ca,DECK_H,z0,cb,DECK_H+8,r.yT+C,cope,.6);
-  box(side<0?-E-9:W+E-2.5,DECK_H-DECK_SLAB-12,c0-8,side<0?2.5-E:W+E+9,DECK_H+.5,c1+8,'#a8957a',.7)}}
+  let [ca,cb]=span(E,E+C);box(ca,DECK_H,r.yT,cb,DECK_H+8,a0,cope,.6);box(ca,DECK_H,a1,cb,DECK_H+8,z1,cope,.6);[ca,cb]=span(E,G);box(ca,DECK_H,r.yT,cb,DECK_H+8,r.yT+C,cope,.6);[ca,cb]=span(G,G+C);box(ca,DECK_H,z0,cb,DECK_H+8,r.yT+C,cope,.6);
+  // Headwall, its band, the parapet and the lawn's kerb running back from it.
+  at(-9,3,BH,DECK_H,a0,a1,TUN.concrete,.7);at(3,4,DECK_H-8,DECK_H-2,a0,a1,TUN.band,.3);at(-9,4,DECK_H,DECK_H+10,a0-2,a1+2,cope,.6);
+  for(let z of [a0,a1-6])at(E-DECK_LEN,-9,DECK_H,DECK_H+5,z,z+6,cope,.4);
+  // The railing: posts on the parapet and two rails, the bunting swagged from the top rail on the arena side.
+  let rx=F-f*2.5,ry=DECK_H+10,n=Math.max(2,Math.round((a1-a0)/34));
+  for(let i=0;i<=n;i++)B(SHAPE.cyl,M4.t(rx,ry+8,a0+(a1-a0)*i/n),[1.7,16,1.7],TUN.rail,.4);
+  for(let y of [ry+8,ry+15.5])B(SHAPE.cyl,M4.ch(M4.t(rx,y,(a0+a1)/2),M4.rx(Math.PI/2)),[1.4,a1-a0,1.4],TUN.rail,.4);
+  for(let i=0,hooks=Math.ceil(n/2);i<hooks;i++){let za=a0+(a1-a0)*i/hooks,zb=a0+(a1-a0)*(i+1)/hooks,m=5;
+   for(let j=0;j<m;j++){let u=(j+.5)/m,zz=za+(zb-za)*u,yy=ry+15-7*4*u*(1-u),c=[PODIUM.navy,PODIUM.cream,PODIUM.carpet][(i*m+j)%3];B(SHAPE.box,M4.ch(M4.t(rx+f*2.2,yy-4,zz),M4.rx(Math.PI/4)),[1,6,6],c,.3)}}
+  // Clearance bars striped navy and cream, tucked under the headwall's front edge; the lamps' brackets and backplates.
+  for(let [za,zb] of boreSpans()){let k=Math.max(2,Math.round((zb-za)/26));for(let i=0;i<k;i++)at(-3,6,BH-10,BH,za+(zb-za)*i/k,za+(zb-za)*(i+1)/k,i%2?PODIUM.cream:PODIUM.navy,.4)}
+  let ly=TUN_LAMP_Y();for(let z of laneCentres()){at(3,10,ly-1.5,ly+1.5,z-1.5,z+1.5,SIGNAL.pole,.3);B(SHAPE.cyl,M4.ch(M4.t(F+f*4,ly,z),M4.rz(Math.PI/2)),[10.5,2,10.5],TUN.plate,.4)}
+  // The bores' tiled walls: a pale lining, the teal band, joints, for TUN_DEPTH in from the face.
+  for(let [za,zb] of boreSpans())for(let [w0,w1] of [[za,za+2],[zb-2,zb]]){let o0=w0===za?w0:w0-.4,o1=w0===za?w1+.4:w1;
+   at(-TUN_DEPTH,0,0,BH,w0,w1,TUN.tile,0);at(-TUN_DEPTH,0,22,31,o0,o1,TUN.teal,0);
+   for(let d=24;d<TUN_DEPTH;d+=24)at(-d-.6,-d+.6,0,BH,o0,o1,TUN.joint,0);for(let y of [BH*.55,BH*.8])at(-TUN_DEPTH,0,y-.5,y+.5,o0,o1,TUN.joint,0)}
+  // The beds: silver-green mounds and flower clumps alternating along each, kept low (under 20u).
+  for(let [d0,d1,b0,b1] of deckBeds()){let alongZ=b1-b0>=d1-d0,len=(alongZ?b1-b0:d1-d0)-24,cnt=Math.max(1,Math.round(len/30));for(let i=0;i<=cnt;i++){let h=previewRand(i*7.3+d0+b0*.13+(side>0?50:0)),t=12+len*i/cnt,j=(h-.5)*14,
+    z=alongZ?b0+t:(b0+b1)/2+j,x=F+f*E-f*(alongZ?(d0+d1)/2+j:d0+t);
+   if(i%2===0)B(SHAPE.sphere,M4.t(x,DECK_H+3,z),[11+h*3,8+h*4,11+h*3],TUN.silver,.5);
+   else for(let q=0;q<3;q++){let a=q*TAU/3+h*3;B(SHAPE.ball,M4.t(x+Math.cos(a)*5,DECK_H+5+q,z+Math.sin(a)*5),[4.5,4.5,4.5],PAL.flowers[(i+q)%PAL.flowers.length],.4)}}}}}
 // X39.09 (C4) the Mayor's podium: an 8u kerb along both edges striped cream and navy, mouth to mouth (X39.10 pass 4:
 // between the arena's ends, with a striped kerb across each end, then a plain stone kerb round the grass island on to
-// the mouth); at each tunnel mouth a masonry column the median's width under the lintel, running back under the slab
-// so the tunnel reads as two bores, with a plinth, a capital and a VOTE! poster carrying a star; and bunting swagged
-// across each lintel.
+// the mouth). X39.10 pass 5: at each tunnel mouth a concrete centre pier the median's width splits the tunnel into two
+// bores, running back under the slab, with a projecting nose on a plinth under a cap and a VOTE! poster carrying a
+// star on the nose (the bunting moved to the parapet's railing, decks3D).
 const VOTE_FONT={V:['101','101','101','101','010'],O:['111','101','101','101','111'],T:['111','010','010','010','010'],E:['111','100','110','100','111'],'!':['1','1','1','0','1']};
-function podium3D(B,box){let mh=MEDIAN_HALF,K=PODIUM_KERB_W,seg=40,top=DECK_H-DECK_SLAB-12,road=MAIN_ROAD_HALF;
+function podium3D(B,box){let mh=MEDIAN_HALF,K=PODIUM_KERB_W,seg=40,top=DECK_H-DECK_SLAB;
  for(let s of [-1,1]){let z0=s<0?H/2-mh:H/2+mh-K,z1=z0+K;for(let x=0,k=0;x<W;x+=seg,k++)box(x,0,z0,Math.min(W,x+seg),PODIUM_KERB_H,z1,k%2?PODIUM.navy:PODIUM.cream,.4);
   box(-TUNNEL_EXT,0,z0,0,PODIUM_KERB_H,z1,PODIUM.kerb,.4);box(W,0,z0,W+TUNNEL_EXT,PODIUM_KERB_H,z1,PODIUM.kerb,.4)}
  for(let ex of [0,W-K]){let n=Math.max(2,Math.round((2*mh-2*K)/seg));for(let k=0;k<n;k++){let a=H/2-mh+K+(2*mh-2*K)*k/n;box(ex,0,a,ex+K,PODIUM_KERB_H,a+(2*mh-2*K)/n,k%2?PODIUM.navy:PODIUM.cream,.4)}}
- for(let side of [-1,1]){let face=side<0?1.5-TUNNEL_EXT:W+TUNNEL_EXT-1.5,back=side<0?-DECK_LEN:W+DECK_LEN,f=-side,c0=H/2-mh,c1=H/2+mh;
-  box(Math.min(face,back),0,c0,Math.max(face,back),top,c1,PODIUM.stone,.8);
-  box(face-f*1.5,0,c0-3,face+f*3,12,c1+3,'#a8957a',.6);box(face-f*1.5,top-7,c0-2,face+f*2.5,top,c1+2,'#a8957a',.6);
+ for(let side of [-1,1]){let face=side<0?-TUNNEL_EXT:W+TUNNEL_EXT,back=side<0?-DECK_LEN:W+DECK_LEN,f=-side,c0=H/2-mh,c1=H/2+mh,nose=face+f*6;
+  box(Math.min(face,back),0,c0,Math.max(face,back),top,c1,TUN.concrete,.8);box(face,0,c0+8,nose,top,c1-8,TUN.concrete,.6);
+  box(face-f*1.5,0,c0-3,face+f*9,10,c1+3,TUN.band,.6);box(face-f*1.5,top-10,c0-3,face+f*9,top,c1+3,TUN.band,.6);
   // The poster: a navy board with a cream border, a star above VOTE! in pixel letters, read from the arena.
-  let pw=Math.min(mh*.62,48),px=face+f*3,y0=17,y1=top-11,zc=H/2,right=-f;
+  let pw=Math.min(mh*.62,48),px=nose,y0=20,y1=52,zc=H/2,right=-f;
   box(px,y0-2,zc-pw-2,px+f*1.2,y1+2,zc+pw+2,PODIUM.cream,.4);box(px+f*1.2,y0,zc-pw,px+f*2,y1,zc+pw,PODIUM.navy,0);
   B(SHAPE.star,M4.ch(M4.t(px+f*2.4,y1-7,zc),M4.rz(Math.PI/2)),[5.5,1,5.5],PODIUM.cream,0);
   let word='VOTE!',cols=[...word].reduce((a,ch)=>a+VOTE_FONT[ch][0].length+1,-1),pxs=Math.min(2*pw/(cols+2),3.6),zl=zc-right*cols*pxs/2,ly=y0+3;
-  for(let ch of word){let g=VOTE_FONT[ch];g.forEach((row,ri)=>[...row].forEach((on,ci)=>{if(on==='1'){let zz=zl+right*(ci+.5)*pxs,yy=ly+(4-ri+.5)*pxs;box(px+f*2,yy-pxs/2,zz-pxs/2,px+f*2.8,yy+pxs/2,zz+pxs/2,PODIUM.cream,0)}}));zl+=right*(g[0].length+1)*pxs}
-  // Bunting: pennants on a swagged line across the lintel face, sagging between hooks.
-  let lx=side<0?2.6-TUNNEL_EXT:W+TUNNEL_EXT-2.6,hooks=Math.max(3,Math.round(2*road/70));for(let i=0;i<hooks;i++){let za=H/2-road+2*road*i/hooks,zb=H/2-road+2*road*(i+1)/hooks,n=5;
-   for(let j=0;j<n;j++){let u=(j+.5)/n,zz=za+(zb-za)*u,yy=top-2-9*4*u*(1-u),c=[PODIUM.navy,PODIUM.cream,PODIUM.carpet][(i*n+j)%3];B(SHAPE.box,M4.ch(M4.t(lx+f*.8,yy-4,zz),M4.rx(Math.PI/4)),[1,6,6],c,.3)}}}}
+  for(let ch of word){let g=VOTE_FONT[ch];g.forEach((row,ri)=>[...row].forEach((on,ci)=>{if(on==='1'){let zz=zl+right*(ci+.5)*pxs,yy=ly+(4-ri+.5)*pxs;box(px+f*2,yy-pxs/2,zz-pxs/2,px+f*2.8,yy+pxs/2,zz+pxs/2,PODIUM.cream,0)}}));zl+=right*(g[0].length+1)*pxs}}}
 // Wall-mode side edges (sideEdges 0): X38.11's raised kerb wall on the out-of-bounds line, and the low striped road
 // barrier across the avenue that the traffic runs over.
 function kerbWalls3D(box,r){let d=settings.oobDepth,road=MAIN_ROAD_HALF;for(let side of [-1,1]){let wx0=side<0?d-SIDE_WALL:W-d,wx1=wx0+SIDE_WALL;
@@ -5034,8 +5071,8 @@ function cues3D(list,p,t){if(!p.alive)return;let R=crR(p),mid=CR.mid*R,top=crTop
 //   once won. The poles stand bare for empty slots and under the X39.09 cards.
 // - The hall clock faces the camera: the long hand turns once a minute and the short hand once in 12 minutes of round
 //   time; with roundTimeLimit a wedge shows the time left, red for the last URGENT_TIME seconds and in overtime.
-// - Rush lights (X39.10 pass 2): the crossings' traffic lights (street3D, under either HUD) show the wave phase; here the
-//   tunnel mouths' outline lights up with them, amber blinking through the rush warning and red through the rush.
+// - Rush lights (X39.10 pass 2): the crossings' traffic lights (street3D, under either HUD) show the wave phase. X39.10
+//   pass 5: the tunnels' lane lamps (tunnelLamps3D) light with them, under either HUD; the mouth outline is gone.
 // The fixed parts are baked into one mesh per layout and roster (civicKey); boards, flags and hands move each frame.
 const CAMP_SLOGANS=[['VOTE FOR','{N}!'],['{N}','FOR MAYOR!'],['TRUST','{N}'],['{N}:','MOSTLY HONEST']],CAMP_POST=24,CAMP_FONT='"Arial Black","Segoe UI Black",system-ui,sans-serif',FLAG_PULSE=.45;
 let civic=null;const campFaces=new Map();
@@ -5075,7 +5112,7 @@ function civicBuild(){let g=geo(),h=geo(),ow=INKW(),B=(sh,m,d,col,k=1)=>bake(g,h
 function ensureCivic(){let key=civicKey();if(civic&&civic.key===key&&civic.gl===R3)return civic;if(civic&&civic.gl===R3){freeMesh(civic.g);freeMesh(civic.h)}let b=civicBuild();civic={key,gl:R3,g:upload(b.g),h:b.h.i.length?upload(b.h):null,...b.parts};return civic}
 function civicQuad(){return R3.civicQuad??=quadMesh(0,0,1,1,0,[0,0,1,1])}
 function civic3D(list,t,dt){if(!cam)return;let C=ensureCivic();PM(list,C.g,C.h,IDENT,C.h?IDENT:null,WHITE4,{olv:true});
- for(let c of C.camps)campBoard3D(list,c,dt);for(let f of C.flags)flag3D(list,f,t);clock3D(list,C.clock);mouthGlow3D(list,t)}
+ for(let c of C.camps)campBoard3D(list,c,dt);for(let f of C.flags)flag3D(list,f,t);clock3D(list,C.clock)}
 // The board droops (turning about the inner post's top, its outer end sagging) and greys over a third of a second.
 function campBoard3D(list,c,dt){let p=c.p,dead=!p.alive,k=p.campDroop=clamp((p.campDroop||0)+(dead?dt:-dt)*3,0,1),e=k*k*(3-2*k),s=c.west?-1:1,px=c.posts[1],py=c.ph+c.fh*.4*Math.cos(CAMP_LEAN),
   F=e?M4.ch(c.Bf,M4.t(px,py,0),M4.rz(-s*.16*e),M4.t(-px,-py-c.fh*.05*e,0)):c.Bf,col=mixc(rgb(p.color),[.62,.6,.64],.8*e);
@@ -5117,15 +5154,19 @@ function clock3D(list,c){let el=phase==='countdown'?0:phaseTime,limit=settings.r
   if(f>.002){let g=geo(),N=Math.max(3,Math.ceil(48*f)),pt=a=>M4.ap(F,Math.sin(a)*R*.94,2.2,-Math.cos(a)*R*.94);g.p.push(...M4.ap(F,0,2.2,0).slice(0,3));for(let i=0;i<=N;i++)g.p.push(...pt(f*TAU*i/N).slice(0,3));let nv=[F[4],F[5],F[6]];
    for(let i=0;i<=N+1;i++){g.n.push(...nv);g.c.push(1,1,1);g.uv.push(0,0)}for(let i=1;i<=N;i++)g.i.push(0,i+1,i);PM(list,dynMesh(g),null,IDENT,null,col,{mode:1,cast:false})}}
  hand(el/720*TAU,R*.56,5.5,3.8);hand(el/60*TAU,R*.84,3.2,4.6);P(list,SHAPE.cyl,M4.mul(F,M4.t(0,5.2,0)),[4.5,1.5,4.5],rgb('#d99a2b'),{cast:false,ow:0})}
-// The tunnel mouths' outline in the rush lights' colour: amber blinking through the warning, red through the rush.
-function mouthGlow3D(list,t){let wp=phase==='play'?wavePhase():'',blink=Math.floor(t*4)%2===0,glow=wp==='rush'?rgb('#ff3344'):wp==='warn'&&blink?rgb('#ffb020'):null;if(!glow)return;
- let road=MAIN_ROAD_HALF,top=DECK_H-DECK_SLAB-12,T={ow:0,cast:false,mode:1},c=wp==='rush'?mixc(glow,[1,1,1],.12+.12*Math.sin(t*10)):glow;
- for(let side of [-1,1]){let ex=side<0?4-TUNNEL_EXT:W+TUNNEL_EXT-4;P(list,SHAPE.box,M4.t(ex,top-2.5,H/2),[3,5,2*road],c,T);for(let s of [-1,1]){P(list,SHAPE.box,M4.t(ex,top/2,H/2+s*(road-3)),[3,top,5],c,T);if(MEDIAN_HALF>0)P(list,SHAPE.box,M4.t(ex,top/2,H/2+s*(MEDIAN_HALF+3)),[3,top,5],c,T)}}}
+// X39.10 pass 5, under either HUD: one rush lamp over each lane on each tunnel's headwall, lit as the crossings'
+// traffic lights are (street3D): green outside waves and outside play, amber blinking through the warning, red through
+// the rush. And the bores' amber wall lamps, flat-lit so they glow until the tunnel's fade takes them.
+function tunnelLamps3D(list,wp,blink){let BH=DECK_H-DECK_SLAB,ly=TUN_LAMP_Y(),col=rgb(SIGNAL_LAMPS[wp==='rush'?0:wp==='warn'?1:2]),lit=wp!=='warn'||blink,
+  c=lit?col:mixc(col,rgb(PAL.ink),.68),T={mode:lit?1:0,cast:false,ow:INKW()*.5},amber=rgb(TUN.lamp),A={mode:1,cast:false,ow:0};
+ for(let side of [-1,1]){let F=side<0?-TUNNEL_EXT:W+TUNNEL_EXT,f=-side;for(let z of laneCentres())P(list,SHAPE.sphere,M4.t(F+f*12,ly,z),[8,8,8],c,T);
+  for(let [za,zb] of boreSpans())for(let d=18;d<TUN_DEPTH-20;d+=36)for(let z of [za+3.5,zb-3.5])P(list,SHAPE.rbox,M4.t(F-f*d,BH-9,z),[12,4,3],amber,A)}}
 // X39.10 pass 2, under either HUD: the crossings' traffic lights lit from the wave phase (green outside waves and outside
 // play, amber blinking through the rush warning, red through the rush).
 function street3D(list,t){let wp=phase==='play'?wavePhase():'',blink=Math.floor(t*4)%2===0,on=[wp==='rush',wp==='warn'&&blink,wp!=='rush'&&wp!=='warn'],
   lamps=SIGNAL_LAMPS.map((c,i)=>on[i]?rgb(c):mixc(rgb(c),rgb(PAL.ink),.68));
- for(let ob of obstacles){if(ob.kind==='signal')for(let i=0;i<3;i++)P(list,SHAPE.sphere,M4.t(ob.ax,SIGNAL_Y+SIGNAL_GAP*(1-i),ob.ay+9.5),[7.5,7.5,4],lamps[i],{mode:on[i]?1:0,cast:false,ow:INKW()*.5})}}
+ for(let ob of obstacles){if(ob.kind==='signal')for(let i=0;i<3;i++)P(list,SHAPE.sphere,M4.t(ob.ax,SIGNAL_Y+SIGNAL_GAP*(1-i),ob.ay+9.5),[7.5,7.5,4],lamps[i],{mode:on[i]?1:0,cast:false,ow:INKW()*.5})}
+ tunnelLamps3D(list,wp,blink)}
 
 // ---------- Floor decals ----------
 // Drawn each frame with X39.03's own 2D code, in world units, into the decal texture: the zone, blood, ground rings, the
