@@ -680,7 +680,7 @@
         <h3>Avenue</h3>
         <label class="control"><span>Mayor's podium width (0: no median, as X39.08)</span><input data-setting="medianWidth" type="range" min="0" max="300" step="10"><output></output></label>
         <h3>Obstacles</h3>
-        <label class="check"><input data-setting="solidObstacles" type="checkbox"> Solid: bins, trees block everything (traffic lights and flagpoles always stand)</label>
+        <label class="check"><input data-setting="solidObstacles" type="checkbox"> Solid: bins, trees block everything (traffic lights, crossing signs and flagpoles always stand)</label>
         <label class="check"><input data-setting="lowWallObstacles" type="checkbox"> Low walls: benches, café tables block walking and push lunges</label>
         <label class="check"><input data-setting="hurdleObstacles" type="checkbox"> Hurdles: hedges let push lunges over</label>
         <label class="control"><span>Obstacle density</span><input data-setting="obstacleDensity" type="range" min="0" max="1" step="1"><output></output></label>
@@ -873,7 +873,7 @@ function tauntRewardsOn(){return settings.tauntStamina>0||settings.tauntDamageBu
 // indicatorVisibility always keeps the guard arc up. pushLimit animation drops Push charges: a push waits only for the
 // last lunge and pushMinGap; charges restores X39.09.
 const HUD_STYLES=['critter','cards'],HUD_INFO={critter:'On-critter',cards:'X39.09 cards'},INDICATOR_MODES=['contextual','always'],PUSH_LIMITS=['animation','charges'],PUSH_LIMIT_INFO={animation:'Animation',charges:'Charges'};
-const HUD_DESC={critter:"C8: no cards. HP shows as the critter's injuries and slump, the guard as an arc on the floor, and a megaphone pops when a taunt reward is ready again. Score flags with round-win stars fill with the vote on flagpoles in each player's quarter of the plazas, the town hall's clock keeps time, traffic lights warn of rushes, and each player's campaign billboard stands on its pole in their corner.",cards:'X39.09: the player cards, the clock block and the health bar under the critter.'},
+const HUD_DESC={critter:"C8: no cards. HP shows as the critter's injuries and slump, the guard as an arc on the floor, and a megaphone pops when a taunt reward is ready again. Score flags with round-win stars fill with the vote on flagpoles in each player's quarter of the plazas, the town hall's clock keeps time, the crossing lights' red figure warns of rushes, and each player's campaign billboard stands on its pole in their corner.",cards:'X39.09: the player cards, the clock block and the health bar under the critter.'},
  PUSH_LIMIT_DESC={animation:'X39.10: no charges. A new Push/Dash starts once the last lunge ends and the minimum gap has passed.',charges:'X39.09: each Push/Dash spends a charge; charges refill one at a time.'};
 function critterHud(){return settings.hudStyle==='critter'}
 function pushCharged(){return settings.pushLimit==='charges'}
@@ -1637,7 +1637,7 @@ function drawObstaclePreview(){
  x.save();miniMapFrame(x);drawMiniMap(x);drawMiniObstacles(x);x.restore();
  x.font='bold 13px system-ui';x.fillStyle='#eee';x.fillText(`${obstacles.length} pieces · ${settings.obstacleDensity?'Normal':'Sparse'} density`,192,30);
  x.font='12px system-ui';Object.entries(OBSTACLE_CLASSES).forEach(([cls,c],i)=>{x.fillStyle=OBSTACLE_MAP_COLOR[cls];x.fillRect(192,48+i*22,14,14);x.fillStyle=settings[c.setting]?'#ddd':'#777';x.fillText(`${c.label}: ${settings[c.setting]?count(cls):'off'}`,214,59+i*22)});
- x.fillStyle='#8d99a7';x.fillText(`Spawn points: ${Math.round(SPAWN_R)}u radius, kept clear of furniture`,192,130);x.fillStyle=hiddenObstacles?'#ffb36b':'#8d99a7';x.fillText(hiddenObstacles?`${hiddenObstacles} pieces hidden by this layout.`:'Every enabled piece fits this layout.',192,150);x.fillStyle='#8d99a7';x.fillText(`Always standing, solid: ${obstacles.filter(o=>o.kind==='signal').length} traffic lights, ${obstacles.filter(o=>o.kind==='flagpole').length} flagpoles`,192,170);
+ x.fillStyle='#8d99a7';x.fillText(`Spawn points: ${Math.round(SPAWN_R)}u radius, kept clear of furniture`,192,130);x.fillStyle=hiddenObstacles?'#ffb36b':'#8d99a7';x.fillText(hiddenObstacles?`${hiddenObstacles} pieces hidden by this layout.`:'Every enabled piece fits this layout.',192,150);x.fillStyle='#8d99a7';x.fillText(`Always standing, solid: ${obstacles.filter(o=>o.kind==='signal').length} traffic lights, ${obstacles.filter(o=>o.kind==='xsign').length} crossing signs, ${obstacles.filter(o=>o.kind==='flagpole').length} flagpoles`,192,170);
 }
 // Side-on view: each class at its height, with the lunge line passing over or stopping.
 function drawObstacleClassPreview(){
@@ -1888,8 +1888,9 @@ function placeRoad(){MEDIAN_HALF=settings.medianWidth/2;MAIN_LANES=BASE_LANES.ma
 // The median island is safe ground: no traffic runs on it, and its kerbs never block movement.
 function onMedian(p){return MEDIAN_HALF>0&&Math.abs(p.y-H/2)<=MEDIAN_HALF}
 const MAIN_TRAFFIC={speedKey:'taxiSpeed',intervalKey:'carSpawnInterval'};
-// Zebra centres along the avenue axis, in front of each spawn's kerb gap. Drawing only.
-const CROSSWALK_ALONG=SPAWN_ALONG;
+// Zebra centres along the avenue axis. X39.10 pass 8: one per carriageway, on the centre line (the town hall's portico
+// to the Mayor's Seal), in the kerb hedges' centre gap. Drawing only.
+const CROSSWALKS=[0];
 // Traffic keeps right: eastbound lanes lie below the centre line, westbound above.
 const approachDirections=[{x:1,y:0},{x:-1,y:0}];
 // Gaps the top-left spawn leaves: the plaza between kerb and fence, and the spawn circle's distance to the kerb and zone.
@@ -1902,7 +1903,7 @@ const OBSTACLE_CLASSES={solid:{bit:SOLID,setting:'solidObstacles',label:'Solid'}
 // outward from the avenue's kerb (anchor 'avenue'). Each piece is a capsule from (u0,d) to (u1,d1) of radius r,
 // reflected into all four quarters. Furniture is sized against the cars (1 m ≈ 23u) and stands between the kerb and the
 // plaza fence (FENCE_D). Kerb line: hedges to lunge over, with walkable gaps at the centre line, in front of each spawn
-// and toward the side walls, (X39.10 pass 2: no lamps; the crossings' traffic lights stand at the gap edges, streetProps). Middle: trees (the south plazas'
+// and toward the side walls, (X39.10 pass 2: no lamps; pass 8: the central crossing's signals and signs stand at the centre gap's edges, streetProps). Middle: trees (the south plazas'
 // outer spots only: the other tree spots carry the score flagpoles and the north camps' columns, X39.10 pass 6) and a bench
 // as cover. Pieces that do not fit the current zoom are hidden. Optional pieces appear only at Normal density.
 const OBSTACLE_LAYOUT=[
@@ -1933,19 +1934,54 @@ function obstacleFits(ob){let v=Math.abs(ob.v),m=obstacleWallClearance()+ob.r;if
  return spawns.every(s=>segmentDistance(s.x,s.y,ob.ax,ob.ay,ob.bx,ob.by)>=ob.r+SPAWN_R+padClearance())}
 // X39.10 pass 2 street props, always present and solid whatever the furniture settings (pass 4: the podium's lecterns
 // and flags are gone):
-// - Traffic lights (signal) by each crossing: on both outer kerbs, SIGNAL_KERB out from the road's edge, and, with a
-//   podium-wide median, just inside both its kerbs; each on the side its carriageway's traffic comes from (westbound
-//   above the centre line, so east of the crossing; eastbound below, west of it), SIGNAL_OFF along from the crossing.
+// - X39.10 pass 8: at the crossing on each outer kerb, SIGNAL_KERB out from the road's edge and SIGNAL_OFF along from the
+//   zebra's centre, a pedestrian signal (signal) on the side its carriageway's traffic comes from (westbound above the
+//   centre line, so east of the crossing; eastbound below, west of it) and a crossing sign (xsign) on the other, so each
+//   spawn quarter gets one. Both are SIGNAL_R solid; cs points from the piece toward the zebra.
 // - Flagpoles (flagpole) on brick columns, pulled in from the ends when the layout is too narrow for them. X39.10 pass 6:
 //   each serves one spawn corner (corner, as baseSlot: 0 NW, 1 NE, 2 SE, 3 SW). The north plaza's inner pair and, in
 //   place of the south plaza's central trees, a south pair carry the score flags (role 'flag'); the north plaza's outer
 //   pair carry the north camps' billboard poles on concrete footings, no brick column (role 'camp', a bare flagpole on the
 //   footing when no board stands there).
-const SIGNAL={pole:'#5d5470',head:'#3a3346'},SIGNAL_LAMPS=['#ff3344','#ffb020','#5fe08a'],SIGNAL_OFF=64,SIGNAL_KERB=14,SIGNAL_Y=134,SIGNAL_GAP=20;
+// X39.10 pass 8: a Hong Kong-style kerbside pole in the billboards' slate, about four critters tall (CROSS_TOP). At its
+// top, side by side: on a bracket toward the zebra, a pedestrian head faces the camera behind a cream backplate, two
+// lenses (a red standing figure over a green walking one, PED_GAP apart) under shallow visors; on the far side
+// (CAR_X out), a vehicle head faces its traffic along the road, never lit. The crossing sign's plate is lower, its top
+// about three critters up. A mustard push-button box at hand height on the zebra side. The pedestrian head and the crossing sign's plate lean back SIGNAL_LEAN about their bottom
+// edges so they read from the high camera. Everything above FADE_H is a piece's upper part: on the south kerb it is
+// drawn each frame and fades to FADE_MIN while a car or critter is behind it on screen (street3D).
+const SIGNAL={pole:'#5b6878',head:'#5b6878',plate:'#f3e6c8',visor:'#3e4757',foot:'#cfc6b6',lens:'#2b2733',button:'#e3b23c'},
+ SIGNAL_LAMPS=['#ff3344','#ffb020','#5fe08a'],PED_LAMPS=['#ff3344','#5fe08a'],SIGNAL_OFF=70,SIGNAL_KERB=14,SIGNAL_R=7,SIGNAL_LEAN=.6,CROSS_TOP=235,
+ PED_HEAD=[47,75,26],PED_X=30,PED_Y=203,PED_GAP=32.5,PED_LENS_R=14.3,PED_FIG=1.3,CAR_HEAD=[23,86,34],CAR_X=18,CAR_Y=192,XSIGN_W=39,XSIGN_Y=154,
+ FADE_H=56,FADE_MIN=.35,FADE_T=.15;
+// A point (dx, dy, dz from a part's centre) on a part leaned back about its bottom edge, b below its centre.
+function leanAt(b,dx,dy,dz){return M4.ch(M4.t(0,-b,0),M4.rx(-SIGNAL_LEAN),M4.t(dx,dy+b,dz))}
+function pedHead(dx,dy,dz){return leanAt(PED_HEAD[1]/2,dx,dy,dz)}
+// The pedestrian lenses' figures as [shape, x, y, w, h, tilt] in a lens's frame (scaled by PED_FIG): standing (red)
+// and walking (green).
+const PED_FIGURES=[[['ball',0,6.2,2.3,2.3,0],['box',0,1,4.6,7,0],['box',-3.2,.8,1.4,6.5,0],['box',3.2,.8,1.4,6.5,0],['box',-1.2,-5.8,1.6,7,0],['box',1.2,-5.8,1.6,7,0]],
+ [['ball',.8,6.4,2.3,2.3,0],['box',.3,1,4,7,-.15],['box',-2.6,1,1.4,6,-.6],['box',2.6,1.2,1.4,6,.6],['box',-1.5,-5.6,1.6,7.5,-.45],['box',1.9,-5.6,1.6,7.5,.45]]];
+// A crossing piece's parts from its foot, as [shape, matrix, size, colour, outline, upper].
+function crossParts(ob){let r=ob.r,cs=ob.cs||1,out=[],A=(sh,m,d,col,k,up)=>out.push([sh,m,d,col,k,up]),T=M4.t,lowPole=(rr)=>{A(SHAPE.cyl,T(0,(8+FADE_H)/2,0),[rr,FADE_H-8,rr],SIGNAL.pole,.8,false)};
+ if(ob.kind==='signal'){let [hw,hh,hd]=PED_HEAD,R=PED_LENS_R,[cd,ch,cw]=CAR_HEAD,top=CROSS_TOP-6,fx=-cs*(CAR_X+cd/2),H0=(sh,dx,dy,dz,d,col,k)=>A(sh,M4.mul(T(cs*PED_X,PED_Y,0),pedHead(dx,dy,dz)),d,col,k,true);
+  A(SHAPE.cyl,T(0,4,0),[r+2,8,r+2],SIGNAL.foot,.8,false);lowPole(r*.6);A(SHAPE.cyl,T(0,(FADE_H+top)/2,0),[r*.6,top-FADE_H,r*.6],SIGNAL.pole,.8,true);
+  A(SHAPE.box,T(cs*20,PED_Y-hh/2-2,0),[40,4,7],SIGNAL.pole,.4,true);
+  H0(SHAPE.rbox,0,0,-hd/2+1,[hw+11,hh+11,3.5],SIGNAL.plate,.6);H0(SHAPE.rbox,0,0,0,[hw,hh,hd],SIGNAL.head,.8);
+  for(let i=0;i<2;i++){let dy=(i?-1:1)*PED_GAP/2;H0(SHAPE.sphere,0,dy,hd/2,[R,R,3],SIGNAL.lens,.4);H0(SHAPE.box,0,dy+R+1.5,hd/2+2,[2*R+4,2.6,4.6],SIGNAL.visor,.5)}
+  A(SHAPE.sphere,T(0,top+1,0),[r*.75,3.5,r*.75],SIGNAL.pole,.5,true);A(SHAPE.rbox,T(-cs*CAR_X,CAR_Y,0),[cd,ch,cw],SIGNAL.head,.8,true);
+  for(let y of [CAR_Y-28,CAR_Y+28])A(SHAPE.box,T(-cs*5.5,y,0),[5,4,6],SIGNAL.pole,.4,true);
+  for(let i=0;i<3;i++){let y=CAR_Y+26*(1-i);A(SHAPE.sphere,T(fx,y,0),[3.2,9.75,9.75],mixc(rgb(SIGNAL_LAMPS[i]),rgb(SIGNAL.lens),.72),.4,true);A(SHAPE.box,T(fx-cs*2,y+11.3,0),[4.7,2.6,22],SIGNAL.visor,.5,true)}
+  A(SHAPE.rbox,T(cs*7.5,28,0),[7,11,6],SIGNAL.button,.5,false);A(SHAPE.box,T(cs*7.5,30,3.3),[3,3,1],SIGNAL.visor,0,false)}
+ else{let b=XSIGN_W/2,top=XSIGN_Y-b+6,S0=(sh,dx,dy,dz,d,col,k,rot)=>A(sh,M4.ch(T(0,XSIGN_Y,0),leanAt(b,dx,dy,dz),rot||M4.id()),d,col,k,true),nv=PODIUM.navy,cr=PODIUM.cream,f=1.3;
+  A(SHAPE.cyl,T(0,3,0),[r+1,6,r+1],SIGNAL.foot,.8,false);lowPole(r*.5);A(SHAPE.cyl,T(0,(FADE_H+top)/2,0),[r*.5,top-FADE_H,r*.5],SIGNAL.pole,.8,true);
+  S0(SHAPE.rbox,0,0,-1.4,[XSIGN_W+5,XSIGN_W+5,2.4],cr,.5);S0(SHAPE.rbox,0,0,0,[XSIGN_W,XSIGN_W,3.6],nv,.6);S0(SHAPE.gable,0,-2,2.4,[30,25,1.3],cr,0);
+  for(let [sh,x,y,w,h,a] of [['ball',.5,1.6,1.6,1.6,0],['box',.2,-2,2.6,4.6,-.15],['box',-1.1,-6,1.1,4.6,-.45],['box',1.4,-6,1.1,4.6,.45]])S0(SHAPE[sh],x*f,y*f,3.4,[w*f,h*f,1],nv,0,a?M4.rz(a):null)}
+ return out}
 const FLAG_SPOTS=[{u:-650,d:115,role:'camp',corner:0},{u:-110,d:100,role:'flag',corner:0},{u:110,d:100,role:'flag',corner:1},{u:650,d:115,role:'camp',corner:1},{u:110,d:100,role:'flag',corner:2,south:true},{u:-110,d:100,role:'flag',corner:3,south:true}],
  FLAG_BRICK='#c9704f',FLAG_MORTAR='#ecd9bd',FLAG_CAP='#f3e6c8';
-function streetProps(){let out=[],m=obstacleWallClearance(),fit=(x,r)=>clamp(x,m+r,W-m-r),med=MEDIAN_HALF>=40?MEDIAN_HALF-PODIUM_KERB_W-8:0;
- for(let c of [-CROSSWALK_ALONG,CROSSWALK_ALONG])for(let s of [-1,1]){let x=fit(W/2+c-s*SIGNAL_OFF,5);for(let v of med?[MAIN_ROAD_HALF+SIGNAL_KERB,med]:[MAIN_ROAD_HALF+SIGNAL_KERB])out.push({kind:'signal',cls:'solid',bit:SOLID,r:5,v:s*v,ax:x,ay:H/2+s*v,bx:x,by:H/2+s*v,fixed:true})}
+function streetProps(){let out=[],m=obstacleWallClearance(),fit=(x,r)=>clamp(x,m+r,W-m-r);
+ for(let c of CROSSWALKS)for(let s of [-1,1])for(let [kind,k] of [['signal',-s],['xsign',s]]){let x=fit(W/2+c+k*SIGNAL_OFF,SIGNAL_R),v=MAIN_ROAD_HALF+SIGNAL_KERB;
+  out.push({kind,cls:'solid',bit:SOLID,r:SIGNAL_R,v:s*v,ax:x,ay:H/2+s*v,bx:x,by:H/2+s*v,fixed:true,cs:Math.sign(W/2+c-x)||-k})}
  for(let f of FLAG_SPOTS){let x=fit(W/2+f.u,12),y=H/2+(f.south?1:-1)*(MAIN_ROAD_HALF+f.d);out.push({kind:'flagpole',cls:'solid',bit:SOLID,r:12,v:y-H/2,ax:x,ay:y,bx:x,by:y,fixed:true,role:f.role,corner:f.corner,south:!!f.south})}return out}
 // A flagpole's brick column is one critter tall; its flag's lowest edge stays over the tallest critter's head, and a
 // north pole stands two storeys high. X39.10 pass 6: a south pole stops where it meets the south kerb on screen (it
@@ -2921,7 +2957,7 @@ function drawSidewalks(x,road,R=ROAD_REACH){x.save();x.translate(road.x,road.y);
 // The avenue runs west–east across the arena centre. dividers are the dashed lines' offsets across the road; its two
 // carriageways meet at a solid double centre line, or either side of the median island when there is one.
 const ROAD_ANGLE=0,ROAD_REACH=1400;
-function roadStrips(){let mainDividers=[];for(let i=1;i<MAIN_LANES.length;i++){let d=(MAIN_LANES[i-1]+MAIN_LANES[i])/2;mainDividers.push(-d,d)}return[{x:W/2,y:H/2,half:MAIN_ROAD_HALF,dividers:mainDividers,crossings:[-CROSSWALK_ALONG,CROSSWALK_ALONG],main:true}]}
+function roadStrips(){let mainDividers=[];for(let i=1;i<MAIN_LANES.length;i++){let d=(MAIN_LANES[i-1]+MAIN_LANES[i])/2;mainDividers.push(-d,d)}return[{x:W/2,y:H/2,half:MAIN_ROAD_HALF,dividers:mainDividers,crossings:CROSSWALKS,main:true}]}
 function roadPath(x,road){x.save();x.translate(road.x,road.y);x.rotate(ROAD_ANGLE);x.rect(-ROAD_REACH,-road.half,2*ROAD_REACH,2*road.half);x.restore()}
 // Minimap for settings previews: roads, the building rows, the side aprons and their line (dashed when soft), the
 // spawn points and the zone. X39.10 pass 4: out to the tunnel mouths (dark bars), the median grass past the podium.
@@ -2974,7 +3010,8 @@ function drawObstacle(x,ob){let [sx,sy]=OBSTACLE_SHADOW[ob.cls],L=len(ob.bx-ob.a
  else if(ob.kind==='bollard'){x.fillStyle=PAL.bollard;x.beginPath();x.arc(0,0,r,0,TAU);x.fill();x.stroke();x.fillStyle=PAL.bollardTop;x.beginPath();x.arc(0,0,r*.45,0,TAU);x.fill()}
  else if(ob.kind==='planter'){x.fillStyle=PAL.planterBox;x.beginPath();x.roundRect(-L/2-r,-r,L+2*r,2*r,5);x.fill();x.stroke();x.fillStyle=PAL.soil;x.fillRect(-L/2-r+4,-r+4,L+2*r-8,2*r-8);x.fillStyle=PAL.shrub;x.strokeStyle=PAL.shrubEdge;x.lineWidth=1.5;for(let a=-L/2-r+11;a<=L/2+r-10;a+=17){x.beginPath();x.arc(a,0,7,0,TAU);x.fill();x.stroke()}}
  else if(ob.kind==='cafe'){x.fillStyle=PAL.chair;x.strokeStyle=PAL.ink;x.lineWidth=1.5;for(let k=0;k<4;k++){let a=k*Math.PI/2+Math.PI/4;x.beginPath();x.roundRect(Math.cos(a)*(r-2)-5,Math.sin(a)*(r-2)-5,10,10,3);x.fill();x.stroke()}x.lineWidth=2.5;for(let k=0;k<8;k++){x.fillStyle=PAL.parasol[k%2];x.beginPath();x.moveTo(0,0);x.arc(0,0,r-4,k*TAU/8,(k+1)*TAU/8);x.closePath();x.fill()}x.beginPath();x.arc(0,0,r-4,0,TAU);x.stroke();x.fillStyle=PAL.cafeTable;x.beginPath();x.arc(0,0,3,0,TAU);x.fill()}
- else if(ob.kind==='signal'){x.fillStyle=SIGNAL.head;x.beginPath();x.arc(0,0,r+2,0,TAU);x.fill();x.stroke();x.fillStyle=SIGNAL_LAMPS[2];x.beginPath();x.arc(0,0,r*.6,0,TAU);x.fill()}
+ else if(ob.kind==='signal'){x.fillStyle=SIGNAL.head;x.beginPath();x.arc(0,0,r+2,0,TAU);x.fill();x.stroke();x.fillStyle=SIGNAL.visor;x.beginPath();x.arc(0,0,r*.6,0,TAU);x.fill()}
+ else if(ob.kind==='xsign'){x.fillStyle=PODIUM.navy;x.beginPath();x.arc(0,0,r+2,0,TAU);x.fill();x.stroke();x.fillStyle=PODIUM.cream;x.beginPath();x.moveTo(0,-r*.7);x.lineTo(r*.7,r*.5);x.lineTo(-r*.7,r*.5);x.closePath();x.fill()}
  else if(ob.kind==='flagpole'){x.fillStyle=FLAG_BRICK;x.fillRect(-r,-r,2*r,2*r);x.strokeRect(-r,-r,2*r,2*r);x.fillStyle=FLAG_CAP;x.fillRect(-r+3,-r+3,2*r-6,2*r-6);x.fillStyle='#ffcf3f';x.beginPath();x.arc(0,0,3.5,0,TAU);x.fill()}
  else if(ob.kind==='bikerack'){x.strokeStyle=PAL.rack;x.lineWidth=3;x.beginPath();x.moveTo(-L/2,0);x.lineTo(L/2,0);x.stroke();let n=Math.max(2,Math.round(L/22)+1);for(let i=0;i<n;i++){let a=-L/2+L*i/(n-1);x.strokeStyle=PAL.rack;x.lineWidth=2.5;x.beginPath();x.moveTo(a,-r);x.lineTo(a,r);x.stroke();if(i%2===0){x.strokeStyle=PAL.bike;x.lineWidth=2;x.beginPath();x.arc(a+4,-r+2,4.5,0,TAU);x.moveTo(a+8.5,r-2);x.arc(a+4,r-2,4.5,0,TAU);x.moveTo(a+4,-r+2);x.lineTo(a+4,r-2);x.stroke()}}}
  x.restore()}
@@ -4689,17 +4726,16 @@ function southRow3D(S,X,r,list,spots){let {u,yB}=r,{B,box,g}=S,D=LOW_D*u,e=SOUTH
 // leaving the town hall's gardens room; the coping follows the step.
 // X39.10 pass 5: Queensway-style twin bores in warm pale concrete. Over the road (TUN_HW past each edge, its ends
 // turning back into the deck) a plain headwall with a darker band under a parapet, a green pipe railing with the
-// bunting swagged along it, a navy and cream clearance bar across each bore, and a bracket and dark backplate over each
-// lane for its rush lamp (tunnelLamps3D lights the lamps). Inside, each bore's walls are pale tiles with a slate-teal
+// bunting swagged along it, and a navy and cream clearance bar across each bore (X39.10 pass 8: no rush lamps, no bore
+// lamps; the crossings' traffic lights carry the warning alone). Inside, each bore's walls are pale tiles with a slate-teal
 // band at critter height for the first TUN_DEPTH; past that the tunnel's fade has it dark. The deck top over the road
 // is one lawn in a low kerb with two beds of silver-green mounds and flower clumps (the lawn and soil are drawDecks').
 const DECK_Z0=-1100,DECK_Z1=2600,TUN_HW=12,TUN_DEPTH=260;
-const TUN={concrete:'#ddd0ba',band:'#b9a688',tile:'#efe7d8',joint:'#d3c6af',teal:'#6aa3a6',rail:'#5aa66b',lamp:'#ffb347',silver:'#b9cdb4',soil:'#9a7660',plate:'#3a3346'};
-// Each bore's span across the avenue (two with a median, one without), each lane's centre, and the roof bed bands
-// (distances behind the face).
+const TUN={concrete:'#ddd0ba',band:'#b9a688',tile:'#efe7d8',joint:'#d3c6af',teal:'#6aa3a6',rail:'#5aa66b',silver:'#b9cdb4',soil:'#9a7660'};
+// Each bore's span across the avenue (two with a median, one without), and the roof bed bands (distances behind the
+// face).
 function boreSpans(){let road=MAIN_ROAD_HALF,mh=MEDIAN_HALF;return mh>0?[[H/2-road,H/2-mh],[H/2+mh,H/2+road]]:[[H/2-road,H/2+road]]}
-function laneCentres(){return MAIN_LANES.flatMap(o=>[H/2-o,H/2+o])}
-const TUN_BEDS=[[16,56],[170,210]],TUN_LAMP_Y=()=>(2*DECK_H-DECK_SLAB)/2-1;
+const TUN_BEDS=[[16,56],[170,210]];
 // X39.10 pass 5 fix: every soil bed on the decks' lawn, as [d0, d1, z0, z1] with d the distance past the arena's end:
 // the two across the road, then one along the coping on each side of the road and along the step behind the north
 // building line (drawDecks lays the soil, decks3D plants it).
@@ -4721,9 +4757,8 @@ function decks3D(B,box,r){let road=MAIN_ROAD_HALF,c0=H/2-road,c1=H/2+road,z0=DEC
   for(let y of [ry+8,ry+15.5])B(SHAPE.cyl,M4.ch(M4.t(rx,y,(a0+a1)/2),M4.rx(Math.PI/2)),[1.4,a1-a0,1.4],TUN.rail,.4);
   for(let i=0,hooks=Math.ceil(n/2);i<hooks;i++){let za=a0+(a1-a0)*i/hooks,zb=a0+(a1-a0)*(i+1)/hooks,m=5;
    for(let j=0;j<m;j++){let u=(j+.5)/m,zz=za+(zb-za)*u,yy=ry+15-7*4*u*(1-u),c=[PODIUM.navy,PODIUM.cream,PODIUM.carpet][(i*m+j)%3];B(SHAPE.box,M4.ch(M4.t(rx+f*2.2,yy-4,zz),M4.rx(Math.PI/4)),[1,6,6],c,.3)}}
-  // Clearance bars striped navy and cream, tucked under the headwall's front edge; the lamps' brackets and backplates.
+  // Clearance bars striped navy and cream, tucked under the headwall's front edge.
   for(let [za,zb] of boreSpans()){let k=Math.max(2,Math.round((zb-za)/26));for(let i=0;i<k;i++)at(-3,6,BH-10,BH,za+(zb-za)*i/k,za+(zb-za)*(i+1)/k,i%2?PODIUM.cream:PODIUM.navy,.4)}
-  let ly=TUN_LAMP_Y();for(let z of laneCentres()){at(3,10,ly-1.5,ly+1.5,z-1.5,z+1.5,SIGNAL.pole,.3);B(SHAPE.cyl,M4.ch(M4.t(F+f*4,ly,z),M4.rz(Math.PI/2)),[10.5,2,10.5],TUN.plate,.4)}
   // The bores' tiled walls: a pale lining, the teal band, joints, for TUN_DEPTH in from the face.
   for(let [za,zb] of boreSpans())for(let [w0,w1] of [[za,za+2],[zb-2,zb]]){let o0=w0===za?w0:w0-.4,o1=w0===za?w1+.4:w1;
    at(-TUN_DEPTH,0,0,BH,w0,w1,TUN.tile,0);at(-TUN_DEPTH,0,22,31,o0,o1,TUN.teal,0);
@@ -4763,10 +4798,9 @@ function furniture3D(B,ob){let L=len(ob.bx-ob.ax,ob.by-ob.ay),ang=L>.01?Math.ata
   Q=(sh,x,y,z,d,col,k=1,rot)=>B(sh,rot?M4.ch(M,M4.t(x,y,z),rot):M4.mul(M,M4.t(x,y,z)),d,col,k),Lr=L+2*r,back=Math.sign(ob.ay-H/2)*(Math.sign(Math.cos(ang))||1);
  switch(ob.kind){
   case'lamp':Q(SHAPE.cyl,0,4,0,[r+3,8,r+3],PAL.lamp);Q(SHAPE.cyl,0,62,0,[r*.55,116,r*.55],PAL.lamp,.8);Q(SHAPE.sphere,0,124,0,[r*2,r*2,r*2],PAL.lampHead,.8);Q(SHAPE.cone,0,135,0,[r*1.7,9,r*1.7],PAL.lamp,.8);break;
-  // X39.10 pass 2: a traffic light by a crossing: a slim dark pole on a foot and a three-lamp head facing south, toward
-  // the camera, its lamps bulging from the face (no hoods: from the high camera they hide the lamps). street3D lights
-  // the lamps each frame.
-  case'signal':Q(SHAPE.cyl,0,4,0,[r+3,8,r+3],SIGNAL.pole,.8);Q(SHAPE.cyl,0,54,0,[r*.55,100,r*.55],SIGNAL.pole,.8);Q(SHAPE.rbox,0,SIGNAL_Y,0,[26,3*SIGNAL_GAP+6,18],SIGNAL.head,.8);break;
+  // X39.10 pass 8: a pedestrian signal or crossing sign (see SIGNAL, crossParts). A south piece's upper part is drawn
+  // each frame instead, so it can fade (street3D).
+  case'signal':case'xsign':for(let [sh,m,d,col,k,up] of crossParts(ob))if(!(up&&ob.v>0))B(sh,M4.mul(M,m),d,col,k);break;
   // X39.10 pass 2: a score flagpole on a brick column one critter tall (flagColH): terracotta courses with staggered
   // joints under a cream stone cap, on a stone foot, and the pole up to flagPoleTop's gold ball. flag3D flies its flag.
   // X39.10 pass 6: only the north flag poles are baked; the south poles (their height follows the camera) and the camps'
@@ -5200,7 +5234,7 @@ function cues3D(list,p,t){if(!p.alive)return;let R=crR(p),mid=CR.mid*R,top=crTop
 // - The hall clock faces the camera: the long hand turns once a minute and the short hand once in 12 minutes of round
 //   time; with roundTimeLimit a wedge shows the time left, red for the last URGENT_TIME seconds and in overtime.
 // - Rush lights (X39.10 pass 2): the crossings' traffic lights (street3D, under either HUD) show the wave phase. X39.10
-//   pass 5: the tunnels' lane lamps (tunnelLamps3D) light with them, under either HUD; the mouth outline is gone.
+//   pass 8: two pedestrian heads at the central crossing, green figure at rest; the tunnels' lane lamps are gone.
 // The fixed parts are baked into one mesh per layout and roster (civicKey); boards, lamps, flags and hands move each frame.
 const CAMP_SLOGANS=['VOTE {N}!','FOR MAYOR!','TRUST {N}','MOSTLY HONEST'],CAMP_FONT='"Arial Black","Segoe UI Black",system-ui,sans-serif',FLAG_PULSE=.45,
  CAMP_ASPECT=2.2,CAMP_PX=300,CAMP_YAW=.21,CAMP_SLATE='#5b6878',CAMP_FOOT='#cfc6b6',CAMP_FOOT_H=8,CAMP_SLAT='#9c4f35',CAMP_PAD=24;
@@ -5390,19 +5424,22 @@ function clock3D(list,c){let el=phase==='countdown'?0:phaseTime,limit=settings.r
   if(f>.002){let g=geo(),N=Math.max(3,Math.ceil(48*f)),pt=a=>M4.ap(F,Math.sin(a)*R*.94,2.2,-Math.cos(a)*R*.94);g.p.push(...M4.ap(F,0,2.2,0).slice(0,3));for(let i=0;i<=N;i++)g.p.push(...pt(f*TAU*i/N).slice(0,3));let nv=[F[4],F[5],F[6]];
    for(let i=0;i<=N+1;i++){g.n.push(...nv);g.c.push(1,1,1);g.uv.push(0,0)}for(let i=1;i<=N;i++)g.i.push(0,i+1,i);PM(list,dynMesh(g),null,IDENT,null,col,{mode:1,cast:false})}}
  hand(el/720*TAU,R*.56,5.5,3.8);hand(el/60*TAU,R*.84,3.2,4.6);P(list,SHAPE.cyl,M4.mul(F,M4.t(0,5.2,0)),[4.5,1.5,4.5],rgb('#d99a2b'),{cast:false,ow:0})}
-// X39.10 pass 5, under either HUD: one rush lamp over each lane on each tunnel's headwall, lit as the crossings'
-// traffic lights are (street3D): green outside waves and outside play, amber blinking through the warning, red through
-// the rush. And the bores' amber wall lamps, flat-lit so they glow until the tunnel's fade takes them.
-function tunnelLamps3D(list,wp,blink){let BH=DECK_H-DECK_SLAB,ly=TUN_LAMP_Y(),col=rgb(SIGNAL_LAMPS[wp==='rush'?0:wp==='warn'?1:2]),lit=wp!=='warn'||blink,
-  c=lit?col:mixc(col,rgb(PAL.ink),.68),T={mode:lit?1:0,cast:false,ow:INKW()*.5},amber=rgb(TUN.lamp),A={mode:1,cast:false,ow:0};
- for(let side of [-1,1]){let F=side<0?-TUNNEL_EXT:W+TUNNEL_EXT,f=-side;for(let z of laneCentres())P(list,SHAPE.sphere,M4.t(F+f*12,ly,z),[8,8,8],c,T);
-  for(let [za,zb] of boreSpans())for(let d=18;d<TUN_DEPTH-20;d+=36)for(let z of [za+3.5,zb-3.5])P(list,SHAPE.rbox,M4.t(F-f*d,BH-9,z),[12,4,3],amber,A)}}
-// X39.10 pass 2, under either HUD: the crossings' traffic lights lit from the wave phase (green outside waves and outside
-// play, amber blinking through the rush warning, red through the rush).
-function street3D(list,t){let wp=phase==='play'?wavePhase():'',blink=Math.floor(t*4)%2===0,on=[wp==='rush',wp==='warn'&&blink,wp!=='rush'&&wp!=='warn'],
-  lamps=SIGNAL_LAMPS.map((c,i)=>on[i]?rgb(c):mixc(rgb(c),rgb(PAL.ink),.68));
- for(let ob of obstacles){if(ob.kind==='signal')for(let i=0;i<3;i++)P(list,SHAPE.sphere,M4.t(ob.ax,SIGNAL_Y+SIGNAL_GAP*(1-i),ob.ay+9.5),[7.5,7.5,4],lamps[i],{mode:on[i]?1:0,cast:false,ow:INKW()*.5})}
- tunnelLamps3D(list,wp,blink);poles3D(list,critterHud()&&players.length>0)}
+// X39.10 pass 8, under either HUD: each pedestrian head lit from the wave phase: the green walking figure outside waves,
+// outside play and through the lull; the red standing figure blinking through the rush warning and steady through the
+// rush. A lit figure glows on its dark lens with a soft halo round the lens.
+function street3D(list,t){let wp=phase==='play'?wavePhase():'',blink=Math.floor(t*4)%2===0,on=[wp==='rush'||wp==='warn'&&blink,wp!=='rush'&&wp!=='warn'],
+  z0=PED_HEAD[2]/2,R=PED_LENS_R,dt=clamp(t-(street3D.t??t),0,.1),sh=1/Math.tan(clamp(settings.cameraPitch,20,89)*Math.PI/180);street3D.t=t;
+ for(let ob of obstacles){if(ob.kind!=='signal'&&ob.kind!=='xsign')continue;let a=1;
+  // A south piece fades while anything stands in the strip of ground its upper part covers on screen (each frame).
+  if(ob.v>0){let cx=ob.kind==='signal'?ob.ax+(ob.cs||1)*12:ob.ax,hw=ob.kind==='signal'?44:26,y0=ob.ay-sh*(ob.kind==='signal'?CROSS_TOP:XSIGN_Y+XSIGN_W/2)-20,y1=ob.ay-sh*FADE_H+10,
+    hit=(x,y,rx,ry)=>Math.abs(x-cx)<hw+rx&&y+ry>y0&&y-ry<y1,behind=players.some(p=>p.alive&&hit(p.x,p.y,p.r,p.r))||cars.some(c=>hit(c.x,c.y,c.length/2,CAR_WIDTH/2+sh*40));
+   ob.fade=clamp((ob.fade||0)+(behind?1:-1)*dt/FADE_T,0,1);a=1-(1-FADE_MIN)*ob.fade;
+   for(let [s0,m,d,col,k,up] of crossParts(ob))if(up){let c=typeof col==='string'?rgb(col):col;P(list,s0,M4.mul(M4.t(ob.ax,0,ob.ay),m),d,a<.999?[...c,a]:c,a<.999?{pass:'t',ow:0}:{ow:INKW()*k})}}
+  if(ob.kind!=='signal')continue;let O=M4.t(ob.ax+(ob.cs||1)*PED_X,PED_Y,ob.ay);
+  for(let i=0;i<2;i++){let dy=(i?-1:1)*PED_GAP/2,c=on[i]?rgb(PED_LAMPS[i]):mixc(rgb(PED_LAMPS[i]),rgb(SIGNAL.lens),.72),o={mode:on[i]?1:0,cast:false,ow:0,...(a<.999?{pass:'t'}:{})},cc=a<.999?[...c,a]:c;
+   for(let [s1,x,y,w,h,ang] of PED_FIGURES[i])P(list,SHAPE[s1],M4.ch(O,pedHead(x*PED_FIG,dy+y*PED_FIG,z0+3.2),M4.rz(ang)),[w*PED_FIG,h*PED_FIG,1.2],cc,o);
+   if(on[i])P(list,SHAPE.sphere,M4.mul(O,pedHead(0,dy,z0+.4)),[R*1.5,R*1.5,1.5],[...c,.35*a],{pass:'t',mode:1,cast:false,ow:0})}}
+ poles3D(list,critterHud()&&players.length>0)}
 
 // ---------- Floor decals ----------
 // Drawn each frame with X39.03's own 2D code, in world units, into the decal texture: the zone, blood, ground rings, the
