@@ -680,7 +680,7 @@
         <h3>Avenue</h3>
         <label class="control"><span>Mayor's podium width (0: no median, as X39.08)</span><input data-setting="medianWidth" type="range" min="0" max="300" step="10"><output></output></label>
         <h3>Obstacles</h3>
-        <label class="check"><input data-setting="solidObstacles" type="checkbox"> Solid: bins, trees block everything (traffic lights, crossing signs and flagpoles always stand)</label>
+        <label class="check"><input data-setting="solidObstacles" type="checkbox"> Solid: bins, trees block everything (crossing signals, crossing signs and billboard poles always stand)</label>
         <label class="check"><input data-setting="lowWallObstacles" type="checkbox"> Low walls: benches, café tables block walking and push lunges</label>
         <label class="check"><input data-setting="hurdleObstacles" type="checkbox"> Hurdles: hedges let push lunges over</label>
         <label class="control"><span>Obstacle density</span><input data-setting="obstacleDensity" type="range" min="0" max="1" step="1"><output></output></label>
@@ -873,7 +873,7 @@ function tauntRewardsOn(){return settings.tauntStamina>0||settings.tauntDamageBu
 // indicatorVisibility always keeps the guard arc up. pushLimit animation drops Push charges: a push waits only for the
 // last lunge and pushMinGap; charges restores X39.09.
 const HUD_STYLES=['critter','cards'],HUD_INFO={critter:'On-critter',cards:'X39.09 cards'},INDICATOR_MODES=['contextual','always'],PUSH_LIMITS=['animation','charges'],PUSH_LIMIT_INFO={animation:'Animation',charges:'Charges'};
-const HUD_DESC={critter:"C8: no cards. HP shows as the critter's injuries and slump, the guard as an arc on the floor, and a megaphone pops when a taunt reward is ready again. Score flags with round-win stars fill with the vote on flagpoles in each player's quarter of the plazas, the town hall's clock keeps time, the crossing lights' red figure warns of rushes, and each player's campaign billboard stands on its pole in their corner.",cards:'X39.09: the player cards, the clock block and the health bar under the critter.'},
+const HUD_DESC={critter:"C8: no cards. HP shows as the critter's injuries and slump, the guard as an arc on the floor, and a megaphone pops when a taunt reward is ready again. Each player's campaign billboard shows their vote % and a lamp per round needed, lit in their colour for each round won; the town hall's clock keeps time, and the crossing lights' red figure warns of rushes.",cards:'X39.09: the player cards, the clock block and the health bar under the critter.'},
  PUSH_LIMIT_DESC={animation:'X39.10: no charges. A new Push/Dash starts once the last lunge ends and the minimum gap has passed.',charges:'X39.09: each Push/Dash spends a charge; charges refill one at a time.'};
 function critterHud(){return settings.hudStyle==='critter'}
 function pushCharged(){return settings.pushLimit==='charges'}
@@ -1365,9 +1365,8 @@ function drawBlockShards(x,r,k){x.save();x.strokeStyle=`rgba(255,255,255,${k})`;
 // X39.10 (C8) Indicators previews. Four looping panels of critter cues: health as body state (the injury tiers, the slump
 // below a quarter), the guard arc through a hold, a refill, a hold to breaking and its lockout or cooldown with the
 // ready flash (in the guard mode's own times), the taunt-refreshed megaphone, and the Seal's ring owned and contested.
-// The town hall panel (X39.10 pass 2): the long hall with its clock and four flagpoles on brick columns in front, three
-// flags waving and rising at different rates with stars for round wins, the fourth pole bare (an empty slot). Under the
-// X39.09 cards: dimmed, every pole bare and no clock.
+// The town hall panel (X39.10 pass 2): the long hall with its clock, the north billboards and (pass 9) the plaza trees
+// in front where the score flags stood. Under the X39.09 cards: dimmed, the billboard columns bare and no clock.
 function guardPvState(t){let D=Math.max(.1,settings.guardDuration),R=Math.max(.1,settings.guardRegenTime),C=guardCool(),CD=Math.max(.1,settings.guardCooldown),BT=Math.max(.1,settings.guardBreakTime),h=Math.min(1.4,D*.9),s1=1-h/D,
   segs=[{d:h,f:u=>({s:1-u*h/D,held:1})},C?{d:CD,f:u=>({s:0,cool:CD*(1-u)})}:{d:(1-s1)*R,f:u=>({s:s1+(1-s1)*u})},{d:.8,f:()=>({s:1}),flash:C},{d:D,f:u=>({s:1-u,held:1})},C?{d:CD,f:u=>({s:0,cool:CD*(1-u)})}:{d:BT,f:u=>({s:0,lock:BT*(1-u)})},C?{d:.9,f:()=>({s:1}),flash:1}:{d:R,f:u=>({s:u}),flash:1},{d:.7,f:()=>({s:1})}],total=segs.reduce((a,g)=>a+g.d,0);
  let u=t%total;for(let g of segs){if(u<g.d||g===segs.at(-1)){let st=g.f(clamp(u/g.d,0,1));st.fx=g.flash?Math.max(0,GUARD_READY_FX-u):0;return st}u-=g.d}}
@@ -1423,33 +1422,33 @@ function drawHallPreview(){let c=$('#hallPreview');if(!c)return;let x=c.getConte
   for(let s of [-1,1]){x.fillStyle='#6cc46a';x.beginPath();x.arc(cx+s*6,58,5,0,TAU);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(cx+s*6,58,3,0,TAU);x.fill();x.fillStyle=ink;x.beginPath();x.arc(cx+s*6,58,1.4,0,TAU);x.fill()}}
  x.fillStyle=brick;x.fillRect(30,gy-5,cx-66,5);x.fillRect(cx+36,gy-5,184,5);
  // X39.10 pass 6: the outer columns carry the north camps' billboards on their monopoles (bare flagpoles under the X39.09
- // cards), the inner ones P1's and P3's flags at a fixed height, filling from the pole; the south pair is drawn after.
- let N=Math.max(1,settings.roundWins),fills=[0,1,2,3].map(i=>clamp(.5+.5*Math.sin(T*.55+i*1.6),0,1)),xs=[60,196,304,440],base=196,colTop=176,top=20,
-  flagPv=(px,y,side,fw,fh,col,k,won)=>{let wv=u=>Math.sin(T*5.5-u*4.2)*fh*.15*u*(.35+.65*u),shape=(u0,u1)=>{x.beginPath();x.moveTo(px+side*fw*u0,y+wv(u0));for(let q=0;q<=10;q++){let u=u0+(u1-u0)*q/10;x.lineTo(px+side*fw*u,y+wv(u))}for(let q=10;q>=0;q--){let u=u0+(u1-u0)*q/10;x.lineTo(px+side*fw*u,y+fh+wv(u))}x.closePath()};
-   shape(0,1);x.fillStyle=hexMix(col,'#fffaf0',.7);x.fill();if(k>.01){shape(0,k);x.fillStyle=col;x.fill()}shape(0,1);x.strokeStyle=ink;x.lineWidth=fh>20?2:1.4;x.stroke();
-   for(let j=0;j<N;j++){let u=(j+1)/(N+1),sx=px+side*fw*u,sy=y+fh/2+wv(u),sr=Math.min(fh*.22,fw/(N*2.6)),on=j<won;x.beginPath();for(let q=0;q<10;q++){let a=-Math.PI/2+q*Math.PI/5,rr=q%2?sr*.45:sr;x.lineTo(sx+Math.cos(a)*rr,sy+Math.sin(a)*rr)}x.closePath();x.fillStyle=on?'#fff3b0':hexMix(col,'#2a1e33',.38);x.fill();x.lineWidth=1;x.strokeStyle=ink;x.stroke()}},
-  bare=(px,t0,b0)=>{x.fillStyle='#e9e2d4';x.fillRect(px-1.5,t0,3,b0-t0);x.fillStyle='#ffcf3f';x.beginPath();x.arc(px,t0-1,3.5,0,TAU);x.fill()};
- for(let i=0;i<4;i++){let px=xs[i],side=i<2?-1:1,camp=i===0||i===3,slot=[0,0,2,2][i];if(camp){x.fillStyle=CAMP_FOOT;x.fillRect(px-11,base-5,22,5)}else{x.fillStyle='#c9704f';x.fillRect(px-8,colTop,16,base-colTop);x.fillStyle='#ecd9bd';for(let y=colTop+5;y<base;y+=5)x.fillRect(px-8,y,16,1);x.fillStyle='#f3e6c8';x.fillRect(px-10,colTop-4,20,5)}
-  if(!camp){bare(px,top,colTop-4);if(on)flagPv(px,top+4,side,52,32,colors[slot],fills[i],[1,0,0,Math.min(N,2)][i]);continue}
-  if(!on){bare(px,top,base-5);continue}
+ // cards). Pass 9: the inner spots have trees again, in both modes; the south pair is drawn after.
+ let xs=[60,196,304,440],base=196,top=20,
+  bare=(px,t0,b0)=>{x.fillStyle='#e9e2d4';x.fillRect(px-1.5,t0,3,b0-t0);x.fillStyle='#ffcf3f';x.beginPath();x.arc(px,t0-1,3.5,0,TAU);x.fill()},
+  tree=(px,b0,k)=>{x.fillStyle='#b98a63';x.fillRect(px-9*k,b0-5*k,18*k,5*k);x.fillStyle='#8c6a9e';x.fillRect(px-2.5*k,b0-36*k,5*k,32*k);
+   x.fillStyle='#7cc47a';for(let [dx,dy,rr] of [[0,-44,17],[-13,-36,11],[13,-37,11]]){x.beginPath();x.arc(px+dx*k,b0+dy*k,rr*k,0,TAU);x.fill()}};
+ for(let i=0;i<4;i++){let px=xs[i],camp=i===0||i===3,slot=[0,0,2,2][i];if(!camp){tree(px,base,1.6);continue}x.fillStyle=CAMP_FOOT;x.fillRect(px-11,base-5,22,5);
+  let side=i<2?-1:1;if(!on){bare(px,top,base-5);continue}
   let bw=150,bh=bw/CAMP_ASPECT,bc=px+side*bw/6,fb=82,sk=10;x.fillStyle=HCOL.roof;x.fillRect(px-6,fb,12,base-5-fb);x.fillStyle=CAMP_SLATE;for(let y=fb+20;y<base-8;y+=7)x.fillRect(px-4,y,8,1.5);
   x.fillStyle=FLAG_BRICK;x.fillRect(bc-bw/2,fb,bw,sk);x.fillStyle=CAMP_SLAT;for(let q=1;q<12;q++)x.fillRect(bc-bw/2+bw*q/12,fb+1,1,sk-2);x.fillStyle=CAMP_SLATE;x.fillRect(bc-bw*.52,fb+sk,bw*1.04,4);
   for(let q=0;q<16;q++){x.fillStyle=q%2?'#fff6e0':colors[slot];let bx=bc-bw*.52+bw*1.04*(q+.5)/16;x.beginPath();x.moveTo(bx-3,fb+sk+4);x.lineTo(bx+3,fb+sk+4);x.lineTo(bx,fb+sk+9);x.closePath();x.fill()}
-  x.fillStyle=CAMP_SLATE;x.fillRect(bc-bw/2-3,fb-bh-3,bw+6,bh+6);x.drawImage(hallPvFace(slot,side<0),bc-bw/2,fb-bh,bw,bh);
-  x.fillStyle='#ffe9a8';for(let j of [-1,0,1]){x.beginPath();x.arc(bc+j*bw*.32,fb+sk+1,2.5,0,TAU);x.fill()}}
+  x.fillStyle=CAMP_SLATE;x.fillRect(bc-bw/2-3,fb-bh-3,bw+6,bh+6);let fc=hallPvFace(slot,side<0),k=bw/1024,r=fc.pct;x.drawImage(fc,bc-bw/2,fb-bh,bw,bh);
+  // Pass 9: the vote % ticking in its box beside the P tag, and the win lamps: one lit at the default two.
+  if(r){x.save();x.translate(bc-bw/2+r.x*k,fb-bh+r.y*k);drawCampPct(x,r.w*k,r.h*k,colors[slot],Math.floor(50+45*Math.sin(T*.4+slot)),0,false,r.al);x.restore()}
+  let NL=Math.max(1,settings.roundWins);for(let q=0;q<NL;q++){let lx=bc+bw*.83*((q+.5)/NL-.5),ly=fb+sk-1,lit=q<1;x.fillStyle=CAMP_SLATE;x.beginPath();x.arc(lx,ly,4.5,0,TAU);x.fill();
+   if(lit){x.fillStyle=colors[slot]+'55';x.beginPath();x.arc(lx,ly,6.5,0,TAU);x.fill()}x.fillStyle=lit?colors[slot]:CAMP_DARK;x.beginPath();x.arc(lx,ly,3,0,TAU);x.fill()}}
  let lim=settings.roundTimeLimit;if(on){let R=22,cy=64,el=(T*6)%Math.max(60,lim||60);x.fillStyle='#d99a2b';x.beginPath();x.arc(cx,cy,R+5,0,TAU);x.fill();x.fillStyle='#fffaf0';x.beginPath();x.arc(cx,cy,R,0,TAU);x.fill();
   if(lim){let f=clamp((lim-el)/lim,0,1),hot=lim-el<=URGENT_TIME;x.fillStyle=hot?'#ff4f5e':'#ffcf73';x.beginPath();x.moveTo(cx,cy);x.arc(cx,cy,R*.94,-Math.PI/2,-Math.PI/2+f*TAU);x.closePath();x.fill()}
   x.fillStyle=ink;for(let k=0;k<12;k++){let a=k/12*TAU;x.save();x.translate(cx+Math.sin(a)*R*.82,cy-Math.cos(a)*R*.82);x.rotate(a);x.fillRect(-1,-3,2,k%3?4:7);x.restore()}
   x.lineCap='round';for(let [a,L,w] of [[el/720*TAU,.56,4],[el/60*TAU,.84,2.5]]){x.lineWidth=w;x.strokeStyle=ink;x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+Math.sin(a)*R*L,cy-Math.cos(a)*R*L);x.stroke()}x.lineCap='butt'}
  x.restore();
- // The south plaza's central pair in front, short poles that stop at the kerb on screen: P2's flag (SE) and a bare
- // pole for an empty SW slot.
+ // The south plaza's central pair of trees in front (pass 9: the score flags' poles are gone).
  x.fillStyle='#7d6f9c';x.fillRect(0,186,500,6);x.fillStyle='#d8ccb6';x.fillRect(0,192,500,2);x.fillStyle='#97cd88';x.fillRect(0,194,500,20);
- for(let [px,side,f] of [[cx-46,-1,false],[cx+46,1,true]]){x.fillStyle='#c9704f';x.fillRect(px-4,203,8,10);x.fillStyle='#f3e6c8';x.fillRect(px-5,201,10,3);bare(px,190,201);if(on&&f)flagPv(px,191,side,30,12,colors[1],fills[3],0)}
+ for(let px of [cx-46,cx+46])tree(px,212,.42);
  x.fillStyle='#4d6b52';x.font='9px system-ui';x.fillText('south plaza',6,209);
  x.globalAlpha=1;x.fillStyle='#2a2430';x.fillRect(0,214,500,36);x.fillStyle=on?'#eee':'#ff8b8b';x.font='12px system-ui';
- if(on){x.fillText(`Flags fill from the pole with the vote fill (0–${settings.zoneFillTime}s), swell every ${FILL_MILESTONE}s · stars: wins, first to ${settings.roundWins}`,8,229);x.fillText(`Clock: round time (hands: 1 min, 12 min)${lim?` · wedge: ${lim}s limit, red for the last ${URGENT_TIME}s`:' · a time limit adds a wedge'}`,8,245)}
- else x.fillText('X39.09 cards: bare poles, no billboards, frog crest on the tower; cards and clock block are back',8,236)}
+ if(on){x.fillText(`Boards: vote % by the P tag, bumps every ${FILL_MILESTONE}s · lamps: wins, first to ${settings.roundWins}`,8,229);x.fillText(`Clock: round time (hands: 1 min, 12 min)${lim?` · wedge: ${lim}s limit, red for the last ${URGENT_TIME}s`:' · a time limit adds a wedge'}`,8,245)}
+ else x.fillText('X39.09 cards: bare billboard poles, frog crest on the tower; cards and clock block are back',8,236)}
 // The preview's camp face for a slot (its own critter, name and first slogan), drawn once per slot, side and colour.
 const hallPvFaces=new Map();
 function hallPvFace(slot,west){let key=[slot,west,colors[slot],is3D()].join(),f=hallPvFaces.get(key);if(f)return f;let p={slot,sp:AV_SPECIES[slot],color:colors[slot],name:names[slot],slogan:slot%CAMP_SLOGANS.length};
@@ -1637,7 +1636,7 @@ function drawObstaclePreview(){
  x.save();miniMapFrame(x);drawMiniMap(x);drawMiniObstacles(x);x.restore();
  x.font='bold 13px system-ui';x.fillStyle='#eee';x.fillText(`${obstacles.length} pieces · ${settings.obstacleDensity?'Normal':'Sparse'} density`,192,30);
  x.font='12px system-ui';Object.entries(OBSTACLE_CLASSES).forEach(([cls,c],i)=>{x.fillStyle=OBSTACLE_MAP_COLOR[cls];x.fillRect(192,48+i*22,14,14);x.fillStyle=settings[c.setting]?'#ddd':'#777';x.fillText(`${c.label}: ${settings[c.setting]?count(cls):'off'}`,214,59+i*22)});
- x.fillStyle='#8d99a7';x.fillText(`Spawn points: ${Math.round(SPAWN_R)}u radius, kept clear of furniture`,192,130);x.fillStyle=hiddenObstacles?'#ffb36b':'#8d99a7';x.fillText(hiddenObstacles?`${hiddenObstacles} pieces hidden by this layout.`:'Every enabled piece fits this layout.',192,150);x.fillStyle='#8d99a7';x.fillText(`Always standing, solid: ${obstacles.filter(o=>o.kind==='signal').length} traffic lights, ${obstacles.filter(o=>o.kind==='xsign').length} crossing signs, ${obstacles.filter(o=>o.kind==='flagpole').length} flagpoles`,192,170);
+ x.fillStyle='#8d99a7';x.fillText(`Spawn points: ${Math.round(SPAWN_R)}u radius, kept clear of furniture`,192,130);x.fillStyle=hiddenObstacles?'#ffb36b':'#8d99a7';x.fillText(hiddenObstacles?`${hiddenObstacles} pieces hidden by this layout.`:'Every enabled piece fits this layout.',192,150);x.fillStyle='#8d99a7';x.fillText(`Always standing, solid: ${obstacles.filter(o=>o.kind==='signal').length} crossing signals, ${obstacles.filter(o=>o.kind==='xsign').length} crossing signs, ${obstacles.filter(o=>o.kind==='flagpole').length} billboard poles`,192,170);
 }
 // Side-on view: each class at its height, with the lunge line passing over or stopping.
 function drawObstacleClassPreview(){
@@ -1903,13 +1902,14 @@ const OBSTACLE_CLASSES={solid:{bit:SOLID,setting:'solidObstacles',label:'Solid'}
 // outward from the avenue's kerb (anchor 'avenue'). Each piece is a capsule from (u0,d) to (u1,d1) of radius r,
 // reflected into all four quarters. Furniture is sized against the cars (1 m ≈ 23u) and stands between the kerb and the
 // plaza fence (FENCE_D). Kerb line: hedges to lunge over, with walkable gaps at the centre line, in front of each spawn
-// and toward the side walls, (X39.10 pass 2: no lamps; pass 8: the central crossing's signals and signs stand at the centre gap's edges, streetProps). Middle: trees (the south plazas'
-// outer spots only: the other tree spots carry the score flagpoles and the north camps' columns, X39.10 pass 6) and a bench
-// as cover. Pieces that do not fit the current zoom are hidden. Optional pieces appear only at Normal density.
+// and toward the side walls, (X39.10 pass 2: no lamps; pass 8: the central crossing's signals and signs stand at the centre gap's edges, streetProps). Middle: trees (the
+// outer pair on the south plazas only: the north outer spots carry the camps' billboard columns, X39.10 pass 6; pass 9:
+// the inner trees are back in all four quarters, the score flags gone) and a bench as cover. Pieces that do not fit the current zoom are hidden. Optional pieces appear only at Normal density.
 const OBSTACLE_LAYOUT=[
  {kind:'hedge',cls:'hurdle',anchor:'avenue',d:34,u0:70,u1:165,r:6},
  {kind:'hedge',cls:'hurdle',anchor:'avenue',d:34,u0:335,u1:470,r:6},
  {kind:'hedge',cls:'hurdle',anchor:'avenue',d:34,u0:600,u1:700,r:6},
+ {kind:'tree',cls:'solid',anchor:'avenue',d:100,u0:110,r:12},
  {kind:'bench',cls:'low',anchor:'avenue',d:92,u0:385,u1:413,r:7},
  {kind:'tree',cls:'solid',anchor:'avenue',d:115,u0:650,r:12,south:true},
  {kind:'cafe',cls:'low',anchor:'avenue',d:130,u0:505,r:16,optional:true},
@@ -1918,7 +1918,7 @@ const OBSTACLE_LAYOUT=[
 ];
 // Flat ground detail: drain covers and fallen leaves, placed like the furniture (d from the kerb). Drawing only; nothing
 // collides with it. Each entry is reflected into all four quarters.
-const GROUND_DECOR=[{kind:'drain',u:250,d:40},{kind:'drain',u:470,d:150},{kind:'leaves',u:650,d:115,spread:30,south:true}];
+const GROUND_DECOR=[{kind:'drain',u:250,d:40},{kind:'drain',u:470,d:150},{kind:'leaves',u:110,d:100,spread:34},{kind:'leaves',u:650,d:115,spread:30,south:true}];
 let obstacles=[],hiddenObstacles=0;
 function roadPoint(u,v){return{x:W/2+u,y:H/2+v}}
 function obstacleV(piece,d=piece.d){return piece.anchor==='avenue'?-(MAIN_ROAD_HALF+d):-d}
@@ -1938,11 +1938,10 @@ function obstacleFits(ob){let v=Math.abs(ob.v),m=obstacleWallClearance()+ob.r;if
 //   zebra's centre, a pedestrian signal (signal) on the side its carriageway's traffic comes from (westbound above the
 //   centre line, so east of the crossing; eastbound below, west of it) and a crossing sign (xsign) on the other, so each
 //   spawn quarter gets one. Both are SIGNAL_R solid; cs points from the piece toward the zebra.
-// - Flagpoles (flagpole) on brick columns, pulled in from the ends when the layout is too narrow for them. X39.10 pass 6:
-//   each serves one spawn corner (corner, as baseSlot: 0 NW, 1 NE, 2 SE, 3 SW). The north plaza's inner pair and, in
-//   place of the south plaza's central trees, a south pair carry the score flags (role 'flag'); the north plaza's outer
-//   pair carry the north camps' billboard poles on concrete footings, no brick column (role 'camp', a bare flagpole on the
-//   footing when no board stands there).
+// - The north camps' columns (flagpole, role 'camp'), pulled in from the ends when the layout is too narrow for them: the
+//   north plaza's outer pair, each serving one spawn corner (corner, as baseSlot: 0 NW, 1 NE), carry the billboard poles
+//   on concrete footings (a bare flagpole on the footing when no board stands there). X39.10 pass 9: the score flagpoles
+//   are gone; their spots have trees again (OBSTACLE_LAYOUT).
 // X39.10 pass 8: a Hong Kong-style kerbside pole in the billboards' slate, about four critters tall (CROSS_TOP). At its
 // top, side by side: on a bracket toward the zebra, a pedestrian head faces the camera behind a cream backplate, two
 // lenses (a red standing figure over a green walking one, PED_GAP apart) under shallow visors; on the far side
@@ -1977,22 +1976,17 @@ function crossParts(ob){let r=ob.r,cs=ob.cs||1,out=[],A=(sh,m,d,col,k,up)=>out.p
   S0(SHAPE.rbox,0,0,-1.4,[XSIGN_W+5,XSIGN_W+5,2.4],cr,.5);S0(SHAPE.rbox,0,0,0,[XSIGN_W,XSIGN_W,3.6],nv,.6);S0(SHAPE.gable,0,-2,2.4,[30,25,1.3],cr,0);
   for(let [sh,x,y,w,h,a] of [['ball',.5,1.6,1.6,1.6,0],['box',.2,-2,2.6,4.6,-.15],['box',-1.1,-6,1.1,4.6,-.45],['box',1.4,-6,1.1,4.6,.45]])S0(SHAPE[sh],x*f,y*f,3.4,[w*f,h*f,1],nv,0,a?M4.rz(a):null)}
  return out}
-const FLAG_SPOTS=[{u:-650,d:115,role:'camp',corner:0},{u:-110,d:100,role:'flag',corner:0},{u:110,d:100,role:'flag',corner:1},{u:650,d:115,role:'camp',corner:1},{u:110,d:100,role:'flag',corner:2,south:true},{u:-110,d:100,role:'flag',corner:3,south:true}],
- FLAG_BRICK='#c9704f',FLAG_MORTAR='#ecd9bd',FLAG_CAP='#f3e6c8';
+const CAMP_SPOTS=[{u:-650,d:115,role:'camp',corner:0},{u:650,d:115,role:'camp',corner:1}],
+ FLAG_BRICK='#c9704f',FLAG_CAP='#f3e6c8';
 function streetProps(){let out=[],m=obstacleWallClearance(),fit=(x,r)=>clamp(x,m+r,W-m-r);
  for(let c of CROSSWALKS)for(let s of [-1,1])for(let [kind,k] of [['signal',-s],['xsign',s]]){let x=fit(W/2+c+k*SIGNAL_OFF,SIGNAL_R),v=MAIN_ROAD_HALF+SIGNAL_KERB;
   out.push({kind,cls:'solid',bit:SOLID,r:SIGNAL_R,v:s*v,ax:x,ay:H/2+s*v,bx:x,by:H/2+s*v,fixed:true,cs:Math.sign(W/2+c-x)||-k})}
- for(let f of FLAG_SPOTS){let x=fit(W/2+f.u,12),y=H/2+(f.south?1:-1)*(MAIN_ROAD_HALF+f.d);out.push({kind:'flagpole',cls:'solid',bit:SOLID,r:12,v:y-H/2,ax:x,ay:y,bx:x,by:y,fixed:true,role:f.role,corner:f.corner,south:!!f.south})}return out}
-// A flagpole's brick column is one critter tall; its flag's lowest edge stays over the tallest critter's head, and a
-// north pole stands two storeys high. X39.10 pass 6: a south pole stops where it meets the south kerb on screen (it
-// would otherwise stand over the near lane), and never lower than a flag over a critter's head needs.
+ for(let f of CAMP_SPOTS){let x=fit(W/2+f.u,12),y=H/2-(MAIN_ROAD_HALF+f.d);out.push({kind:'flagpole',cls:'solid',bit:SOLID,r:12,v:y-H/2,ax:x,ay:y,bx:x,by:y,fixed:true,role:f.role,corner:f.corner})}return out}
+// Heights kept from the old score flagpoles (X39.10 pass 2), which still place the north camps (campPlan): flagLow keeps
+// a catwalk over the tallest critter's head, and flagPoleTop is the bare pole's two storeys under the X39.09 cards.
 function flagColH(){return Math.round(2.75*PLAYER_R*PLAYER_VISUAL_SCALE)}
 function flagLow(){return Math.max(flagColH()+8,3.2*PLAYER_R*PLAYER_VISUAL_SCALE*settings.critterScale+10)}
 function flagPoleTop(){return Math.max(2*FACADE_U*buildingUnit(),flagColH()+170)}
-const FLAG_W=90,FLAG_H=60;
-function southPoleTop(ob){let kz=H/2+MAIN_ROAD_HALF,need=flagLow()+FLAG_H+8;if(!cam)return need;let ky=project(ob.ax,0,kz,true).y,lo=0,hi=600;
- for(let i=0;i<24;i++){let m=(lo+hi)/2;if(project(ob.ax,m,ob.ay,true).y>ky)lo=m;else hi=m}return Math.max(need,lo-4)}
-function poleTop(ob){return ob.south?southPoleTop(ob):flagPoleTop()}
 function placeObstacles(){obstacles=streetProps();hiddenObstacles=0;for(let piece of OBSTACLE_LAYOUT){let cls=OBSTACLE_CLASSES[piece.cls];if(!settings[cls.setting]||piece.optional&&!settings.obstacleDensity)continue;let v0=obstacleV(piece),v1=obstacleV(piece,piece.d1??piece.d),u1=piece.u1??piece.u0,onAxis=piece.u0===0&&u1===0;
  for(let su of onAxis?[1]:[1,-1])for(let sv of piece.south?[-1]:[1,-1]){let a=roadPoint(piece.u0*su,v0*sv),b=roadPoint(u1*su,v1*sv),ob={kind:piece.kind,cls:piece.cls,bit:cls.bit,r:piece.r,v:Math.min(Math.abs(v0),Math.abs(v1))*sv,ax:a.x,ay:a.y,bx:b.x,by:b.y};if(obstacleFits(ob))obstacles.push(ob);else hiddenObstacles++}}}
 // Each plaza ends at a building row FENCE_D out from the kerb (X38.11: the fence's line, drawBuildings): a permanent
@@ -2220,7 +2214,7 @@ function attackTotal(a){if(a.kind==='grab')return settings.grabStartup+(a.missed
 function attackStage(a){if(a.kind==='grab')return a.t<settings.grabStartup?'startup':'recovery';let c=strikeCfg(a.kind);return a.t<c.startup?'startup':a.t<c.startup+c.active?'active':'recovery'}
 const GRAB_ARC=Math.PI*2/3,HOLD_TURN=Math.PI*3,RESCUE_KNOCK=500,BREAK_KNOCK=500,TIRED_FX=.6,THROW_FX=.25,SPIN_FX=.3,MASH_FX=.12;
 const STAMINA_COST={light:'staminaLightCost',heavy:'staminaHeavyCost',grab:'staminaGrabCost'};
-function stepCombatTimers(p,dt){if(p.pumpT>0)p.stats.timePumped+=Math.min(dt,p.pumpT);for(let k of ['flinchT','grabImmuneT','tiredFx','throwFxT','spinFx','mashFx','horrorT','annoyT','pumpT','guardReadyFx','refreshFx','flagPulse'])p[k]=Math.max(0,(p[k]||0)-dt)}
+function stepCombatTimers(p,dt){if(p.pumpT>0)p.stats.timePumped+=Math.min(dt,p.pumpT);for(let k of ['flinchT','grabImmuneT','tiredFx','throwFxT','spinFx','mashFx','horrorT','annoyT','pumpT','guardReadyFx','refreshFx','campPulse'])p[k]=Math.max(0,(p[k]||0)-dt)}
 // Regeneration (healthRegen per second, off at 0) waits healthRegenDelay after the last damage.
 function regenHealth(p,dt){if(settings.healthRegen>0&&p.hp<settings.maxHealth&&simTime-p.lastDamageT>=settings.healthRegenDelay)p.hp=Math.min(settings.maxHealth,p.hp+settings.healthRegen*dt);if(p.hp>settings.maxHealth)p.hp=settings.maxHealth}
 function lowHp(p){return p.alive&&p.hp>0&&p.hp<settings.maxHealth*.25}
@@ -2658,8 +2652,8 @@ function updateZone(dt){
  if(sole.fill>=goal-1e-9){sole.fill=goal;endRound(sole,'fill');return}
  // Cues: a pulse and soft tick at every FILL_MILESTONE seconds, then a tick for each of the last FINAL_TICKS seconds.
  let crossed=v=>Math.floor(before/v+1e-9)<Math.floor(sole.fill/v+1e-9);
- if(sole.fill>=goal-FINAL_TICKS-1e-9&&crossed(1)){beep(1320,.06,'sine',.045);zonePulse={color:sole.color,t:ZONE_PULSE_TIME};sole.flagPulse=FLAG_PULSE}
- else if(crossed(FILL_MILESTONE)){beep(1180,.05,'sine',.035);zonePulse={color:sole.color,t:ZONE_PULSE_TIME};sole.flagPulse=FLAG_PULSE}
+ if(sole.fill>=goal-FINAL_TICKS-1e-9&&crossed(1)){beep(1320,.06,'sine',.045);zonePulse={color:sole.color,t:ZONE_PULSE_TIME};sole.campPulse=CAMP_PULSE}
+ else if(crossed(FILL_MILESTONE)){beep(1180,.05,'sine',.035);zonePulse={color:sole.color,t:ZONE_PULSE_TIME};sole.campPulse=CAMP_PULSE}
 }
 // Round time limit (roundTimeLimit seconds, 0 = none): at time-out the highest fill wins the round. A tie for the lead
 // starts overtime, which ends the moment one player's fill is strictly higher than everyone else's.
@@ -4801,14 +4795,9 @@ function furniture3D(B,ob){let L=len(ob.bx-ob.ax,ob.by-ob.ay),ang=L>.01?Math.ata
   // X39.10 pass 8: a pedestrian signal or crossing sign (see SIGNAL, crossParts). A south piece's upper part is drawn
   // each frame instead, so it can fade (street3D).
   case'signal':case'xsign':for(let [sh,m,d,col,k,up] of crossParts(ob))if(!(up&&ob.v>0))B(sh,M4.mul(M,m),d,col,k);break;
-  // X39.10 pass 2: a score flagpole on a brick column one critter tall (flagColH): terracotta courses with staggered
-  // joints under a cream stone cap, on a stone foot, and the pole up to flagPoleTop's gold ball. flag3D flies its flag.
-  // X39.10 pass 6: only the north flag poles are baked; the south poles (their height follows the camera) and the camps'
-  // bare poles (gone while a board stands there) are drawn each frame (poles3D). A camp spot has no brick column, only a
-  // low concrete footing (CAMP_FOOT_H) under the billboard's metal pole, or a bare flagpole where no board stands.
-  case'flagpole':{if(ob.role==='camp'){Q(SHAPE.cyl,0,CAMP_FOOT_H/2,0,[r+7,CAMP_FOOT_H,r+7],CAMP_FOOT,.6);break}let ch=flagColH(),top=flagPoleTop(),w=2*r,shaft=ob.role==='flag'&&!ob.south;Q(SHAPE.box,0,2,0,[w+6,4,w+6],PODIUM.stone,.6);Q(SHAPE.box,0,ch/2,0,[w,ch,w],FLAG_BRICK,.8);
-   for(let y=7,i=0;y<ch-3;y+=7,i++){Q(SHAPE.box,0,y,0,[w+.6,1,w+.6],FLAG_MORTAR,0);for(let j of i%2?[-.25,.25]:[0])for(let f of [-1,1]){Q(SHAPE.box,j*w,y+3.5,f*(r+.2),[1,6,.6],FLAG_MORTAR,0);Q(SHAPE.box,f*(r+.2),y+3.5,j*w,[.6,6,1],FLAG_MORTAR,0)}}
-   Q(SHAPE.rbox,0,ch+3,0,[w+8,6,w+8],FLAG_CAP,.7);if(shaft){Q(SHAPE.cyl,0,(ch+6+top)/2,0,[2.6,top-ch-6,2.6],'#e9e2d4',.5);Q(SHAPE.ball,0,top+3,0,[4.5,4.5,4.5],'#ffcf3f',.4)}break}
+  // X39.10 pass 6: a north camp column is a low concrete footing (CAMP_FOOT_H) under the billboard's metal pole, or a
+  // bare flagpole where no board stands (drawn each frame, poles3D). Pass 9: the score flagpoles are gone.
+  case'flagpole':Q(SHAPE.cyl,0,CAMP_FOOT_H/2,0,[r+7,CAMP_FOOT_H,r+7],CAMP_FOOT,.6);break;
   case'tree':{let c=PAL.canopies[Math.floor(previewRand(Math.round(ob.ax*3+ob.ay))*PAL.canopies.length)];Q(SHAPE.cyl,0,5,0,[r+6,10,r+6],PAL.planter,.8);Q(SHAPE.frustum,0,50,0,[r*.5,92,r*.5],'#8c6a9e',.8);
    Q(SHAPE.sphere,0,112,0,[r*2.9,r*2.5,r*2.9],c);Q(SHAPE.sphere,r*1.5,98,r*.9,[r*1.7,r*1.5,r*1.7],c);Q(SHAPE.sphere,-r*1.3,100,-r*1,[r*1.8,r*1.5,r*1.8],c);break}
   case'hedge':{let n=Math.max(2,Math.round(Lr/(r*2.3)));for(let i=0;i<n;i++){let a=-Lr/2+(i+.5)*Lr/n;Q(SHAPE.sphere,a,r*1.1,0,[Lr/n*.64,r*1.45,r*1.25],PAL.hedge,.8);if(previewRand(i*3+seed*9)<.6)Q(SHAPE.ball,a+(previewRand(i+seed)-.5)*r,r*2.4,(previewRand(i*2+seed)-.5)*r,[2.6,2.6,2.6],PAL.flowers[i%PAL.flowers.length],.4)}break}
@@ -5220,24 +5209,22 @@ function cues3D(list,p,t){if(!p.alive)return;let R=crR(p),mid=CR.mid*R,top=crTop
 //   (campRect, following the spawn corner). A wide face (CAMP_ASPECT) on a monopole that stands under its inner third,
 //   turned CAMP_YAW in toward the arena's centre line and leaning back so the face sits nearly square to the camera
 //   (campLean). Under the face: a terracotta slatted skirt, a catwalk whose railing carries bunting in the slot colour,
-//   and three lamps; ladder rungs run up the slate-teal pole. The face is a texture (campFaceCanvas) in a thin slate frame.
+//   and (pass 9) a win lamp per round needed; ladder rungs run up the slate-teal pole. The face is a texture (campFaceCanvas) in a thin slate frame.
 //   North camps rise on a thick metal pole from a concrete footing at the north plaza's outer flag spots (streetProps, role
 //   'camp'; the pole as thick as the spot's collision), reaching outward, their
 //   catwalk over the tallest critter's head and their top inside the window. South camps stand on the side deck, wholly
 //   past the tunnel mouth, when they fit there, otherwise (pass 7) on a flat roof of the south row in a steel base frame.
-//   A dead player's board tips a little on the pole head and greys, with BACK SOON taped across it; its lamps go out.
-// - Score flags (pass 6): on the flagpoles of each player's spawn quarter (streetProps, role 'flag': the north plaza's
-//   inner pair, the south plaza's central pair), each flying outward at a fixed height, just under its pole's ball. The
-//   vote fill sweeps the slot colour across the pale cloth from the pole outward; the flag swells and waves harder at
-//   every FILL_MILESTONE, and carries a star per round win needed, filled once won. Unused poles stand bare, as do all
-//   poles under the X39.09 cards.
+//   A dead player's board tips a little on the pole head and greys, with BACK SOON taped across it (pass 9: its vote %
+//   and lit lamps stay in colour).
+// - The score (pass 9, replacing pass 6's score flags): each board shows its player's vote % in the face's top row,
+//   beside the P tag (campPct3D), and its catwalk carries roundWins lamps, lit in the slot colour for each round won.
 // - The hall clock faces the camera: the long hand turns once a minute and the short hand once in 12 minutes of round
 //   time; with roundTimeLimit a wedge shows the time left, red for the last URGENT_TIME seconds and in overtime.
 // - Rush lights (X39.10 pass 2): the crossings' traffic lights (street3D, under either HUD) show the wave phase. X39.10
 //   pass 8: two pedestrian heads at the central crossing, green figure at rest; the tunnels' lane lamps are gone.
-// The fixed parts are baked into one mesh per layout and roster (civicKey); boards, lamps, flags and hands move each frame.
-const CAMP_SLOGANS=['VOTE {N}!','FOR MAYOR!','TRUST {N}','MOSTLY HONEST'],CAMP_FONT='"Arial Black","Segoe UI Black",system-ui,sans-serif',FLAG_PULSE=.45,
- CAMP_ASPECT=2.2,CAMP_PX=300,CAMP_YAW=.21,CAMP_SLATE='#5b6878',CAMP_FOOT='#cfc6b6',CAMP_FOOT_H=8,CAMP_SLAT='#9c4f35',CAMP_PAD=24;
+// The fixed parts are baked into one mesh per layout and roster (civicKey); boards, lamps, the vote % and hands move each frame.
+const CAMP_SLOGANS=['VOTE {N}!','FOR MAYOR!','TRUST {N}','MOSTLY HONEST'],CAMP_FONT='"Arial Black","Segoe UI Black",system-ui,sans-serif',CAMP_PULSE=.45,
+ CAMP_ASPECT=2.2,CAMP_PX=300,CAMP_YAW=.21,CAMP_SLATE='#5b6878',CAMP_FOOT='#cfc6b6',CAMP_FOOT_H=8,CAMP_SLAT='#9c4f35',CAMP_PAD=24,CAMP_LAMP=.052,LAMP_POP=.6,CAMP_DARK='#2f2a36';
 let civic=null;const campFaces=new Map();
 function campName(p){return(p.name.split(' ')[1]||p.name).toUpperCase()}
 function campSlogan(p){return CAMP_SLOGANS[p.slogan??0].replace('{N}',campName(p))}
@@ -5301,7 +5288,7 @@ function ridgeMount(c,yaw,r){let fx=c.Bf[12],fy=c.Bf[13],fz=c.Bf[14],cy=Math.cos
 let spotMemo={k:'',v:[]};
 function southFlatSpots(){if(!cam)return[];let k=JSON.stringify([cam.cw,cam.ch,cam.eye.map(Math.round),arenaLeft,tallW,W,H,MAIN_ROAD_HALF,PLAYER_R]);if(k===spotMemo.k)return spotMemo.v;
  let v=cam.vpLive;cam.vpLive=null;try{spotMemo={k,v:[2,3].map(i=>campPlan({baseSlot:i,empty:true,alive:true})).filter(c=>c?.flatX!=null).map(c=>[Math.round(c.flatX),Math.round(c.poleX)])}}finally{cam.vpLive=v}return spotMemo.v}
-function civicKey(){return JSON.stringify([cam.cw,cam.ch,cam.eye.map(Math.round),arenaLeft,tallW,W,H,MAIN_ROAD_HALF,MEDIAN_HALF,INKW(),wavesOn(),players.map(p=>[p.slot,p.baseSlot,p.color]),obstacles.filter(o=>o.kind==='flagpole').map(o=>o.ax|0)])}
+function civicKey(){return JSON.stringify([cam.cw,cam.ch,cam.eye.map(Math.round),arenaLeft,tallW,W,H,MAIN_ROAD_HALF,MEDIAN_HALF,INKW(),wavesOn(),settings.roundWins,players.map(p=>[p.slot,p.baseSlot,p.color]),obstacles.filter(o=>o.kind==='flagpole').map(o=>o.ax|0)])}
 // The camp's fixed parts, baked in its frame: the pole (on a concrete footing),
 // ladder rungs down to the footing, the catwalk on its beams, the slatted skirt, the railing with its bunting and three
 // lamp housings. A north camp's footing is baked with the town (furniture3D). X39.10 pass 7: a south camp on the south
@@ -5325,27 +5312,53 @@ function campBake(B,c){let at=(x,y,z,rot)=>rot?M4.ch(c.Bf,M4.t(x,y,z),rot):M4.mu
  B(SHAPE.box,at(c.c,cy+c.sk/2,c.zf-3),[c.bw,c.sk,6],FLAG_BRICK,.6);let n=Math.max(8,Math.round(c.bw/22));for(let i=1;i<n;i++)B(SHAPE.box,at(c.c-c.bw/2+c.bw*i/n,cy+c.sk/2,c.zf+.3),[1.4,c.sk*.86,.6],CAMP_SLAT,0);
  let fz=c.zf+c.cd-1,np=8,L=c.bw*1.04;for(let i=0;i<=np;i++)B(SHAPE.box,at(c.c-L/2+L*i/np,cy+c.rh/2,fz),[1.4,c.rh,1.4],CAMP_SLATE,0);B(SHAPE.box,at(c.c,cy+c.rh,fz),[L,1.8,1.8],CAMP_SLATE,0);
  if(!c.p.empty)for(let i=0,m=np*3;i<m;i++){let x=c.c-L/2+L*(i+.5)/m,sag=Math.sin(((i%3)+.5)/3*Math.PI);B(SHAPE.box,at(x,cy+c.rh-3.5-sag*2.2,fz+1.2,M4.rz(Math.PI/4)),[4.2,4.2,.8],i%2?'#fff6e0':col,.3)}
- for(let j of [-1,0,1]){let x=c.c+j*c.bw*.32,y=cy+c.rh+5;B(SHAPE.box,at(x,y-2.5,fz),[1.6,7,1.6],CAMP_SLATE,0);B(SHAPE.rbox,at(x,y+2,fz-2,M4.rx(-.9)),[9,5,6],CAMP_SLATE,.4);lamps.push([x,y+3.4,fz-.5])}
+ // X39.10 pass 9: a win lamp per round needed (roundWins), spread evenly along the rail: a stem, a slate housing and a
+ // round lens leaned back toward the camera like the face, about CAMP_LAMP of the face's width across.
+ let N=Math.max(1,settings.roundWins),lr=clamp(c.bw*CAMP_LAMP/2,3,14),yc=cy+c.rh+lr*1.25+2;c.lampR=lr;
+ for(let i=0;i<N;i++){let x=c.c+L*.8*((i+.5)/N-.5),m=at(x,yc,fz,M4.rx(-c.lean));B(SHAPE.box,at(x,(cy+c.rh+yc)/2,fz),[1.8,yc-cy-c.rh,1.8],CAMP_SLATE,0);
+  B(SHAPE.rbox,m,[2.5*lr,2.5*lr,lr*1.1],CAMP_SLATE,.4);lamps.push(m)}
  c.lamps=lamps}
-function civicBuild(){let g=geo(),h=geo(),ow=INKW(),B=(sh,m,d,col,k=1)=>bake(g,h,sh,m,d,typeof col==='string'?rgb(col):col,ow*k),r=rows3D(),camps=[],flags=[];
+function civicBuild(){let g=geo(),h=geo(),ow=INKW(),B=(sh,m,d,col,k=1)=>bake(g,h,sh,m,d,typeof col==='string'?rgb(col):col,ow*k),r=rows3D(),camps=[];
  // Every spawn corner gets a board: its player's, or (pass 6 fix) an empty one with the rent placeholder.
  for(let i=0;i<4;i++){let c=campPlan(players.find(q=>q.baseSlot===i)||{baseSlot:i,empty:true,alive:true});if(!c)continue;campBake(B,c);camps.push(c)}
- for(let p of players){let ob=obstacles.find(o=>o.kind==='flagpole'&&o.role==='flag'&&o.corner===p.baseSlot);if(ob)flags.push({p,x:ob.ax,z:ob.ay,side:Math.sign(ob.ax-W/2)||1,top:poleTop(ob)})}
  let hp=hallPlan(r),CR=hp.CR,Fc=hallClockFrame(hp);
  B(SHAPE.cyl,M4.mul(Fc,M4.t(0,-3,0)),[CR+7,6,CR+7],'#d99a2b',.8);B(SHAPE.cyl,Fc,[CR,4,CR],'#fffaf0',.6);
  for(let k=0;k<12;k++){let a=k/12*TAU,q=k%3?.84:.8;B(SHAPE.box,M4.ch(Fc,M4.t(Math.sin(a)*q*CR,2.6,-Math.cos(a)*q*CR),M4.ry(Math.PI-a)),[k%3?2.5:4,1.5,k%3?6:11],PAL.ink,0)}
- return{g,h,parts:{camps,flags,clock:{Fc,CR}}}}
+ return{g,h,parts:{camps,clock:{Fc,CR}}}}
 function ensureCivic(){let key=civicKey();if(civic&&civic.key===key&&civic.gl===R3)return civic;if(civic&&civic.gl===R3){freeMesh(civic.g);freeMesh(civic.h)}let b=civicBuild();civic={key,gl:R3,g:upload(b.g),h:b.h.i.length?upload(b.h):null,...b.parts};return civic}
 function civicQuad(){return R3.civicQuad??=quadMesh(0,0,1,1,0,[0,0,1,1])}
 function civic3D(list,t,dt){if(!cam)return;let C=ensureCivic();PM(list,C.g,C.h,IDENT,C.h?IDENT:null,WHITE4,{olv:true});
- for(let c of C.camps)campBoard3D(list,c,dt);for(let f of C.flags)flag3D(list,f,t);clock3D(list,C.clock)}
+ for(let c of C.camps)campBoard3D(list,c,dt);clock3D(list,C.clock)}
 // The board (its slate frame and face) tips about the pole head over a third of a second, its far end sagging, and
 // greys; the lamps glow while its player lives.
 function campBoard3D(list,c,dt){let p=c.p,dead=!p.alive,k=p.campDroop=clamp((p.campDroop||0)+(dead?dt:-dt)*3,0,1),e=k*k*(3-2*k),py=c.fb+c.fh*.5*Math.cos(c.lean),
   F=e?M4.ch(c.Bf,M4.t(0,py,0),M4.rz(-(c.ridge?c.s:Math.sign(c.c||c.s))*.07*e),M4.t(0,-py,0)):c.Bf,fr=mixc(rgb(CAMP_SLATE),[.62,.6,.64],.6*e),bd=clamp(c.fh*.035,3,7);
  let L=M4.ch(F,M4.t(c.c,c.fb,c.zf),M4.rx(-c.lean));P(list,SHAPE.rbox,M4.mul(L,M4.t(0,c.fh/2,-2.5)),[c.bw+2*bd,c.fh+2*bd,5],fr);
- PM(list,civicQuad(),null,M4.ch(L,M4.t(-c.bw/2,c.fh,.6),M4.rx(Math.PI/2),M4.s(c.bw,1,c.fh)),null,WHITE4,{tex:p.empty?campEmptyFace(c.west):campFace(p,dead,c.west),cast:false});
- if(e<.5&&!p.empty)for(let q of c.lamps)P(list,SHAPE.sphere,M4.mul(c.Bf,M4.t(q[0],q[1],q[2])),[3.2,3.2,3.2],[1,.94,.62],{mode:1,cast:false,ow:0})}
+ let face=p.empty?null:campFace(p,dead,c.west);PM(list,civicQuad(),null,M4.ch(L,M4.t(-c.bw/2,c.fh,.6),M4.rx(Math.PI/2),M4.s(c.bw,1,c.fh)),null,WHITE4,{tex:p.empty?campEmptyFace(c.west):face.tex,cast:false});
+ if(face)campPct3D(list,c,L,p,face.pct,dead);campLamps3D(list,c,p)}
+// X39.10 pass 9: the vote % in the face's top row (pct, in face texture pixels, measured by campFaceCanvas): a whole
+// number rounded down (100 only for the round's winner), in the slot colour outlined in ink. It bumps (grows and
+// whitens) at each FILL_MILESTONE and stays in colour, on its own cream patch, while the rest of a dead player's face
+// greys. Drawn on its own texture, redrawn only when what it shows changes.
+function campVote(p){return roundWinner===p?100:Math.floor(clamp(p.fill/Math.max(.01,settings.zoneFillTime),0,1)*100+1e-6)}
+function campPct3D(list,c,L,p,r,dead){let Hc=Math.round(1024/CAMP_ASPECT),v=campVote(p),pulse=Math.round(clamp((p.campPulse||0)/CAMP_PULSE,0,1)*6)/6,
+  key=[p.color,v,pulse,dead?1:0,r.al,r.w|0,r.h|0].join(),T=p.pctTex;
+ if(!T||T.gl!==R3){T=p.pctTex={gl:R3,key:'',cv:document.createElement('canvas'),tex:null}}
+ if(T.key!==key){let cv=T.cv;cv.width=Math.max(8,Math.round(r.w));cv.height=Math.max(8,Math.round(r.h));drawCampPct(cv.getContext('2d'),cv.width,cv.height,p.color,v,pulse,dead,r.al);
+  if(T.tex)uploadTex(T.tex,cv,true);else T.tex=makeTex(cv,true);T.key=key}
+ PM(list,civicQuad(),null,M4.ch(L,M4.t(-c.bw/2+c.bw*r.x/1024,c.fh-c.fh*r.y/Hc,.9),M4.rx(Math.PI/2),M4.s(c.bw*r.w/1024,1,c.fh*r.h/Hc)),null,WHITE4,{tex:T.tex,cast:false})}
+// The % readout into a w×h box: its text fits 84% of the box at rest and grows to fill it with the milestone bump.
+function drawCampPct(x,w,h,col,v,pulse,dead,al){x.fillStyle=dead?'#e5e5e5':'#fffaf0';x.fillRect(0,0,w,h);
+ let s=`${v}%`,k=.84+.16*pulse;x.font=`900 100px ${CAMP_FONT}`;let fs=Math.min(h*k/.74,100*w*k/x.measureText(s).width);x.font=`900 ${fs}px ${CAMP_FONT}`;
+ x.textAlign=al;x.textBaseline='alphabetic';x.lineJoin='round';let tx=al==='left'?w*(1-k)/2:w-w*(1-k)/2,ty=h/2+fs*.36;
+ x.lineWidth=fs*.14;x.strokeStyle=PAL.ink;x.strokeText(s,tx,ty);x.fillStyle=hexMix(col,'#ffffff',.55*pulse);x.fillText(s,tx,ty)}
+// X39.10 pass 9: the catwalk's win lamps: a dark lens until that round is won, then the slot colour with a soft halo,
+// dead or alive; an empty corner's stay dark. The round's winner lights its new lamp with a white flash and sparks.
+function campLamps3D(list,c,p){let col=rgb(p.empty?CAMP_DARK:p.color),dark=rgb(CAMP_DARK),lr=c.lampR||4,won=p.empty?0:p.roundWins,since=roundWinner===p?(performance.now()-roundEndAt)/1000:-1;
+ c.lamps.forEach((m,i)=>{let on=i<won,fresh=on&&since>=0&&i===won-1,f=fresh?clamp(since/LAMP_POP,0,1):1,lens=M4.mul(m,M4.t(0,0,lr*.55+.4));
+  P(list,SHAPE.sphere,lens,[lr,lr,lr*.45],on?mixc(col,[1,1,1],fresh?.8*(1-f):0):dark,{mode:on?1:0,cast:false,ow:0});
+  if(on){let hr=lr*(1.6+(fresh?1.4*(1-f):0));P(list,SHAPE.sphere,M4.mul(m,M4.t(0,0,lr*.55+1)),[hr,hr,lr*.3],[...mixc(col,[1,1,1],.35),.35+(fresh?.4*(1-f):0)],{pass:'t',mode:1,cast:false,ow:0})}
+  if(fresh&&since<1)for(let j=0;j<10;j++){let a=j/10*TAU,d=lr*(1.2+5*since),r=1.4*(1-since)+.4;P(list,SHAPE.ball,M4.mul(m,M4.t(Math.cos(a)*d,Math.sin(a)*d,lr)),[r,r,r],[...mixc(col,[1,1,1],.4),1-since],{pass:'t',mode:1,cast:false,ow:0})}})}
 // Pass 6 fix: an empty corner's face (no player there this round): YOUR FACE HERE in ink beside a dashed critter head on
 // a pale tint, and SPACE FOR RENT in slate; no slot colour, no bunting, its lamps off. One face per side.
 function campEmptyFace(west){let key='empty:'+(west?1:0),f=campFaces.get(key);if(f&&f.gl===R3)return f.tex;let c=campEmptyCanvas(west);useGL(WG);f={gl:R3,tex:makeTex(c,true)};campFaces.set(key,f);return f.tex}
@@ -5367,11 +5380,13 @@ function campBustFrame(sp){let key=sp+':'+INKW(),v=campBustCache.get(key);if(v)r
  useGL(UG);let list=[],shapeOf=new Map(Object.keys(SHAPE).map(k=>[R3.meshes[k],SHAPE[k]]));critter3D(list,{sp,color:'#888888',x:0,z:0,yaw:0,R,t:Math.PI/2/2.6,pose:'idle',seed:0});
  for(let e of list){let sh=shapeOf.get(e.mesh);if(sh)for(let m of [e.m,e.mo])if(m)for(let i=0;i<sh.p.length;i+=3){let y=m[1]*sh.p[i]+m[5]*sh.p[i+1]+m[9]*sh.p[i+2]+m[13],z=m[2]*sh.p[i]+m[6]*sh.p[i+1]+m[10]*sh.p[i+2]+m[14];if(y>neck*R)half=Math.max(half,Math.abs(z)/R)}}
  R3.dynI=0;useGL(WG);v={top,neck,hh,half:half||1};campBustCache.set(key,v);return v}
-function campFace(p,dead,west){let line=campSlogan(p),key=[p.slot,p.sp,p.color,line,dead?1:0,west?1:0].join(),f=campFaces.get(key);if(f&&f.gl===R3)return f.tex;
- let c=campFaceCanvas(p,line,dead,west);useGL(WG);f={gl:R3,tex:makeTex(c,true)};campFaces.set(key,f);return f.tex}
+function campFace(p,dead,west){let line=campSlogan(p),key=[p.slot,p.sp,p.color,line,dead?1:0,west?1:0].join(),f=campFaces.get(key);if(f&&f.gl===R3)return f;
+ let c=campFaceCanvas(p,line,dead,west);useGL(WG);f={gl:R3,tex:makeTex(c,true),pct:c.pct};campFaces.set(key,f);return f}
 // The board's face (X39.10 pass 6): cream, with the critter's bust big at the outer end, cropped by the frame; the name
 // huge in ink with the P tag pill (slot colour, white text) in the top corner away from the bust; one slogan line in the
-// slot colour outlined in ink. Greyed with BACK SOON taped across it while the player is dead.
+// slot colour outlined in ink. Greyed with BACK SOON taped across it while the player is dead. Pass 9: the top row is
+// 1.5 pills tall and leaves the box beside the pill (c.pct, toward the bust) for the vote %, drawn over it each frame
+// (campPct3D); the name and slogan are about 15% smaller.
 function campFaceCanvas(p,line,dead,west){let Wc=1024,Hc=Math.round(Wc/CAMP_ASPECT),c=document.createElement('canvas');c.width=Wc;c.height=Hc;let x=c.getContext('2d'),col=p.color,ink=PAL.ink,S=Hc/320,
   A=Math.round(Hc*.92),pad=24*S,F=s=>x.font=`900 ${s}px ${CAMP_FONT}`;
  x.fillStyle='#fffaf0';x.fillRect(0,0,Wc,Hc);
@@ -5385,37 +5400,21 @@ function campFaceCanvas(p,line,dead,west){let Wc=1024,Hc=Math.round(Wc/CAMP_ASPE
  // Three rows beside the bust: the P tag pill (as tall as the name's capitals) in the far top corner, the name across
  // the text column and the slogan; sized to the column and centred in the face's height.
  let tx0=west?A+pad:pad,tx1=west?Wc-pad:Wc-A-pad,tw=tx1-tx0,tag=p.name.split(' ')[0],name=campName(p),al=west?'left':'right',ax=west?tx0:tx1;
- x.lineJoin='round';x.textBaseline='alphabetic';F(100);let fs=Math.min(.25*Hc/.72,100*tw/x.measureText(name).width);F(100);let fs2=Math.min(fs*.6,100*tw/x.measureText(line).width),
-  stack=()=>fs*.72*(2.48)+fs2*.72,room=Hc-2*pad;if(stack()>room){let q=room/stack();fs*=q;fs2*=q}
- let cap=fs*.72,cap2=fs2*.72,y0=pad+(room-stack())/2,pillH=cap,pf=pillH*.66;F(pf);let pillW=x.measureText(tag).width+pillH*.75,px0=west?tx1-pillW:tx0;
- x.fillStyle=col;x.strokeStyle=ink;x.lineWidth=5*S;x.beginPath();x.roundRect(px0,y0,pillW,pillH,pillH/2);x.fill();x.stroke();
- x.textAlign='center';x.textBaseline='middle';x.lineWidth=pf*.2;x.strokeText(tag,px0+pillW/2,y0+pillH/2+pf*.04);x.fillStyle='#fff';x.fillText(tag,px0+pillW/2,y0+pillH/2+pf*.04);
- x.textBaseline='alphabetic';x.textAlign=al;let nb=y0+pillH+cap*.18+cap;F(fs);x.fillStyle=ink;x.fillText(name,ax,nb);
+ x.lineJoin='round';x.textBaseline='alphabetic';F(100);let fs=Math.min(.25*Hc/.72,100*tw/x.measureText(name).width)*.85;F(100);let fs2=Math.min(fs*.6,100*tw/x.measureText(line).width),
+  stack=()=>fs*.72*(2.98)+fs2*.72,room=Hc-2*pad;if(stack()>room){let q=room/stack();fs*=q;fs2*=q}
+ let cap=fs*.72,cap2=fs2*.72,y0=pad+(room-stack())/2,pillH=cap,top=pillH*1.5,pf=pillH*.66;F(pf);let pillW=x.measureText(tag).width+pillH*.75,px0=west?tx1-pillW:tx0,py=y0+(top-pillH)/2,gap=pillH*.35;
+ x.fillStyle=col;x.strokeStyle=ink;x.lineWidth=5*S;x.beginPath();x.roundRect(px0,py,pillW,pillH,pillH/2);x.fill();x.stroke();
+ x.textAlign='center';x.textBaseline='middle';x.lineWidth=pf*.2;x.strokeText(tag,px0+pillW/2,py+pillH/2+pf*.04);x.fillStyle='#fff';x.fillText(tag,px0+pillW/2,py+pillH/2+pf*.04);
+ c.pct=west?{x:tx0,y:y0,w:px0-gap-tx0,h:top,al:'left'}:{x:px0+pillW+gap,y:y0,w:tx1-px0-pillW-gap,h:top,al:'right'};
+ x.textBaseline='alphabetic';x.textAlign=al;let nb=y0+top+cap*.18+cap;F(fs);x.fillStyle=ink;x.fillText(name,ax,nb);
  let sb=nb+cap*.3+cap2;F(fs2);x.lineWidth=fs2*.2;x.strokeStyle=ink;x.strokeText(line,ax,sb);x.fillStyle=col;x.fillText(line,ax,sb);
  x.lineWidth=6*S;x.strokeStyle=CAMP_SLATE;x.strokeRect(3*S,3*S,Wc-6*S,Hc-6*S);
- if(!dead)return c;let d=document.createElement('canvas');d.width=Wc;d.height=Hc;let y=d.getContext('2d');y.filter='grayscale(1) brightness(.92)';y.drawImage(c,0,0);y.filter='none';
+ if(!dead)return c;let d=document.createElement('canvas');d.width=Wc;d.height=Hc;d.pct=c.pct;let y=d.getContext('2d');y.filter='grayscale(1) brightness(.92)';y.drawImage(c,0,0);y.filter='none';
  y.translate(Wc/2,Hc/2);y.rotate(-.12);y.fillStyle='#ffd23f';y.strokeStyle=ink;y.lineWidth=7*S;y.fillRect(-Wc*.62,-50*S,Wc*1.24,100*S);y.strokeRect(-Wc*.62,-50*S,Wc*1.24,100*S);y.font=`900 ${66*S}px ${CAMP_FONT}`;y.textAlign='center';y.textBaseline='middle';y.fillStyle=ink;y.fillText('BACK SOON',0,4*S);return d}
-// X39.10 pass 2: a cloth flag of n strips from its pole edge (x0, bottom y, z), flying dir (±1 along x) in bands of
-// rows' colours, top to bottom. A wave travels out along it, the pole edge still and the free end swinging most (amp
-// scales it). Pass 6: fill ({k, c}) paints colour c over the cloth from the pole out to k (0–1), each strip split where
-// the sweep ends. Returns the cloth's offset along z at u (0 at the pole, 1 at the free end), for whatever rides on it.
-const FLAG_STRIPS=8;
-function wavyFlag3D(list,x0,y,z,dir,fw,fh,rows,t,amp=1,seed=0,n=FLAG_STRIPS,fill=null){let wave=u=>Math.sin(t*5.5-u*4.2+seed)*.08*fw*amp*u*(.35+.65*u),bh=fh/rows.length,o={ow:INKW()*.5};
- for(let i=0;i<n;i++){let u0=i/n,u1=(i+1)/n,z0=wave(u0),z1=wave(u1),L=fw/n,M=M4.ch(M4.t(x0+dir*fw*(u0+u1)/2,0,z+(z0+z1)/2),M4.ry(-dir*Math.atan2(z1-z0,L))),sl=Math.hypot(L,z1-z0)+.8,f=fill?clamp((fill.k-u0)/(u1-u0),0,1):0;
-  rows.forEach((c,j)=>{let yy=y+fh-(j+.5)*bh;if(f>=1)P(list,SHAPE.box,M4.mul(M,M4.t(0,yy,0)),[sl,bh,1.6],fill.c,o);else if(f<=0)P(list,SHAPE.box,M4.mul(M,M4.t(0,yy,0)),[sl,bh,1.6],c,o);
-   else{P(list,SHAPE.box,M4.mul(M,M4.t(dir*sl*(f-1)/2,yy,0)),[sl*f,bh,1.6],fill.c,o);P(list,SHAPE.box,M4.mul(M,M4.t(dir*sl*f/2,yy,0)),[sl*(1-f),bh,1.6],c,o)}})}
- return wave}
-// A score flag flying outward just under its pole's ball (f.top; a south pole stops at the south kerb on screen), never
-// lower than flagLow. Its pale cloth fills with the slot colour from the pole as the vote fill grows; the milestone swell
-// enlarges it, whitens it and waves it harder; its stars run along the middle.
-function flag3D(list,f,t){let p=f.p,k=clamp(p.fill/Math.max(.01,settings.zoneFillTime),0,1),pulse=clamp((p.flagPulse||0)/FLAG_PULSE,0,1),sc=1+.22*pulse,fw=FLAG_W*sc,fh=FLAG_H*sc,y=Math.max(flagLow(),f.top-8-fh),
-  col=mixc(rgb(p.color),[1,1,1],.5*pulse),pale=mixc(rgb(p.color),[1,.98,.93],.7),x0=f.x+f.side*2.6,
-  wave=wavyFlag3D(list,x0,y,f.z,f.side,fw,fh,[pale],t,1+1.2*pulse,f.x*.01,FLAG_STRIPS,{k,c:col}),N=settings.roundWins,sr=Math.min(11,fw*.8/(N*2.3)),won=p.roundWins;
- for(let j=0;j<N;j++){let u=(j+1)/(N+1),on=j<won;P(list,SHAPE.star,M4.ch(M4.t(x0+f.side*fw*u,y+fh/2,f.z+wave(u)+1.8),M4.rx(Math.PI/2)),[sr,1.6,sr],on?rgb('#fff3b0'):mixc(rgb(p.color),rgb(PAL.ink),.38),{cast:false,ow:INKW()*(on?.6:.3)})}}
-// X39.10 pass 6, under either HUD and behind the menus: the poles drawn each frame, the south flag poles (their height
-// follows the camera, southPoleTop) and, where no board stands, the camps' columns as bare flagpoles.
-function poles3D(list,boards){for(let ob of obstacles){if(ob.kind!=='flagpole'||ob.role==='flag'&&!ob.south)continue;if(ob.role==='camp'&&boards)continue;
- let ch=ob.role==='camp'?CAMP_FOOT_H:flagColH()+6,top=poleTop(ob);P(list,SHAPE.cyl,M4.t(ob.ax,(ch+top)/2,ob.ay),[2.6,top-ch,2.6],rgb('#e9e2d4'),{ow:INKW()*.5});P(list,SHAPE.ball,M4.t(ob.ax,top+3,ob.ay),[4.5,4.5,4.5],rgb('#ffcf3f'),{ow:INKW()*.4})}
+// X39.10 pass 6, under either HUD and behind the menus: where no board stands, the camps' columns as bare flagpoles drawn
+// each frame (pass 9: the score flagpoles are gone).
+function poles3D(list,boards){if(boards)return list;for(let ob of obstacles){if(ob.kind!=='flagpole')continue;
+ let ch=CAMP_FOOT_H,top=flagPoleTop();P(list,SHAPE.cyl,M4.t(ob.ax,(ch+top)/2,ob.ay),[2.6,top-ch,2.6],rgb('#e9e2d4'),{ow:INKW()*.5});P(list,SHAPE.ball,M4.t(ob.ax,top+3,ob.ay),[4.5,4.5,4.5],rgb('#ffcf3f'),{ow:INKW()*.4})}
  return list}
 // The clock's hands and time-left wedge, in its frame (x right, y out of the face toward the camera, z down the face).
 function clock3D(list,c){let el=phase==='countdown'?0:phaseTime,limit=settings.roundTimeLimit,F=c.Fc,R=c.CR,
