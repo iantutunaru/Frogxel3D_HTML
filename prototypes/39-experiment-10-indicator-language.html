@@ -1394,8 +1394,22 @@ function drawHallPreview(){let c=$('#hallPreview');if(!c)return;let x=c.getConte
   arch=(ax,ay,w,h,col)=>{x.fillStyle=col;x.fillRect(ax-w/2,ay-h,w,h);x.beginPath();x.arc(ax,ay-h,w/2,Math.PI,0);x.fill()},
   sq=(mx,y,w,h)=>{x.fillStyle=trim;x.fillRect(mx-w/2-2,y-2,w+4,h+4);x.fillStyle=glass;x.fillRect(mx-w/2,y,w,h);x.fillStyle=trim;x.fillRect(mx-.75,y,1.5,h);x.fillStyle=brick;x.fillRect(mx-w/2,y+h+2,w,3)},
   hip=(x0,x1,y0,y1,inset)=>{x.fillStyle=teal;x.beginPath();x.moveTo(x0,y0);x.lineTo(x0+inset,y1);x.lineTo(x1-inset,y1);x.lineTo(x1,y0);x.closePath();x.fill()};
- for(let [a,b] of [[0,30],[470,500]]){x.fillStyle='#8fc98a';x.fillRect(a,gy-26,b-a,26);x.fillStyle='#4f9c55';x.beginPath();x.arc((a+b)/2,gy-24,10,0,TAU);x.fill();
-  x.fillStyle=brick;x.fillRect(a,gy-8,b-a,8);x.fillStyle='#3f7f86';for(let px=a+3;px<b;px+=5)x.fillRect(px,gy-28,1.5,20);x.fillRect(a,gy-26,b-a,1.5);x.fillStyle=brick;let pp=a<cx?b-5:a+5;x.fillRect(pp-4,gy-34,8,34);x.fillStyle='#eadfcb';x.fillRect(pp-5,gy-36,10,3)}
+ // X39.10 pass 4: the hall drawn smaller (HS) so the gardens show their new length: the fence runs from each pavilion
+ // to a taller end pier on the tunnel mouth's line, the deck stands in front past it, and the lawn runs on behind with
+ // a back hedge, a flower bed, the topiary by the pavilion and (On-critter HUD) the north campaign billboard.
+ let HS=.7,e=clamp(settings.oobDepth,0,W/2),kp=HS*440/Math.max(1,W-2*e),dh=Math.max(10,DECK_H*kp);
+ x.fillStyle='#bfb4a6';x.fillRect(0,gy,500,4);x.fillStyle='#efd8aa';x.fillRect(0,gy+4,500,210-gy-4);
+ for(let s of [-1,1]){let p0=cx+s*220*HS,end=p0-s*(e+TUNNEL_EXT)*kp,edge=s<0?0:500,lx=Math.min(edge,p0),lw=Math.abs(p0-edge);
+  x.fillStyle='#8fc98a';x.fillRect(lx,gy-30,lw,30);x.fillStyle='#4f9c55';for(let a=lx+6;a<lx+lw;a+=11){x.beginPath();x.arc(a,gy-30,7,Math.PI,0);x.fill()}
+  x.fillStyle='#4f9c55';x.beginPath();x.ellipse(p0-s*14,gy-24,7,9,0,0,TAU);x.fill();x.fillStyle='#8a6248';x.fillRect(p0-s*14-1,gy-16,2,8);
+  x.fillStyle='#9a7660';x.beginPath();x.ellipse((end+p0)/2,gy-12,14,4,0,0,TAU);x.fill();['#ff7fb0','#ffd23f','#c58cf0'].forEach((c,k)=>{x.fillStyle=c;for(let q=0;q<3;q++){x.beginPath();x.arc((end+p0)/2-9+q*9+k*2,gy-14+k,2,0,TAU);x.fill()}});
+  if(on){let bx=(edge+end)/2+s*4,bw=56,bh=36,by=gy-78,col=colors[s<0?0:1];x.fillStyle='#8a6f5a';for(let q of [-1,1])x.fillRect(bx+q*bw*.3-2,by+bh,4,gy-by-bh-6);x.fillStyle=col;x.fillRect(bx-bw/2-3,by-3,bw+6,bh+6);x.fillStyle='#fff6e0';x.fillRect(bx-bw/2,by,bw,bh);
+   x.fillStyle=col;x.beginPath();x.arc(bx-bw/4,by+bh/2,9,0,TAU);x.fill();x.fillStyle=ink;x.font='900 8px system-ui';x.textAlign='center';x.fillText('VOTE',bx+bw/5,by+bh/2-2);x.fillText(s<0?'P1!':'P2!',bx+bw/5,by+bh/2+8);x.textAlign='left'}
+  let fa=Math.min(p0,end),fw=Math.abs(p0-end);x.fillStyle=brick;x.fillRect(fa,gy-6,fw,6);x.fillStyle='#3f7f86';for(let px=fa+2;px<fa+fw;px+=4)x.fillRect(px,gy-20,1.2,14);x.fillRect(fa,gy-19,fw,1.2);
+  x.fillStyle=brick;for(let q=1;q<4;q++){let pp=end+(p0-end)*q/4;x.fillRect(pp-3,gy-24,6,24);x.fillStyle='#eadfcb';x.fillRect(pp-4,gy-26,8,2.5);x.fillStyle=brick}
+  x.fillRect(end-4,gy-31,8,31);x.fillStyle='#eadfcb';x.fillRect(end-5,gy-33,10,3);x.fillStyle='#e0a92e';x.beginPath();x.arc(end,gy-36,3,0,TAU);x.fill();
+  let da=Math.min(edge,end),dw=Math.abs(end-edge);x.fillStyle='#d6c9b4';x.fillRect(da,gy-dh,dw,dh);x.fillStyle='#e6d3b2';x.fillRect(da,gy-dh-2,dw,3);x.fillStyle='#bfae95';x.fillRect(s<0?end-3:end,gy-dh,3,dh)}
+ x.save();x.translate(cx,gy);x.scale(HS,HS);x.translate(-cx,-gy);
  hip(60,440,hy,hy-18,14);for(let [a,b] of [[30,100],[400,470]])hip(a-3,b+3,hy,hy-26,10);
  x.fillStyle=wall;x.fillRect(30,hy,440,gy-hy);
  for(let a of [100,320]){for(let k=0;k<=2;k++){x.fillStyle=pil;x.fillRect(a+40*k-1.5,hy,3,gy-hy)}for(let k=0;k<2;k++){let mx=a+40*(k+.5);arch(mx,gy-12,16,28,trim);arch(mx,gy-14,12,24,glass);sq(mx,hy+8,12,12)}}
@@ -1409,7 +1423,7 @@ function drawHallPreview(){let c=$('#hallPreview');if(!c)return;let x=c.getConte
  x.fillStyle=teal;x.beginPath();x.moveTo(cx-32,27);x.lineTo(cx,8);x.lineTo(cx+32,27);x.closePath();x.fill();x.fillStyle='#e0a92e';x.beginPath();x.arc(cx,7,3,0,TAU);x.fill();
  if(!on){x.fillStyle='#e0a92e';x.beginPath();x.arc(cx,64,25,0,TAU);x.fill();x.fillStyle='#fffaf0';x.beginPath();x.arc(cx,64,21,0,TAU);x.fill();x.fillStyle='#6cc46a';x.beginPath();x.ellipse(cx,68,12,9,0,0,TAU);x.fill();
   for(let s of [-1,1]){x.fillStyle='#6cc46a';x.beginPath();x.arc(cx+s*6,58,5,0,TAU);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(cx+s*6,58,3,0,TAU);x.fill();x.fillStyle=ink;x.beginPath();x.arc(cx+s*6,58,1.4,0,TAU);x.fill()}}
- x.fillStyle=brick;x.fillRect(30,gy-5,cx-66,5);x.fillRect(cx+36,gy-5,184,5);x.fillStyle='#bfb4a6';x.fillRect(0,gy,500,4);x.fillStyle='#efd8aa';x.fillRect(0,gy+4,500,210-gy-4);
+ x.fillStyle=brick;x.fillRect(30,gy-5,cx-66,5);x.fillRect(cx+36,gy-5,184,5);
  let N=Math.max(1,settings.roundWins),wins=[1,0,Math.min(N,2)],fills=[0,1,2].map(i=>clamp(.5+.5*Math.sin(T*.55+i*1.6),0,1)),xs=[60,196,304,440],base=196,colTop=176,top=20;
  for(let i=0;i<4;i++){let px=xs[i],side=i<2?-1:1;x.fillStyle='#c9704f';x.fillRect(px-8,colTop,16,base-colTop);x.fillStyle='#ecd9bd';for(let y=colTop+5;y<base;y+=5)x.fillRect(px-8,y,16,1);x.fillStyle='#f3e6c8';x.fillRect(px-10,colTop-4,20,5);
   x.fillStyle='#e9e2d4';x.fillRect(px-1.5,top,3,colTop-4-top);x.fillStyle='#ffcf3f';x.beginPath();x.arc(px,top-1,3.5,0,TAU);x.fill();
@@ -1421,7 +1435,7 @@ function drawHallPreview(){let c=$('#hallPreview');if(!c)return;let x=c.getConte
   if(lim){let f=clamp((lim-el)/lim,0,1),hot=lim-el<=URGENT_TIME;x.fillStyle=hot?'#ff4f5e':'#ffcf73';x.beginPath();x.moveTo(cx,cy);x.arc(cx,cy,R*.94,-Math.PI/2,-Math.PI/2+f*TAU);x.closePath();x.fill()}
   x.fillStyle=ink;for(let k=0;k<12;k++){let a=k/12*TAU;x.save();x.translate(cx+Math.sin(a)*R*.82,cy-Math.cos(a)*R*.82);x.rotate(a);x.fillRect(-1,-3,2,k%3?4:7);x.restore()}
   x.lineCap='round';for(let [a,L,w] of [[el/720*TAU,.56,4],[el/60*TAU,.84,2.5]]){x.lineWidth=w;x.strokeStyle=ink;x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+Math.sin(a)*R*L,cy-Math.cos(a)*R*L);x.stroke()}x.lineCap='butt'}
- x.globalAlpha=1;x.fillStyle='#2a2430';x.fillRect(0,214,500,36);x.fillStyle=on?'#eee':'#ff8b8b';x.font='12px system-ui';
+ x.restore();x.globalAlpha=1;x.fillStyle='#2a2430';x.fillRect(0,214,500,36);x.fillStyle=on?'#eee':'#ff8b8b';x.font='12px system-ui';
  if(on){x.fillText(`Flags rise with each vote fill (0–${settings.zoneFillTime}s) and swell every ${FILL_MILESTONE}s · stars: round wins, first to ${settings.roundWins}`,8,229);x.fillText(`Clock: round time (hands: 1 min, 12 min)${lim?` · wedge: ${lim}s limit, red for the last ${URGENT_TIME}s`:' · a time limit adds a wedge'}`,8,245)}
  else x.fillText('X39.09 cards: bare poles, frog crest on the tower; cards and clock block are back',8,236)}
 function drawBlockPreview(){
@@ -1599,7 +1613,7 @@ function drawRoadPreview(){
 }
 // Previews show the whole arena at one scale, centred in a 164px box. Minimap strokes scale with the arena so they keep
 // their thickness on the preview at any zoom.
-function miniMapFrame(x){let s=164/Math.max(W,H);x.translate(8+(164-W*s)/2,8+(164-H*s)/2);x.scale(s,s)}
+function miniMapFrame(x){let w=W+2*TUNNEL_EXT,s=164/Math.max(w,H);x.translate(8+(164-w*s)/2+TUNNEL_EXT*s,8+(164-H*s)/2);x.scale(s,s)}
 // The obstacle minimap colours every placed piece by class and counts the pieces this layout hides.
 function drawObstaclePreview(){
  let x=$('#obstaclePreview').getContext('2d'),count=cls=>obstacles.filter(o=>o.cls===cls&&!o.fixed).length;
@@ -1786,7 +1800,7 @@ function drawWavePreview(){let c=$('#wavePreview');if(!c)return;c.hidden=!wavesO
 function drawBoundsPreview(){let c=$('#boundsPreview');if(!c)return;let x=c.getContext('2d'),d=settings.oobDepth,u=buildingUnit();
  x.clearRect(0,0,500,200);x.fillStyle='#171a1f';x.fillRect(0,0,500,200);x.save();miniMapFrame(x);drawMiniMap(x);x.restore();
  x.font='bold 13px system-ui';x.fillStyle='#eee';x.fillText(settings.sideEdges?`Soft ends · dashed line ${d}u in`:`Wall ends · kerb wall ${d}u in`,186,30);x.font='12px system-ui';x.fillStyle='#8d99a7';
- [`Play width ${W-2*d}u of ${W}u · crossing ≈ ${((W-2*d)/settings.moveSpeed).toFixed(1)}s`,settings.sideEdges?`Past the line: dead after ${settings.oobKillTime}s unless back in`:'No out-of-bounds timer: the kerb stops everyone',`Apron ${d}u ≈ ${(d/(2*PLAYER_R*PLAYER_VISUAL_SCALE)).toFixed(1)} frogs wide`,`Buildings: door ${Math.round(u)}u (frog ${Math.round(2*PLAYER_R*PLAYER_VISUAL_SCALE)}u) · storey ${Math.round(FACADE_U*u)}u`].forEach((t,i)=>x.fillText(t,186,54+i*20))}
+ [`Play width ${W-2*d}u of ${W}u · crossing ≈ ${((W-2*d)/settings.moveSpeed).toFixed(1)}s`,settings.sideEdges?`Past the line: dead after ${settings.oobKillTime}s unless back in`:'No out-of-bounds timer: the kerb stops everyone',`Apron ${d}u${settings.sideEdges?` + ${TUNNEL_EXT}u to the tunnel mouth`:''} ≈ ${((d+sideReach())/(2*PLAYER_R*PLAYER_VISUAL_SCALE)).toFixed(1)} frogs wide`,`Buildings: door ${Math.round(u)}u (frog ${Math.round(2*PLAYER_R*PLAYER_VISUAL_SCALE)}u) · storey ${Math.round(FACADE_U*u)}u`].forEach((t,i)=>x.fillText(t,186,54+i*20))}
 // The timer: a frog walks past the line, blinks faster and faster with the count over its head, and either dies at
 // zero (odd loops) or steps back in with under a second left (even loops: a close call). Uses the live settings.
 function drawOobPreview(){let c=$('#oobPreview');if(!c)return;let x=c.getContext('2d'),T=settings.oobKillTime,walk=1.2,loop=walk+T+1.4,now=performance.now()*.001,n=Math.floor(now/loop),t=now%loop,die=n%2===0,lineX=250,sc=.9;
@@ -1902,11 +1916,8 @@ function capsuleSamples(ob){let n=Math.max(1,Math.ceil(len(ob.bx-ob.ax,ob.by-ob.
 function obstacleFits(ob){let v=Math.abs(ob.v),m=obstacleWallClearance()+ob.r;if(v<MAIN_ROAD_HALF+ob.r+4)return false;for(let d of [ob.ay,ob.by])if(Math.abs(d-H/2)+ob.r>fenceV()-2)return false;
  for(let p of capsuleSamples(ob)){if(p.x<m||p.x>W-m)return false}
  return spawns.every(s=>segmentDistance(s.x,s.y,ob.ax,ob.ay,ob.bx,ob.by)>=ob.r+SPAWN_R+padClearance())}
-// X39.09 (C4) podium props: at each end, inside the out-of-bounds band and outside play, a lectern on the carpet flanked
-// by two flagpoles. Solid, always present with the podium (whatever the furniture settings), only when it is wide enough.
-function podiumProps(){if(MEDIAN_HALF<40)return[];let out=[],px=clamp(settings.oobDepth*.45,22,60),fy=MEDIAN_HALF-PODIUM_KERB_W-12;
- for(let x of [px,W-px]){out.push({kind:'lectern',cls:'solid',bit:SOLID,r:12,v:0,ax:x,ay:H/2,bx:x,by:H/2,podium:true});for(let s of [-1,1])out.push({kind:'flag',cls:'solid',bit:SOLID,r:4,v:s*fy,ax:x,ay:H/2+s*fy,bx:x,by:H/2+s*fy,podium:true})}return out}
-// X39.10 pass 2 street props, always present and solid whatever the furniture settings, as the podium's are:
+// X39.10 pass 2 street props, always present and solid whatever the furniture settings (pass 4: the podium's lecterns
+// and flags are gone):
 // - Traffic lights (signal) by each crossing: on both outer kerbs, SIGNAL_KERB out from the road's edge, and, with a
 //   podium-wide median, just inside both its kerbs; each on the side its carriageway's traffic comes from (westbound
 //   above the centre line, so east of the crossing; eastbound below, west of it), SIGNAL_OFF along from the crossing.
@@ -1922,13 +1933,18 @@ function streetProps(){let out=[],m=obstacleWallClearance(),fit=(x,r)=>clamp(x,m
 function flagColH(){return Math.round(2.75*PLAYER_R*PLAYER_VISUAL_SCALE)}
 function flagLow(){return Math.max(flagColH()+8,3.2*PLAYER_R*PLAYER_VISUAL_SCALE*settings.critterScale+10)}
 function flagPoleTop(){return Math.max(2*FACADE_U*buildingUnit(),flagColH()+170)}
-function placeObstacles(){obstacles=[...podiumProps(),...streetProps()];hiddenObstacles=0;for(let piece of OBSTACLE_LAYOUT){let cls=OBSTACLE_CLASSES[piece.cls];if(!settings[cls.setting]||piece.optional&&!settings.obstacleDensity)continue;let v0=obstacleV(piece),v1=obstacleV(piece,piece.d1??piece.d),u1=piece.u1??piece.u0,onAxis=piece.u0===0&&u1===0;
+function placeObstacles(){obstacles=streetProps();hiddenObstacles=0;for(let piece of OBSTACLE_LAYOUT){let cls=OBSTACLE_CLASSES[piece.cls];if(!settings[cls.setting]||piece.optional&&!settings.obstacleDensity)continue;let v0=obstacleV(piece),v1=obstacleV(piece,piece.d1??piece.d),u1=piece.u1??piece.u0,onAxis=piece.u0===0&&u1===0;
  for(let su of onAxis?[1]:[1,-1])for(let sv of piece.south?[-1]:[1,-1]){let a=roadPoint(piece.u0*su,v0*sv),b=roadPoint(u1*su,v1*sv),ob={kind:piece.kind,cls:piece.cls,bit:cls.bit,r:piece.r,v:Math.min(Math.abs(v0),Math.abs(v1))*sv,ax:a.x,ay:a.y,bx:b.x,by:b.y};if(obstacleFits(ob))obstacles.push(ob);else hiddenObstacles++}}}
 // Each plaza ends at a building row FENCE_D out from the kerb (X38.11: the fence's line, drawBuildings): a permanent
 // boundary for walking, knockback and lunges, whatever the furniture settings. The strip behind it is rooftops under the HUD.
 const FENCE_D=190;
+// X39.10 pass 4: the tunnel mouths stand TUNNEL_EXT past the old arena ends (x 0 and W), just inside the sides of a 16:9
+// window at the default camera, and the avenue, its median and both plazas run on to them. The strip between is out
+// of bounds (the dashed line stays oobDepth in from x 0 and W). Behind the north building line the town hall's
+// gardens run on to GARDEN_EXT, past the window's top corners, where the side decks begin. Fixed world units.
+const TUNNEL_EXT=180,GARDEN_EXT=560;
 function fenceV(){return MAIN_ROAD_HALF+FENCE_D}
-function placeFences(){let v=fenceV();walls.length=0;walls.push({x:-50,y:-50,w:W+100,h:H/2-v+50},{x:-50,y:H/2+v,w:W+100,h:H/2-v+50})}
+function placeFences(){let v=fenceV(),x0=-GARDEN_EXT-50,w=W+2*GARDEN_EXT+100;walls.length=0;walls.push({x:x0,y:-50,w,h:H/2-v+50},{x:x0,y:H/2+v,w,h:H/2-v+50})}
 function placeLayout(){placeRoad();let changed=applyZoom();placeFences();placeSpawns();placeObstacles();streetGen++;if(changed)layout()}
 // Penetration of a circle into one capsule, with the normal pointing out of the obstacle, or null when clear.
 function obstacleContact(o,r,ob){let dx=ob.bx-ob.ax,dy=ob.by-ob.ay,l2=dx*dx+dy*dy,t=l2?clamp(((o.x-ob.ax)*dx+(o.y-ob.ay)*dy)/l2,0,1):0,ex=o.x-ob.ax-dx*t,ey=o.y-ob.ay-dy*t,d=len(ex,ey),min=r+ob.r;if(d>=min)return null;return d>.001?{over:min-d,nx:ex/d,ny:ey/d}:{over:min,nx:0,ny:-1}}
@@ -1936,7 +1952,7 @@ function overlapsObstacle(o,r,mask){return obstacles.some(ob=>ob.bit&mask&&obsta
 // Push a circle out of every obstacle in mask. Returns the last contact (normal away from the obstacle), or null.
 function pushOutOfObstacles(o,r,mask){let hit=null;for(let pass=0;pass<3;pass++){let moved=false;for(let ob of obstacles){if(!(ob.bit&mask))continue;let c=obstacleContact(o,r,ob);if(!c)continue;o.x+=c.nx*(c.over+COLLISION_EPS);o.y+=c.ny*(c.over+COLLISION_EPS);hit={nx:c.nx,ny:c.ny,ob};moved=true}if(!moved)break}return hit}
 // A lunge that ends over a Hurdle lands at the nearest clear spot along the lunge line, trying ahead before behind.
-function landClearOfHurdle(p){let r=playerWallRadius(p),m=playerWallMargin(p)+r;for(let s=2;s<=260;s+=2)for(let dir of [1,-1]){let q={x:p.x+p.fx*s*dir,y:p.y+p.fy*s*dir};if(q.x<m||q.y<m||q.x>W-m||q.y>H-m||walls.some(w=>pointRect(q.x,q.y,r,w)))continue;if(!overlapsObstacle(q,r,BLOCK_WALK)){p.x=q.x;p.y=q.y;return}}}
+function landClearOfHurdle(p){let r=playerWallRadius(p),m=playerWallMargin(p)+r;for(let s=2;s<=260;s+=2)for(let dir of [1,-1]){let q={x:p.x+p.fx*s*dir,y:p.y+p.fy*s*dir};if(q.x<m-sideReach()||q.y<m||q.x>W-m+sideReach()||q.y>H-m||walls.some(w=>pointRect(q.x,q.y,r,w)))continue;if(!overlapsObstacle(q,r,BLOCK_WALK)){p.x=q.x;p.y=q.y;return}}}
 // The prize fields (prizesBanked, prizesDropped, carrierInterceptions, timeCarrying) are shared across prototypes and
 // stay 0 here: this mode has nothing to carry.
 function freshStats(){return{taunts:0,tauntsPunished:0,partHits:0,partDamage:0,crownHits:0,partHitsTaken:0,partsBlocked:0,partsReflected:0,headsOff:0,partsThrown:0,bonksLanded:0,bonksTaken:0,dismemberments:0,ragdolls:0,score:0,prizesBanked:0,prizesDropped:0,deaths:0,pushes:0,pushAttempts:0,pushLungesMissed:0,hits:0,pushesLanded:0,carrierInterceptions:0,timeCarrying:0,distance:0,obstacleSlams:0,carDeaths:0,truckDeaths:0,sportCarDeaths:0,timeInZone:0,timeScoring:0,timeContested:0,evictions:0,trafficKillsCaused:0,timeDrained:0,pushesBlocked:0,blocksBroken:0,timeBlocking:0,timeDead:0,timeOnMedian:0,parries:0,parryWhiffs:0,parryAttempts:0,timesParried:0,parryPunishes:0,timeStunned:0,carsBlocked:0,trucksBlocked:0,sportCarsBlocked:0,knockbackCarBlocks:0,frogsSavedByShield:0,carStamina:0,phaseEntries:0,timePhasing:0,exhaustions:0,pushesPhased:0,pushesIntoPhase:0,carsPhased:0,phaseEndDeaths:0,phaseSaves:0,phaseDenied:0,chargesCancelled:0,pushChargesSpent:0,chargeSum:0,fullChargePushes:0,tapPushes:0,emptyPushPresses:0,lungeDistance:0,
@@ -2021,12 +2037,14 @@ function playerWallRadius(p){return p.r*PLAYER_VISUAL_SCALE}
 // a raised kerb on that same line. Contact keeps the hitbox (p.r) inside the stop, as X38.10's invisible walls did.
 function sideStop(){return settings.sideEdges?0:settings.oobDepth}
 function playerWallMargin(p){return sideStop()+p.r-playerWallRadius(p)}
+// X39.10 pass 4: Soft ends reach the tunnel mouths, TUNNEL_EXT past the arena's ends; Wall ends keep their kerb.
+function sideReach(){return settings.sideEdges?TUNNEL_EXT:0}
 // Recover objects that another collision has already placed inside a wall.
-function pushOutOfWalls(o,r,margin=15){let originalX=o.x,originalY=o.y,moved=false;o.x=clamp(o.x,margin+r,W-margin-r);o.y=clamp(o.y,margin+r,H-margin-r);moved=Math.abs(o.x-originalX)>.001||Math.abs(o.y-originalY)>.001;for(let pass=0;pass<8;pass++){let overlap=walls.find(w=>pointRect(o.x,o.y,r,w));if(!overlap)break;let exits=[{axis:'x',value:overlap.x-r-COLLISION_EPS,distance:o.x-(overlap.x-r)},{axis:'x',value:overlap.x+overlap.w+r+COLLISION_EPS,distance:overlap.x+overlap.w+r-o.x},{axis:'y',value:overlap.y-r-COLLISION_EPS,distance:o.y-(overlap.y-r)},{axis:'y',value:overlap.y+overlap.h+r+COLLISION_EPS,distance:overlap.y+overlap.h+r-o.y}].sort((a,b)=>a.distance-b.distance);let exit=exits[0];o[exit.axis]=exit.value;moved=true;o.x=clamp(o.x,margin+r,W-margin-r);o.y=clamp(o.y,margin+r,H-margin-r)}return moved}
+function pushOutOfWalls(o,r,margin=15){let originalX=o.x,originalY=o.y,moved=false;o.x=clamp(o.x,margin+r-sideReach(),W-margin-r+sideReach());o.y=clamp(o.y,margin+r,H-margin-r);moved=Math.abs(o.x-originalX)>.001||Math.abs(o.y-originalY)>.001;for(let pass=0;pass<8;pass++){let overlap=walls.find(w=>pointRect(o.x,o.y,r,w));if(!overlap)break;let exits=[{axis:'x',value:overlap.x-r-COLLISION_EPS,distance:o.x-(overlap.x-r)},{axis:'x',value:overlap.x+overlap.w+r+COLLISION_EPS,distance:overlap.x+overlap.w+r-o.x},{axis:'y',value:overlap.y-r-COLLISION_EPS,distance:o.y-(overlap.y-r)},{axis:'y',value:overlap.y+overlap.h+r+COLLISION_EPS,distance:overlap.y+overlap.h+r-o.y}].sort((a,b)=>a.distance-b.distance);let exit=exits[0];o[exit.axis]=exit.value;moved=true;o.x=clamp(o.x,margin+r-sideReach(),W-margin-r+sideReach());o.y=clamp(o.y,margin+r,H-margin-r)}return moved}
 
 // Move to exact wall contact and keep the unblocked axis free for sliding.
 function moveBodyAgainstWalls(o,dx,dy,r,margin=15){
- let startX=o.x,startY=o.y,recovered=pushOutOfWalls(o,r,margin),targetX=clamp(o.x+dx,margin+r,W-margin-r),targetY,hitX=Math.abs(targetX-(o.x+dx))>.001,hitY=false;
+ let startX=o.x,startY=o.y,recovered=pushOutOfWalls(o,r,margin),targetX=clamp(o.x+dx,margin+r-sideReach(),W-margin-r+sideReach()),targetY,hitX=Math.abs(targetX-(o.x+dx))>.001,hitY=false;
  if(dx>0){for(let w of walls)if(o.y+r>w.y&&o.y-r<w.y+w.h&&o.x<=w.x-r&&targetX>w.x-r){targetX=Math.min(targetX,w.x-r-COLLISION_EPS);hitX=true}}else if(dx<0){for(let w of walls)if(o.y+r>w.y&&o.y-r<w.y+w.h&&o.x>=w.x+w.w+r&&targetX<w.x+w.w+r){targetX=Math.max(targetX,w.x+w.w+r+COLLISION_EPS);hitX=true}}
  o.x=targetX;targetY=clamp(o.y+dy,margin+r,H-margin-r);hitY=Math.abs(targetY-(o.y+dy))>.001;
  if(dy>0){for(let w of walls)if(o.x+r>w.x&&o.x-r<w.x+w.w&&o.y<=w.y-r&&targetY>w.y-r){targetY=Math.min(targetY,w.y-r-COLLISION_EPS);hitY=true}}else if(dy<0){for(let w of walls)if(o.x+r>w.x&&o.x-r<w.x+w.w&&o.y>=w.y+w.h+r&&targetY<w.y+w.h+r){targetY=Math.max(targetY,w.y+w.h+r+COLLISION_EPS);hitY=true}}
@@ -2427,8 +2445,9 @@ function removeKnockbackInto(p,nx,ny){let amount=p.kx*nx+p.ky*ny;if(amount>0){p.
 function resolvePlayers(){for(let pass=0;pass<3;pass++)for(let a=0;a<players.length;a++)for(let b=a+1;b<players.length;b++){let p=players[a],q=players[b];if(!p.alive||!q.alive||isPhasing(p)||isPhasing(q))continue;let dx=q.x-p.x,dy=q.y-p.y,d=len(dx,dy),min=p.r+q.r;if(d>=min)continue;let n=d>.001?{x:dx/d,y:dy/d}:{x:(a+b)%2?1:-1,y:0};if(settings.throwBowling&&throwImpactOn()){if(inFlight(p)&&!inFlight(q))bowl(p,q,n);else if(inFlight(q)&&!inFlight(p))bowl(q,p,{x:-n.x,y:-n.y})}if(!p.alive||!q.alive)continue;let over=min-d,pKnocked=isKnockedBack(p),qKnocked=isKnockedBack(q),pForced=pKnocked,qForced=qKnocked,pAnchored=p.block.blocking&&!pForced,qAnchored=q.block.blocking&&!qForced,pMoves=pForced&&!qForced||qAnchored&&!pAnchored&&!pForced&&!qForced;if(pMoves){moveBodyAgainstWalls(p,-n.x*over,-n.y*over,playerWallRadius(p),playerWallMargin(p))}else if(qForced&&!pForced||pAnchored&&!qAnchored){moveBodyAgainstWalls(q,n.x*over,n.y*over,playerWallRadius(q),playerWallMargin(q))}else{moveBodyAgainstWalls(p,-n.x*over*.5,-n.y*over*.5,playerWallRadius(p),playerWallMargin(p));moveBodyAgainstWalls(q,n.x*over*.5,n.y*over*.5,playerWallRadius(q),playerWallMargin(q))}if(pKnocked)removeKnockbackInto(p,n.x,n.y);if(qKnocked)removeKnockbackInto(q,-n.x,-n.y);dx=q.x-p.x;dy=q.y-p.y;let remaining=Math.max(0,min-len(dx,dy));if(remaining>0){if(pMoves)moveBodyAgainstWalls(p,-n.x*remaining,-n.y*remaining,playerWallRadius(p),playerWallMargin(p));else moveBodyAgainstWalls(q,n.x*remaining,n.y*remaining,playerWallRadius(q),playerWallMargin(q))}}for(let p of players)if(p.alive)pushOutOfWalls(p,playerWallRadius(p),playerWallMargin(p))}
 function addRoutePoint(points,x,y){let last=points.at(-1),s=last?last.s+len(x-last.x,y-last.y):0;points.push({x,y,s})}
 // A straight lane through center, offset to the right of its travel direction, reaching half units either way: a truck
-// length past each side wall, so every vehicle starts and ends hidden in a tunnel.
-function buildRoute(approach,offset,center={x:W/2,y:H/2},half=W/2+TRUCK_LENGTH){let d=approachDirections[approach],right={x:-d.y,y:d.x},points=[];for(let i=0;i<=120;i++){let dist=half-2*half*i/120;addRoutePoint(points,center.x-d.x*dist+right.x*offset,center.y-d.y*dist+right.y*offset)}return{points,total:points.at(-1).s}}
+// length past each tunnel mouth (X39.10 pass 4: TUNNEL_EXT past the arena's ends), so every vehicle starts and ends
+// hidden in a tunnel.
+function buildRoute(approach,offset,center={x:W/2,y:H/2},half=W/2+TUNNEL_EXT+TRUCK_LENGTH){let d=approachDirections[approach],right={x:-d.y,y:d.x},points=[];for(let i=0;i<=120;i++){let dist=half-2*half*i/120;addRoutePoint(points,center.x-d.x*dist+right.x*offset,center.y-d.y*dist+right.y*offset)}return{points,total:points.at(-1).s}}
 // X39.03: the first point at or past s is found by binary search; routeInto writes x, y and angle into an existing
 // object, for the per-step traffic and threat look-ahead, without allocating.
 function routeIndex(points,s){let lo=1,hi=points.length-1;while(lo<hi){let mid=(lo+hi)>>1;if(points[mid].s>=s)hi=mid;else lo=mid+1}return lo}
@@ -2725,8 +2744,8 @@ function lerpBegin(){lerpP.length=lerpC.length=0;let a=renderAlpha;if(!(a<1))ret
  for(let o of players)if(o.ix!=null&&Math.abs(o.x-o.ix)+Math.abs(o.y-o.iy)<LERP_SNAP){lerpP.push(o,o.x,o.y);o.x=o.ix+(o.x-o.ix)*a;o.y=o.iy+(o.y-o.iy)*a}
  for(let c of cars)if(c.ix!=null&&Math.abs(c.x-c.ix)+Math.abs(c.y-c.iy)<LERP_SNAP){let d=c.angle-c.ia;d-=Math.round(d/TAU)*TAU;lerpC.push(c,c.x,c.y,c.angle);c.x=c.ix+(c.x-c.ix)*a;c.y=c.iy+(c.y-c.iy)*a;c.angle=c.ia+d*a}}
 function lerpEnd(){for(let i=0;i<lerpP.length;i+=3){lerpP[i].x=lerpP[i+1];lerpP[i].y=lerpP[i+2]}for(let i=0;i<lerpC.length;i+=4){let c=lerpC[i];c.x=lerpC[i+1];c.y=lerpC[i+2];c.angle=lerpC[i+3]}lerpP.length=lerpC.length=0}
-// Vehicles still wholly inside the tunnels, off the arena, are skipped.
-function carOnArena(car){let r=car.length/2+CAR_WIDTH;return car.x>-r&&car.x<W+r&&car.y>-r&&car.y<H+r}
+// Vehicles still wholly inside the tunnels, past the mouths, are skipped.
+function carOnArena(car){let r=car.length/2+CAR_WIDTH;return car.x>-TUNNEL_EXT-r&&car.x<W+TUNNEL_EXT+r&&car.y>-r&&car.y<H+r}
 // Zone states: empty (neutral), one player inside (a soft tint of their colour), contested (slow faint stripes). Each
 // fill cue (see updateZone) sends a short pulse of the filler's colour through the tint.
 function zoneOwner(){return zoneScorerId>=0?players.find(p=>p.id===zoneScorerId):null}
@@ -2774,14 +2793,14 @@ function drawFlatDecor(x,kind,px,py,h){x.save();x.translate(px,py);x.rotate((h-.
 // edge facing the arena is a stone coping with a darker lintel over the tunnel mouth; the arena layer draws the shadow
 // it casts (drawDeckShadows) and the dark tunnel mouths the traffic comes out of (drawTunnelMouths).
 const DECK_COPING=16;
-function drawDecks(x,R){let T=PLAZA_TILE,road=roadStrips()[0];for(let side of [-1,1]){let x0=side<0?R.x0:W,x1=side<0?0:R.x1;if(x1<=x0)continue;x.save();x.beginPath();x.rect(x0,R.y0,x1-x0,R.y1-R.y0);x.clip();
+function drawDecks(x,R){let T=PLAZA_TILE,road=roadStrips()[0],E=TUNNEL_EXT;for(let side of [-1,1]){let x0=side<0?R.x0:W+E,x1=side<0?-E:R.x1;if(x1<=x0)continue;x.save();x.beginPath();x.rect(x0,R.y0,x1-x0,R.y1-R.y0);x.clip();
   x.fillStyle=PAL.plazaJoint;x.fillRect(x0,R.y0,x1-x0,R.y1-R.y0);let c0=Math.floor((x0-W/2)/T)-1,c1=Math.ceil((x1-W/2)/T)+1,r0=Math.floor((R.y0-H/2)/T)-1,r1=Math.ceil((R.y1-H/2)/T)+1;
   for(let c=c0;c<=c1;c++)for(let r=r0;r<=r1;r++){let h=previewRand(c*31+r*17+(side>0?999:0));x.fillStyle=PAL.plaza[Math.floor(h*97)%PAL.plaza.length];x.fillRect(W/2+c*T+1.5,H/2+r*T+1.5,T-3,T-3)}
-  for(let k=0;k<16;k++){let ax=side<0?-70-k*170:W+70+k*170;if(ax<x0-40||ax>x1+40)continue;for(let off of [-MAIN_LANES[1],MAIN_LANES[1]])drawFlatDecor(x,'vent',ax,H/2+off,.5)}
-  for(let c=Math.floor(x0/160)-1;c*160<x1+160;c++)for(let r=Math.floor(R.y0/160)-1;r*160<R.y1+160;r++){let h=previewRand(c*13.7+r*29.1+(side>0?5:0));if(h<.35)continue;let px=c*160+80+(previewRand(c+r*3)-.5)*70,py=r*160+80+(previewRand(c*5+r)-.5)*70;if(Math.abs(py-H/2)<road.half+24||(side<0?px>-40:px<W+40))continue;drawFlatDecor(x,h<.6?'grass':h<.75?'flowers':h<.87?'leaves':'hop',px,py,h)}
+  for(let k=0;k<16;k++){let ax=side<0?-E-70-k*170:W+E+70+k*170;if(ax<x0-40||ax>x1+40)continue;for(let off of [-MAIN_LANES[1],MAIN_LANES[1]])drawFlatDecor(x,'vent',ax,H/2+off,.5)}
+  for(let c=Math.floor(x0/160)-1;c*160<x1+160;c++)for(let r=Math.floor(R.y0/160)-1;r*160<R.y1+160;r++){let h=previewRand(c*13.7+r*29.1+(side>0?5:0));if(h<.35)continue;let px=c*160+80+(previewRand(c+r*3)-.5)*70,py=r*160+80+(previewRand(c*5+r)-.5)*70;if(Math.abs(py-H/2)<road.half+24||(side<0?px>-E-40:px<W+E+40))continue;drawFlatDecor(x,h<.6?'grass':h<.75?'flowers':h<.87?'leaves':'hop',px,py,h)}
   x.fillStyle=OUTSIDE_DIM;x.fillRect(x0,R.y0,x1-x0,R.y1-R.y0);
   // X38.11: the coping is a raised wall: a lit top, a darker face toward the arena and a dark lip at its foot.
-  let ex=side<0?-DECK_COPING:W,face=side<0?ex+DECK_COPING-5:ex;x.fillStyle='#e6d3b2';x.fillRect(ex,R.y0,DECK_COPING,R.y1-R.y0);x.fillStyle='#a8957a';x.fillRect(ex,H/2-road.half-8,DECK_COPING,2*road.half+16);x.fillStyle='rgba(255,255,255,.55)';x.fillRect(side<0?ex:ex+DECK_COPING-3,R.y0,3,R.y1-R.y0);x.fillStyle='#b39a74';x.fillRect(face,R.y0,5,R.y1-R.y0);x.fillStyle='rgba(60,40,30,.45)';x.fillRect(side<0?ex+DECK_COPING-1.5:ex,R.y0,1.5,R.y1-R.y0);
+  let ex=side<0?-E-DECK_COPING:W+E,face=side<0?ex+DECK_COPING-5:ex;x.fillStyle='#e6d3b2';x.fillRect(ex,R.y0,DECK_COPING,R.y1-R.y0);x.fillStyle='#a8957a';x.fillRect(ex,H/2-road.half-8,DECK_COPING,2*road.half+16);x.fillStyle='rgba(255,255,255,.55)';x.fillRect(side<0?ex:ex+DECK_COPING-3,R.y0,3,R.y1-R.y0);x.fillStyle='#b39a74';x.fillRect(face,R.y0,5,R.y1-R.y0);x.fillStyle='rgba(60,40,30,.45)';x.fillRect(side<0?ex+DECK_COPING-1.5:ex,R.y0,1.5,R.y1-R.y0);
   x.restore()}}
 // The decks' shadow on the arena's own ends, under everything that moves.
 function drawDeckShadows(x){for(let side of [-1,1]){let e=side<0?0:W,g=x.createLinearGradient(e,0,e-side*22,0);g.addColorStop(0,'rgba(40,24,50,.32)');g.addColorStop(1,'rgba(40,24,50,0)');x.fillStyle=g;x.fillRect(side<0?0:W-22,0,22,H)}}
@@ -2862,8 +2881,8 @@ function drawTownHall(x,b,u,yL,F){hallWings2D(x,b,u,yL,F);let X=W/2-HALL_U*u/2,W
 // dimmed. Soft: a dashed white-over-plum line on the ground marks it. Wall: a raised kerb wall stands on the line,
 // its face toward the arena, casting a shadow to the right; across the avenue it is a low striped road barrier the
 // traffic runs over, so vehicles still come out of the tunnels.
-function drawSideEdges(x){let v=fenceV(),y0=H/2-v,y1=H/2+v,d=settings.oobDepth,soft=settings.sideEdges>0,road=MAIN_ROAD_HALF;x.save();
- x.fillStyle=soft?APRON_DIM:OUTSIDE_DIM;x.fillRect(-10,y0,d+10,y1-y0);x.fillRect(W-d,y0,d+10,y1-y0);
+function drawSideEdges(x){let v=fenceV(),y0=H/2-v,y1=H/2+v,d=settings.oobDepth,soft=settings.sideEdges>0,road=MAIN_ROAD_HALF,e=TUNNEL_EXT+10;x.save();
+ x.fillStyle=soft?APRON_DIM:OUTSIDE_DIM;x.fillRect(-e,y0,d+e,y1-y0);x.fillRect(W-d,y0,d+e,y1-y0);
  if(soft){x.lineCap='round';x.setLineDash([18,14]);for(let gx of [d,W-d])for(let [lw,c] of [[9,'rgba(42,30,51,.45)'],[4.5,'rgba(255,255,255,.95)']]){x.lineWidth=lw;x.strokeStyle=c;x.beginPath();x.moveTo(gx,y0+10);x.lineTo(gx,y1-6);x.stroke()}x.setLineDash([])}
  else for(let side of [-1,1]){let face=side<0?d:W-d,wx=side<0?face-SIDE_WALL:face,sh=x.createLinearGradient(face,0,face+(side<0?14:-14),0);
   sh.addColorStop(0,'rgba(45,25,75,.3)');sh.addColorStop(1,'rgba(45,25,75,0)');x.fillStyle=sh;if(side<0)x.fillRect(face,y0,14,y1-y0);
@@ -2881,8 +2900,8 @@ const ROAD_ANGLE=0,ROAD_REACH=1400;
 function roadStrips(){let mainDividers=[];for(let i=1;i<MAIN_LANES.length;i++){let d=(MAIN_LANES[i-1]+MAIN_LANES[i])/2;mainDividers.push(-d,d)}return[{x:W/2,y:H/2,half:MAIN_ROAD_HALF,dividers:mainDividers,crossings:[-CROSSWALK_ALONG,CROSSWALK_ALONG],main:true}]}
 function roadPath(x,road){x.save();x.translate(road.x,road.y);x.rotate(ROAD_ANGLE);x.rect(-ROAD_REACH,-road.half,2*ROAD_REACH,2*road.half);x.restore()}
 // Minimap for settings previews: roads, the building rows, the side aprons and their line (dashed when soft), the
-// spawn points and the zone.
-function drawMiniMap(x){x.beginPath();x.rect(0,0,W,H);x.clip();x.fillStyle=PAL.land;x.fillRect(0,0,W,H);x.fillStyle=PAL.road;for(let road of roadStrips()){x.beginPath();roadPath(x,road);x.fill()}if(MEDIAN_HALF){x.fillStyle=PODIUM.boards[0];x.fillRect(0,H/2-MEDIAN_HALF,W,2*MEDIAN_HALF);x.fillStyle=PODIUM.carpet;x.fillRect(0,H/2-Math.min(52,MEDIAN_HALF*.5)/2,W,Math.min(52,MEDIAN_HALF*.5))}let fv=fenceV(),d=settings.oobDepth;x.fillStyle='#8a7aa6';x.fillRect(0,0,W,H/2-fv);x.fillRect(0,H/2+fv,W,H/2-fv);x.fillStyle='rgba(60,45,80,.35)';x.fillRect(0,H/2-fv,d,2*fv);x.fillRect(W-d,H/2-fv,d,2*fv);x.strokeStyle=settings.sideEdges?'#fff':'#e2c493';x.lineWidth=(settings.sideEdges?10:22)*W/BASE_W;x.setLineDash(settings.sideEdges?[40,30]:[]);x.beginPath();for(let gx of [d,W-d]){x.moveTo(gx,H/2-fv);x.lineTo(gx,H/2+fv)}x.stroke();x.setLineDash([]);let mw=W/BASE_W;x.strokeStyle='#8f8a7e';x.lineWidth=24*mw;for(let s of spawns){x.beginPath();x.arc(s.x,s.y,SPAWN_R,0,TAU);x.stroke()}x.strokeStyle='#fff';x.lineWidth=20*mw;x.beginPath();x.arc(W/2,H/2,settings.zoneRadius,0,TAU);x.stroke()}
+// spawn points and the zone. X39.10 pass 4: out to the tunnel mouths (dark bars), the median grass past the podium.
+function drawMiniMap(x){let E=TUNNEL_EXT,X0=-E,WW=W+2*E;x.beginPath();x.rect(X0,0,WW,H);x.clip();x.fillStyle=PAL.land;x.fillRect(X0,0,WW,H);x.fillStyle=PAL.road;for(let road of roadStrips()){x.beginPath();roadPath(x,road);x.fill()}if(MEDIAN_HALF){x.fillStyle=PODIUM.grass;x.fillRect(X0,H/2-MEDIAN_HALF,WW,2*MEDIAN_HALF);x.fillStyle=PODIUM.boards[0];x.fillRect(0,H/2-MEDIAN_HALF,W,2*MEDIAN_HALF);x.fillStyle=PODIUM.carpet;x.fillRect(0,H/2-Math.min(52,MEDIAN_HALF*.5)/2,W,Math.min(52,MEDIAN_HALF*.5))}let fv=fenceV(),d=settings.oobDepth;x.fillStyle='#8a7aa6';x.fillRect(X0,0,WW,H/2-fv);x.fillRect(X0,H/2+fv,WW,H/2-fv);x.fillStyle='rgba(60,45,80,.35)';x.fillRect(X0,H/2-fv,d+E,2*fv);x.fillRect(W-d,H/2-fv,d+E,2*fv);x.fillStyle='#2a2030';for(let gx of [X0,W+E-30*W/BASE_W])x.fillRect(gx,H/2-MAIN_ROAD_HALF,30*W/BASE_W,2*MAIN_ROAD_HALF);x.strokeStyle=settings.sideEdges?'#fff':'#e2c493';x.lineWidth=(settings.sideEdges?10:22)*W/BASE_W;x.setLineDash(settings.sideEdges?[40,30]:[]);x.beginPath();for(let gx of [d,W-d]){x.moveTo(gx,H/2-fv);x.lineTo(gx,H/2+fv)}x.stroke();x.setLineDash([]);let mw=W/BASE_W;x.strokeStyle='#8f8a7e';x.lineWidth=24*mw;for(let s of spawns){x.beginPath();x.arc(s.x,s.y,SPAWN_R,0,TAU);x.stroke()}x.strokeStyle='#fff';x.lineWidth=20*mw;x.beginPath();x.arc(W/2,H/2,settings.zoneRadius,0,TAU);x.stroke()}
 // Obstacles on a minimap, coloured by class and drawn thick enough to read at preview scale.
 function drawMiniObstacles(x){x.lineCap='round';for(let ob of obstacles){x.strokeStyle=OBSTACLE_MAP_COLOR[ob.cls];x.lineWidth=Math.max(26*W/BASE_W,ob.r*2+14*W/BASE_W);x.beginPath();x.moveTo(ob.ax,ob.ay);x.lineTo(ob.bx+.01,ob.by);x.stroke()}}
 // A dash is centred on each road's centre point, so both halves of a road match. Asphalt
@@ -2896,19 +2915,26 @@ function drawRoad(x,road,R=ROAD_REACH){x.save();x.translate(road.x,road.y);x.rot
  for(let a of [200,650,1050])for(let sa of [-1,1])for(let sc of [-1,1]){x.fillStyle=PAL.manhole;x.fillRect(a*sa-14,sc*(road.half-17)-5,28,10);x.fillStyle='rgba(255,255,255,.1)';for(let s=-10;s<=10;s+=5)x.fillRect(a*sa+s-1,sc*(road.half-17)-4,2,8)}
  if(mh)drawMedian(x,mh,R);
  x.restore()}
-// X39.09 (C4) the Mayor's podium, in the road's frame, from tunnel mouth to tunnel mouth (±W/2; past them the tunnel
-// columns cover it): warm stage boards running along it with staggered joints, a burgundy carpet runner down the middle
-// to the Seal, the kerb's footprint (the 3D kerb stands on it) and a yellow edge line on the asphalt beside it.
-const PODIUM={boards:['#d9a66c','#cf9b60','#e1b37c','#d4a065'],joint:'#9c6a3a',carpet:'#8e2c43',carpetEdge:'#f3e6c8',cream:'#f3e6c8',navy:'#2f3d6b',wood:'#b77a45',woodDark:'#8a5530',stone:'#bfae95'};
+// X39.09 (C4) the Mayor's podium, in the road's frame, between the arena's ends (±W/2): warm stage boards running along
+// it with staggered joints, a burgundy carpet runner down the middle to the Seal, the kerb's footprint (the 3D kerb
+// stands on it) and a yellow edge line on the asphalt beside it. X39.10 pass 4: a kerb caps each end, and from there to
+// the tunnel mouth (±(W/2+TUNNEL_EXT); past it the tunnel columns cover it) the median is a mown grass island in a plain
+// stone kerb, with a few flower tufts.
+const PODIUM={boards:['#d9a66c','#cf9b60','#e1b37c','#d4a065'],joint:'#9c6a3a',carpet:'#8e2c43',carpetEdge:'#f3e6c8',cream:'#f3e6c8',navy:'#2f3d6b',wood:'#b77a45',woodDark:'#8a5530',stone:'#bfae95',grass:'#97cd88',kerb:'#d8ccb6'};
 const PODIUM_KERB_W=10,PODIUM_KERB_H=8,PODIUM_BOARD=16;
-function drawMedian(x,mh,R){let L=Math.min(R,W/2),cw=Math.min(52,mh*.5);x.fillStyle='rgba(236,200,70,.75)';for(let side of [-1,1])x.fillRect(-L,side*(mh+7)-1.5,2*L,3);
+function drawMedian(x,mh,R){let L=Math.min(R,W/2),G=Math.min(R,W/2+TUNNEL_EXT),K=PODIUM_KERB_W,cw=Math.min(52,mh*.5);x.fillStyle='rgba(236,200,70,.75)';for(let side of [-1,1])x.fillRect(-G,side*(mh+7)-1.5,2*G,3);
+  if(G>L)for(let s of [-1,1]){let a0=s<0?-G:L,gl=G-L;x.fillStyle=PODIUM.grass;x.fillRect(a0,-mh,gl,2*mh);x.fillStyle='rgba(255,255,255,.1)';for(let c=-mh+K+12;c<mh-K;c+=36)x.fillRect(a0,c,gl,18);
+   for(let i=0;i<3;i++){let h=previewRand(i*11+s*5+90);drawFlatDecor(x,i===1?'grass':'flowers',s*(L+gl*(i+.5)/3),(i-1)*mh*.42+(h-.5)*12,h)}
+   x.fillStyle=PODIUM.kerb;x.fillRect(a0,-mh,gl,K);x.fillRect(a0,mh-K,gl,K);x.fillStyle=PODIUM.stone;x.fillRect(s<0?-L:L-K,-mh,K,2*mh)}
  x.fillStyle=PODIUM.joint;x.fillRect(-L,-mh,2*L,2*mh);
  for(let c=-mh,i=0;c<mh;c+=PODIUM_BOARD,i++){let h=Math.min(PODIUM_BOARD,mh-c);x.fillStyle=PODIUM.boards[i%PODIUM.boards.length];x.fillRect(-L,c+1,2*L,h-2);x.fillStyle=PODIUM.joint;for(let a=-L+previewRand(i*5+3)*120;a<L;a+=150+previewRand(i*7+Math.round(a))*90)x.fillRect(a,c+1,2,h-2)}
  x.fillStyle=PODIUM.carpetEdge;x.fillRect(-L,-cw/2-3,2*L,cw+6);x.fillStyle=PODIUM.carpet;x.fillRect(-L,-cw/2,2*L,cw);x.fillStyle='rgba(243,230,200,.45)';x.fillRect(-L,-cw/2+5,2*L,2);x.fillRect(-L,cw/2-7,2*L,2);
  x.fillStyle=PODIUM.stone;x.fillRect(-L,-mh,2*L,PODIUM_KERB_W);x.fillRect(-L,mh-PODIUM_KERB_W,2*L,PODIUM_KERB_W)}
 // The visual hop over the podium kerb: a critter within KERB_HOP of the kerb strip rises to its height. Drawing only.
 const KERB_HOP=12;
-function kerbLift(x,y){if(!MEDIAN_HALF||x<0||x>W)return 0;let d=Math.abs(Math.abs(y-H/2)-(MEDIAN_HALF-PODIUM_KERB_W/2))-PODIUM_KERB_W/2;if(d>=KERB_HOP)return 0;let k=d<=0?1:1-d/KERB_HOP;return PODIUM_KERB_H*(.5-.5*Math.cos(k*Math.PI))}
+function kerbLift(x,y){if(!MEDIAN_HALF||x<-TUNNEL_EXT||x>W+TUNNEL_EXT)return 0;let K=PODIUM_KERB_W,dy=Math.abs(y-H/2),d=Math.abs(dy-(MEDIAN_HALF-K/2))-K/2;
+  // X39.10 pass 4: the grass island's kerbs run on to the mouths, and a kerb caps each end of the podium.
+  if(dy<MEDIAN_HALF)d=Math.min(d,Math.min(Math.abs(x-K/2),Math.abs(x-W+K/2))-K/2);if(d>=KERB_HOP)return 0;let k=d<=0?1:1-d/KERB_HOP;return PODIUM_KERB_H*(.5-.5*Math.cos(k*Math.PI))}
 // Sport lanes carry a warm tint and chevrons pointing the way the traffic runs.
 function drawSportMarkings(x,R=ROAD_REACH){x.save();x.translate(W/2,H/2);x.rotate(ROAD_ANGLE);let c=MAIN_LANES[0],A=Math.floor((R-280)/160)*160;for(let side of [-1,1]){let dir=side;x.fillStyle=PAL.sportTint;x.fillRect(-R,side*c-LANE_WIDTH/2,2*R,LANE_WIDTH);x.strokeStyle='rgba(236,230,214,.32)';x.lineWidth=5;x.lineJoin='round';x.lineCap='round';for(let a=-A;a<=A;a+=160)for(let o of [0,22]){let tip=a+dir*(o+12);x.beginPath();x.moveTo(tip-dir*16,side*c-16);x.lineTo(tip,side*c);x.lineTo(tip-dir*16,side*c+16);x.stroke()}}x.restore()}
 // Furniture in top-down silhouette. Capsules are drawn in their own frame: a runs along the piece, c across it.
@@ -2924,8 +2950,6 @@ function drawObstacle(x,ob){let [sx,sy]=OBSTACLE_SHADOW[ob.cls],L=len(ob.bx-ob.a
  else if(ob.kind==='bollard'){x.fillStyle=PAL.bollard;x.beginPath();x.arc(0,0,r,0,TAU);x.fill();x.stroke();x.fillStyle=PAL.bollardTop;x.beginPath();x.arc(0,0,r*.45,0,TAU);x.fill()}
  else if(ob.kind==='planter'){x.fillStyle=PAL.planterBox;x.beginPath();x.roundRect(-L/2-r,-r,L+2*r,2*r,5);x.fill();x.stroke();x.fillStyle=PAL.soil;x.fillRect(-L/2-r+4,-r+4,L+2*r-8,2*r-8);x.fillStyle=PAL.shrub;x.strokeStyle=PAL.shrubEdge;x.lineWidth=1.5;for(let a=-L/2-r+11;a<=L/2+r-10;a+=17){x.beginPath();x.arc(a,0,7,0,TAU);x.fill();x.stroke()}}
  else if(ob.kind==='cafe'){x.fillStyle=PAL.chair;x.strokeStyle=PAL.ink;x.lineWidth=1.5;for(let k=0;k<4;k++){let a=k*Math.PI/2+Math.PI/4;x.beginPath();x.roundRect(Math.cos(a)*(r-2)-5,Math.sin(a)*(r-2)-5,10,10,3);x.fill();x.stroke()}x.lineWidth=2.5;for(let k=0;k<8;k++){x.fillStyle=PAL.parasol[k%2];x.beginPath();x.moveTo(0,0);x.arc(0,0,r-4,k*TAU/8,(k+1)*TAU/8);x.closePath();x.fill()}x.beginPath();x.arc(0,0,r-4,0,TAU);x.stroke();x.fillStyle=PAL.cafeTable;x.beginPath();x.arc(0,0,3,0,TAU);x.fill()}
- else if(ob.kind==='lectern'){let h=r*.8;x.fillStyle=PODIUM.wood;x.beginPath();x.roundRect(-h,-h,2*h,2*h,3);x.fill();x.stroke();x.fillStyle=PODIUM.navy;x.fillRect(-h+3,-h+3,2*h-6,2*h-6)}
- else if(ob.kind==='flag'){x.fillStyle='#e9e2d4';x.beginPath();x.arc(0,0,r,0,TAU);x.fill();x.stroke()}
  else if(ob.kind==='signal'){x.fillStyle=SIGNAL.head;x.beginPath();x.arc(0,0,r+2,0,TAU);x.fill();x.stroke();x.fillStyle=SIGNAL_LAMPS[2];x.beginPath();x.arc(0,0,r*.6,0,TAU);x.fill()}
  else if(ob.kind==='flagpole'){x.fillStyle=FLAG_BRICK;x.fillRect(-r,-r,2*r,2*r);x.strokeRect(-r,-r,2*r,2*r);x.fillStyle=FLAG_CAP;x.fillRect(-r+3,-r+3,2*r-6,2*r-6);x.fillStyle='#ffcf3f';x.beginPath();x.arc(0,0,3.5,0,TAU);x.fill()}
  else if(ob.kind==='bikerack'){x.strokeStyle=PAL.rack;x.lineWidth=3;x.beginPath();x.moveTo(-L/2,0);x.lineTo(L/2,0);x.stroke();let n=Math.max(2,Math.round(L/22)+1);for(let i=0;i<n;i++){let a=-L/2+L*i/(n-1);x.strokeStyle=PAL.rack;x.lineWidth=2.5;x.beginPath();x.moveTo(a,-r);x.lineTo(a,r);x.stroke();if(i%2===0){x.strokeStyle=PAL.bike;x.lineWidth=2;x.beginPath();x.arc(a+4,-r+2,4.5,0,TAU);x.moveTo(a+8.5,r-2);x.arc(a+4,r-2,4.5,0,TAU);x.moveTo(a+4,-r+2);x.lineTo(a+4,r-2);x.stroke()}}}
@@ -2935,8 +2959,8 @@ function drawObstacle(x,ob){let [sx,sy]=OBSTACLE_SHADOW[ob.cls],L=len(ob.bx-ob.a
 const ZEBRA_PITCH=27,ZEBRA_STRIPE=13,ZEBRA_LENGTH=122,ZEBRA_EDGE=14;
 function zebraStripeCentres(road){let out=[];let start=road.main&&MEDIAN_HALF?MEDIAN_HALF+ZEBRA_EDGE:0;for(let a=start+ZEBRA_PITCH/2;a+ZEBRA_STRIPE/2<=road.half-ZEBRA_EDGE;a+=ZEBRA_PITCH)out.push(-a,a);return out}
 function drawPedestrianCrossings(x,road){x.save();x.translate(road.x,road.y);x.rotate(ROAD_ANGLE);x.fillStyle=PAL.zebra;let stripes=zebraStripeCentres(road);for(let along of road.crossings)for(let a of stripes)x.fillRect(along-ZEBRA_LENGTH/2,a-ZEBRA_STRIPE/2,ZEBRA_LENGTH,ZEBRA_STRIPE);x.restore()}
-// Route distance where a lane crosses the arena edge (the tunnel mouth).
-function tunnelExit(route){for(let s=0;s<route.total;s+=4){let q=pointOnRoute(route,s);if(q.x>=0&&q.y>=0&&q.x<=W&&q.y<=H)return s}return 0}
+// Route distance where a lane comes out of its tunnel mouth (X39.10 pass 4: TUNNEL_EXT past the arena's end).
+function tunnelExit(route){for(let s=0;s<route.total;s+=4){let q=pointOnRoute(route,s);if(q.x>=-TUNNEL_EXT&&q.y>=0&&q.x<=W+TUNNEL_EXT&&q.y<=H)return s}return 0}
 // Seconds until the next vehicle in a lane shows its nose at the tunnel mouth, counting the one still to be released,
 // and that vehicle's type.
 function nextEmergence(lane){return nextEmerging(lane).t}
@@ -2946,7 +2970,13 @@ function nextEmerging(lane){lane.exitS??=tunnelExit(lane.route);let q=lane.queue
 const TELEGRAPH_RGB={car:'255,210,63',truck:'255,138,30',sport:'255,255,255',rush:'255,79,94'};
 function drawLaneTelegraph(x,pose,k,scale=1,type='car'){let rgb=TELEGRAPH_RGB[type]||TELEGRAPH_RGB.car;x.save();x.translate(pose.x,pose.y);x.rotate(pose.angle);x.scale(scale,scale);let g=x.createLinearGradient(0,0,190,0);g.addColorStop(0,`rgba(${rgb},${.6*k})`);g.addColorStop(1,`rgba(${rgb},0)`);x.fillStyle=g;x.fillRect(-160,-CAR_WIDTH/2-8,350,CAR_WIDTH+16);x.strokeStyle=`rgba(${rgb},${.9*k})`;x.lineWidth=5;x.lineCap='round';x.lineJoin='round';for(let a of [26,58]){x.beginPath();x.moveTo(a,-11);x.lineTo(a+12,0);x.lineTo(a,11);x.stroke()}x.restore()}
 // X39.01: during a rush warning every tunnel mouth pulses red under the per-vehicle glows.
-function drawCarTelegraphs(x=ctx){if(wavePhase()==='warn'){let k=.55+.45*Math.sin(performance.now()*.001*TAU*3);for(let lane of trafficLanes){lane.exitS??=tunnelExit(lane.route);drawLaneTelegraph(x,pointOnRoute(lane.route,lane.exitS),k,1,'rush')}}for(let lane of trafficLanes){let {t,type}=nextEmerging(lane);if(t<0||t>settings.carTelegraphLead)continue;drawLaneTelegraph(x,pointOnRoute(lane.route,lane.exitS),1-t/settings.carTelegraphLead,1,type)}}
+function drawCarTelegraphs(x=ctx){if(wavePhase()==='warn'){let k=.55+.45*Math.sin(performance.now()*.001*TAU*3);for(let lane of trafficLanes)drawLaneTelegraph(x,telegraphPose(lane),k,1,'rush')}for(let lane of trafficLanes){let {t,type}=nextEmerging(lane);if(t<0||t>settings.carTelegraphLead)continue;drawLaneTelegraph(x,telegraphPose(lane),1-t/settings.carTelegraphLead,1,type)}}
+// X39.10 pass 4: a lane's glow starts at its tunnel mouth, or, when a tuned camera leaves the mouth off screen, at the
+// window's edge, so the warning always shows. Its timing stays the mouth's (nextEmerging). Cached per camera.
+function telegraphPose(lane){lane.exitS??=tunnelExit(lane.route);let q=pointOnRoute(lane.route,lane.exitS);if(!cam||!is3D())return q;
+ let west=q.x<W/2;if(lane.glowCam!==cam){lane.glowCam=cam;lane.glowX=screenEdgeX(q.y,west)}if(west?lane.glowX>q.x:lane.glowX<q.x)q.x=lane.glowX;return q}
+// The ground x on depth z that the steady camera shows 2 px inside the window's west or east edge.
+function screenEdgeX(z,west){let lo=west?-GARDEN_EXT-2000:W/2,hi=west?W/2:W+GARDEN_EXT+2000,sx=west?2:cam.cw-2;for(let i=0;i<40;i++){let m=(lo+hi)/2;if(project(m,0,z,true).x<sx)lo=m;else hi=m}return(lo+hi)/2}
 // X38.07: the ice-cream truck's roof sign, a cone lying along the trailer with two scoops and a cherry.
 function drawConeSign(x,cx,cy){x.save();x.translate(cx,cy);x.lineWidth=2;x.strokeStyle=PAL.ink;x.fillStyle='#e8b979';x.beginPath();x.moveTo(-26,0);x.lineTo(4,-9);x.lineTo(4,9);x.closePath();x.fill();x.stroke();
  x.strokeStyle='rgba(120,70,30,.5)';x.lineWidth=1.2;x.beginPath();for(let a=-18;a<4;a+=7){x.moveTo(a,-6);x.lineTo(a+5,6)}x.stroke();x.lineWidth=2;x.strokeStyle=PAL.ink;
@@ -4349,19 +4379,26 @@ function rows3D(){let u=buildingUnit(),v=fenceV();return{u,v,yT:H/2-v,yB:H/2+v,F
 function staticKey3D(){return JSON.stringify([W,H,MAIN_ROAD_HALF,MEDIAN_HALF,PLAYER_R,settings.sideEdges,settings.oobDepth,INKW(),Math.round(hallPlan().cy),obstacles.map(o=>[o.kind,o.ax|0,o.ay|0,o.bx|0,o.by|0])])}
 function outRect3D(){return{x0:-DECK_LEN-300,z0:-1700,x1:W+DECK_LEN+300,z1:H+1300,s:.2}}
 function ensureStatics(){let key=staticKey3D();if(key===R3.staticKey&&R3.statics)return;R3.staticKey=key;
- for(let m of [...R3.statics||[],...R3.extras||[]])freeMesh(m);for(let k of ['ground','outer','deckL','deckR','apron'])freeMesh(R3[k]);for(let k of ['floorTex','outerTex','deckTex','decalTex','apronTex'])if(R3[k])gl.deleteTexture(R3[k]);
- let o=outRect3D(),r=rows3D(),dr={x0:-DECK_LEN,y0:DECK_Z0,x1:W+DECK_LEN,y1:DECK_Z1};
+ for(let m of [...R3.statics||[],...R3.extras||[]])freeMesh(m);for(let k of ['ground','outer','apron'])freeMesh(R3[k]);for(let m of R3.decks||[])freeMesh(m);for(let k of ['floorTex','outerTex','deckTex','decalTex','apronTex'])if(R3[k])gl.deleteTexture(R3[k]);
+ let o=outRect3D(),r=rows3D(),E=TUNNEL_EXT,dr={x0:-DECK_LEN,y0:DECK_Z0,x1:W+DECK_LEN,y1:DECK_Z1};
  R3.floorTex=makeTex(buildFloor3D(),true);R3.outerTex=makeTex(buildOuter3D(o),true);R3.deckTex=makeTex(buildDeckCanvas(dr),true);
- R3.decalCanvas??=document.createElement('canvas');R3.decalCanvas.width=Math.round(W*DECAL_S);R3.decalCanvas.height=Math.round(H*DECAL_S);R3.dctx=R3.decalCanvas.getContext('2d');R3.decalTex=makeTex(R3.decalCanvas,false);
- R3.ground=quadMesh(0,0,W,H);R3.outer=quadMesh(o.x0,o.z0,o.x1,o.z1,-.6);
- R3.deckL=quadMesh(-DECK_LEN,DECK_Z0,0,DECK_Z1,DECK_H+.4,[dr.x0,dr.y0,dr.x1,dr.y1]);let ar={x0:0,y0:r.yB+LOW_D*r.u-4,x1:W,y1:DECK_Z1};R3.apronTex=makeTex(buildApronCanvas(ar),true);R3.apron=quadMesh(ar.x0,ar.y0,ar.x1,ar.y1,.3);R3.deckR=quadMesh(W,DECK_Z0,W+DECK_LEN,DECK_Z1,DECK_H+.4,[dr.x0,dr.y0,dr.x1,dr.y1]);
+ R3.decalCanvas??=document.createElement('canvas');R3.decalCanvas.width=Math.round((W+2*E)*DECAL_S);R3.decalCanvas.height=Math.round(H*DECAL_S);R3.dctx=R3.decalCanvas.getContext('2d');R3.decalTex=makeTex(R3.decalCanvas,false);
+ R3.ground=quadMesh(-E,0,W+E,H);R3.outer=quadMesh(o.x0,o.z0,o.x1,o.z1,-.6);
+ // X39.10 pass 4: each deck's top steps back to GARDEN_EXT behind the north building line (decks3D).
+ let dk=[dr.x0,dr.y0,dr.x1,dr.y1],G=GARDEN_EXT;R3.decks=[quadMesh(-DECK_LEN,DECK_Z0,-G,r.yT,DECK_H+.4,dk),quadMesh(-DECK_LEN,r.yT,-E,DECK_Z1,DECK_H+.4,dk),quadMesh(W+G,DECK_Z0,W+DECK_LEN,r.yT,DECK_H+.4,dk),quadMesh(W+E,r.yT,W+DECK_LEN,DECK_Z1,DECK_H+.4,dk)];
+ let ar={x0:-E,y0:r.yB+LOW_D*r.u-4,x1:W+E,y1:DECK_Z1};R3.apronTex=makeTex(buildApronCanvas(ar),true);R3.apron=quadMesh(ar.x0,ar.y0,ar.x1,ar.y1,.3);
  let w=buildWorld3D();R3.statics=[upload(w.g),upload(w.h)];R3.extras=w.xg.i.length?[upload(w.xg),upload(w.xh)]:null;R3.lightVP=lightFor(-560,W+560,-520,H+300,340)}
 // ---------- Floor textures ----------
 // The arena floor is X39.03's street drawing without anything that stands up: lawn, sidewalks, the avenue and its
-// markings, the zebras, the ground decor and the side aprons (their dashed line when soft).
-function buildFloor3D(){let c=document.createElement('canvas');c.width=Math.round(W*FLOOR_S);c.height=Math.round(H*FLOOR_S);let x=c.getContext('2d'),roads=roadStrips();x.scale(FLOOR_S,FLOOR_S);
- drawGround(x);for(let r of roads)drawSidewalks(x,r);for(let r of roads)drawRoad(x,r);for(let r of roads)drawPedestrianCrossings(x,r);drawSportMarkings(x);drawGroundDecor(x);
- if(settings.sideEdges>0)drawSideEdges(x);else{let v=fenceV(),d=settings.oobDepth;x.fillStyle=OUTSIDE_DIM;x.fillRect(-10,H/2-v,d+10,2*v);x.fillRect(W-d,H/2-v,d+10,2*v)}return c}
+// markings, the zebras, the ground decor and the side aprons (their dashed line when soft). X39.10 pass 4: it runs
+// TUNNEL_EXT past each end, to the tunnel mouths, with flat beds on the strips' plazas.
+function buildFloor3D(){let E=TUNNEL_EXT,c=document.createElement('canvas');c.width=Math.round((W+2*E)*FLOOR_S);c.height=Math.round(H*FLOOR_S);let x=c.getContext('2d'),roads=roadStrips();x.scale(FLOOR_S,FLOOR_S);x.translate(E,0);
+ drawGround(x,{x0:-E,y0:0,x1:W+E,y1:H});for(let r of roads)drawSidewalks(x,r);for(let r of roads)drawRoad(x,r);for(let r of roads)drawPedestrianCrossings(x,r);drawSportMarkings(x);drawGroundDecor(x);drawStripDecor(x);
+ if(settings.sideEdges>0)drawSideEdges(x);else{let v=fenceV(),d=settings.oobDepth;x.fillStyle=OUTSIDE_DIM;x.fillRect(-E-10,H/2-v,d+E+10,2*v);x.fillRect(W-d,H/2-v,d+E+10,2*v)}return c}
+// X39.10 pass 4: flat grass and flower beds and leaves on the plazas between the arena's ends and the tunnel mouths.
+// Drawing only, so nothing there can stop a thrown player.
+function drawStripDecor(x){let v=fenceV(),k=MAIN_ROAD_HALF+SIDEWALK;for(let side of [-1,1])for(let ns of [-1,1])for(let i=0;i<3;i++){let h=previewRand(i*13+side*7+ns*3+40),
+ px=side<0?-TUNNEL_EXT+30+i*55+h*20:W+TUNNEL_EXT-30-i*55-h*20,py=H/2+ns*(k+(v-k)*(.3+.45*previewRand(i*5+side+ns*9+70)));drawFlatDecor(x,['flowers','leaves','grass'][(i+(side>0?1:0)+(ns>0?1:0))%3],px,py,h)}}
 // Past the arena: the lawn and the avenue running on under the decks, at low resolution.
 function buildOuter3D(o){let c=document.createElement('canvas');c.width=Math.round((o.x1-o.x0)*o.s);c.height=Math.round((o.z1-o.z0)*o.s);let x=c.getContext('2d'),R={x0:o.x0,y0:o.z0,x1:o.x1,y1:o.z1},reach=Math.max(W/2-o.x0,o.x1-W/2)+60;x.scale(o.s,o.s);x.translate(-o.x0,-o.z0);
  drawGround(x,R);for(let road of roadStrips()){drawSidewalks(x,road,reach);drawRoad(x,road,reach)}drawSportMarkings(x,reach);return c}
@@ -4375,9 +4412,10 @@ function buildApronCanvas(R){let s=.32,T=PLAZA_TILE,c=document.createElement('ca
 function buildWorld3D(){let g=geo(),h=geo(),xg=geo(),xh=geo(),ow=INKW(),baker=(g,h)=>{let B=(sh,m,d,col,k=1,hd)=>bake(g,h,sh,m,d,typeof col==='string'?rgb(col):col,ow*k,hd);return{B,box:(x0,y0,z0,x1,y1,z1,col,k=1,sh=SHAPE.box)=>B(sh,M4.t((x0+x1)/2,(y0+y1)/2,(z0+z1)/2),[Math.abs(x1-x0),Math.abs(y1-y0),Math.abs(z1-z0)],col,k)}},
   {B,box}=baker(g,h),X=baker(xg,xh);
  // X39.04 pass 5: the arena is a closed box, as in 2D. Both rows stop at its ends (a building cut by an end keeps the
- // part inside, as the 2D canvas clipped it) and the raised decks fill everything beyond.
- let r=rows3D(),clip=b=>{let x0=Math.max(0,b.x),x1=Math.min(W,b.x+b.w);return x1-x0>.4*r.u?{...b,x:x0,w:x1-x0}:null};
- for(let row of [0,1]){roofLog=[];for(let b0 of buildingRow(r.u,0,W,row)){let b=clip(b0);if(b)row?lowRoof3D(B,box,b,r):b.hall?hall3D(B,box,b,r,X):shop3D(B,box,b,r)}roofParapets(B,roofLog)}roofLog=null;
+ // part inside, as the 2D canvas clipped it) and the raised decks fill everything beyond. X39.10 pass 4: the south row
+ // runs on to the tunnel mouths; the town hall keeps its place and its gardens run on (hallGarden3D).
+ let r=rows3D(),E=TUNNEL_EXT,clip=b=>{let x0=Math.max(-E,b.x),x1=Math.min(W+E,b.x+b.w);return x1-x0>.4*r.u?{...b,x:x0,w:x1-x0}:null};
+ for(let row of [0,1]){roofLog=[];for(let b0 of buildingRow(r.u,row?-E:0,row?W+E:W,row)){let b=clip(b0);if(b)row?lowRoof3D(B,box,b,r):b.hall?hall3D(B,box,b,r,X):shop3D(B,box,b,r)}roofParapets(B,roofLog)}roofLog=null;
  decks3D(B,box,r);if(MEDIAN_HALF>0)podium3D(B,box);if(settings.sideEdges<=0)kerbWalls3D(box,r);
  for(let ob of obstacles)furniture3D(B,ob);
  backdrop3D(B,box,r);return{g,h,xg,xh}}
@@ -4477,7 +4515,7 @@ function hall3D(B,box,b,r,X){let P=hallPlan(r),{u,yT,F,G,D,tz,CR,tb,hw,e,pw}=P,c
  B(SHAPE.ball,at(0,-8.4,CR*.12),[CR*.55,2,CR*.42],'#6cc46a',.5);for(let s of [-1,1]){B(SHAPE.ball,at(s*CR*.3,-8,-CR*.3),[CR*.24,2.2,CR*.24],'#6cc46a',.5);B(SHAPE.ball,at(s*CR*.3,-7.4,-CR*.32),[CR*.15,1.6,CR*.15],'#ffffff',0);B(SHAPE.ball,at(s*CR*.28,-7,-CR*.33),[CR*.07,1.2,CR*.07],PAL.ink,0)}
  B(SHAPE.box,at(0,-7.6,CR*.26),[CR*.42,1.2,CR*.05],'#2f6d3a',0);for(let s of [-1,1])B(SHAPE.star,at(s*CR*.62,-8.2,CR*.3),[CR*.13,1.5,CR*.13],HCOL.gold,.3);
  // Garden fences beyond the pavilions, and the gardens behind them.
- if(e>.6*u)for(let s of [-1,1])hallGarden3D(B,box,X,s,e,yT,u)}
+ for(let s of [-1,1])hallGarden3D(B,box,X,s,e,yT,u)}
 // A door (wd doors wide, double when wider than one) of height dh on a sill at y0, under a fanlight, at front z.
 function hallDoor3D(B,box,mx,z,y0,u,wd,dh){let hw=wd*u/2,oc=M4.rx(Math.PI/2);box(mx-hw-.07*u,y0,z,mx+hw+.07*u,y0+dh+.07*u,z+.05*u,BLD.trim,.6);
  let n=wd>1.1?2:1,lw=2*hw/n;for(let i=0;i<n;i++){let x0=mx-hw+lw*i;box(x0+.01*u,y0,z+.04*u,x0+lw-.01*u,y0+dh,z+.09*u,HCOL.door,.6);box(x0+.18*u,y0+dh-.6*u,z+.08*u,x0+lw-.18*u,y0+dh-.15*u,z+.11*u,PAL.glass,0);B(SHAPE.ball,M4.t(n>1?(i?x0+.12*u:x0+lw-.12*u):x0+lw*.8,y0+dh*.48,z+.12*u),[.06*u,.06*u,.04*u],PAL.lampHead,0)}
@@ -4495,19 +4533,26 @@ function squareWindow3D(B,box,X,mx,z,u,y0,y1,w){box(mx-w-.06*u,y0-.06*u,z,mx+w+.
  box(mx-w-.1*u,y1+.06*u,z,mx+w+.1*u,y1+.12*u,z+.1*u,BLD.trim,.5);box(mx-w-.1*u,y0-.12*u,z,mx+w+.1*u,y0-.06*u,z+.12*u,BLD.trim,.5);
  if(!X)return;X.box(mx-w,y0-.24*u,z+.02*u,mx+w,y0-.12*u,z+.18*u,FLAG_BRICK,.5);
  for(let i=0;i<5;i++){let fx=mx-w+(i+.5)*2*w/5;X.B(SHAPE.ball,M4.t(fx,y0-.1*u,z+.11*u),[.07*u,.06*u,.06*u],'#5aa05a',0);X.B(SHAPE.ball,M4.t(fx,y0-.06*u,z+.14*u),[.045*u,.045*u,.045*u],PAL.canopies[(i+Math.round(mx))%PAL.canopies.length],.3)}}
-// The garden fence from a pavilion's outer corner to the arena's end (side s), and the dimmed garden behind it.
-function hallGarden3D(B,box,X,s,e,yT,u){let x0=s<0?0:W-e,x1=s<0?e:W,dim=c=>mixc(rgb(c),rgb('#5b4d73'),.2),piers=[],nb=Math.max(1,Math.round((e-.36*u)/(2*u)));
- for(let i=0;i<=nb;i++)piers.push(x0+.18*u+(e-.36*u)*i/nb);
- box(x0,0,4,x1,1.2,yT-.12*u,dim(HCOL.lawn),0);B(SHAPE.rbox,M4.t((x0+x1)/2,.26*u,4+.26*u),[e-.1*u,.52*u,.5*u],dim(HCOL.hedge),.6);
- B(SHAPE.rbox,M4.t(s<0?x0+.24*u:x1-.24*u,.24*u,(4+yT)/2),[.44*u,.48*u,yT-4-.4*u],dim(HCOL.hedge),.6);
- box(x0+.5*u,0,yT-.82*u,x1-.5*u,.1*u,yT-.38*u,dim(HCOL.soil),.4);
- box(x0,0,yT-.12*u,x1,.3*u,yT+.1*u,FLAG_BRICK,.6);box(x0,.28*u,yT-.14*u,x1,.34*u,yT+.12*u,HCOL.stone,.5);
- box(x0,.86*u,yT-.04*u,x1,.92*u,yT+.02*u,HCOL.rail,.4);box(x0,.42*u,yT-.04*u,x1,.47*u,yT+.02*u,HCOL.rail,.4);
- for(let x=x0+.1*u;x<x1-.05*u;x+=.17*u){if(piers.some(p=>Math.abs(p-x)<.24*u))continue;box(x-.022*u,.34*u,yT-.03*u,x+.022*u,.98*u,yT+.01*u,HCOL.rail,.4);B(SHAPE.cone,M4.t(x,1.03*u,yT-.01*u),[.045*u,.1*u,.045*u],HCOL.gold,0)}
- for(let p of piers){box(p-.18*u,0,yT-.18*u,p+.18*u,1.2*u,yT+.16*u,FLAG_BRICK,.6);box(p-.23*u,1.2*u,yT-.23*u,p+.23*u,1.3*u,yT+.21*u,HCOL.stone,.6);B(SHAPE.ball,M4.t(p,1.42*u,yT-.01*u),[.13*u,.13*u,.13*u],HCOL.stone,.6)}
- if(!X)return;let mx=(x0+x1)/2;
- for(let i=0;i<6;i++)X.B(SHAPE.ball,M4.t(x0+.65*u+(e-1.3*u)*(i+.5)/6,.16*u,yT-.6*u+(i%2?.1:-.1)*u),[.09*u,.08*u,.09*u],dim(PAL.canopies[i%PAL.canopies.length]),.3);
- if(e>=1.3*u){let tz=yT-1.5*u;X.B(SHAPE.cyl,M4.t(mx,.3*u,tz),[.06*u,.6*u,.06*u],dim('#8a6248'),.5);X.B(SHAPE.sphere,M4.t(mx,.86*u,tz),[.4*u,.4*u,.4*u],dim(PAL.canopies[s<0?0:3]),.7)}}
+// The garden fence from a pavilion's outer corner to the tunnel mouth's line (side s), ending in a taller pier where the
+// deck's corner meets it, and the dimmed garden behind it. X39.10 pass 4: the garden runs on past the fence's end to
+// GARDEN_EXT, behind the deck, off the window's top corner: a lawn under a back hedge, a flower strip along the fence, a
+// topiary by the pavilion and two round flower beds (the north campaign billboard stands on this lawn, civicBuild).
+function hallGarden3D(B,box,X,s,e,yT,u){let E=TUNNEL_EXT,G=GARDEN_EXT,x0=s<0?-E:W-e,x1=s<0?e:W+E,g0=s<0?-G:W-e,g1=s<0?e:W+G,L=x1-x0,end=s<0?x0+.24*u:x1-.24*u,
+  dim=c=>mixc(rgb(c),rgb('#5b4d73'),.2),piers=[],nb=Math.max(1,Math.round((L-.42*u)/(2*u)));
+  for(let i=0;i<nb;i++)piers.push(s<0?x1-.18*u-(L-.42*u)*i/nb:x0+.18*u+(L-.42*u)*i/nb);
+  box(g0,0,4,g1,1.2,yT-.12*u,dim(HCOL.lawn),0);B(SHAPE.rbox,M4.t((g0+g1)/2,.26*u,4+.26*u),[g1-g0-.1*u,.52*u,.5*u],dim(HCOL.hedge),.6);
+  B(SHAPE.rbox,M4.t(s<0?g0+.24*u:g1-.24*u,.24*u,(4+yT)/2),[.44*u,.48*u,yT-4-.4*u],dim(HCOL.hedge),.6);
+  box(x0+.5*u,0,yT-.82*u,x1-.5*u,.1*u,yT-.38*u,dim(HCOL.soil),.4);
+  box(x0,0,yT-.12*u,x1,.3*u,yT+.1*u,FLAG_BRICK,.6);box(x0,.28*u,yT-.14*u,x1,.34*u,yT+.12*u,HCOL.stone,.5);
+  box(x0,.86*u,yT-.04*u,x1,.92*u,yT+.02*u,HCOL.rail,.4);box(x0,.42*u,yT-.04*u,x1,.47*u,yT+.02*u,HCOL.rail,.4);
+  for(let x=x0+.1*u;x<x1-.05*u;x+=.17*u){if(piers.some(p=>Math.abs(p-x)<.24*u)||Math.abs(end-x)<.3*u)continue;box(x-.022*u,.34*u,yT-.03*u,x+.022*u,.98*u,yT+.01*u,HCOL.rail,.4);B(SHAPE.cone,M4.t(x,1.03*u,yT-.01*u),[.045*u,.1*u,.045*u],HCOL.gold,0)}
+  for(let p of piers){box(p-.18*u,0,yT-.18*u,p+.18*u,1.2*u,yT+.16*u,FLAG_BRICK,.6);box(p-.23*u,1.2*u,yT-.23*u,p+.23*u,1.3*u,yT+.21*u,HCOL.stone,.6);B(SHAPE.ball,M4.t(p,1.42*u,yT-.01*u),[.13*u,.13*u,.13*u],HCOL.stone,.6)}
+  box(end-.24*u,0,yT-.24*u,end+.24*u,1.62*u,yT+.2*u,FLAG_BRICK,.6);box(end-.3*u,1.62*u,yT-.3*u,end+.3*u,1.74*u,yT+.26*u,HCOL.stone,.6);box(end-.2*u,1.74*u,yT-.2*u,end+.2*u,1.8*u,yT+.16*u,HCOL.stone,.5);B(SHAPE.ball,M4.t(end,1.98*u,yT-.02*u),[.18*u,.18*u,.18*u],HCOL.gold,.6);
+  if(!X)return;let nf=Math.max(6,Math.round((L-1.3*u)/(.9*u)));
+  for(let i=0;i<nf;i++)X.B(SHAPE.ball,M4.t(x0+.65*u+(L-1.3*u)*(i+.5)/nf,.16*u,yT-.6*u+(i%2?.1:-.1)*u),[.09*u,.08*u,.09*u],dim(PAL.canopies[i%PAL.canopies.length]),.3);
+  let tx=s<0?e-1.1*u:W-e+1.1*u,tz=yT-1.5*u;X.B(SHAPE.cyl,M4.t(tx,.3*u,tz),[.06*u,.6*u,.06*u],dim('#8a6248'),.5);X.B(SHAPE.sphere,M4.t(tx,.86*u,tz),[.4*u,.4*u,.4*u],dim(PAL.canopies[s<0?0:3]),.7);
+  for(let [bx,bz,k] of [[s<0?-E*.45:W+E*.45,yT-1.6*u,1],[s<0?-E-2.6*u:W+E+2.6*u,yT-1.35*u,2]]){X.B(SHAPE.cyl,M4.t(bx,.06*u,bz),[.62*u,.12*u,.36*u],dim(HCOL.soil),.4);X.B(SHAPE.cyl,M4.t(bx,.13*u,bz),[.5*u,.04*u,.28*u],dim(HCOL.hedge),0);
+   for(let i=0;i<9;i++){let a=i/9*TAU,rr=i%3?.36:.14;X.B(SHAPE.ball,M4.t(bx+Math.cos(a)*rr*u,.2*u,bz+Math.sin(a)*rr*.55*u),[.08*u,.07*u,.08*u],dim(PAL.canopies[(i+k)%PAL.canopies.length]),.3)}}}
 // South row (pass 5): low, closed buildings seen from above as X39.03 drew them: a wall a third of a door tall, a dark
 // eave lip toward the arena and a low gabled roof in the 2D roof colours, the odd chimney. Under .7 u in all, so they
 // never hide play. Pass 5 fixes: LOW_D deep, so the roofs run off the bottom of the frame as X39.03's shops did, with
@@ -4518,21 +4563,27 @@ function lowRoof3D(B,box,b,r){let {u,yB}=r,D=LOW_D*u,X=b.x,Wd=b.w,h=previewRand(
  roof3D(B,X+Wd/2,LH+.02*u,yB+D/2,Wd,D+.1*u,(.42+.1*h)*u,roof,true);
  if(h>.45)box(X+Wd*(.2+.6*previewRand(b.i*2.9))-.13*u,LH,yB+D*.62,X+Wd*(.2+.6*previewRand(b.i*2.9))+.13*u,LH+.55*u,yB+D*.62+.26*u,hexMix(BLD.chimney,BLD.roofShade,.3),.6)}
 // X38.10's side decks, raised: a solid paved block either side of the avenue, a slab over the road (the tunnel the
-// traffic comes out of), a pale coping along the arena edge and a darker lintel over the tunnel mouth.
+// traffic comes out of), a pale coping along the arena edge and a darker lintel over the tunnel mouth. X39.10 pass 4:
+// the face stands TUNNEL_EXT past the arena's end, and behind the north building line the deck steps back to
+// GARDEN_EXT (off the window's top corners), leaving the town hall's gardens room; the coping follows the step.
 const DECK_Z0=-1100,DECK_Z1=2600;
-function decks3D(B,box,r){let road=MAIN_ROAD_HALF,c0=H/2-road,c1=H/2+road,z0=DECK_Z0,z1=DECK_Z1,stone='#d6c9b4',face='#bfae95';
- for(let side of [-1,1]){let xa=side<0?-DECK_LEN:W,xb=side<0?0:W+DECK_LEN,fx0=side<0?-10:W-1.5,fx1=side<0?1.5:W+10,ox=side<0?2.5:-2.5;
-  box(xa,0,z0,xb,DECK_H,c0,stone,.8);box(xa,0,c1,xb,DECK_H,z1,stone,.8);box(xa,DECK_H-DECK_SLAB,c0,xb,DECK_H,c1,stone,.8);
+function decks3D(B,box,r){let road=MAIN_ROAD_HALF,c0=H/2-road,c1=H/2+road,z0=DECK_Z0,z1=DECK_Z1,stone='#d6c9b4',face='#bfae95',cope='#e6d3b2',E=TUNNEL_EXT,G=GARDEN_EXT,C=DECK_COPING;
+ for(let side of [-1,1]){let X=v=>side<0?-v:W+v,span=(a,b)=>[Math.min(X(a),X(b)),Math.max(X(a),X(b))],[ga,gb]=span(G,DECK_LEN),[xa,xb]=span(E,DECK_LEN),fx0=X(E)-(side<0?10:1.5),fx1=X(E)+(side<0?1.5:10);
+  box(ga,0,z0,gb,DECK_H,r.yT,stone,.8);box(xa,0,r.yT,xb,DECK_H,c0,stone,.8);box(xa,0,c1,xb,DECK_H,z1,stone,.8);box(xa,DECK_H-DECK_SLAB,c0,xb,DECK_H,c1,stone,.8);
   box(fx0,0,r.yT,fx1,DECK_H*.32,c0,face,.5);box(fx0,0,c1,fx1,DECK_H*.32,r.yB,face,.5);
-  box(side<0?-DECK_COPING:W,DECK_H,z0,side<0?0:W+DECK_COPING,DECK_H+8,z1,'#e6d3b2',.6);
-  box(side<0?-9:W-2.5,DECK_H-DECK_SLAB-12,c0-8,side<0?2.5:W+9,DECK_H+.5,c1+8,'#a8957a',.7)}}
-// X39.09 (C4) the Mayor's podium: an 8u kerb along both edges striped cream and navy, mouth to mouth; at each tunnel
-// mouth a masonry column the median's width under the lintel, running back under the slab so the tunnel reads as two
-// bores, with a plinth, a capital and a VOTE! poster carrying a star; and bunting swagged across each lintel.
+  let [ca,cb]=span(E,E+C);box(ca,DECK_H,r.yT,cb,DECK_H+8,z1,cope,.6);[ca,cb]=span(E,G);box(ca,DECK_H,r.yT,cb,DECK_H+8,r.yT+C,cope,.6);[ca,cb]=span(G,G+C);box(ca,DECK_H,z0,cb,DECK_H+8,r.yT+C,cope,.6);
+  box(side<0?-E-9:W+E-2.5,DECK_H-DECK_SLAB-12,c0-8,side<0?2.5-E:W+E+9,DECK_H+.5,c1+8,'#a8957a',.7)}}
+// X39.09 (C4) the Mayor's podium: an 8u kerb along both edges striped cream and navy, mouth to mouth (X39.10 pass 4:
+// between the arena's ends, with a striped kerb across each end, then a plain stone kerb round the grass island on to
+// the mouth); at each tunnel mouth a masonry column the median's width under the lintel, running back under the slab
+// so the tunnel reads as two bores, with a plinth, a capital and a VOTE! poster carrying a star; and bunting swagged
+// across each lintel.
 const VOTE_FONT={V:['101','101','101','101','010'],O:['111','101','101','101','111'],T:['111','010','010','010','010'],E:['111','100','110','100','111'],'!':['1','1','1','0','1']};
 function podium3D(B,box){let mh=MEDIAN_HALF,K=PODIUM_KERB_W,seg=40,top=DECK_H-DECK_SLAB-12,road=MAIN_ROAD_HALF;
- for(let s of [-1,1]){let z0=s<0?H/2-mh:H/2+mh-K,z1=z0+K;for(let x=0,k=0;x<W;x+=seg,k++)box(x,0,z0,Math.min(W,x+seg),PODIUM_KERB_H,z1,k%2?PODIUM.navy:PODIUM.cream,.4)}
- for(let side of [-1,1]){let face=side<0?1.5:W-1.5,back=side<0?-DECK_LEN:W+DECK_LEN,f=-side,c0=H/2-mh,c1=H/2+mh;
+ for(let s of [-1,1]){let z0=s<0?H/2-mh:H/2+mh-K,z1=z0+K;for(let x=0,k=0;x<W;x+=seg,k++)box(x,0,z0,Math.min(W,x+seg),PODIUM_KERB_H,z1,k%2?PODIUM.navy:PODIUM.cream,.4);
+  box(-TUNNEL_EXT,0,z0,0,PODIUM_KERB_H,z1,PODIUM.kerb,.4);box(W,0,z0,W+TUNNEL_EXT,PODIUM_KERB_H,z1,PODIUM.kerb,.4)}
+ for(let ex of [0,W-K]){let n=Math.max(2,Math.round((2*mh-2*K)/seg));for(let k=0;k<n;k++){let a=H/2-mh+K+(2*mh-2*K)*k/n;box(ex,0,a,ex+K,PODIUM_KERB_H,a+(2*mh-2*K)/n,k%2?PODIUM.navy:PODIUM.cream,.4)}}
+ for(let side of [-1,1]){let face=side<0?1.5-TUNNEL_EXT:W+TUNNEL_EXT-1.5,back=side<0?-DECK_LEN:W+DECK_LEN,f=-side,c0=H/2-mh,c1=H/2+mh;
   box(Math.min(face,back),0,c0,Math.max(face,back),top,c1,PODIUM.stone,.8);
   box(face-f*1.5,0,c0-3,face+f*3,12,c1+3,'#a8957a',.6);box(face-f*1.5,top-7,c0-2,face+f*2.5,top,c1+2,'#a8957a',.6);
   // The poster: a navy board with a cream border, a star above VOTE! in pixel letters, read from the arena.
@@ -4542,7 +4593,7 @@ function podium3D(B,box){let mh=MEDIAN_HALF,K=PODIUM_KERB_W,seg=40,top=DECK_H-DE
   let word='VOTE!',cols=[...word].reduce((a,ch)=>a+VOTE_FONT[ch][0].length+1,-1),pxs=Math.min(2*pw/(cols+2),3.6),zl=zc-right*cols*pxs/2,ly=y0+3;
   for(let ch of word){let g=VOTE_FONT[ch];g.forEach((row,ri)=>[...row].forEach((on,ci)=>{if(on==='1'){let zz=zl+right*(ci+.5)*pxs,yy=ly+(4-ri+.5)*pxs;box(px+f*2,yy-pxs/2,zz-pxs/2,px+f*2.8,yy+pxs/2,zz+pxs/2,PODIUM.cream,0)}}));zl+=right*(g[0].length+1)*pxs}
   // Bunting: pennants on a swagged line across the lintel face, sagging between hooks.
-  let lx=side<0?2.6:W-2.6,hooks=Math.max(3,Math.round(2*road/70));for(let i=0;i<hooks;i++){let za=H/2-road+2*road*i/hooks,zb=H/2-road+2*road*(i+1)/hooks,n=5;
+  let lx=side<0?2.6-TUNNEL_EXT:W+TUNNEL_EXT-2.6,hooks=Math.max(3,Math.round(2*road/70));for(let i=0;i<hooks;i++){let za=H/2-road+2*road*i/hooks,zb=H/2-road+2*road*(i+1)/hooks,n=5;
    for(let j=0;j<n;j++){let u=(j+.5)/n,zz=za+(zb-za)*u,yy=top-2-9*4*u*(1-u),c=[PODIUM.navy,PODIUM.cream,PODIUM.carpet][(i*n+j)%3];B(SHAPE.box,M4.ch(M4.t(lx+f*.8,yy-4,zz),M4.rx(Math.PI/4)),[1,6,6],c,.3)}}}}
 // Wall-mode side edges (sideEdges 0): X38.11's raised kerb wall on the out-of-bounds line, and the low striped road
 // barrier across the avenue that the traffic runs over.
@@ -4574,21 +4625,16 @@ function furniture3D(B,ob){let L=len(ob.bx-ob.ax,ob.by-ob.ay),ang=L>.01?Math.ata
   case'bollard':Q(SHAPE.cyl,0,12,0,[r,24,r],PAL.bollard);Q(SHAPE.sphere,0,24,0,[r,r*.6,r],PAL.bollardTop,.6);break;
   case'planter':Q(SHAPE.rbox,0,9,0,[Lr,18,2*r],PAL.planterBox);for(let i=0;i<Math.max(2,Math.round(Lr/16));i++)Q(SHAPE.sphere,-Lr/2+8+i*16,20,0,[8,7,8],PAL.shrub,.7);break;
   case'kiosk':Q(SHAPE.rbox,0,25,0,[r*1.5,50,r*1.5],PAL.kiosk);Q(SHAPE.rbox,0,52,0,[r*1.75,6,r*1.75],PAL.kioskTop,.6);break;
-  // X39.09 podium props: the lectern (wooden, a navy front with a cream star, facing the arena) and a flagpole with a
-  // navy, cream and burgundy flag flying toward the arena (X39.10 pass 2: its waving cloth is street3D's).
-  case'lectern':{let f=Math.sign(W/2-ob.ax)||1;Q(SHAPE.rbox,0,17,0,[2*r,34,2.6*r],PODIUM.wood,.8);Q(SHAPE.box,0,36,0,[2*r+4,3,2.6*r+6],PODIUM.woodDark,.6,M4.rz(f*.35));
-   Q(SHAPE.box,f*(r+.6),18,0,[1.2,24,2*r],PODIUM.navy,.5);Q(SHAPE.star,f*(r+1.6),19,0,[7,1.4,7],PODIUM.cream,.3,M4.rz(f*Math.PI/2));break}
-  case'flag':{Q(SHAPE.cyl,0,3,0,[r+2,6,r+2],PODIUM.stone,.6);Q(SHAPE.cyl,0,62,0,[1.6,120,1.6],'#e9e2d4',.5);Q(SHAPE.ball,0,123,0,[3.4,3.4,3.4],'#e9e2d4',.4);break}
   case'bikerack':{let n=Math.max(2,Math.round(L/22)+1);for(let i=0;i<n;i++){let a=-L/2+L*i/(n-1);Q(SHAPE.cyl,a,9,0,[1.6,18,r],PAL.rack,.4)}break}
   default:Q(SHAPE.rbox,0,10,0,[Lr,20,2*r],PAL.kiosk)}}
 // The town past the play area: lollipop trees and soft lilac hills behind the north row, a few trees on the decks' far
 // ends, and low bushes past the south row (nothing tall near the camera). Pass 5: the trees and bushes stay within the
-// arena's ends, as the rows do.
+// arena's ends, as the rows do (X39.10 pass 4: the trees within the hall's gardens, the bushes within the mouths).
 function backdrop3D(B,box,r){let tree=(x,z,s,i,y=0)=>{let hh=(110+previewRand(i)*70)*s,c=['#ff7fb0','#c58cf0','#ffa1c9','#a07ff0','#ff9fb8'][i%5];B(SHAPE.frustum,M4.t(x,y+hh*.45,z),[6*s,hh*.9,6*s],'#8c6a9e',.8);B(SHAPE.sphere,M4.t(x,y+hh,z),[(38+previewRand(i+3)*16)*s,(32+previewRand(i+4)*12)*s,(38+previewRand(i+3)*16)*s],c,.8)},HX=2400;
- for(let i=0,x=40;x<W-40;i++,x+=90+previewRand(i)*80)tree(x,r.yT-r.D-70-previewRand(i+50)*260,1+previewRand(i+9)*.4,i);
+ for(let i=0,x=40-GARDEN_EXT;x<W+GARDEN_EXT-40;i++,x+=90+previewRand(i)*80)tree(x,r.yT-r.D-70-previewRand(i+50)*260,1+previewRand(i+9)*.4,i);
  for(let i=0;i<26;i++){let x=-HX+i*(W+2*HX)/25+(previewRand(i+70)-.5)*200,rr=320+previewRand(i+71)*320;B(SHAPE.sphere,M4.t(x,-40,DECK_Z0-200-previewRand(i+72)*500),[rr,140+previewRand(i+73)*160,rr*.7],['#c7b5ef','#b9a2e8','#d6c3f2','#f0bcd8'][i%4],0)}
- for(let side of [-1,1])for(let i=0;i<9;i++){let x=side<0?-420-i*170-previewRand(i)*80:W+420+i*170+previewRand(i)*80,z=DECK_Z0+200+previewRand(i*3+side)*(DECK_Z1-DECK_Z0-400);if(Math.abs(z-H/2)<MAIN_ROAD_HALF+80)continue;tree(x,z,.9,i+40+(side>0?20:0),DECK_H)}
- for(let i=0,x=30;x<W-30;i++,x+=60+previewRand(i+200)*70)B(SHAPE.ball,M4.t(x,6,r.yB+LOW_D*r.u+60+previewRand(i+201)*120),[22+previewRand(i+202)*16,16+previewRand(i+203)*8,20],['#62b45d','#7ccf6e','#ff9cc8'][i%3],.6)}
+ for(let side of [-1,1])for(let i=0;i<9;i++){let z=DECK_Z0+200+previewRand(i*3+side)*(DECK_Z1-DECK_Z0-400),d=(z<r.yT+40?GARDEN_EXT+60:TUNNEL_EXT+240)+i*170+previewRand(i)*80,x=side<0?-d:W+d;if(Math.abs(z-H/2)<MAIN_ROAD_HALF+80)continue;tree(x,z,.9,i+40+(side>0?20:0),DECK_H)}
+ for(let i=0,x=30-TUNNEL_EXT;x<W+TUNNEL_EXT-30;i++,x+=60+previewRand(i+200)*70)B(SHAPE.ball,M4.t(x,6,r.yB+LOW_D*r.u+60+previewRand(i+201)*120),[22+previewRand(i+202)*16,16+previewRand(i+203)*8,20],['#62b45d','#7ccf6e','#ff9cc8'][i%3],.6)}
 
 // ---------- Critters ----------
 // X39.04 Happy Tree Friends critters: the picked species (rat, cat, frog, penguin) in the Happy Tree Friends look (a big
@@ -4823,7 +4869,7 @@ function dropIn3D(list,p,t){if(p.alive||!settings.fxRespawn||p.respawn>settings.
 // the mint 1960s GT with bulging fenders and pink stripes. Bodies stay inside the hitbox; wheels may poke out. Hidden
 // vehicles on the arena show as silhouettes in their telegraph colour.
 const CAR_SIL={car:rgb('#ffd23f'),truck:rgb('#ff8a1e'),sport:rgb('#ffffff')};
-function car3D(list,car){let type=car.type||'car',L=VEHICLES[type].length,w=CAR_WIDTH,M=M4.ch(M4.t(car.x,0,car.y),M4.ry(-car.angle)),sil=!car.menu&&carOnArena(car)&&car.x>-10&&car.x<W+10?CAR_SIL[type]:null,
+function car3D(list,car){let type=car.type||'car',L=VEHICLES[type].length,w=CAR_WIDTH,M=M4.ch(M4.t(car.x,0,car.y),M4.ry(-car.angle)),sil=!car.menu&&carOnArena(car)&&car.x>-TUNNEL_EXT-10&&car.x<W+TUNNEL_EXT+10?CAR_SIL[type]:null,
   add=(sh,x,y,z,d,c,e={})=>P(list,sh,e.rot?M4.ch(M,M4.t(x,y,z),e.rot):M4.mul(M,M4.t(x,y,z)),d,typeof c==='string'?rgb(c):c,{pass:'r',sil,mode:e.flat?1:0,ow:e.ow==null?INKW():INKW()*e.ow}),
   wheel=(x,z,r=9)=>{add(SHAPE.cyl,x,r,z,[r,7,r],PAL.tyre,{rot:M4.rx(Math.PI/2)});add(SHAPE.cyl,x,r,z+Math.sign(z)*3.6,[r*.45,1,r*.45],'#d9cfe8',{rot:M4.rx(Math.PI/2),ow:0})};
  if(type==='truck'){let cab=40,tl=L-cab-6,tx=-L/2+tl/2;for(let a of [L/2-14,-L/2+tl-14,-L/2+16,-L/2+36])for(let s of [-1,1])wheel(a,s*(w/2-2),10);
@@ -4976,10 +5022,11 @@ function cues3D(list,p,t){if(!p.alive)return;let R=crR(p),mid=CR.mid*R,top=crTop
 
 // ---------- X39.10 (C8) civic props ----------
 // With the On-critter HUD the town carries what the cards and the clock block showed. Presentation only.
-// - Campaign camps: each joined player's camp stands on the side deck where X39.09's card sat on screen (campRect, the
+// - Campaign camps: each joined player's camp stands where X39.09's card sat on screen (campRect, the
 //   card's gutter box for the player's spawn corner). A billboard turned to the camera on two posts, its face a painted
 //   texture (the critter's bust, the match's slogan and the P tag) in a frame of the slot colour, bunting strung between
-//   the posts and two lawn signs at their feet. The posts stand on the deck; the board may overhang the low south roofs.
+//   the posts and two lawn signs at their feet. North posts stand on the town hall's garden lawn (X39.10 pass 4), south
+//   ones on the deck or behind the south row; the board may overhang the low south roofs.
 //   A dead player's board droops and greys, with BACK SOON taped across it.
 // - Score flags (X39.10 pass 2): on the flagpoles at the north plaza's tree spots (streetProps), P1 to P4 west to east,
 //   each flying outward from the centre. Each flag waves, rises with its player's vote fill (its lowest edge always over a
@@ -4998,19 +5045,20 @@ function campRect(p){let west=p.baseSlot===0||p.baseSlot===3,north=p.baseSlot<2,
 // The world point at height h under a window point (CSS pixels): Newton steps on the steady view.
 function unprojectTo(sx,sy,h){let x=W/2,z=H/2;for(let i=0;i<24;i++){let p=project(x,h,z,true),px=project(x+1,h,z,true),pz=project(x,h,z+1,true),a=px.x-p.x,b=pz.x-p.x,c=px.y-p.y,d=pz.y-p.y,det=a*d-b*c;if(Math.abs(det)<1e-9)break;let ex=sx-p.x,ey=sy-p.y;x+=(d*ex-b*ey)/det;z+=(-c*ex+a*ey)/det}return[x,z]}
 // A camp's board faces south turned CAMP_YAW in toward the arena's centre line (X39.10 pass 2), leaning back CAMP_LEAN, centred in the card box: its face up to 86% of the box's width
-// (aspect 1.45) on posts a fifth of the box's height. A north camp stands on the side deck, wholly off the arena's end;
-// a south camp too when it fits there, otherwise its posts rise from street level behind the south row's shops (through
+// (aspect 1.45) on posts a fifth of the box's height. A north camp stands on the town hall's garden lawn behind the
+// fence, beyond its pavilion (X39.10 pass 4; on the side deck before); a south camp stands on the side deck, wholly past
+// the tunnel mouth, when it fits there, otherwise its posts rise from street level behind the south row's shops (through
 // their roofs: a rooftop billboard). Heights are found where they project to the wanted pixels and the width from the
 // pixels per unit at the face's middle; then the board slides sideways to centre on the box and, while it would leave
 // the window (or, on the deck, overhang the arena), shrinks by steps to 55%. Bf is its frame at the posts' foot.
 const CAMP_LEAN=.4,CAMP_YAW=.52;
-function campPlan(p){let R=campRect(p),s=R.west?-1:1,yaw=-s*CAMP_YAW,yc=Math.cos(yaw),ys=Math.sin(yaw),halfX=z=>z.bw/2*yc+z.fh*Math.sin(CAMP_LEAN)*Math.abs(ys),edge=R.west?-CAMP_POST:W+CAMP_POST,north=p.baseSlot<2,rr=rows3D(),cxPx=R.x0+R.w/2,best=null;
+function campPlan(p){let R=campRect(p),s=R.west?-1:1,yaw=-s*CAMP_YAW,yc=Math.cos(yaw),ys=Math.sin(yaw),halfX=z=>z.bw/2*yc+z.fh*Math.sin(CAMP_LEAN)*Math.abs(ys),edge=R.west?-TUNNEL_EXT-CAMP_POST:W+TUNNEL_EXT+CAMP_POST,north=p.baseSlot<2,rr=rows3D(),pe=hallPlan(rr).e,cxPx=R.x0+R.w/2,best=null;
  for(let k=1;k>=.549;k-=.05){let fwPx=R.w*.86*k,fhPx=fwPx/1.45,postPx=R.h*.2*k,feetY=R.y0+R.h/2+(fhPx+postPx)/2,
    size=(bx,by,bz)=>{let f0=project(bx,by,bz,true).y,cl=Math.cos(CAMP_LEAN),sl=Math.sin(CAMP_LEAN),at=(px,f)=>{let lo=0,hi=4000;for(let i=0;i<30;i++){let m=(lo+hi)/2,q=f(m);if(f0-project(bx,q[0],q[1],true).y<px)lo=m;else hi=m}return lo},ph=at(postPx,m=>[by+m,bz]),fh=at(postPx+fhPx,m=>[by+ph+m*cl,bz-m*sl]);return{ph,fh,bw:fwPx/(pxPerUnit(bx,by+ph+fh*cl/2,bz-fh*sl/2)||.5)}},
-   [bx,bz]=unprojectTo(cxPx,feetY,DECK_H),by=DECK_H;bz=clamp(bz,DECK_Z0+80,DECK_Z1-80);let z=size(bx,by,bz),deck=north||(s<0?bx+halfX(z)<=edge:bx-halfX(z)>=edge);
-  if(!deck){[bx,bz]=unprojectTo(cxPx,feetY,0);by=0;bz=Math.max(bz,rr.yB+LOW_D*rr.u*.45);z=size(bx,by,bz)}
+   [bx,bz]=unprojectTo(cxPx,feetY,north?0:DECK_H),by=north?0:DECK_H;bz=north?clamp(bz,40,Math.max(40,rr.yT-55)):clamp(bz,DECK_Z0+80,DECK_Z1-80);let z=size(bx,by,bz),deck=!north&&(s<0?bx+halfX(z)<=edge:bx-halfX(z)>=edge);
+  if(!north&&!deck){[bx,bz]=unprojectTo(cxPx,feetY,0);by=0;bz=Math.max(bz,rr.yB+LOW_D*rr.u*.45);z=size(bx,by,bz)}
   let hw=z.bw/2,hx=halfX(z),box=x0=>{let a=1e9,b=-1e9,t=1e9,d=-1e9;for(let [x,y,zz] of [[-hw,z.ph,0],[hw,z.ph,0],[-hw,z.ph+z.fh*Math.cos(CAMP_LEAN),-z.fh*Math.sin(CAMP_LEAN)],[hw,z.ph+z.fh*Math.cos(CAMP_LEAN),-z.fh*Math.sin(CAMP_LEAN)],[0,0,0]]){let q=project(x0+x*yc+zz*ys,by+y,bz-x*ys+zz*yc,true);a=Math.min(a,q.x);b=Math.max(b,q.x);t=Math.min(t,q.y);d=Math.max(d,q.y)}return{a,b,t,d}},
-   q=box(bx);bx+=(cxPx-(q.a+q.b)/2)/(pxPerUnit(bx,by+z.ph,bz)||.5);if(deck)bx=s<0?Math.min(bx,edge-hx):Math.max(bx,edge+hx);q=box(bx);
+   q=box(bx);bx+=(cxPx-(q.a+q.b)/2)/(pxPerUnit(bx,by+z.ph,bz)||.5);if(deck)bx=s<0?Math.min(bx,edge-hx):Math.max(bx,edge+hx);else if(north)bx=s<0?clamp(bx,hx-GARDEN_EXT,pe-hx):clamp(bx,W-pe+hx,W+GARDEN_EXT-hx);q=box(bx);
   best={p,west:R.west,bw:z.bw,fh:z.fh,ph:z.ph,posts:[s*hw*.6,-s*hw*.6],Bf:M4.ch(M4.t(bx,by,bz),M4.ry(yaw))};if(q.a>=6&&q.b<=innerWidth-6&&q.t>=4&&q.d<=innerHeight-2)break}
  return best}
 function civicKey(){return JSON.stringify([cam.cw,cam.ch,cam.eye.map(Math.round),arenaLeft,tallW,W,H,MAIN_ROAD_HALF,MEDIAN_HALF,INKW(),wavesOn(),players.map(p=>[p.slot,p.baseSlot,p.color]),obstacles.filter(o=>o.kind==='flagpole').map(o=>o.ax|0)])}
@@ -5072,13 +5120,12 @@ function clock3D(list,c){let el=phase==='countdown'?0:phaseTime,limit=settings.r
 // The tunnel mouths' outline in the rush lights' colour: amber blinking through the warning, red through the rush.
 function mouthGlow3D(list,t){let wp=phase==='play'?wavePhase():'',blink=Math.floor(t*4)%2===0,glow=wp==='rush'?rgb('#ff3344'):wp==='warn'&&blink?rgb('#ffb020'):null;if(!glow)return;
  let road=MAIN_ROAD_HALF,top=DECK_H-DECK_SLAB-12,T={ow:0,cast:false,mode:1},c=wp==='rush'?mixc(glow,[1,1,1],.12+.12*Math.sin(t*10)):glow;
- for(let side of [-1,1]){let ex=side<0?4:W-4;P(list,SHAPE.box,M4.t(ex,top-2.5,H/2),[3,5,2*road],c,T);for(let s of [-1,1]){P(list,SHAPE.box,M4.t(ex,top/2,H/2+s*(road-3)),[3,top,5],c,T);if(MEDIAN_HALF>0)P(list,SHAPE.box,M4.t(ex,top/2,H/2+s*(MEDIAN_HALF+3)),[3,top,5],c,T)}}}
+ for(let side of [-1,1]){let ex=side<0?4-TUNNEL_EXT:W+TUNNEL_EXT-4;P(list,SHAPE.box,M4.t(ex,top-2.5,H/2),[3,5,2*road],c,T);for(let s of [-1,1]){P(list,SHAPE.box,M4.t(ex,top/2,H/2+s*(road-3)),[3,top,5],c,T);if(MEDIAN_HALF>0)P(list,SHAPE.box,M4.t(ex,top/2,H/2+s*(MEDIAN_HALF+3)),[3,top,5],c,T)}}}
 // X39.10 pass 2, under either HUD: the crossings' traffic lights lit from the wave phase (green outside waves and outside
-// play, amber blinking through the rush warning, red through the rush), and the podium flags' waving cloth.
+// play, amber blinking through the rush warning, red through the rush).
 function street3D(list,t){let wp=phase==='play'?wavePhase():'',blink=Math.floor(t*4)%2===0,on=[wp==='rush',wp==='warn'&&blink,wp!=='rush'&&wp!=='warn'],
-  lamps=SIGNAL_LAMPS.map((c,i)=>on[i]?rgb(c):mixc(rgb(c),rgb(PAL.ink),.68)),pod=[PODIUM.navy,PODIUM.cream,PODIUM.carpet].map(c=>rgb(c));
- for(let ob of obstacles){if(ob.kind==='signal')for(let i=0;i<3;i++)P(list,SHAPE.sphere,M4.t(ob.ax,SIGNAL_Y+SIGNAL_GAP*(1-i),ob.ay+9.5),[7.5,7.5,4],lamps[i],{mode:on[i]?1:0,cast:false,ow:INKW()*.5});
-  else if(ob.kind==='flag'){let f=Math.sign(W/2-ob.ax)||1;wavyFlag3D(list,ob.ax+f*1.6,100,ob.ay,f,32,18,pod,t,1,ob.ay*.05,5)}}}
+  lamps=SIGNAL_LAMPS.map((c,i)=>on[i]?rgb(c):mixc(rgb(c),rgb(PAL.ink),.68));
+ for(let ob of obstacles){if(ob.kind==='signal')for(let i=0;i<3;i++)P(list,SHAPE.sphere,M4.t(ob.ax,SIGNAL_Y+SIGNAL_GAP*(1-i),ob.ay+9.5),[7.5,7.5,4],lamps[i],{mode:on[i]?1:0,cast:false,ow:INKW()*.5})}}
 
 // ---------- Floor decals ----------
 // Drawn each frame with X39.03's own 2D code, in world units, into the decal texture: the zone, blood, ground rings, the
@@ -5087,7 +5134,7 @@ function street3D(list,t){let wp=phase==='play'?wavePhase():'',blink=Math.floor(
 // soft lilac blobs: critters and airborne or standing remains as ellipses, cars as their footprints.
 let floor3D=false;
 function worldDecals(live){if(!live&&R3.decalClear)return;R3.decalClear=!live;let c=R3.decalCanvas,x=R3.dctx,saved=ctx;ctx=x;floor3D=true;
- try{x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);if(!live)return;x.setTransform(c.width/W,0,0,c.height/H,0,0);let sc=gameScene;
+ try{x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);if(!live)return;let k=c.width/(W+2*TUNNEL_EXT);x.setTransform(k,0,0,c.height/H,TUNNEL_EXT*k,0);let sc=gameScene;
   drawZoneFloor();drawDecals(x,sc);drawZoneRing();let noShadow=!settings.shadows||lowQuality();
   if(noShadow)for(let pc of sc.remains)if((pc.z>2||pc.stand>0)&&!pc.held){x.fillStyle='rgba(45,25,75,.2)';x.beginPath();x.ellipse(pc.x,pc.y,pc.r*.7/(1+pc.z/220),pc.r*.32/(1+pc.z/220),0,0,TAU);x.fill()}
   if(noShadow)for(let p of players)if(p.alive){let r=crR(p);x.fillStyle='rgba(45,25,75,.26)';x.beginPath();x.ellipse(p.x+r*.45,p.y-r*.12,r*.8,r*.55,0,0,TAU);x.fill()}
@@ -5158,8 +5205,8 @@ function renderScene(view,sc){let list=sc.list||[],statics=sc.statics||[],shadow
  gl.enable(gl.BLEND);gl.depthMask(false);gl.disable(gl.CULL_FACE);for(let e of trans)drawMesh(u,e.mesh,e.m,e.col,e.mode,1,e.wob);gl.depthMask(true);gl.enable(gl.CULL_FACE);gl.disable(gl.BLEND);gl.disable(gl.SCISSOR_TEST);gl.bindVertexArray(null);R3.dynI=0}
 // The town's static meshes: X39.10 pass 3's hall extras (window boxes, flowers, topiary) only above Low.
 function statics3D(){return R3.extras&&!lowQuality()?[R3.statics,R3.extras]:[R3.statics]}
-function groundsList(){return[{mesh:R3.outer,tex:R3.outerTex},{mesh:R3.ground,tex:R3.floorTex,decal:R3.decalTex},{mesh:R3.apron,tex:R3.apronTex},{mesh:R3.deckL,tex:R3.deckTex},{mesh:R3.deckR,tex:R3.deckTex}]}
-function tunBox(){return[0,W,H/2,MAIN_ROAD_HALF+2]}
+function groundsList(){return[{mesh:R3.outer,tex:R3.outerTex},{mesh:R3.ground,tex:R3.floorTex,decal:R3.decalTex},{mesh:R3.apron,tex:R3.apronTex},...R3.decks.map(mesh=>({mesh,tex:R3.deckTex}))]}
+function tunBox(){return[-TUNNEL_EXT,W+TUNNEL_EXT,H/2,MAIN_ROAD_HALF+2]}
 const SKY3=rgb(PAL.land);
 // The arena's 3D list: vehicles, each live critter with its cues (and any dropping in), the remains and the effects;
 // X39.10: with the On-critter HUD, the civic props.
