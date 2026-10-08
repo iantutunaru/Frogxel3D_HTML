@@ -4403,7 +4403,10 @@ const DECAL_S=.75,FLOOR_S=1.25,DECK_H=116,DECK_SLAB=20,DECK_LEN=1900;
 function rows3D(){let u=buildingUnit(),v=fenceV();return{u,v,yT:H/2-v,yB:H/2+v,F:FACADE_U*u,D:2.4*u}}
 function staticKey3D(){return JSON.stringify([W,H,MAIN_ROAD_HALF,MEDIAN_HALF,PLAYER_R,settings.sideEdges,settings.oobDepth,INKW(),Math.round(hallPlan().cy),obstacles.map(o=>[o.kind,o.ax|0,o.ay|0,o.bx|0,o.by|0,o.role||''])])}
 function outRect3D(){return{x0:-DECK_LEN-300,z0:-1700,x1:W+DECK_LEN+300,z1:H+1300,s:.2}}
-function ensureStatics(){let key=staticKey3D();if(key===R3.staticKey&&R3.statics)return;R3.staticKey=key;
+// X39.10 pass 7: the world mesh is also keyed by the south camps' roof spots (southFlatSpots), so a window resize that
+// moves a south board rebuilds the roofs under it; the ground textures are kept unless the layout changes.
+function ensureStatics(){let key=staticKey3D(),spots=southFlatSpots(),gk=key+'|'+spots.join();if(gk===R3.geoKey&&R3.statics)return;
+ if(key===R3.staticKey&&R3.statics){for(let m of [...R3.statics,...R3.extras||[]])freeMesh(m);R3.geoKey=gk;worldMeshes(spots);return}R3.staticKey=key;R3.geoKey=gk;
  for(let m of [...R3.statics||[],...R3.extras||[]])freeMesh(m);for(let k of ['ground','outer','apron'])freeMesh(R3[k]);for(let m of R3.decks||[])freeMesh(m);for(let k of ['floorTex','outerTex','deckTex','decalTex','apronTex'])if(R3[k])gl.deleteTexture(R3[k]);
  let o=outRect3D(),r=rows3D(),E=TUNNEL_EXT,dr={x0:-DECK_LEN,y0:DECK_Z0,x1:W+DECK_LEN,y1:DECK_Z1};
  R3.floorTex=makeTex(buildFloor3D(),true);R3.outerTex=makeTex(buildOuter3D(o),true);R3.deckTex=makeTex(buildDeckCanvas(dr),true);
@@ -4412,7 +4415,8 @@ function ensureStatics(){let key=staticKey3D();if(key===R3.staticKey&&R3.statics
  // X39.10 pass 4: each deck's top steps back to GARDEN_EXT behind the north building line (decks3D).
  let dk=[dr.x0,dr.y0,dr.x1,dr.y1],G=GARDEN_EXT;R3.decks=[quadMesh(-DECK_LEN,DECK_Z0,-G,r.yT,DECK_H+.4,dk),quadMesh(-DECK_LEN,r.yT,-E,DECK_Z1,DECK_H+.4,dk),quadMesh(W+G,DECK_Z0,W+DECK_LEN,r.yT,DECK_H+.4,dk),quadMesh(W+E,r.yT,W+DECK_LEN,DECK_Z1,DECK_H+.4,dk)];
  let ar={x0:-E,y0:r.yB+LOW_D*r.u-4,x1:W+E,y1:DECK_Z1};R3.apronTex=makeTex(buildApronCanvas(ar),true);R3.apron=quadMesh(ar.x0,ar.y0,ar.x1,ar.y1,.3);
- let w=buildWorld3D();R3.statics=[upload(w.g),upload(w.h)];R3.extras=w.xg.i.length?[upload(w.xg),upload(w.xh)]:null;R3.lightVP=lightFor(-560,W+560,-520,H+300,340)}
+ worldMeshes(spots);R3.lightVP=lightFor(-560,W+560,-520,H+300,340)}
+function worldMeshes(spots){let w=buildWorld3D(spots);R3.statics=[upload(w.g),upload(w.h)];R3.extras=w.xg.i.length?[upload(w.xg),upload(w.xh)]:null;R3.smoke=w.smoke}
 // ---------- Floor textures ----------
 // The arena floor is X39.03's street drawing without anything that stands up: lawn, sidewalks, the avenue and its
 // markings, the zebras, the ground decor and the side aprons (their dashed line when soft). X39.10 pass 4: it runs
@@ -4434,16 +4438,19 @@ function buildApronCanvas(R){let s=.32,T=PLAZA_TILE,c=document.createElement('ca
  x.fillStyle=PAL.plazaJoint;x.fillRect(R.x0,R.y0,R.x1-R.x0,R.y1-R.y0);for(let cx=Math.floor((R.x0-W/2)/T)-1;cx<=Math.ceil((R.x1-W/2)/T)+1;cx++)for(let ry=Math.floor((R.y0-H/2)/T)-1;ry<=Math.ceil((R.y1-H/2)/T)+1;ry++){x.fillStyle=PAL.plaza[Math.floor(previewRand(cx*31+ry*17+555)*97)%PAL.plaza.length];x.fillRect(W/2+cx*T+1.5,H/2+ry*T+1.5,T-3,T-3)}
  x.fillStyle=OUTSIDE_DIM;x.fillRect(R.x0,R.y0,R.x1-R.x0,R.y1-R.y0);return c}
 // ---------- Static geometry ----------
-function buildWorld3D(){let g=geo(),h=geo(),xg=geo(),xh=geo(),ow=INKW(),baker=(g,h)=>{let B=(sh,m,d,col,k=1,hd)=>bake(g,h,sh,m,d,typeof col==='string'?rgb(col):col,ow*k,hd);return{B,box:(x0,y0,z0,x1,y1,z1,col,k=1,sh=SHAPE.box)=>B(sh,M4.t((x0+x1)/2,(y0+y1)/2,(z0+z1)/2),[Math.abs(x1-x0),Math.abs(y1-y0),Math.abs(z1-z0)],col,k)}},
-  {B,box}=baker(g,h),X=baker(xg,xh);
+function buildWorld3D(spots=[]){let g=geo(),h=geo(),xg=geo(),xh=geo(),ow=INKW(),baker=(g,h)=>{let B=(sh,m,d,col,k=1,hd)=>bake(g,h,sh,m,d,typeof col==='string'?rgb(col):col,ow*k,hd);return{B,g,box:(x0,y0,z0,x1,y1,z1,col,k=1,sh=SHAPE.box)=>B(sh,M4.t((x0+x1)/2,(y0+y1)/2,(z0+z1)/2),[Math.abs(x1-x0),Math.abs(y1-y0),Math.abs(z1-z0)],col,k)}},
+  {B,box}=baker(g,h),X=baker(xg,xh),S=baker(g,h);
  // X39.04 pass 5: the arena is a closed box, as in 2D. Both rows stop at its ends (a building cut by an end keeps the
  // part inside, as the 2D canvas clipped it) and the raised decks fill everything beyond. X39.10 pass 4: the south row
- // runs on to the tunnel mouths; the town hall keeps its place and its gardens run on (hallGarden3D).
+ // runs on to the tunnel mouths; the town hall keeps its place and its gardens run on (hallGarden3D). X39.10 pass 7:
+ // the south row is one roofscape (southRow3D) over southBuildings, a flat terrace and a ridge-mounted pole by each
+ // south camp (spots).
  let r=rows3D(),E=TUNNEL_EXT,clip=b=>{let x0=Math.max(-E,b.x),x1=Math.min(W+E,b.x+b.w);return x1-x0>.4*r.u?{...b,x:x0,w:x1-x0}:null};
- for(let row of [0,1]){roofLog=[];for(let b0 of buildingRow(r.u,row?-E:0,row?W+E:W,row)){let b=clip(b0);if(b)row?lowRoof3D(B,box,b,r):b.hall?hall3D(B,box,b,r,X):shop3D(B,box,b,r)}roofParapets(B,roofLog)}roofLog=null;
+ roofLog=[];for(let b0 of buildingRow(r.u,0,W,0)){let b=clip(b0);if(b)b.hall?hall3D(B,box,b,r,X):shop3D(B,box,b,r)}roofParapets(B,roofLog);roofLog=null;
+ let smoke=southRow3D(S,X,r,southBuildings(r),spots);
  decks3D(B,box,r);if(MEDIAN_HALF>0)podium3D(B,box);if(settings.sideEdges<=0)kerbWalls3D(box,r);
  for(let ob of obstacles)furniture3D(B,ob);
- backdrop3D(B,box,r);return{g,h,xg,xh}}
+ backdrop3D(B,box,r);return{g,h,xg,xh,smoke}}
 // North row: full-height shopfronts facing the arena, as X38.11 drew them: wall, cornice, plinth, a door at one end, a
 // shop window across the rest under a striped scalloped awning, and a gabled roof (dimmed, like the 2D roofs).
 function shop3D(B,box,b,r){let {u,yT,F,D}=r,h=previewRand(b.i*3.1+.5),wall=BLD.walls[Math.floor(h*BLD.walls.length)],door=BLD.doors[Math.floor(previewRand(b.i*1.7+9)*BLD.doors.length)],awn=PAL.awnings[Math.floor(previewRand(b.i*4.3+1)*PAL.awnings.length)],X=b.x,Wd=b.w,dh=DOOR_H_U*u,left=h<.5;
@@ -4578,15 +4585,104 @@ function hallGarden3D(B,box,X,s,e,yT,u){let E=TUNNEL_EXT,G=GARDEN_EXT,x0=s<0?-E:
   let tx=s<0?e-1.1*u:W-e+1.1*u,tz=yT-1.5*u;X.B(SHAPE.cyl,M4.t(tx,.3*u,tz),[.06*u,.6*u,.06*u],dim('#8a6248'),.5);X.B(SHAPE.sphere,M4.t(tx,.86*u,tz),[.4*u,.4*u,.4*u],dim(PAL.canopies[s<0?0:3]),.7);
   for(let [bx,bz,k] of [[s<0?-E*.45:W+E*.45,yT-1.6*u,1],[s<0?-E-2.6*u:W+E+2.6*u,yT-1.35*u,2]]){X.B(SHAPE.cyl,M4.t(bx,.06*u,bz),[.62*u,.12*u,.36*u],dim(HCOL.soil),.4);X.B(SHAPE.cyl,M4.t(bx,.13*u,bz),[.5*u,.04*u,.28*u],dim(HCOL.hedge),0);
    for(let i=0;i<9;i++){let a=i/9*TAU,rr=i%3?.36:.14;X.B(SHAPE.ball,M4.t(bx+Math.cos(a)*rr*u,.2*u,bz+Math.sin(a)*rr*.55*u),[.08*u,.07*u,.08*u],dim(PAL.canopies[(i+k)%PAL.canopies.length]),.3)}}}
-// South row (pass 5): low, closed buildings seen from above as X39.03 drew them: a wall a third of a door tall, a dark
-// eave lip toward the arena and a low gabled roof in the 2D roof colours, the odd chimney. Under .7 u in all, so they
-// never hide play. Pass 5 fixes: LOW_D deep, so the roofs run off the bottom of the frame as X39.03's shops did, with
-// a two-tone gable under a ridge cap.
-const LOW_D=4.6;
-function lowRoof3D(B,box,b,r){let {u,yB}=r,D=LOW_D*u,X=b.x,Wd=b.w,h=previewRand(b.i*9.1+4),wall=BLD.walls[Math.floor(previewRand(b.i*3.1+.5)*BLD.walls.length)],roof=PAL.roofs[Math.floor(previewRand(b.i*5.3+2)*PAL.roofs.length)],LH=.3*u;
- box(X,0,yB,X+Wd,LH,yB+D,wall,.7);box(X,LH-.08*u,yB-.03*u,X+Wd,LH+.02*u,yB+.06*u,hexMix(roof,'#2a1e33',.4),.5);
- roof3D(B,X+Wd/2,LH+.02*u,yB+D/2,Wd,D+.1*u,(.42+.1*h)*u,roof,true);
- if(h>.45)box(X+Wd*(.2+.6*previewRand(b.i*2.9))-.13*u,LH,yB+D*.62,X+Wd*(.2+.6*previewRand(b.i*2.9))+.13*u,LH+.55*u,yB+D*.62+.26*u,hexMix(BLD.chimney,BLD.roofShade,.3),.6)}
+// South row (X39.10 pass 7, replacing pass 5's low closed boxes): a storybook roofscape of the same shops and houses,
+// seen from above. The camera looks north, so only the roofs and the south (camera-facing) faces show.
+// - Height: the eave on the building line stays under .7 u (cornice, gutter and flat-roof parapets at .64 u at most), so
+//   nothing covers a critter pushed against the south fence. A part set back d u behind the line may rise about
+//   .7 + 2.15·d u before it reaches the plaza on screen (measured at the default pitch from 1280×720 to 2560×1080); the
+//   ridges (SOUTH.ridgeD back), chimneys and smoke stay well under that.
+// - Forms: mostly side-gabled, the ridge along the street; every few buildings a front gable (the ridge across the
+//   street behind a single-storey shop front, its back gable end facing the camera with a round window) or a step up in
+//   ridge height; the row's two end buildings hipped; by each south billboard a flat roof terrace (concrete inside a
+//   cream parapet) and, next to it, the plain side gable whose ridge carries the board's pole (spots, ridgeMount).
+// - Materials (SOUTH_ROOFS): half terracotta, three in ten warm grey slate, two in ten the hall's slate-teal, in a fixed
+//   order (SOUTH_SEQ) along the row so neighbours never share one, each roof's tone nudged a little. Tiles are courses laid over each roof face (tileFace): straight on terracotta and grey, fish-scale
+//   on slate-teal. Gabled roof solids take the building's pastel wall colour, so their gable ends read as walls.
+// - Details: one cream cornice with a gutter along the whole street; ridge caps; chimney stacks; dormers with pastel
+//   frames on the camera-facing slopes; on the flat roofs a hatch. Chimney pots, window boxes, skylights, planters, the
+//   parasol (each flat roof's terrace, away from the billboard pole) and smoke are extras (X), dropped on Low.
+//   Everything is dimmed a little toward the roof shade (sDim), as outside play.
+// Collision is unchanged: the row stands behind the old building line, as before.
+const LOW_D=4.6,SOUTH={eave:.44,cor:.56,gut:.6,ridgeD:2.3,rise:1.45,step:.4,course:.24,flat:.5,par:.64,front:.85,back:3},
+ SOUTH_ROOFS=[{c:'#d9876a'},{c:'#9d938f'},{c:HCOL.roof,fish:true}],SOUTH_SEQ=[0,1,0,2,0,1,0,1,0,2],
+ SCOL={concrete:'#d6cdc0',lead:'#b8aeb3',gutter:'#efe4cf',pot:'#b5654a',hatch:'#a99f9a',pole:'#7a6a60',cap:'#b9a99a'};
+function sDim(c){return mixc(rgb(c),rgb('#5b4d73'),.16)}
+// One triangle straight into a geometry, facing n, its vertex colours col scaled by ka, kb, kc.
+function triN(g,a,b,c,n,col,ka=1,kb=1,kc=1){if(dot3(cross3(sub3(b,a),sub3(c,a)),n)<0){[b,c]=[c,b];[kb,kc]=[kc,kb]}let i=g.p.length/3;
+ for(let [v,k] of [[a,ka],[b,kb],[c,kc]]){g.p.push(v[0],v[1],v[2]);g.n.push(n[0],n[1],n[2]);g.c.push(col[0]*k,col[1]*k,col[2]*k);g.uv.push(0,0)}g.i.push(i,i+1,i+2)}
+// Tile courses over one planar roof face, from its eave edge BL–BR up to its top edge TL–TR (one point for a
+// triangle): strips SOUTH.course u apart, each lying a little proud of the one below and over its top, darker at its
+// foot. Fish-scale strips are rows of round-bottomed scales, every other row offset by half a scale.
+function tileFace(g,BL,BR,TL,TR,col,fish,u){let mid=(a,b)=>a.map((v,i)=>(v+b[i])/2),n=nrm3(cross3(sub3(BR,BL),sub3(mid(TL,TR),BL)));if(n[1]<0)n=n.map(v=>-v);
+ let m=Math.max(2,Math.round(Math.hypot(...sub3(mid(TL,TR),mid(BL,BR)))/(SOUTH.course*u))),nc=Math.max(2,Math.round(Math.hypot(...sub3(mid(BL,TL),mid(BR,TR)))/(SOUTH.course*u*1.1))),
+  P=(s,t,l)=>{let a=BL.map((v,i)=>v+(BR[i]-v)*s),b=TL.map((v,i)=>v+(TR[i]-v)*s);return a.map((v,i)=>v+(b[i]-v)*t+n[i]*l)},S=v=>clamp(v,0,1);
+ for(let k=0;k<m;k++){let t0=k/m,t1=(k+1)/m,dt=t1-t0,l=.4+k*.12;
+  if(!fish){let tb=Math.max(0,t0-.2*dt);triN(g,P(0,tb,l),P(1,tb,l),P(1,t1,l),n,col,.78,.78,1);triN(g,P(0,tb,l),P(1,t1,l),P(0,t1,l),n,col,.78,1,1);continue}
+  let off=k%2?.5:0,hw=.5/nc,tm=t0+.35*dt,rt=.8*dt;
+  for(let j=0;j<=nc;j++){let c=(j+off)/nc;if(c-hw>=1||c+hw<=0)continue;let pts=[[S(c-hw),t1,1],[S(c+hw),t1,1]];
+   for(let q=0;q<=6;q++){let a=q/6*Math.PI;pts.push([S(c+hw*Math.cos(a)),tm-rt*Math.sin(a),.96-.24*Math.sin(a)])}
+   let C=P(S(c),(t1+tm)/2,l);for(let q=0;q<pts.length;q++){let A=pts[q],Z=pts[(q+1)%pts.length];triN(g,C,P(A[0],A[1],l),P(Z[0],Z[1],l),n,col,1,A[2],Z[2])}}}}
+// The south row's buildings from west to east, clipped to the tunnel mouths, any over 4 u wide (the middle one) split in
+// two. Shared by southRow3D and the south camps' ridge mounts (ridgeMount), so both see the same houses.
+function southBuildings(r=rows3D()){let E=TUNNEL_EXT,u=r.u,out=[];for(let b of buildingRow(u,-E,W+E,1).sort((a,c)=>a.x-c.x)){let x0=Math.max(-E,b.x),w=Math.min(W+E,b.x+b.w)-x0;if(w<=.4*u)continue;
+  if(w>4*u)out.push({...b,x:x0,w:w/2,i:b.i+500},{...b,x:x0+w/2,w:w/2,i:b.i+700});else out.push({...b,x:x0,w})}return out}
+// The south row from list (southBuildings); spots are [planned x, pole x] for each south camp standing on the row: the
+// building holding the planned x is a flat roof terrace, the one holding the pole (when it moved) a plain side gable.
+// Returns the chimney tops that smoke (smoke3D).
+function southRow3D(S,X,r,list,spots){let {u,yB}=r,{B,box,g}=S,D=LOW_D*u,e=SOUTH.eave*u,zr=yB+SOUTH.ridgeD*u,z1=yB+D,chims=[],q=0,
+  trim=sDim(BLD.trim),glass=sDim(PAL.glass),dark=c=>mixc(c,rgb('#2a1e33'),.28),inset=.6;
+ let n=list.length,inB=(b,x)=>x>=b.x&&x<b.x+b.w;
+ list.forEach((b,k)=>{let sp=spots.find(([f])=>inB(b,f));b.pole=sp?sp[1]:null;b.house=!sp&&spots.some(([f,p])=>p!==f&&inB(b,p));
+  b.kind=sp?'flat':b.house?'side':k===0||k===n-1?'hip':k%7===2?'front':k%7===5?'step':'side';
+  b.wall=sDim(BLD.walls[Math.floor(previewRand(b.i*3.1+.5)*BLD.walls.length)]);b.h=previewRand(b.i*9.1+4);b.x1=b.x+b.w;b.cx=b.x+b.w/2;
+  if(b.kind==='flat')return;b.mat=SOUTH_ROOFS[SOUTH_SEQ[q++%SOUTH_SEQ.length]];let t=previewRand(b.i*6.7+11);b.col=mixc(sDim(b.mat.c),t<.5?[1,1,1]:rgb('#2a1e33'),Math.abs(t-.5)*.14)});
+ for(let b of list){let {x:x0,x1,cx,col,wall}=b,fish=!!b.mat?.fish,xi0=x0+inset,xi1=x1-inset;
+  if(b.kind==='side'||b.kind==='step'){let rise=(SOUTH.rise+(b.kind==='step'?SOUTH.step:0))*u;b.rise=rise;
+   box(x0,0,yB,x1,e,z1,wall,.5);B(SHAPE.gable,M4.ch(M4.t(cx,e+rise/2,yB+D/2),M4.ry(Math.PI/2)),[D,rise,b.w],wall,.8);
+   for(let z of [yB,z1])tileFace(g,[x0,e,z],[x1,e,z],[x0,e+rise,zr],[x1,e+rise,zr],col,fish,u);
+   B(SHAPE.rbox,M4.t(cx,e+rise,zr),[b.w,.1*u,.18*u],dark(col),.6);
+   // Dormers on the camera-facing slope, their gable just under the ridge, or else a skylight there.
+   let ys=rise-.51*u,zf=yB+D-(D-SOUTH.ridgeD*u)*ys/rise,nd=b.w>2.8*u?2:1,ang=Math.atan2(rise,D-SOUTH.ridgeD*u);
+   if(b.h<.5&&b.w>=1.8*u&&!b.house)for(let q=0;q<nd;q++){let xs=x0+b.w*(q+.5)/nd,fr=sDim(hexMix(BLD.doors[Math.floor(previewRand(b.i*4.1+q)*BLD.doors.length)],'#ffffff',.3)),y=e+ys;
+    box(xs-.3*u,y-.1*u,zf-.55*u,xs+.3*u,y+.3*u,zf,wall,.6);B(SHAPE.gable,M4.t(xs,y+.39*u,zf-.3*u),[.76*u,.18*u,.75*u],col,.6);
+    box(xs-.19*u,y,zf-.02*u,xs+.19*u,y+.26*u,zf+.03*u,fr,.4);box(xs-.13*u,y+.05*u,zf,xs+.13*u,y+.22*u,zf+.04*u,glass,0);box(xs-.015*u,y+.05*u,zf,xs+.015*u,y+.22*u,zf+.05*u,fr,0);
+    X.box(xs-.21*u,y-.07*u,zf,xs+.21*u,y+.01*u,zf+.1*u,trim,.4);for(let f=0;f<3;f++)X.B(SHAPE.ball,M4.t(xs+(f-1)*.13*u,y+.04*u,zf+.06*u),[.06*u,.05*u,.05*u],sDim(PAL.flowers[(b.i+f)%PAL.flowers.length]),.3)}
+   else if(b.h>=.5&&!b.house){let zs=yB+(SOUTH.ridgeD+.55)*u,ys2=e+rise*(D-(zs-yB))/(D-SOUTH.ridgeD*u),xs=x0+b.w*(.3+.4*previewRand(b.i*5.9)),R=M4.ch(M4.t(xs,ys2+.03*u,zs),M4.rx(ang));
+    X.B(SHAPE.box,R,[.42*u,.05*u,.5*u],trim,.4);X.B(SHAPE.box,M4.mul(R,M4.t(0,.02*u,0)),[.32*u,.05*u,.4*u],glass,0)}
+   // A chimney stack on the ridge, its pots an extra.
+   if(!b.house&&(b.h>.38||b.kind==='step')){let xc=x0+b.w*(.22+.56*previewRand(b.i*2.9)),top=e+rise+.55*u;box(xc-.16*u,e+rise*.5,zr-.16*u,xc+.16*u,top,zr+.16*u,sDim(BLD.chimney),.6);box(xc-.19*u,top-.07*u,zr-.19*u,xc+.19*u,top,zr+.19*u,sDim(SCOL.cap),.5);
+    let np=1+(b.h>.7?1:0);for(let q=0;q<np;q++)X.B(SHAPE.cyl,M4.t(xc+(np>1?(q-.5)*.15*u:0),top+.08*u,zr),[.06*u,.16*u,.06*u],sDim(SCOL.pot),.4);chims.push([xc,top+.2*u,zr,u,b.h])}}
+  else if(b.kind==='front'){let zA=yB+SOUTH.front*u,zB=yB+SOUTH.back*u,rise=Math.min(.6*(xi1-xi0),1.6*u),ov=.06*u;
+   box(x0,0,yB,x1,e,zA,wall,.5);box(x0,e-.01*u,yB,x1,e+.04*u,zA,sDim(SCOL.lead),.4);box(xi0,0,zA,xi1,e,zB,wall,.5);box(xi0,0,zB,xi1,e*.9,z1,sDim(SCOL.lead),.5);
+   B(SHAPE.gable,M4.t(cx,e+rise/2,(zA+zB)/2),[xi1-xi0,rise,zB-zA],wall,.8);
+   for(let x of [xi0,xi1])tileFace(g,[x,e,zA-ov],[x,e,zB+ov],[cx,e+rise,zA-ov],[cx,e+rise,zB+ov],col,fish,u);
+   B(SHAPE.rbox,M4.t(cx,e+rise,(zA+zB)/2),[.18*u,.1*u,zB-zA+2*ov],dark(col),.6);
+   let oc=M4.rx(Math.PI/2);B(SHAPE.cyl,M4.ch(M4.t(cx,e+rise*.42,zB+.01*u),oc),[.2*u,.05*u,.2*u],trim,.5);B(SHAPE.cyl,M4.ch(M4.t(cx,e+rise*.42,zB+.03*u),oc),[.14*u,.05*u,.14*u],glass,0);
+   for(let x of [xi0+.08*u,xi1-.08*u])B(SHAPE.cyl,M4.t(x,e/2,zB+.05*u),[.035*u,e,.035*u],sDim(SCOL.gutter),.4)}
+  else if(b.kind==='hip'){let wi=xi1-xi0,rise=Math.min(SOUTH.rise*u,.7*wi/2),k=Math.max(0,(D-wi)/2/D),zR0=yB+Math.min(wi/2,D/2),zR1=z1-Math.min(wi/2,D/2);
+   box(xi0,0,yB,xi1,e,z1,wall,.5);B(hipShape(k),M4.ch(M4.t(cx,e+rise/2,yB+D/2),M4.ry(Math.PI/2)),[D,rise,wi],col,.8);
+   let R0=[cx,e+rise,zR0],R1=[cx,e+rise,zR1];tileFace(g,[xi0,e,yB],[xi1,e,yB],R0,R0,col,fish,u);tileFace(g,[xi0,e,z1],[xi1,e,z1],R1,R1,col,fish,u);
+   for(let x of [xi0,xi1])tileFace(g,[x,e,yB],[x,e,z1],R0,R1,col,fish,u);
+   if(zR1-zR0>.1*u)B(SHAPE.rbox,M4.t(cx,e+rise,(zR0+zR1)/2),[.18*u,.1*u,zR1-zR0],dark(col),.6)}
+  else{let top=SOUTH.flat*u,par=SOUTH.par*u,t=.1*u,away=b.pole<cx?1:-1,tx=away>0?xi1-.75*u:xi0+.75*u;
+   box(xi0,0,yB,xi1,top,z1,sDim(SCOL.concrete),.5);box(xi0,top,yB,xi1,par,yB+t,trim,.5);for(let x of [xi0,xi1-t])box(x,top,yB,x+t,par,z1,trim,.5);
+   box(tx-.22*u,top,yB+2.7*u,tx+.22*u,top+.14*u,yB+3.06*u,sDim(SCOL.hatch),.5);
+   // The terrace: planters along the front parapet and a parasol over a little table, away from the pole.
+   X.B(SHAPE.cyl,M4.t(tx,top+.35*u,yB+1.35*u),[.03*u,.7*u,.03*u],sDim(SCOL.pole),.4);X.B(SHAPE.cone,M4.t(tx,top+.78*u,yB+1.35*u),[.42*u,.2*u,.42*u],sDim(PAL.canopies[b.i%PAL.canopies.length]),.6);
+   X.B(SHAPE.cyl,M4.t(tx,top+.16*u,yB+1.35*u),[.2*u,.03*u,.2*u],trim,.4);
+   let np=Math.max(1,Math.floor((xi1-xi0-.4*u)/(.9*u)));for(let q=0;q<np;q++){let px=xi0+.2*u+(xi1-xi0-.4*u)*(q+.5)/np,pz=yB+.3*u;
+    X.B(SHAPE.rbox,M4.t(px,top+.08*u,pz),[.6*u,.16*u,.22*u],sDim(HCOL.soil),.4);X.B(SHAPE.rbox,M4.t(px,top+.2*u,pz),[.56*u,.12*u,.18*u],sDim(HCOL.hedge),.4);
+    for(let f=0;f<3;f++)X.B(SHAPE.ball,M4.t(px+(f-1)*.17*u,top+.28*u,pz),[.06*u,.05*u,.06*u],sDim(PAL.flowers[(q+f+b.i)%PAL.flowers.length]),.3)}}}
+ // Where two gabled roofs meet: a thin party parapet in the darker roof shade, or, where one ridge stands taller, its
+ // gable wall rising over the lower roof (pass 5's join fix, so the meeting end walls never flicker).
+ for(let k=1;k<n;k++){let a=list[k-1],b=list[k];if(!a.rise||!b.rise||Math.abs(a.x1-b.x)>1)continue;let t=a.rise>=b.rise?a:b,same=Math.abs(a.rise-b.rise)<1;
+  B(SHAPE.gable,M4.ch(M4.t(a.x1,e+(t.rise+4)/2-2,yB+D/2),M4.ry(Math.PI/2)),[D+3,t.rise+4,5],same?dark(t.col):t.wall,.6)}
+ // One cream cornice and gutter along the whole street, on the building line.
+ let xa=list[0]?.x??0,xb=list[n-1]?.x1??W;box(xa,e-.03*u,yB-.05*u,xb,SOUTH.cor*u,yB+.2*u,trim,.6);
+ B(SHAPE.cyl,M4.ch(M4.t((xa+xb)/2,SOUTH.gut*u,yB+.12*u),M4.rz(Math.PI/2)),[.05*u,xb-xa,.05*u],sDim(SCOL.gutter),.4);
+ // Smoke from up to two chimneys well clear of the billboards.
+ let smoke=[];for(let c of chims.filter(c=>!spots.some(s=>s.some(x=>Math.abs(x-c[0])<3*u))).sort((a,c)=>c[4]-a[4]))if(smoke.length<2&&smoke.every(s=>Math.abs(s[0]-c[0])>5*u))smoke.push(c);
+ return smoke}
 // X38.10's side decks, raised: a solid paved block either side of the avenue, a slab over the road (the tunnel the
 // traffic comes out of) and a pale coping along the arena edge. X39.10 pass 4: the face stands TUNNEL_EXT past the
 // arena's end, and behind the north building line the deck steps back to GARDEN_EXT (off the window's top corners),
@@ -5094,7 +5190,7 @@ function cues3D(list,p,t){if(!p.alive)return;let R=crR(p),mid=CR.mid*R,top=crTop
 //   North camps rise on a thick metal pole from a concrete footing at the north plaza's outer flag spots (streetProps, role
 //   'camp'; the pole as thick as the spot's collision), reaching outward, their
 //   catwalk over the tallest critter's head and their top inside the window. South camps stand on the side deck, wholly
-//   past the tunnel mouth, when they fit there, otherwise they rise from behind the south row's shops.
+//   past the tunnel mouth, when they fit there, otherwise (pass 7) on a flat roof of the south row in a steel base frame.
 //   A dead player's board tips a little on the pole head and greys, with BACK SOON taped across it; its lamps go out.
 // - Score flags (pass 6): on the flagpoles of each player's spawn quarter (streetProps, role 'flag': the north plaza's
 //   inner pair, the south plaza's central pair), each flying outward at a fixed height, just under its pole's ball. The
@@ -5132,7 +5228,7 @@ function campBox(fx,fy,fz,yaw,d){let yc=Math.cos(yaw),ys=Math.sin(yaw),a=1e9,b=-
 // - North: the pole rises from the corner's camp column; the catwalk clears the tallest critter's head (flagLow) and the
 //   pole is as tall as keeps the face's top 4 px inside the window. A face that can't fit even at that height shrinks.
 // - South: the face is centred on the card box, its pole's visible length about half the face's height on screen,
-//   standing on the side deck when the whole board is past the tunnel mouth, otherwise behind the south row; it slides
+//   standing on the side deck when the whole board is past the tunnel mouth, otherwise on a flat roof of the south row (pass 7); it slides
 //   inward to stay in the window and shrinks (to 55%) while it would still leave it.
 // Bf is the camp's frame at the pole's foot.
 function campPlan(p){let R=campRect(p),s=R.west?-1:1,yaw=-s*CAMP_YAW,yc=Math.cos(yaw),north=p.baseSlot<2,rr=rows3D(),tw=CAMP_PX*Math.min(innerWidth/1280,innerHeight/720),best=null,
@@ -5150,18 +5246,44 @@ function campPlan(p){let R=campRect(p),s=R.west?-1:1,yaw=-s*CAMP_YAW,yc=Math.cos
  for(let k=1;k>=.549;k-=.05){let wPx=tw*k,fPx=wPx/CAMP_ASPECT,polePx=fPx*.5,feetY=cyPx+(fPx*1.25+polePx)/2,poleX=cxPx-s*wPx/6,
    plan=(fx,fy,fz)=>{let f0=project(fx,fy,fz,true).y,lo=0,hi=2000;for(let i=0;i<28;i++){let m=(lo+hi)/2;if(f0-project(fx,fy+m,fz,true).y<polePx)lo=m;else hi=m}return campDims(widthAt(fx,fy,fz,wPx,lo),lo,s,0)},
    [fx,fz]=unprojectTo(poleX,feetY,DECK_H),fy=DECK_H;fz=clamp(fz,DECK_Z0+80,DECK_Z1-80);let d=plan(fx,fy,fz),reach=d.bw/3*yc+d.cd,deck=s<0?fx+reach<=edge:fx-reach>=edge;
-  if(!deck){[fx,fz]=unprojectTo(poleX,feetY,0);fy=0;fz=Math.max(fz,rr.yB+LOW_D*rr.u*.45);d=plan(fx,fy,fz);reach=d.bw/3*yc+d.cd}
+  if(!deck){[fx,fz]=unprojectTo(poleX,feetY,0);fy=0;fz=Math.max(fz,rr.yB+LOW_D*rr.u*.45);d=plan(fx,fy,fz);d.base=SOUTH.flat*rr.u;d.roof=true;reach=d.bw/3*yc+d.cd}
   let ppu=pxPerUnit(fx,fy+d.fb,fz)||.5,q=campBox(fx,fy,fz,yaw,d);fx+=(cxPx-(q.a+q.b)/2)/ppu;q=campBox(fx,fy,fz,yaw,d);
   if(q.b>innerWidth-6)fx-=(q.b-innerWidth+6)/ppu;else if(q.a<6)fx+=(6-q.a)/ppu;
   if(deck)fx=s<0?Math.min(fx,edge-reach):Math.max(fx,edge+reach);
   if(done(fx,fy,fz,d,k))break}
- return best}
+ if(best?.roof)ridgeMount(best,yaw,rr);return best}
+// X39.10 pass 7 fix: a south camp planned onto the south row moves its pole (only) one building sideways, to the ridge of
+// the neighbour whose middle stays under the face (the one nearest the face's centre, within .4 of its width), and the
+// board stays where it was; the planned building keeps its flat roof terrace (southRow3D). The pole keeps its depth and
+// stands on a saddle over the ridge (campBake). With no such neighbour, or no room under the catwalk, it stays on the
+// flat roof. c.flatX and c.poleX record both for the roofs.
+function ridgeMount(c,yaw,r){let fx=c.Bf[12],fy=c.Bf[13],fz=c.Bf[14],cy=Math.cos(yaw),sy=Math.sin(yaw),mid=fx+c.c*cy+c.zf*sy,bs=southBuildings(r),i=bs.findIndex(b=>fx>=b.x&&fx<b.x+b.w),base=(SOUTH.eave+SOUTH.rise)*r.u+5;
+ c.flatX=c.poleX=fx;if(i<0||base>c.hb-20)return;
+ let h=[bs[i-1],bs[i+1]].filter(b=>b&&Math.abs(b.x+b.w/2-mid)<=.4*c.bw).sort((a,b)=>Math.abs(a.x+a.w/2-mid)-Math.abs(b.x+b.w/2-mid))[0];if(!h)return;
+ let dx=h.x+h.w/2-fx;c.Bf=M4.ch(M4.t(fx+dx,fy,fz),M4.ry(yaw));c.c-=dx*cy;c.zf-=dx*sy;c.ztop-=dx*sy;c.poleX=fx+dx;c.roof=false;c.ridge=true;c.base=base}
+// X39.10 pass 7: [planned x, pole x] for each south camp standing on the south row (not on a deck), for its flat roof
+// terrace and its pole's house (southRow3D). Every corner is planned alike, whoever holds it, on the steady view so screen shake never moves them;
+// kept until the window or the layout changes.
+let spotMemo={k:'',v:[]};
+function southFlatSpots(){if(!cam)return[];let k=JSON.stringify([cam.cw,cam.ch,cam.eye.map(Math.round),arenaLeft,tallW,W,H,MAIN_ROAD_HALF,PLAYER_R]);if(k===spotMemo.k)return spotMemo.v;
+ let v=cam.vpLive;cam.vpLive=null;try{spotMemo={k,v:[2,3].map(i=>campPlan({baseSlot:i,empty:true,alive:true})).filter(c=>c?.flatX!=null).map(c=>[Math.round(c.flatX),Math.round(c.poleX)])}}finally{cam.vpLive=v}return spotMemo.v}
 function civicKey(){return JSON.stringify([cam.cw,cam.ch,cam.eye.map(Math.round),arenaLeft,tallW,W,H,MAIN_ROAD_HALF,MEDIAN_HALF,INKW(),wavesOn(),players.map(p=>[p.slot,p.baseSlot,p.color]),obstacles.filter(o=>o.kind==='flagpole').map(o=>o.ax|0)])}
 // The camp's fixed parts, baked in its frame: the pole (on a concrete footing),
 // ladder rungs down to the footing, the catwalk on its beams, the slatted skirt, the railing with its bunting and three
-// lamp housings. A north camp's footing is baked with the town (furniture3D).
+// lamp housings. A north camp's footing is baked with the town (furniture3D). X39.10 pass 7: a south camp on the south
+// row stands on its flat roof (c.roof, from c.base) in a slate steel base frame with a diagonal brace from each corner;
+// pass 7 fix: moved onto a house's ridge (c.ridge), on an A-frame saddle: a platform over the ridge carrying the pole's
+// foot, two legs down each slope to foot plates on the tiles, and a brace from each foot up to the pole.
 function campBake(B,c){let at=(x,y,z,rot)=>rot?M4.ch(c.Bf,M4.t(x,y,z),rot):M4.mul(c.Bf,M4.t(x,y,z)),col=c.p.color,y0=c.base||10,ptop=c.hang?c.fb+c.fh*.5*Math.cos(c.lean):c.hb-9,cy=c.hb+c.cw,lamps=[];
  if(!c.base)B(SHAPE.cyl,at(0,5,0),[c.pr*2.3,10,c.pr*2.3],CAMP_FOOT,.6);
+ if(c.ridge){let r=rows3D(),u=r.u,R=(SOUTH.eave+SOUTH.rise)*u,zr=r.yB+SOUTH.ridgeD*u,px=c.Bf[12],pz=c.Bf[14],w=.32*u,z0=Math.min(pz,zr)-.3*u,z1=Math.max(pz,zr)+.3*u,
+   slopeY=z=>R-SOUTH.rise*u*Math.abs(z-zr)/(SOUTH.ridgeD*u),bar=(a,b,t)=>{let q=seg(a,b);B(SHAPE.box,q.m,[t,q.l,t],CAMP_SLATE,.3)};
+  B(SHAPE.box,M4.t(px,R+3.5,(z0+z1)/2),[2*w+6,3,z1-z0],CAMP_SLATE,.4);
+  for(let side of [-1,1]){let zf=zr+side*1.05*u,yF=slopeY(zf),ze=side<0?z0:z1;B(SHAPE.box,M4.t(px,yF+2.5,zf),[2*w+3,2,2],CAMP_SLATE,.3);
+   for(let sx of [-1,1]){bar([px+sx*w,R+2,ze],[px+sx*w,yF+2,zf],2.2);B(SHAPE.box,M4.t(px+sx*w,yF+1,zf),[7,2,7],CAMP_SLATE,.3);bar([px+sx*w,yF+2,zf],[px+sx*c.pr*.7,R+.8*u,pz+side*c.pr*.7],1.6)}}}
+ if(c.roof){let a=Math.max(c.pr*2.6,16),t=2.6;B(SHAPE.box,at(0,y0+1,0),[2*c.pr+5,2,2*c.pr+5],CAMP_SLATE,.4);
+  for(let s of [-1,1]){B(SHAPE.box,at(0,y0+t/2,s*a),[2*a+t,t,t],CAMP_SLATE,.4);B(SHAPE.box,at(s*a,y0+t/2,0),[t,t,2*a],CAMP_SLATE,.4)}
+  for(let [sx,sz] of [[-1,-1],[1,-1],[1,1],[-1,1]]){let q=seg([sx*a,y0+t,sz*a],[sx*c.pr*.7,y0+a*1.6,sz*c.pr*.7]);B(SHAPE.box,M4.mul(c.Bf,q.m),[1.8,q.l,1.8],CAMP_SLATE,.3)}}
  B(SHAPE.cyl,at(0,(y0+ptop)/2,0),[c.pr,ptop-y0,c.pr],HCOL.roof,.8);
  let lz=c.pr+2;for(let x of [-4,4])B(SHAPE.box,at(x,(y0+4+c.hb)/2,lz),[1.4,c.hb-y0-4,1.4],CAMP_SLATE,0);for(let y=y0+8;y<c.hb-4;y+=10)B(SHAPE.box,at(0,y,lz),[8,1.2,1.2],CAMP_SLATE,0);
  if(c.hang)B(SHAPE.box,at(0,c.hb-3,c.zf/2),[c.pr*1.4,6,c.zf+4],CAMP_SLATE,.5);else B(SHAPE.box,at(0,c.hb-7,c.zf/2),[c.pr*2.4,4,c.pr*2.4+c.zf],CAMP_SLATE,.5);B(SHAPE.box,at(c.c,c.hb-4,c.zf),[c.bw*.96,5,5],CAMP_SLATE,.4);
@@ -5186,7 +5308,7 @@ function civic3D(list,t,dt){if(!cam)return;let C=ensureCivic();PM(list,C.g,C.h,I
 // The board (its slate frame and face) tips about the pole head over a third of a second, its far end sagging, and
 // greys; the lamps glow while its player lives.
 function campBoard3D(list,c,dt){let p=c.p,dead=!p.alive,k=p.campDroop=clamp((p.campDroop||0)+(dead?dt:-dt)*3,0,1),e=k*k*(3-2*k),py=c.fb+c.fh*.5*Math.cos(c.lean),
-  F=e?M4.ch(c.Bf,M4.t(0,py,0),M4.rz(-Math.sign(c.c||c.s)*.07*e),M4.t(0,-py,0)):c.Bf,fr=mixc(rgb(CAMP_SLATE),[.62,.6,.64],.6*e),bd=clamp(c.fh*.035,3,7);
+  F=e?M4.ch(c.Bf,M4.t(0,py,0),M4.rz(-(c.ridge?c.s:Math.sign(c.c||c.s))*.07*e),M4.t(0,-py,0)):c.Bf,fr=mixc(rgb(CAMP_SLATE),[.62,.6,.64],.6*e),bd=clamp(c.fh*.035,3,7);
  let L=M4.ch(F,M4.t(c.c,c.fb,c.zf),M4.rx(-c.lean));P(list,SHAPE.rbox,M4.mul(L,M4.t(0,c.fh/2,-2.5)),[c.bw+2*bd,c.fh+2*bd,5],fr);
  PM(list,civicQuad(),null,M4.ch(L,M4.t(-c.bw/2,c.fh,.6),M4.rx(Math.PI/2),M4.s(c.bw,1,c.fh)),null,WHITE4,{tex:p.empty?campEmptyFace(c.west):campFace(p,dead,c.west),cast:false});
  if(e<.5&&!p.empty)for(let q of c.lamps)P(list,SHAPE.sphere,M4.mul(c.Bf,M4.t(q[0],q[1],q[2])),[3.2,3.2,3.2],[1,.94,.62],{mode:1,cast:false,ow:0})}
@@ -5365,7 +5487,11 @@ function tunBox(){return[-TUNNEL_EXT,W+TUNNEL_EXT,H/2,MAIN_ROAD_HALF+2]}
 const SKY3=rgb(PAL.land);
 // The arena's 3D list: vehicles, each live critter with its cues (and any dropping in), the remains and the effects;
 // X39.10: with the On-critter HUD, the civic props.
-function collect3D(t,dt){let list=[],sc=gameScene;for(let car of cars)car3D(list,car);for(let p of players){if(p.alive){playerCritter(list,p,t,dt);cues3D(list,p,t)}else dropIn3D(list,p,t)}remains3D(list,sc,t);fx3D(list,sc.fx);street3D(list,t);if(critterHud()&&players.length)civic3D(list,t,dt);return list}
+function collect3D(t,dt){let list=[],sc=gameScene;for(let car of cars)car3D(list,car);for(let p of players){if(p.alive){playerCritter(list,p,t,dt);cues3D(list,p,t)}else dropIn3D(list,p,t)}remains3D(list,sc,t);fx3D(list,sc.fx);street3D(list,t);smoke3D(list,t);if(critterHud()&&players.length)civic3D(list,t,dt);return list}
+// X39.10 pass 7: soft puffs drifting up from one or two of the south row's chimneys (R3.smoke: x, y, z, u), an extra.
+function smoke3D(list,t){if(lowQuality()||!R3.smoke)return;let T={pass:'t',ow:0,cast:false,mode:1};
+ for(let [j,[x,y,z,u]] of R3.smoke.entries())for(let i=0;i<4;i++){let k=(t*.16+i/4+j*.37)%1,r=(.1+.2*k)*u;
+  P(list,SHAPE.ball,M4.t(x+.5*u*k*k+Math.sin(t*1.3+i)*.04*u,y+1.2*u*k,z-.1*u*k),[r,r*.85,r],[.97,.95,.93,.26*Math.sin(Math.PI*k)],T)}}
 // The game view, called each frame by the loop. Screen shake jitters the camera by the 2D shake's worth of ground.
 let last3D=0;
 function draw3D(){let now=performance.now(),dt=Math.min(.1,(now-(last3D||now))/1000),t=now*.001;last3D=now;lerpBegin();
