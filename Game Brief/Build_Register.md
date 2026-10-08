@@ -179,13 +179,14 @@ Each entry here is that build's spec. There is no separate issue tracker; see `d
 | X39.05 | `0.28.0+X39.05` | Experiment | [X39.05 — Trash Talk](Specs/X39.05-trash-talk.md) | building (pass 1 fixes built) |
 | X39.07 | `0.28.0+X39.07` | Experiment | [X39.07 — Critter Redesign](Specs/X39.07-critter-redesign.md) | building (pass 2 fix built: crown seat) |
 | X39.06 | `0.28.0+X39.06` | Experiment | [X39.06 — 2D Trash Talk](Specs/X39.06-2d-trash-talk.md) | building (built; awaiting first look) |
+| X39.08 | `0.28.0+X39.08` | Experiment | [X39.08 — Shield, Controls, Taunt](Specs/X39.08-shield-controls-taunt.md) | building (pass 1 fix built: taunt facing) |
 | TBD (C1) | `0.28.0+X39.NN` | Experiment | [C1 — Stamina A](#c1--stamina-a) | draft |
 | TBD (C2) | `0.28.0+X39.NN` | Experiment | [C2 — Stamina B](#c2--stamina-b) | draft |
 | TBD (C3) | `0.28.0+X39.NN` | Experiment | [C3 — Damage and throw retune](#c3--damage-and-throw-retune) | draft |
 | TBD (C4) | `0.28.0+X39.NN` | Experiment | [C4 — Median centre](#c4--median-centre) | draft |
-| TBD (C5) | `0.28.0+X39.NN` | Experiment | [C5 — Block vs cars](#c5--block-vs-cars) | draft |
-| TBD (C6) | `0.28.0+X39.NN` | Experiment | [C6 — Simple controls](#c6--simple-controls) | draft |
-| TBD (C7) | `0.28.0+X39.NN` | Experiment | [C7 — Taunt reward](#c7--taunt-reward) | draft |
+| X39.08 (C5) | `0.28.0+X39.08` | Experiment | [C5 — Block vs cars](#c5--block-vs-cars) | building in X39.08 |
+| X39.08 (C6) | `0.28.0+X39.08` | Experiment | [C6 — Simple controls](#c6--simple-controls) | building in X39.08 |
+| X39.08 (C7) | `0.28.0+X39.08` | Experiment | [C7 — Taunt reward](#c7--taunt-reward) | building in X39.08 |
 | TBD (C8) | `0.28.0+X39.NN` | Experiment | [C8 — Indicator language](#c8--indicator-language) | draft |
 | TBD (C9) | `0.28.0+X39.NN` | Experiment | [C9 — Warm-up lobby](#c9--warm-up-lobby) | draft |
 
@@ -241,7 +242,8 @@ C1–C9 come from the [2026-10-07 playtest](Playtests/2026-10-07.md). Each one i
   - the car is destroyed.
 - Each car contact drains stamina.
 - Phase gets the same protection, so the loadouts stay comparable.
-- Tickets: [ ] grilling; [ ] build; [ ] table playtest of each A/B option.
+- Tickets: [x] grilling (2026-10-08, with C6 and C7); [x] build in [X39.08](Specs/X39.08-shield-controls-taunt.md); [ ] table playtest.
+- Grilling outcome: only **Destroy** was built, against None (X39.07). Stop, Deflect and Pass were not built. Parry no longer touches cars.
 
 #### C6 — Simple controls
 
@@ -251,7 +253,8 @@ C1–C9 come from the [2026-10-07 playtest](Playtests/2026-10-07.md). Each one i
   - Light and Heavy on one button: tap for Light, hold for Heavy.
 - Grab and Throw share one button: press to grab, press again to throw.
 - Players can move while taunting.
-- Tickets: [ ] grilling; [ ] build; [ ] table playtest with first-time players.
+- Tickets: [x] grilling (2026-10-08, with C5 and C7); [x] build in [X39.08](Specs/X39.08-shield-controls-taunt.md); [ ] table playtest with first-time players.
+- Grilling outcome: Tap/Hold is the default, Heavy only the B option. Push while grabbing became a short grab dash.
 
 #### C7 — Taunt reward
 
@@ -262,7 +265,8 @@ C1–C9 come from the [2026-10-07 playtest](Playtests/2026-10-07.md). Each one i
   - stamina;
   - a short damage buff.
 - Getting hit mid-taunt cancels the reward.
-- Tickets: [ ] grilling; [ ] build; [ ] table playtest.
+- Tickets: [x] grilling (2026-10-08, with C5 and C6); [x] build in [X39.08](Specs/X39.08-shield-controls-taunt.md); [ ] table playtest.
+- Grilling outcome: a finished taunt grants stamina, a damage buff and a damage-taken reduction together, each tunable, behind a cooldown.
 
 #### C8 — Indicator language
 
@@ -325,8 +329,12 @@ C1–C9 come from the [2026-10-07 playtest](Playtests/2026-10-07.md). Each one i
 | X39.05 | `39-experiment-05-trash-talk` | Ianis | X39.04 | Rude taunts on the D-pad (bleeped swears, mosaic middle finger, `tauntLevel`), flying parts that deal damage and shatter (the crown survives 3 hits), a Smash-style shield centred on the body, longer and wider strikes, and an Election Day framing that makes the zone the Mayor's Seal ([spec](Specs/X39.05-trash-talk.md)) | Open |
 | X39.06 | `39-experiment-06-2d-trash-talk` | Ianis | X39.05 | X39.05's rules and settings in 2D with the 3D renderer removed, and its 3D-only extras redrawn in the storybook 2D style: taunt poses with finger and mosaic, the Smash shield, an overhead or club carry pose, tail and ear springs, name tags with a threat badge, the winner's cheer, cartoon-cloud bursts and gore bouncing off building fronts ([spec](Specs/X39.06-2d-trash-talk.md)) | Open |
 | X39.07 | `39-experiment-07-critter-redesign` | Ianis | X39.05 | Each critter gets its own silhouette, signature feature, face-to-belly marking and appendages at the redesigned penguin's level: a mouse, a tabby with a white ruff and paws, a squat toad; per-species taunt arm spread and tongues from an open mouth; presentation only, 3D only ([spec](Specs/X39.07-critter-redesign.md)) | Open |
+| X39.08 | `39-experiment-08-shield-controls-taunt` | Ianis | X39.07 | Candidates C5–C7 together: a moving shield that destroys cars for stamina (parry no longer touches cars), tap/hold attacks on one button, Grab presses twice to throw and Push while grabbing dashes, moving taunts, and a finished taunt makes the player pumped (stamina, damage buff, damage reduction); 3D only ([spec](Specs/X39.08-shield-controls-taunt.md)) | Open |
 
 ### Experiment notes
+
+**X39.08.** Agreed in a grilling session on 2026-10-08 from candidates C5, C6 and C7, the pumped look approved on a preview sheet from the game's own renderer, and built the same day. It stays Open until a table playtest against X39.07. Deviations for this experiment only: parry no longer touches cars; Push while grabbing is a grab dash, not a throw; taunts grant rewards; the 2D gameplay renderer is removed. See the [spec](Specs/X39.08-shield-controls-taunt.md).
+- Pass 1 fix (2026-10-08): a taunter faces the nearest living rival every step (the bum taunt turns its rump to them), switching only to a rival under 80% of the current one's distance; with none alive the facing holds.
 
 **X39.07.** Built on 2026-10-07 from grilling sessions, with every critter approved on preview sheets rendered by the game's own 3D renderer. It stays Open until a table playtest against X39.05. Deviations for this experiment only:
 - X39.05's deviations carry over, including its pass 1 fixes.
