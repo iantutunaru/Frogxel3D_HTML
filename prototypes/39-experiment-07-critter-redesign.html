@@ -4162,6 +4162,9 @@ function backdrop3D(B,box,r){let tree=(x,z,s,i,y=0)=>{let hh=(110+previewRand(i)
 // X39.07: the mouse's long, thin pink tail (control points and radii, as CR_TAIL).
 const RAT_TAIL=[[-.4,.3],[-.8,.14],[-1.2,.14],[-1.55,.3],[-1.75,.56],[-1.78,.86]],RAT_TAIL_R=[.075,.06,.05,.04,.03,.022];
 const CR={top:2.75,mid:1.3},CR_TOP={rat:3.2,cat:3.2,frog:2.3,penguin:2.85};
+// Pass 2 fix: the worn crown's seat in the head's own frame (the toad's head is sunk .3, so CR_TOP, a height on the
+// body, buried its crown). CR_TOP still sets the shield, cues and overlays.
+const CROWN_SEAT3D={rat:2.9,cat:2.95,frog:2.72,penguin:2.73};
 const crPalCache=new Map();
 function crPal(color){let c=crPalCache.get(color);if(c)return c;if(crPalCache.size>400)crPalCache.clear();let b=rgb(color),ink=rgb(PAL.ink);
  c={b,d:mixc(b,ink,.4),l:mixc(b,[1,1,1],.68),f:mixc(b,ink,.16),w:[1,1,1],k:rgb('#1a1418'),m:rgb('#4a1028'),p:rgb('#ff9cba'),o:rgb('#ffa53a'),n:rgb('#e0305a'),eyeOl:rgb('#2a1e33')};crPalCache.set(color,c);return c}
@@ -4320,8 +4323,8 @@ function critter3D(list,o){let R=o.R,pl=crPal(o.color),sp=o.sp,t=o.t,pose=o.pose
     let kz=-(HR[2]*Math.sqrt(Math.max(0,1-bc*bc))+.05);for(let k of [-1,1])add(SHAPE.sphere,M4.ch(B,M4.t(-.06,bc*HR[1]+k*.04,kz-.06),M4.rx(k*.7-.2)),[.05,.065,.14],cream,{ink,ow:.5})}}
   else{let [ex2,ey2]=fc.ear,P0=onFace(ex2*.5,ey2+.2,.02);for(let a of [0,Math.PI/2])add(SHAPE.rbox,M4.mul(P0,M4.rx(.6+a)),[.03,.11,.33],rgb('#f3d9b1'),{ink:pl.k,ow:.4});
    if(tier>=3)for(let i=0;i<2;i++){let u=(t*.9+i*.5)%1,s=surf(i?-.66:.68,-2+u*.5,.14),k=1.4*(1-u*.6),c=rgb('#8fd3ff');add(SHAPE.ball,at(Hm,...s.p),[.06*k,.07*k,.06*k],c,{ink:pl.k,ow:.4,cast:false});add(SHAPE.cone,at(Hm,s.p[0],s.p[1]+.08*k,s.p[2]),[.035*k,.08*k,.035*k],c,{ow:0,cast:false})}}}
- // The previous round's winner wears the crown between the ears.
- if(o.crown)crown3D(add,at(Hm,-.04,(CR_TOP[sp]||CR.top)-.12,0,M4.rz(-.12)));
+ // The previous round's winner wears the crown between the ears (the toad's rests across its eye domes).
+ if(o.crown)crown3D(add,at(Hm,-.04,CROWN_SEAT3D[sp]??CR.top-.12,0,M4.rz(-.12)));
  // Stumps where groups came off: on the body for every hidden group, and on a severed group at its own joint.
  let sc=o.gore?rgb(GORE_RED):rgb('#ffc9d3'),stump=(M,g,flip)=>{let j=CR_JOINT[g],n=CR_STUMP_N[g].map(v=>v*(flip?-1:1)),s=seg(j.map((v,i)=>v-n[i]*.03),j.map((v,i)=>v+n[i]*.03)),rr=g==='head'?.3:g==='tail'?.06:.12;
   P(list,SHAPE.sphere,M4.mul(M,s.m),[rr,.07,rr],col(sc),{pass,ow:0,cast:false,sil:o.sil});P(list,SHAPE.ball,M4.mul(M,M4.t(j[0]+n[0]*.06,j[1]+n[1]*.06,j[2]+n[2]*.06)),[rr*.38,rr*.38,rr*.38],col([1,.98,.94]),{pass,ow:0,cast:false})};

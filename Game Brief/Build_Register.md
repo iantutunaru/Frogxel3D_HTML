@@ -177,7 +177,7 @@ Each entry here is that build's spec. There is no separate issue tracker; see `d
 | --- | --- | --- | --- | --- |
 | X39.04 | `0.28.0+X39.04` | Experiment | [X39.04 — 3D](Specs/X39.04-3d.md) | building (pass 6 fixes built; awaiting first look) |
 | X39.05 | `0.28.0+X39.05` | Experiment | [X39.05 — Trash Talk](Specs/X39.05-trash-talk.md) | building (pass 1 fixes built) |
-| X39.07 | `0.28.0+X39.07` | Experiment | [X39.07 — Critter Redesign](Specs/X39.07-critter-redesign.md) | building (pass 2 fix planned: crown seat) |
+| X39.07 | `0.28.0+X39.07` | Experiment | [X39.07 — Critter Redesign](Specs/X39.07-critter-redesign.md) | building (pass 2 fix built: crown seat) |
 | X39.06 | `0.28.0+X39.06` | Experiment | [X39.06 — 2D Trash Talk](Specs/X39.06-2d-trash-talk.md) | building (built; awaiting first look) |
 | TBD (C1) | `0.28.0+X39.NN` | Experiment | [C1 — Stamina A](#c1--stamina-a) | draft |
 | TBD (C2) | `0.28.0+X39.NN` | Experiment | [C2 — Stamina B](#c2--stamina-b) | draft |
@@ -333,6 +333,7 @@ C1–C9 come from the [2026-10-07 playtest](Playtests/2026-10-07.md). Each one i
 - Presentation only, with rules identical. 3D only: the 2D look keeps X39.05's critters.
 - Pass 1 fixes (2026-10-07): the cat's paw beans and the frog's finger dots point along the forearm, so they sit low on a hanging paw (idle, walk, stun) and high on a raised one; the pad still faces forward.
 - Table playtest (2026-10-07) with outside players, on its own rather than against X39.05: rubric 2.6, which fails the gate ([log](Playtests/2026-10-07.md)). Its feedback became candidates C1–C9 under Planned, plus a pass 2 crown fix.
+- Pass 2 fix (2026-10-08): the worn 3D crown sits on its own head-frame seat (`CROWN_SEAT3D`), so it's no longer buried in the sunk toad head; it now rests across the eye domes. The mouse and cat crowns, which floated slightly, now sit flush. `CR_TOP`, and with it the shield, cues and overlays, is unchanged.
 
 **X39.06.** Built on 2026-10-07 from a grilling session, in one pass before a designer first look. It stays Open until a table playtest, which can compare it with X39.05 in 3D. Deviations for this experiment only:
 - X39.05's deviations carry over, except the view: this build is 2D only, as AGENTS.md asks.
