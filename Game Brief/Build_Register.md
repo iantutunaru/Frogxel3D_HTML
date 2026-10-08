@@ -180,10 +180,11 @@ Each entry here is that build's spec. There is no separate issue tracker; see `d
 | X39.07 | `0.28.0+X39.07` | Experiment | [X39.07 — Critter Redesign](Specs/X39.07-critter-redesign.md) | building (pass 2 fix built: crown seat) |
 | X39.06 | `0.28.0+X39.06` | Experiment | [X39.06 — 2D Trash Talk](Specs/X39.06-2d-trash-talk.md) | building (built; awaiting first look) |
 | X39.08 | `0.28.0+X39.08` | Experiment | [X39.08 — Shield, Controls, Taunt](Specs/X39.08-shield-controls-taunt.md) | building (pass 1 fix built: taunt facing) |
-| TBD (C1) | `0.28.0+X39.NN` | Experiment | [C1 — Stamina A](#c1--stamina-a) | draft |
-| TBD (C2) | `0.28.0+X39.NN` | Experiment | [C2 — Stamina B](#c2--stamina-b) | draft |
-| TBD (C3) | `0.28.0+X39.NN` | Experiment | [C3 — Damage and throw retune](#c3--damage-and-throw-retune) | draft |
-| TBD (C4) | `0.28.0+X39.NN` | Experiment | [C4 — Median centre](#c4--median-centre) | draft |
+| X39.09 | `0.28.0+X39.09` | Experiment | [X39.09 — Guard, Throws, Podium](Specs/X39.09-guard-throws-podium.md) | building (built; awaiting podium look approval) |
+| X39.09 (C1) | `0.28.0+X39.09` | Experiment | [C1 — Stamina A](#c1--stamina-a) | building in X39.09 |
+| X39.09 (C2) | `0.28.0+X39.09` | Experiment | [C2 — Stamina B](#c2--stamina-b) | building in X39.09 |
+| X39.09 (C3) | `0.28.0+X39.09` | Experiment | [C3 — Damage and throw retune](#c3--damage-and-throw-retune) | building in X39.09 |
+| X39.09 (C4) | `0.28.0+X39.09` | Experiment | [C4 — Median centre](#c4--median-centre) | building in X39.09 |
 | X39.08 (C5) | `0.28.0+X39.08` | Experiment | [C5 — Block vs cars](#c5--block-vs-cars) | building in X39.08 |
 | X39.08 (C6) | `0.28.0+X39.08` | Experiment | [C6 — Simple controls](#c6--simple-controls) | building in X39.08 |
 | X39.08 (C7) | `0.28.0+X39.08` | Experiment | [C7 — Taunt reward](#c7--taunt-reward) | building in X39.08 |
@@ -204,7 +205,8 @@ C1–C9 come from the [2026-10-07 playtest](Playtests/2026-10-07.md). Each one i
 - Light, Heavy, Grab and Parry cost no stamina, and neither does a missed parry.
 - Stamina is spent only while Block or Phase is held.
 - It regenerates continuously, with no pause after spending, except while it's being held.
-- Tickets: [ ] grilling; [ ] build; [ ] table playtest against X39.07.
+- Tickets: [x] grilling (2026-10-08, with C2–C4); [x] build in [X39.09](Specs/X39.09-guard-throws-podium.md); [ ] table playtest against X39.08.
+- Grilling outcome: C1 and C2 became one guard meter shared by Block and Phase, with `guardRecharge` Continuous (C1, the default), Cooldown (C2) or X39.08. Raising the guard and a missed parry are free too; absorbing hits and cars still costs meter.
 
 #### C2 — Stamina B
 
@@ -212,7 +214,8 @@ C1–C9 come from the [2026-10-07 playtest](Playtests/2026-10-07.md). Each one i
 - There is no stamina.
 - Block and Phase each last a fixed duration, then go on cooldown.
 - Attacks and parries are free.
-- Tickets: [ ] grilling; [ ] build; [ ] table playtest against C1 or X39.07.
+- Tickets: [x] grilling (2026-10-08, with C1, C3, C4); [x] build in [X39.09](Specs/X39.09-guard-throws-podium.md); [ ] table playtest against C1.
+- Grilling outcome: built as the guard meter's Cooldown mode: releasing after a hold longer than the parry window locks the guard for `guardCooldown` (3 s), then it is full; a parry tap starts none, and a break starts the same cooldown. The card shows a ring.
 
 #### C3 — Damage and throw retune
 
@@ -221,7 +224,8 @@ C1–C9 come from the [2026-10-07 playtest](Playtests/2026-10-07.md). Each one i
 - Throw damage goes up. Starting point: 60.
 - Throws get their own force setting. Starting point: about 1.5× today's distance, about 375 u.
 - A throw into a car or a building deals an impact bonus.
-- Tickets: [ ] grilling; [ ] build; [ ] table playtest against X39.07.
+- Tickets: [x] grilling (2026-10-08, with C1, C2, C4); [x] build in [X39.09](Specs/X39.09-guard-throws-podium.md); [ ] table playtest against X39.08.
+- Grilling outcome: Heavy 50 (Light stays 34), throws 60 at `throwForce` 3000 (about 375 u), and a 30 impact once per throw against walls, buildings, obstacles and cars, plus bowling into players (on). `damageTune` X39.08 switches it all back.
 
 #### C4 — Median centre
 
@@ -229,7 +233,8 @@ C1–C9 come from the [2026-10-07 playtest](Playtests/2026-10-07.md). Each one i
 - A median holds the whole zone, which needs at least 180 u. The width stays exposed (`medianWidth`).
 - Traffic still crosses the arena between the spawns and the zone.
 - This reverses the 2026-10-04 decision "Avenue median: Removed" (`Roadmap.md`) for this experiment only.
-- Tickets: [ ] grilling; [ ] build; [ ] table playtest against X39.07.
+- Tickets: [x] grilling (2026-10-08, with C1–C3); [x] build in [X39.09](Specs/X39.09-guard-throws-podium.md); [ ] table playtest against X39.08.
+- Grilling outcome: a 200 u median dressed as the Mayor's podium (stage boards, carpet, a raised striped kerb, a lectern and flags in the out-of-bounds band), ending at tunnel columns that split each mouth into two bores; 3 lanes each way stay, pushed outward.
 
 #### C5 — Block vs cars
 
@@ -330,8 +335,11 @@ C1–C9 come from the [2026-10-07 playtest](Playtests/2026-10-07.md). Each one i
 | X39.06 | `39-experiment-06-2d-trash-talk` | Ianis | X39.05 | X39.05's rules and settings in 2D with the 3D renderer removed, and its 3D-only extras redrawn in the storybook 2D style: taunt poses with finger and mosaic, the Smash shield, an overhead or club carry pose, tail and ear springs, name tags with a threat badge, the winner's cheer, cartoon-cloud bursts and gore bouncing off building fronts ([spec](Specs/X39.06-2d-trash-talk.md)) | Open |
 | X39.07 | `39-experiment-07-critter-redesign` | Ianis | X39.05 | Each critter gets its own silhouette, signature feature, face-to-belly marking and appendages at the redesigned penguin's level: a mouse, a tabby with a white ruff and paws, a squat toad; per-species taunt arm spread and tongues from an open mouth; presentation only, 3D only ([spec](Specs/X39.07-critter-redesign.md)) | Open |
 | X39.08 | `39-experiment-08-shield-controls-taunt` | Ianis | X39.07 | Candidates C5–C7 together: a moving shield that destroys cars for stamina (parry no longer touches cars), tap/hold attacks on one button, Grab presses twice to throw and Push while grabbing dashes, moving taunts, and a finished taunt makes the player pumped (stamina, damage buff, damage reduction); 3D only ([spec](Specs/X39.08-shield-controls-taunt.md)) | Open |
+| X39.09 | `39-experiment-09-guard-throws-podium` | Ianis | X39.08 | Candidates C1–C4 together: one guard meter for Block and Phase that only defence spends, refilling Continuously (C1) or after a Cooldown (C2); Heavy 50, harder and longer throws with an impact bonus and bowling (C3); and a 200 u median dressed as the Mayor's podium that holds the whole zone, with tunnel columns (C4); each with a one-tap X39.08 value; 3D only ([spec](Specs/X39.09-guard-throws-podium.md)) | Open |
 
 ### Experiment notes
+
+**X39.09.** Agreed in a grilling session on 2026-10-08 from candidates C1–C4 and built the same day. It stays Open until a table playtest against X39.08, flipping `guardRecharge`, `damageTune` and the podium width between matches. Deviations for this experiment only: attacks, grabs and parries cost no stamina (outside the X39.08 guard mode); Block and Phase share one guard meter; the avenue has a median again, as the Mayor's podium, reversing the 2026-10-04 decision "Avenue median: Removed". See the [spec](Specs/X39.09-guard-throws-podium.md).
 
 **X39.08.** Agreed in a grilling session on 2026-10-08 from candidates C5, C6 and C7, the pumped look approved on a preview sheet from the game's own renderer, and built the same day. It stays Open until a table playtest against X39.07. Deviations for this experiment only: parry no longer touches cars; Push while grabbing is a grab dash, not a throw; taunts grant rewards; the 2D gameplay renderer is removed. See the [spec](Specs/X39.08-shield-controls-taunt.md).
 - Pass 1 fix (2026-10-08): a taunter faces the nearest living rival every step (the bum taunt turns its rump to them), switching only to a rival under 80% of the current one's distance; with none alive the facing holds.
