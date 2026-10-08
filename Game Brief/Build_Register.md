@@ -188,7 +188,8 @@ Each entry here is that build's spec. There is no separate issue tracker; see `d
 | X39.08 (C5) | `0.28.0+X39.08` | Experiment | [C5 — Block vs cars](#c5--block-vs-cars) | building in X39.08 |
 | X39.08 (C6) | `0.28.0+X39.08` | Experiment | [C6 — Simple controls](#c6--simple-controls) | building in X39.08 |
 | X39.08 (C7) | `0.28.0+X39.08` | Experiment | [C7 — Taunt reward](#c7--taunt-reward) | building in X39.08 |
-| TBD (C8) | `0.28.0+X39.NN` | Experiment | [C8 — Indicator language](#c8--indicator-language) | draft |
+| X39.10 | `0.28.0+X39.10` | Experiment | [X39.10 — Indicator Language](Specs/X39.10-indicator-language.md) | building (built; awaiting first look) |
+| X39.10 (C8) | `0.28.0+X39.10` | Experiment | [C8 — Indicator language](#c8--indicator-language) | building in X39.10 |
 | TBD (C9) | `0.28.0+X39.NN` | Experiment | [C9 — Warm-up lobby](#c9--warm-up-lobby) | draft |
 
 #### 2026-10-07 playtest candidates
@@ -279,7 +280,8 @@ C1–C9 come from the [2026-10-07 playtest](Playtests/2026-10-07.md). Each one i
 - HP, stamina and Push charges are shown on or around each critter.
 - Not everything is a bar. Options to explore: body state, pips, rings, posture.
 - The cards keep score, round pips and the crown.
-- Tickets: [ ] grilling with preview sheets; [ ] build; [ ] table playtest.
+- Tickets: [x] grilling with a preview sheet (2026-10-08); [x] build in [X39.10](Specs/X39.10-indicator-language.md); [ ] table playtest against X39.09 cards.
+- Grilling outcome: no HUD cards at all. HP is body state, the guard is a floor arc, a megaphone pops when the taunt reward is ready again, score is flags with round-win stars at the town hall under a physical clock, and each player's portrait is a campaign billboard in the old card corner. Push charges are removed and Push is called Push/Dash. `hudStyle` and `pushLimit` switch back to X39.09.
 
 #### C9 — Warm-up lobby
 
@@ -336,8 +338,11 @@ C1–C9 come from the [2026-10-07 playtest](Playtests/2026-10-07.md). Each one i
 | X39.07 | `39-experiment-07-critter-redesign` | Ianis | X39.05 | Each critter gets its own silhouette, signature feature, face-to-belly marking and appendages at the redesigned penguin's level: a mouse, a tabby with a white ruff and paws, a squat toad; per-species taunt arm spread and tongues from an open mouth; presentation only, 3D only ([spec](Specs/X39.07-critter-redesign.md)) | Open |
 | X39.08 | `39-experiment-08-shield-controls-taunt` | Ianis | X39.07 | Candidates C5–C7 together: a moving shield that destroys cars for stamina (parry no longer touches cars), tap/hold attacks on one button, Grab presses twice to throw and Push while grabbing dashes, moving taunts, and a finished taunt makes the player pumped (stamina, damage buff, damage reduction); 3D only ([spec](Specs/X39.08-shield-controls-taunt.md)) | Open |
 | X39.09 | `39-experiment-09-guard-throws-podium` | Ianis | X39.08 | Candidates C1–C4 together: one guard meter for Block and Phase that only defence spends, refilling Continuously (C1) or after a Cooldown (C2); Heavy 50, harder and longer throws with an impact bonus and bowling (C3); and a 200 u median dressed as the Mayor's podium that holds the whole zone, with tunnel columns (C4); each with a one-tap X39.08 value; 3D only ([spec](Specs/X39.09-guard-throws-podium.md)) | Open |
+| X39.10 | `39-experiment-10-indicator-language` | Ianis | X39.09 | Candidate C8: no HUD cards; HP as body state, a floor guard arc, a taunt-refreshed pop, score flags with round-win stars and a physical clock at the town hall, rush lights, a striped contested Seal, and a campaign billboard per player in the old card corners; Push charges removed (Push/Dash limited by its animation); each with a one-tap X39.09 value; 3D only ([spec](Specs/X39.10-indicator-language.md)) | Open |
 
 ### Experiment notes
+
+**X39.10.** Agreed in a grilling session on 2026-10-08 from candidate C8, with an in-chat preview sheet. It stays Open until a table playtest against X39.09 cards at 4 players, flipping `hudStyle` and `pushLimit` between matches. Deviations for this experiment only: no HUD cards (the C8 entry had kept score, round pips and the crown on them); no Push charges; Push is called Push/Dash in player-facing text. See the [spec](Specs/X39.10-indicator-language.md).
 
 **X39.09.** Agreed in a grilling session on 2026-10-08 from candidates C1–C4 and built the same day. It stays Open until a table playtest against X39.08, flipping `guardRecharge`, `damageTune` and the podium width between matches. Deviations for this experiment only: attacks, grabs and parries cost no stamina (outside the X39.08 guard mode); Block and Phase share one guard meter; the avenue has a median again, as the Mayor's podium, reversing the 2026-10-04 decision "Avenue median: Removed". See the [spec](Specs/X39.09-guard-throws-podium.md).
 
