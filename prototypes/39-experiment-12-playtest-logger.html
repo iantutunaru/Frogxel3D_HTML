@@ -5769,8 +5769,8 @@ function cues3D(list,p,t){if(!p.alive)return;let R=crR(p),mid=CR.mid*R,top=crTop
 //   'camp'; the pole as thick as the spot's collision), reaching outward, their
 //   catwalk over the tallest critter's head and their top inside the window. South camps stand (pass 7) on a flat roof of
 //   the south row in a steel base frame (X39.10 pass 11: the row runs on past the mouths; the side decks are gone).
-//   A dead player's board tips a little on the pole head and greys, with BACK SOON taped across it (pass 9: its vote %
-//   and lit lamps stay in colour).
+//   A dead player's board greys, with WE ARE N% THERE! taped across it (BACK SOON! at 0%; X39.12 fix: the board stays
+//   put and the vote % moves from the top row onto the tape); its lit lamps stay in colour.
 // - The score (pass 9, replacing pass 6's score flags): each board shows its player's vote % in the face's top row,
 //   beside the P tag (campPct3D), and its catwalk carries roundWins lamps, lit in the slot colour for each round won.
 // - The hall clock faces the camera: the long hand turns once a minute and the short hand once in 12 minutes of round
@@ -5882,14 +5882,14 @@ function ensureCivic(){let key=civicKey();if(civic&&civic.key===key&&civic.gl===
 function civicQuad(){return R3.civicQuad??=quadMesh(0,0,1,1,0,[0,0,1,1])}
 function civic3D(list,t,dt){if(!cam)return;let C=ensureCivic();PM(list,C.g,C.h,IDENT,C.h?IDENT:null,WHITE4,{olv:true});
  for(let c of C.camps)campBoard3D(list,c,dt);clock3D(list,C.clock)}
-// The board (its slate frame and face) tips about the pole head. X39.10 pass 15: the frame is a square-cornered box,
-// bd wider than the face all round (pass 6's rounded frame cut its corners back past the face's). over a third of a second, its far end sagging, and
-// greys; the lamps glow while its player lives.
-function campBoard3D(list,c,dt){let p=c.p,dead=!p.alive,k=p.campDroop=clamp((p.campDroop||0)+(dead?dt:-dt)*3,0,1),e=k*k*(3-2*k),py=c.fb+c.fh*.5*Math.cos(c.lean),
-  F=e?M4.ch(c.Bf,M4.t(0,py,0),M4.rz(-(c.ridge?c.s:Math.sign(c.c||c.s))*.07*e),M4.t(0,-py,0)):c.Bf,fr=mixc(rgb(CAMP_SLATE),[.62,.6,.64],.6*e),bd=clamp(c.fh*.035,3,7);
+// The board (its slate frame and face). X39.10 pass 15: the frame is a square-cornered box, bd wider than the face all
+// round (pass 6's rounded frame cut its corners back past the face's). While its player is dead the frame greys over a
+// third of a second; X39.12 fix: the board no longer tips (its far end sagged through the catwalk and pole).
+function campBoard3D(list,c,dt){let p=c.p,dead=!p.alive,k=p.campDroop=clamp((p.campDroop||0)+(dead?dt:-dt)*3,0,1),e=k*k*(3-2*k),
+  F=c.Bf,fr=mixc(rgb(CAMP_SLATE),[.62,.6,.64],.6*e),bd=clamp(c.fh*.035,3,7);
  let L=M4.ch(F,M4.t(c.c,c.fb,c.zf),M4.rx(-c.lean));P(list,SHAPE.box,M4.mul(L,M4.t(0,c.fh/2,-2.5)),[c.bw+2*bd,c.fh+2*bd,5],fr);
  let face=p.empty?null:campFace(p,dead,c.west);PM(list,civicQuad(),null,M4.ch(L,M4.t(-c.bw/2,c.fh,.6),M4.rx(Math.PI/2),M4.s(c.bw,1,c.fh)),null,WHITE4,{tex:p.empty?campEmptyFace(c.west):face.tex,cast:false});
- if(face)campPct3D(list,c,L,p,face.pct,dead);campLamps3D(list,c,p)}
+ if(face&&!dead)campPct3D(list,c,L,p,face.pct,dead);campLamps3D(list,c,p)}
 // X39.10 pass 9: the vote % in the face's top row (pct, in face texture pixels, measured by campFaceCanvas): a whole
 // number rounded down (100 only for the round's winner), in the slot colour outlined in ink. It bumps (grows and
 // whitens) at each FILL_MILESTONE and stays in colour, on its own cream patch, while the rest of a dead player's face
@@ -5934,14 +5934,14 @@ function campBustFrame(sp){let key=sp+':'+INKW(),v=campBustCache.get(key);if(v)r
  useGL(UG);let list=[],shapeOf=new Map(Object.keys(SHAPE).map(k=>[R3.meshes[k],SHAPE[k]]));critter3D(list,{sp,color:'#888888',x:0,z:0,yaw:0,R,t:Math.PI/2/2.6,pose:'idle',seed:0});
  for(let e of list){let sh=shapeOf.get(e.mesh);if(sh)for(let m of [e.m,e.mo])if(m)for(let i=0;i<sh.p.length;i+=3){let y=m[1]*sh.p[i]+m[5]*sh.p[i+1]+m[9]*sh.p[i+2]+m[13],z=m[2]*sh.p[i]+m[6]*sh.p[i+1]+m[10]*sh.p[i+2]+m[14];if(y>neck*R)half=Math.max(half,Math.abs(z)/R)}}
  R3.dynI=0;useGL(WG);v={top,neck,hh,half:half||1};campBustCache.set(key,v);return v}
-function campFace(p,dead,west){let line=campSlogan(p),key=[p.slot,p.sp,p.color,line,dead?1:0,west?1:0].join(),f=campFaces.get(key);if(f&&f.gl===R3)return f;
- let c=campFaceCanvas(p,line,dead,west);useGL(WG);f={gl:R3,tex:makeTex(c,true),pct:c.pct};campFaces.set(key,f);return f}
+function campFace(p,dead,west){let line=campSlogan(p),v=dead?campVote(p):0,key=[p.slot,p.sp,p.color,line,dead?'d'+v:0,west?1:0].join(),f=campFaces.get(key);if(f&&f.gl===R3)return f;
+ let c=campFaceCanvas(p,line,dead,west,v);useGL(WG);f={gl:R3,tex:makeTex(c,true),pct:c.pct};campFaces.set(key,f);return f}
 // The board's face (X39.10 pass 6): cream, with the critter's bust big at the outer end, cropped by the frame; the name
 // huge in ink with the P tag pill (slot colour, white text) in the top corner away from the bust; one slogan line in the
-// slot colour outlined in ink. Greyed with BACK SOON taped across it while the player is dead. Pass 9: the top row is
+// slot colour outlined in ink. Greyed with a tape across it while the player is dead (campTape). Pass 9: the top row is
 // 1.5 pills tall and leaves the box beside the pill (c.pct, toward the bust) for the vote %, drawn over it each frame
 // (campPct3D); the name and slogan are about 15% smaller.
-function campFaceCanvas(p,line,dead,west){let Wc=1024,Hc=Math.round(Wc/CAMP_ASPECT),c=document.createElement('canvas');c.width=Wc;c.height=Hc;let x=c.getContext('2d'),col=p.color,ink=PAL.ink,S=Hc/320,
+function campFaceCanvas(p,line,dead,west,v=0){let Wc=1024,Hc=Math.round(Wc/CAMP_ASPECT),c=document.createElement('canvas');c.width=Wc;c.height=Hc;let x=c.getContext('2d'),col=p.color,ink=PAL.ink,S=Hc/320,
   A=Math.round(Hc*.92),pad=24*S,F=s=>x.font=`900 ${s}px ${CAMP_FONT}`;
  x.fillStyle='#fffaf0';x.fillRect(0,0,Wc,Hc);
  // Pass 6 fix: every species framed alike: its whole head (neck joint to ear tips or crest, campBustFrame) is fitted
@@ -5964,7 +5964,14 @@ function campFaceCanvas(p,line,dead,west){let Wc=1024,Hc=Math.round(Wc/CAMP_ASPE
  let sb=nb+cap*.3+cap2;F(fs2);x.lineWidth=fs2*.2;x.strokeStyle=ink;x.strokeText(line,ax,sb);x.fillStyle=col;x.fillText(line,ax,sb);
  x.lineWidth=6*S;x.strokeStyle=CAMP_SLATE;x.strokeRect(3*S,3*S,Wc-6*S,Hc-6*S);
  if(!dead)return c;let d=document.createElement('canvas');d.width=Wc;d.height=Hc;d.pct=c.pct;let y=d.getContext('2d');y.filter='grayscale(1) brightness(.92)';y.drawImage(c,0,0);y.filter='none';
- y.translate(Wc/2,Hc/2);y.rotate(-.12);y.fillStyle='#ffd23f';y.strokeStyle=ink;y.lineWidth=7*S;y.fillRect(-Wc*.62,-50*S,Wc*1.24,100*S);y.strokeRect(-Wc*.62,-50*S,Wc*1.24,100*S);y.font=`900 ${66*S}px ${CAMP_FONT}`;y.textAlign='center';y.textBaseline='middle';y.fillStyle=ink;y.fillText('BACK SOON',0,4*S);return d}
+ campTape(y,Wc,Hc,S,col,v);return d}
+// X39.12 fix: the dead board's yellow tape. It reads WE ARE N% THERE! in ink with N% in the slot colour outlined in ink
+// (BACK SOON! at 0%), sized to fit 80% of the face's width so it never runs off the tilted tape.
+function campTape(y,Wc,Hc,S,col,v){let ink=PAL.ink,parts=v>0?[['WE ARE ',null],[v+'%',col],[' THERE!',null]]:[['BACK SOON!',null]];
+ y.translate(Wc/2,Hc/2);y.rotate(-.12);y.fillStyle='#ffd23f';y.strokeStyle=ink;y.lineWidth=7*S;y.fillRect(-Wc*.62,-50*S,Wc*1.24,100*S);y.strokeRect(-Wc*.62,-50*S,Wc*1.24,100*S);
+ y.font=`900 100px ${CAMP_FONT}`;let w100=parts.reduce((a,[t])=>a+y.measureText(t).width,0),fs=Math.min(66*S,100*Wc*.8/w100);y.font=`900 ${fs}px ${CAMP_FONT}`;
+ let x0=-parts.reduce((a,[t])=>a+y.measureText(t).width,0)/2,ty=4*S;y.textAlign='left';y.textBaseline='middle';y.lineJoin='round';
+ for(let [t,c] of parts){if(c){y.lineWidth=fs*.16;y.strokeStyle=ink;y.strokeText(t,x0,ty);y.fillStyle=c}else y.fillStyle=ink;y.fillText(t,x0,ty);x0+=y.measureText(t).width}}
 // X39.10 pass 6, under either HUD and behind the menus: where no board stands, the camps' columns as bare flagpoles drawn
 // each frame (pass 9: the score flagpoles are gone).
 function poles3D(list,boards){if(boards)return list;for(let ob of obstacles){if(ob.kind!=='flagpole')continue;
@@ -6218,9 +6225,11 @@ function drawBust3D(x,W,H,o){let r=H/(PORTRAIT_SPAN+.35),top=crTopReal(o.sp),mod
 // menu's paper (pass 5).
 function sprite3D(x){return!!UG&&is3D()&&(!!x.canvas?.classList?.contains('preview')||x.canvas?.id==='mmCanvas')}
 // A critter as avDraw draws it: feet at the origin, r pixels per avatar unit, front, back or side view (flip turns the
-// side view), spin and tilt as a roll in the screen's plane.
-function avDraw3D(x,o){let r=o.r,yaw=o.view==='side'?(o.flip||1)*Math.PI/2:o.view==='back'?Math.PI:0,roll=(o.spin||0)+(o.tilt||0),R=SMALL_R;
- drawCritter3D(x,-1.9*r,-3.7*r,3.8*r,4.1*r,0,0,r*.98,{sp:o.sp,color:o.color,pose:o.pose,t:o.t,walk:o.walk,phase:o.phase,charge:o.charge,full:o.full,face:o.face,crown:o.crown,dmg:o.dmg,slump:o.slump,look:o.look,hide:o.hide,seed:o.seed,
+// side view), spin and tilt as a roll in the screen's plane. X39.12 fix: a rolled critter renders into a square round
+// its roll pivot (1.2 figure units up) that holds the upright box at any angle, so tumbling ears and feet aren't clipped.
+function avDraw3D(x,o){let r=o.r,yaw=o.view==='side'?(o.flip||1)*Math.PI/2:o.view==='back'?Math.PI:0,roll=(o.spin||0)+(o.tilt||0),R=SMALL_R,k=r*.98,
+  [X0,Y0,Wd,Ht]=roll?[-3.25*r,-1.2*k-3.25*r,6.5*r,6.5*r]:[-1.9*r,-3.7*r,3.8*r,4.1*r];
+ drawCritter3D(x,X0,Y0,Wd,Ht,0,0,k,{sp:o.sp,color:o.color,pose:o.pose,t:o.t,walk:o.walk,phase:o.phase,charge:o.charge,full:o.full,face:o.face,crown:o.crown,dmg:o.dmg,slump:o.slump,look:o.look,hide:o.hide,seed:o.seed,
   root:M4.ch(M4.t(0,1.2*R,0),M4.rx(-roll),M4.t(0,-1.2*R,0),M4.ry(yaw),M4.s(R))},.25)}
 // A list rendered from the south at pitch p, orthographic, into the rectangle (X0, Y0, Wd, Ht) of a 2D context whose
 // ground plane is the world's x–z plane (2D y is world z), at the context's pixel density.

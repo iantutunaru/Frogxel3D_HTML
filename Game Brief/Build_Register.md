@@ -191,7 +191,7 @@ Each entry here is that build's spec. There is no separate issue tracker; see `d
 | X39.10 | `0.28.0+X39.10` | Experiment | [X39.10 — Indicator Language](Specs/X39.10-indicator-language.md) | building (pass 15 built: vehicles from the bores, square billboard frames) |
 | X39.10 (C8) | `0.28.0+X39.10` | Experiment | [C8 — Indicator language](#c8--indicator-language) | building in X39.10 |
 | X39.11 | `0.28.0+X39.11` | Experiment | [X39.11 — Anti-spam](Specs/X39.11-anti-spam.md) | building (built; awaiting hands-on check) |
-| X39.12 | `0.28.0+X39.12` | Experiment | [X39.12 — Playtest Logger](Specs/X39.12-playtest-logger.md) | building (built; awaiting hands-on check) |
+| X39.12 | `0.28.0+X39.12` | Experiment | [X39.12 — Playtest Logger](Specs/X39.12-playtest-logger.md) | building (fix built: dead boards, tumbling critters; awaiting hands-on check) |
 | TBD (C9) | `0.28.0+X39.NN` | Experiment | [C9 — Warm-up lobby](#c9--warm-up-lobby) | draft |
 
 #### 2026-10-07 playtest candidates
@@ -346,7 +346,7 @@ C1–C9 come from the [2026-10-07 playtest](Playtests/2026-10-07.md). Each one i
 
 ### Experiment notes
 
-**X39.12.** Agreed in a grilling session on 2026-10-10, after the 2026-10-07 playtest saved no results. Built the same day from X39.11, with identical rules. It is adopted once one real table session gives a session file that a playtest note can be written from, with no noticeable frame drops at 4 players. No deviations. See the [spec](Specs/X39.12-playtest-logger.md).
+**X39.12.** Agreed in a grilling session on 2026-10-10, after the 2026-10-07 playtest saved no results. Built the same day from X39.11, with identical rules. It is adopted once one real table session gives a session file that a playtest note can be written from, with no noticeable frame drops at 4 players. No deviations. Fix (2026-10-10, from a grilling session on the designer's screenshots): a dead player's billboard no longer tips; its tape reads WE ARE N% THERE! with N% in the slot colour (BACK SOON! at 0%) and the top-row % hides while dead; rolled critters (the menu tumblers, the BONK pedestrian, preview spins) render unclipped. See the [spec](Specs/X39.12-playtest-logger.md).
 
 **X39.11.** Agreed in a grilling session on 2026-10-10 from the designer's report that players spam parry by mashing Block and spam Push/Dash by mashing it. Built the same day from X39.10 pass 15. It stays Open until a table playtest against X39.10, flipping `parryWhiffScope` and `pushCooldown` between matches. Deviations for this experiment only: missed parries cost stamina again in every guard mode (reversing X39.09 for missed taps only; raising stays free); under Animation a push waits 0.4 s from firing. See the [spec](Specs/X39.11-anti-spam.md).
 
