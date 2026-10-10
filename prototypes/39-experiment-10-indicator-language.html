@@ -2828,7 +2828,7 @@ function carOnArena(car){let r=car.length/2+CAR_WIDTH;return car.x>-TUNNEL_EXT-r
 // Zone states: empty (neutral), one player inside (a soft tint of their colour), contested (slow faint stripes). Each
 // fill cue (see updateZone) sends a short pulse of the filler's colour through the tint.
 function zoneOwner(){return zoneScorerId>=0?players.find(p=>p.id===zoneScorerId):null}
-function drawZoneFloor(){let R=settings.zoneRadius,owner=zoneOwner();drawSeal(ctx,R);ctx.save();ctx.beginPath();ctx.arc(W/2,H/2,R,0,TAU);ctx.fillStyle=owner?owner.color+'38':'rgba(255,255,255,.06)';ctx.fill();
+function drawZoneFloor(){let R=settings.zoneRadius,owner=zoneOwner();drawSeal(ctx,sealR());ctx.save();ctx.beginPath();ctx.arc(W/2,H/2,R,0,TAU);ctx.fillStyle=owner?owner.color+'38':'rgba(255,255,255,.06)';ctx.fill();
  if(zonePulse){ctx.globalAlpha=.4*clamp(zonePulse.t/ZONE_PULSE_TIME,0,1);ctx.fillStyle=zonePulse.color;ctx.fill();ctx.globalAlpha=1}
  ctx.lineWidth=6;ctx.strokeStyle='rgba(236,230,214,.5)';ctx.setLineDash([34,14]);ctx.stroke();ctx.setLineDash([]);
  if(zoneCount>1){ctx.clip();let t=performance.now()*.001,a=.07+.04*Math.sin(t*4);ctx.translate(W/2,H/2);ctx.rotate(Math.PI/4);for(let s=-R-60+(t*20)%60;s<R;s+=60){ctx.fillStyle=`rgba(255,255,255,${a})`;ctx.fillRect(s,-R,30,2*R)}}ctx.restore()}
@@ -3015,7 +3015,7 @@ function roadStrips(){let mainDividers=[];for(let i=1;i<MAIN_LANES.length;i++){l
 function roadPath(x,road){x.save();x.translate(road.x,road.y);x.rotate(ROAD_ANGLE);x.rect(-ROAD_REACH,-road.half,2*ROAD_REACH,2*road.half);x.restore()}
 // Minimap for settings previews: roads, the building rows, the side aprons and their line (dashed when soft), the
 // spawn points and the zone. X39.10 pass 4: out to the tunnel mouths (dark bars), the median grass past the podium.
-function drawMiniMap(x){let E=TUNNEL_EXT,X0=-E,WW=W+2*E;x.beginPath();x.rect(X0,0,WW,H);x.clip();x.fillStyle=PAL.land;x.fillRect(X0,0,WW,H);x.fillStyle=PAL.road;for(let road of roadStrips()){x.beginPath();roadPath(x,road);x.fill()}if(MEDIAN_HALF){x.fillStyle=PODIUM.grass;x.fillRect(X0,H/2-MEDIAN_HALF,WW,2*MEDIAN_HALF);x.fillStyle=PODIUM.boards[0];x.fillRect(0,H/2-MEDIAN_HALF,W,2*MEDIAN_HALF);x.fillStyle=PODIUM.carpet;x.fillRect(0,H/2-Math.min(52,MEDIAN_HALF*.5)/2,W,Math.min(52,MEDIAN_HALF*.5))}let fv=fenceV(),d=settings.oobDepth;x.fillStyle='#8a7aa6';x.fillRect(X0,0,WW,H/2-fv);x.fillRect(X0,H/2+fv,WW,H/2-fv);x.fillStyle='rgba(60,45,80,.35)';x.fillRect(X0,H/2-fv,d+E,2*fv);x.fillRect(W-d,H/2-fv,d+E,2*fv);x.fillStyle='#2a2030';for(let gx of [X0,W+E-30*W/BASE_W])x.fillRect(gx,H/2-MAIN_ROAD_HALF,30*W/BASE_W,2*MAIN_ROAD_HALF);x.strokeStyle=settings.sideEdges?'#fff':'#e2c493';x.lineWidth=(settings.sideEdges?10:22)*W/BASE_W;x.setLineDash(settings.sideEdges?[40,30]:[]);x.beginPath();for(let gx of [d,W-d]){x.moveTo(gx,H/2-fv);x.lineTo(gx,H/2+fv)}x.stroke();x.setLineDash([]);let mw=W/BASE_W;x.strokeStyle='#8f8a7e';x.lineWidth=24*mw;for(let s of spawns){x.beginPath();x.arc(s.x,s.y,SPAWN_R,0,TAU);x.stroke()}x.strokeStyle='#fff';x.lineWidth=20*mw;x.beginPath();x.arc(W/2,H/2,settings.zoneRadius,0,TAU);x.stroke()}
+function drawMiniMap(x){let E=TUNNEL_EXT,X0=-E,WW=W+2*E;x.beginPath();x.rect(X0,0,WW,H);x.clip();x.fillStyle=PAL.land;x.fillRect(X0,0,WW,H);x.fillStyle=PAL.road;for(let road of roadStrips()){x.beginPath();roadPath(x,road);x.fill()}if(MEDIAN_HALF){x.fillStyle=PODIUM.grass;x.fillRect(X0,H/2-MEDIAN_HALF,WW,2*MEDIAN_HALF);x.fillStyle=GROUND.flag;x.fillRect(0,H/2-MEDIAN_HALF,W,2*MEDIAN_HALF)}let fv=fenceV(),d=settings.oobDepth;x.fillStyle='#8a7aa6';x.fillRect(X0,0,WW,H/2-fv);x.fillRect(X0,H/2+fv,WW,H/2-fv);x.fillStyle='rgba(60,45,80,.35)';x.fillRect(X0,H/2-fv,d+E,2*fv);x.fillRect(W-d,H/2-fv,d+E,2*fv);x.fillStyle='#2a2030';for(let gx of [X0,W+E-30*W/BASE_W])x.fillRect(gx,H/2-MAIN_ROAD_HALF,30*W/BASE_W,2*MAIN_ROAD_HALF);x.strokeStyle=settings.sideEdges?'#fff':'#e2c493';x.lineWidth=(settings.sideEdges?10:22)*W/BASE_W;x.setLineDash(settings.sideEdges?[40,30]:[]);x.beginPath();for(let gx of [d,W-d]){x.moveTo(gx,H/2-fv);x.lineTo(gx,H/2+fv)}x.stroke();x.setLineDash([]);let mw=W/BASE_W;x.strokeStyle='#8f8a7e';x.lineWidth=24*mw;for(let s of spawns){x.beginPath();x.arc(s.x,s.y,SPAWN_R,0,TAU);x.stroke()}x.strokeStyle='#fff';x.lineWidth=20*mw;x.beginPath();x.arc(W/2,H/2,settings.zoneRadius,0,TAU);x.stroke()}
 // Obstacles on a minimap, coloured by class and drawn thick enough to read at preview scale.
 function drawMiniObstacles(x){x.lineCap='round';for(let ob of obstacles){x.strokeStyle=OBSTACLE_MAP_COLOR[ob.cls];x.lineWidth=Math.max(26*W/BASE_W,ob.r*2+14*W/BASE_W);x.beginPath();x.moveTo(ob.ax,ob.ay);x.lineTo(ob.bx+.01,ob.by);x.stroke()}}
 // A dash is centred on each road's centre point, so both halves of a road match. Asphalt
@@ -3032,27 +3032,47 @@ function drawRoad(x,road,R=ROAD_REACH){x.save();x.translate(road.x,road.y);x.rot
  for(let a of [200,650,1050])for(let sa of [-1,1])for(let sc of [-1,1]){x.fillStyle=PAL.manhole;x.fillRect(a*sa-14,sc*(hf-17)-5,28,10);x.fillStyle='rgba(255,250,240,.1)';for(let s=-10;s<=10;s+=5)x.fillRect(a*sa+s-1,sc*(hf-17)-4,2,8)}
  if(mh)drawMedian(x,mh,R);
  x.restore()}
-// X39.09 (C4) the Mayor's podium, in the road's frame, between the arena's ends (±W/2): warm stage boards running along
-// it with staggered joints, a burgundy carpet runner down the middle to the Seal, the kerb's footprint (the 3D kerb
-// stands on it) and a yellow edge line on the asphalt beside it. X39.10 pass 4: a kerb caps each end, and from there to
-// the tunnel mouth (±(W/2+TUNNEL_EXT); past it the tunnel columns cover it) the median is a mown grass island in a plain
-// stone kerb, with a few flower tufts.
-const PODIUM={boards:['#d9a66c','#cf9b60','#e1b37c','#d4a065'],joint:'#9c6a3a',carpet:'#8e2c43',carpetEdge:'#f3e6c8',cream:'#f3e6c8',navy:'#2f3d6b',wood:'#b77a45',woodDark:'#8a5530',stone:'#bfae95',grass:GROUND.lawn,kerb:'#d8ccb6'};
-const PODIUM_KERB_W=10,PODIUM_KERB_H=8,PODIUM_BOARD=16;
-function drawMedian(x,mh,R){let L=Math.min(R,W/2),G=Math.min(R,W/2+TUNNEL_EXT),K=PODIUM_KERB_W,cw=Math.min(52,mh*.5);x.fillStyle=`rgba(${GROUND.markRGB},.8)`;for(let side of [-1,1])x.fillRect(-G,side*(mh+7)-1.5,2*G,3);
-  // X39.10 pass 13: the grass ends are the shared lawn with two flush flower beds each.
-  if(G>L)for(let s of [-1,1]){let a0=s<0?-G:L,gl=G-L,inner=mh-K;drawLawn(x,a0,-mh,a0+gl,mh);
-   if(gl>=150&&inner>=70)for(let i=0;i<2;i++)drawBed(x,(s<0?-G:L)+30+i*80,-inner+22+i*(inner*2-88),60,44,'flowers',i+(s>0?5:0))
-   x.fillStyle=PODIUM.kerb;x.fillRect(a0,-mh,gl,K);x.fillRect(a0,mh-K,gl,K);x.fillStyle=PODIUM.stone;x.fillRect(s<0?-L:L-K,-mh,K,2*mh)}
- x.fillStyle=PODIUM.joint;x.fillRect(-L,-mh,2*L,2*mh);
- for(let c=-mh,i=0;c<mh;c+=PODIUM_BOARD,i++){let h=Math.min(PODIUM_BOARD,mh-c);x.fillStyle=PODIUM.boards[i%PODIUM.boards.length];x.fillRect(-L,c+1,2*L,h-2);x.fillStyle=PODIUM.joint;for(let a=-L+previewRand(i*5+3)*120;a<L;a+=150+previewRand(i*7+Math.round(a))*90)x.fillRect(a,c+1,2,h-2)}
- x.fillStyle=PODIUM.carpetEdge;x.fillRect(-L,-cw/2-3,2*L,cw+6);x.fillStyle=PODIUM.carpet;x.fillRect(-L,-cw/2,2*L,cw);x.fillStyle='rgba(243,230,200,.45)';x.fillRect(-L,-cw/2+5,2*L,2);x.fillRect(-L,cw/2-7,2*L,2);
- x.fillStyle=PODIUM.stone;x.fillRect(-L,-mh,2*L,PODIUM_KERB_W);x.fillRect(-L,mh-PODIUM_KERB_W,2*L,PODIUM_KERB_W)}
+// X39.09 (C4) the Mayor's podium, in the road's frame, between the arena's ends (±W/2). X39.10 pass 14: a civic stone
+// island instead of pass 4's stage boards and carpet. A border course and flagstones lie between plain stone kerb
+// footprints (the 3D kerbs stand on them), with the navy and cream stripes only on the two end caps. Round the Seal is
+// the dais: a step ring of warmer, darker sandstone blocks (daisR; the 3D ring stands on it), set DAIS_GAP inside the zone's edge so the
+// zone ring always shows, with the Seal inlaid inside it (sealR). A short navy runner, one dais radius long, leads in on
+// the axis from each side. Past the caps (X39.10 pass 4) the median is a lawn island in a plain kerb on to the tunnel
+// mouth. Everything stays drawing only; physics is flat.
+const PODIUM={carpet:'#8e2c43',cream:'#f3e6c8',navy:'#2f3d6b',grass:GROUND.lawn,kerb:GROUND.kerb,dais:'#cbb38c'};
+const PODIUM_KERB_W=10,PODIUM_KERB_H=8,PODIUM_BORDER=12,DAIS_W=12,DAIS_H=8,DAIS_GAP=8;
+// The dais's outer radius follows the zone, capped at the island's inner edge; the Seal fills the ring's inside. With no
+// median the Seal lies on the road at the zone's size, as before.
+function daisR(){return Math.max(DAIS_W+14,Math.min(settings.zoneRadius,MEDIAN_HALF-PODIUM_KERB_W)-DAIS_GAP)}
+function sealR(){return MEDIAN_HALF?daisR()-DAIS_W:settings.zoneRadius}
+function drawMedian(x,mh,R){let L=Math.min(R,W/2),G=Math.min(R,W/2+TUNNEL_EXT),K=PODIUM_KERB_W,inner=mh-K,bd=PODIUM_BORDER;x.fillStyle=`rgba(${GROUND.markRGB},.8)`;for(let side of [-1,1])x.fillRect(-G,side*(mh+7)-1.5,2*G,3);
+ // X39.10 pass 13: the grass ends are the shared lawn with two flush flower beds each.
+ if(G>L)for(let s of [-1,1]){let a0=s<0?-G:L,gl=G-L;drawLawn(x,a0,-mh,a0+gl,mh);
+  if(gl>=150&&inner>=70)for(let i=0;i<2;i++)drawBed(x,(s<0?-G:L)+30+i*80,-inner+22+i*(inner*2-88),60,44,'flowers',i+(s>0?5:0));
+  drawKerbStrip(x,a0,a0+gl,-mh,K,1);drawKerbStrip(x,a0,a0+gl,mh-K,K,-1)}
+ // The island: border course, two courses of flagstones along it, side kerbs and striped end caps.
+ x.fillStyle=GROUND.header;x.fillRect(-L,-inner,2*L,2*inner);x.fillStyle=GROUND.seam;for(let a=Math.ceil(-L/39)*39;a<L;a+=39){x.fillRect(a,-inner,1.2,bd);x.fillRect(a,inner-bd,1.2,bd)}
+ if(inner>bd+20)paveStones(x,-L,L,-inner+bd,inner-bd,{course:inner-bd,len:Math.round((inner-bd)*1.5),tone:GROUND.flag,a0:-inner+bd,seed:9});
+ drawKerbStrip(x,-L,L,-mh,K,1);drawKerbStrip(x,-L,L,mh-K,K,-1);
+ if(L>=W/2)for(let ex of [-L,L-K])for(let y=-mh,k=0;y<mh;y+=20,k++){x.fillStyle=k%2?PODIUM.cream:PODIUM.navy;x.fillRect(ex,y,K,Math.min(20,mh-y))}
+ // The runners, then the dais: a soft shadow, the step ring's blocks with a lit west arc, and a pale disc under the Seal.
+ let Rd=daisR(),ri=Rd-DAIS_W,rw=Math.min(34,inner*.45);for(let s of [-1,1]){let a=Math.max(-L,s<0?-2*Rd:Rd),b=Math.min(L,s<0?-Rd:2*Rd);if(b<=a)continue;
+  x.fillStyle=PODIUM.cream;x.fillRect(a,-rw/2-3,b-a,rw+6);x.fillStyle=PODIUM.navy;x.fillRect(a,-rw/2,b-a,rw);x.fillStyle='rgba(243,230,200,.4)';x.fillRect(a,-rw/2+4,b-a,1.5);x.fillRect(a,rw/2-5.5,b-a,1.5)}
+ x.fillStyle='rgba(60,40,70,.16)';x.beginPath();x.arc(2,2,Rd+4,0,TAU);x.fill();
+ x.fillStyle=PODIUM.dais;x.beginPath();x.arc(0,0,Rd,0,TAU);x.arc(0,0,ri,0,TAU,true);x.fill('evenodd');
+ let n=daisBlocks(Rd);x.strokeStyle=GROUND.seam;x.lineWidth=1.3;x.beginPath();for(let i=0;i<n;i++){let a=i/n*TAU;x.moveTo(Math.cos(a)*ri,Math.sin(a)*ri);x.lineTo(Math.cos(a)*Rd,Math.sin(a)*Rd)}x.stroke();
+ x.lineWidth=2;x.strokeStyle=GROUND.kerbLit;x.beginPath();x.arc(0,0,Rd-1,Math.PI*.6,Math.PI*1.4);x.stroke();x.strokeStyle=GROUND.kerbFace;x.lineWidth=2.5;x.beginPath();x.arc(0,0,ri+1.2,Math.PI*.6,Math.PI*1.4);x.stroke();
+ x.fillStyle=GROUND.pave;x.beginPath();x.arc(0,0,ri-.5,0,TAU);x.fill()}
+// About 22u of ring per block.
+function daisBlocks(Rd){return Math.max(12,Math.round(TAU*(Rd-DAIS_W/2)/22))}
 // The visual hop over the podium kerb: a critter within KERB_HOP of the kerb strip rises to its height. Drawing only.
+// X39.10 pass 14: and onto the dais's step ring, to its height.
 const KERB_HOP=12;
+function kerbHop(d,h){if(d>=KERB_HOP)return 0;let k=d<=0?1:1-d/KERB_HOP;return h*(.5-.5*Math.cos(k*Math.PI))}
 function kerbLift(x,y){if(!MEDIAN_HALF||x<-TUNNEL_EXT||x>W+TUNNEL_EXT)return 0;let K=PODIUM_KERB_W,dy=Math.abs(y-H/2),d=Math.abs(dy-(MEDIAN_HALF-K/2))-K/2;
   // X39.10 pass 4: the grass island's kerbs run on to the mouths, and a kerb caps each end of the podium.
-  if(dy<MEDIAN_HALF)d=Math.min(d,Math.min(Math.abs(x-K/2),Math.abs(x-W+K/2))-K/2);if(d>=KERB_HOP)return 0;let k=d<=0?1:1-d/KERB_HOP;return PODIUM_KERB_H*(.5-.5*Math.cos(k*Math.PI))}
+  if(dy<MEDIAN_HALF)d=Math.min(d,Math.min(Math.abs(x-K/2),Math.abs(x-W+K/2))-K/2);
+  return Math.max(kerbHop(d,PODIUM_KERB_H),kerbHop(Math.abs(Math.hypot(x-W/2,y-H/2)-(daisR()-DAIS_W/2))-DAIS_W/2,DAIS_H))}
 // Sport lanes carry a warm tint and chevrons pointing the way the traffic runs.
 // X39.10 pass 13: the tint and chevrons run the whole reach, so they carry on past the mouth lines down the ramps.
 function drawSportMarkings(x,R=ROAD_REACH){x.save();x.translate(W/2,H/2);x.rotate(ROAD_ANGLE);let c=MAIN_LANES[0],A=Math.floor(R/160)*160;for(let side of [-1,1]){let dir=side;x.fillStyle=PAL.sportTint;x.fillRect(-R,side*c-LANE_WIDTH/2,2*R,LANE_WIDTH);x.strokeStyle=GROUND.chevron;x.lineWidth=5;x.lineJoin='round';x.lineCap='round';for(let a=-A;a<=A;a+=160)for(let o of [0,22]){let tip=a+dir*(o+12);x.beginPath();x.moveTo(tip-dir*16,side*c-16);x.lineTo(tip,side*c);x.lineTo(tip-dir*16,side*c+16);x.stroke()}}x.restore()}
@@ -4498,7 +4518,7 @@ function INKW(){return settings.outlines?settings.outlineWidth:0}
 // X39.10 pass 5: the deck stands 116u (was 84) so the bores clear the ice-cream truck's cone (81u) under a 96u roof.
 const DECAL_S=.75,FLOOR_S=1.25,DECK_H=116,DECK_SLAB=20,DECK_LEN=1900;
 function rows3D(){let u=buildingUnit(),v=fenceV();return{u,v,yT:H/2-v,yB:H/2+v,F:FACADE_U*u,D:2.4*u}}
-function staticKey3D(){return JSON.stringify([W,H,MAIN_ROAD_HALF,MEDIAN_HALF,PLAYER_R,settings.sideEdges,settings.oobDepth,INKW(),Math.round(hallPlan().cy),obstacles.map(o=>[o.kind,o.ax|0,o.ay|0,o.bx|0,o.by|0,o.role||''])])}
+function staticKey3D(){return JSON.stringify([W,H,MAIN_ROAD_HALF,MEDIAN_HALF,MEDIAN_HALF?daisR():0,PLAYER_R,settings.sideEdges,settings.oobDepth,INKW(),Math.round(hallPlan().cy),obstacles.map(o=>[o.kind,o.ax|0,o.ay|0,o.bx|0,o.by|0,o.role||''])])}
 function outRect3D(){return{x0:-DECK_LEN-300,z0:-1700,x1:W+DECK_LEN+300,z1:H+1300,s:.2}}
 // X39.10 pass 7: the world mesh is also keyed by the south camps' roof spots (southFlatSpots), so a window resize that
 // moves a south board rebuilds the roofs under it; the ground textures are kept unless the layout changes.
@@ -4938,13 +4958,16 @@ function underpass3D(B0,box0,X0,r){let E=TUNNEL_EXT,L=RAMP_LEN,far=DECK_LEN-E,RW
   pier(9,sz,true);pier(9,sm);pier(9,r.yB-9);balustrade3D(B,X,F(9),sz+9,F(9),sm-9,0);balustrade3D(B,X,F(9),sm+9,F(9),r.yB-18,0);
   // The fence's gate pier on the building line, taller, with a gold ball (pass 3's end pier), not dimmed.
   let x=F(9);box0(x-.24*u,0,yT-.24*u,x+.24*u,1.62*u,yT+.2*u,FLAG_BRICK,.6);box0(x-.3*u,1.62*u,yT-.3*u,x+.3*u,1.74*u,yT+.26*u,HCOL.stone,.6);box0(x-.2*u,1.74*u,yT-.2*u,x+.2*u,1.8*u,yT+.16*u,HCOL.stone,.5);B0(SHAPE.ball,M4.t(x,1.98*u,yT-.02*u),[.18*u,.18*u,.18*u],HCOL.gold,.6)}}
-// X39.09 (C4) the Mayor's podium: an 8u kerb along both edges striped cream and navy, mouth to mouth (X39.10 pass 4:
-// between the arena's ends, with a striped kerb across each end, then a plain stone kerb round the grass island on to
-// the mouth). X39.10 pass 11: the centre pier between the bores is underpass3D's (pass 5's VOTE! poster is removed).
-function podium3D(B,box){let mh=MEDIAN_HALF,K=PODIUM_KERB_W,seg=40;
- for(let s of [-1,1]){let z0=s<0?H/2-mh:H/2+mh-K,z1=z0+K;for(let x=0,k=0;x<W;x+=seg,k++)box(x,0,z0,Math.min(W,x+seg),PODIUM_KERB_H,z1,k%2?PODIUM.navy:PODIUM.cream,.4);
-  box(-TUNNEL_EXT,0,z0,0,PODIUM_KERB_H,z1,PODIUM.kerb,.4);box(W,0,z0,W+TUNNEL_EXT,PODIUM_KERB_H,z1,PODIUM.kerb,.4)}
- for(let ex of [0,W-K]){let n=Math.max(2,Math.round((2*mh-2*K)/seg));for(let k=0;k<n;k++){let a=H/2-mh+K+(2*mh-2*K)*k/n;box(ex,0,a,ex+K,PODIUM_KERB_H,a+(2*mh-2*K)/n,k%2?PODIUM.navy:PODIUM.cream,.4)}}}
+// X39.09 (C4) the Mayor's podium: an 8u kerb along both edges, mouth to mouth (X39.10 pass 4: between the arena's ends,
+// with a striped kerb across each end, then round the grass island on to the mouth). X39.10 pass 11: the centre pier
+// between the bores is underpass3D's (pass 5's VOTE! poster is removed). X39.10 pass 14: the side kerbs are plain stone
+// in 60u blocks, jointed like the floor's kerbs; the navy and cream stripes stay on the end caps only. The dais's step
+// ring is a ring of stone blocks DAIS_H tall on drawMedian's footprint, and the Seal lies inlaid inside it.
+function podium3D(B,box){let mh=MEDIAN_HALF,K=PODIUM_KERB_W,seg=60,E=TUNNEL_EXT;
+ for(let s of [-1,1]){let z0=s<0?H/2-mh:H/2+mh-K,z1=z0+K;for(let x=W/2-Math.ceil((W/2+E)/seg)*seg;x<W+E;x+=seg){let a=Math.max(-E,x),b=Math.min(W+E,x+seg);if(b>a)box(a,0,z0,b,PODIUM_KERB_H,z1,PODIUM.kerb,.4)}}
+ for(let ex of [0,W-K]){let n=Math.max(2,Math.round((2*mh-2*K)/20));for(let k=0;k<n;k++){let a=H/2-mh+K+(2*mh-2*K)*k/n;box(ex,0,a,ex+K,PODIUM_KERB_H+.4,a+(2*mh-2*K)/n,k%2?PODIUM.cream:PODIUM.navy,.4)}}
+ let Rd=daisR(),ri=Rd-DAIS_W,rm=(Rd+ri)/2,n=daisBlocks(Rd),ch=2*Rd*Math.sin(Math.PI/n)+.4;
+ for(let i=0;i<n;i++){let a=(i+.5)/n*TAU;B(SHAPE.box,M4.ch(M4.t(W/2+Math.cos(a)*rm,DAIS_H/2,H/2+Math.sin(a)*rm),M4.ry(-a)),[DAIS_W,DAIS_H,ch],PODIUM.dais,.6)}}
 // Wall-mode side edges (sideEdges 0): X38.11's raised kerb wall on the out-of-bounds line, and the low striped road
 // barrier across the avenue that the traffic runs over.
 function kerbWalls3D(box,r){let d=settings.oobDepth,road=MAIN_ROAD_HALF;for(let side of [-1,1]){let wx0=side<0?d-SIDE_WALL:W-d,wx1=wx0+SIDE_WALL;
@@ -5529,7 +5552,8 @@ function drawSwipes(x){for(let f of gameScene.fx){if(f.kind!=='swipe')continue;l
  x.save();x.translate(p.x,p.y);x.globalAlpha=(f.heavy?.42:.32)*fade;x.fillStyle=p.color;x.beginPath();x.arc(0,0,r1,a0-h,a0+h);x.arc(0,0,r0,a0+h,a0-h,true);x.closePath();x.fill();
  x.globalAlpha=.9*fade;x.strokeStyle='#fff';x.lineWidth=f.heavy?7:4;x.lineCap='round';x.beginPath();x.arc(0,0,r1,a0-h,a0-h+f.arc*u);x.stroke();x.restore()}}
 // X39.05 the Mayor's Seal, painted on the road under the zone: a ring of bunting pennants, a cream band lettered round,
-// and a gold star and crown in the middle. Drawn once into a sprite, stamped each frame under the zone tint.
+// and a gold star and crown in the middle. Drawn once into a sprite, stamped each frame under the zone tint. X39.10
+// pass 14: inlaid inside the dais (sealR), more opaque, like a mosaic.
 let sealCv=null;
 function sealSprite(){if(sealCv)return sealCv;let c=document.createElement('canvas');c.width=c.height=512;let x=c.getContext('2d'),S=250,ink='#4b3a63';x.translate(256,256);x.lineJoin='round';
  let cols=['#ff7fb0','#ffd23f','#7fbbe8','#8fd1a8','#b57bff'],N=30,d=TAU/N*.36;
@@ -5540,7 +5564,7 @@ function sealSprite(){if(sealCv)return sealCv;let c=document.createElement('canv
  let tw=x.measureText(txt).width,k=TAU*r/tw,a=-Math.PI/2;for(let ch of txt){let cw=x.measureText(ch).width*k;a+=cw/r/2;x.save();x.rotate(a);x.translate(0,-r);x.scale(k,1);x.fillText(ch,0,0);x.restore();a+=cw/r/2}
  x.fillStyle='#ffcf3f';x.strokeStyle=ink;x.lineWidth=5;x.beginPath();for(let i=0;i<10;i++){let rr=i%2?S*.25:S*.52,aa=-Math.PI/2+i*Math.PI/5;x.lineTo(Math.cos(aa)*rr,Math.sin(aa)*rr)}x.closePath();x.fill();x.stroke();
  x.save();x.translate(0,S*.14);drawCrown(x,S*.42);x.restore();return sealCv=c}
-function drawSeal(x,R){let s=sealSprite();x.save();x.globalAlpha=.8;x.drawImage(s,W/2-R,H/2-R,2*R,2*R);x.restore()}
+function drawSeal(x,R){let s=sealSprite();x.save();x.globalAlpha=MEDIAN_HALF?.92:.8;x.drawImage(s,W/2-R,H/2-R,2*R,2*R);x.restore()}
 // ---------- Cues ----------
 // A live player's state in 3D around the critter: Block's glassy dome (shrinking with stamina, flashing white on a
 // blocked hit and gold in the parry window) and its shards when it breaks; the protection bubble in the slot colour
