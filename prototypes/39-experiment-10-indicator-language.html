@@ -4285,7 +4285,8 @@ void main(){vec4 w=uModel*vec4(aPos,1.);if(uWob>0.){w.x+=sin(w.y*.23+uTime*11.)*
 // 3 fresnel glass, 4 skin (a critter part's painted markings, pass 5 fixes: two textures of signed distances, one role
 // per channel, A light, dark, pink, white and B ink, red, purple, fill, laid over the part's colour in a fixed order
 // with edges kept crisp at any size; uRole holds the eight role colours), 6 (pass 12) a lit texture with its own
-// alpha, for lettering laid over a surface. Lighting is hard two-band cel
+// alpha, for lettering laid over a surface, 7 (X39.10 pass 14 fix) the same unlit, like the floor decals, for the zone
+// ring draped over the kerbs. Lighting is hard two-band cel
 // shading: the sunny side takes uLit, the rest uShade (a cool lilac), and shadows blend softly between them. Inside the
 // bores past the portals (uTun: x0, x1, centre z, half-width; uTunH: roof height, darkest) everything fades
 // toward dark with depth, so the traffic comes out of the dark as it did in 2D.
@@ -4300,7 +4301,7 @@ float tunnel(){float dx=max(uTun.x-vWorld.x,vWorld.x-uTun.y);if(dx<=0.||abs(vWor
 vec4 cover(vec4 d){vec4 w=max(fwidth(d),vec4(.002))*.75;return smoothstep(.5-w,.5+w,d);}
 void main(){
  vec3 base=mix(vec3(1),vCol,uVcol)*uColor.rgb;float a=uColor.a;
- if(uMode==2||uMode==6){vec4 tx=texture(uTex,vUV);base=tx.rgb;if(uMode==6)a*=tx.a;}
+ if(uMode==2||uMode==6||uMode==7){vec4 tx=texture(uTex,vUV);base=tx.rgb;if(uMode!=2)a*=tx.a;}
  if(uMode==4){vec4 A=cover(texture(uSkinA,vUV)),B=cover(texture(uSkinB,vUV));base=mix(base,uRole[0],A.r);base=mix(base,uRole[2],A.b);base=mix(base,uRole[3],A.a);base=mix(base,uRole[1],A.g);
   base=mix(base,uRole[7],B.a);base=mix(base,uRole[6],B.b);base=mix(base,uRole[5],B.g);base=mix(base,uRole[4],B.r);}
  vec3 c=base;
@@ -5833,14 +5834,31 @@ function street3D(list,t){let wp=phase==='play'?wavePhase():'',blink=Math.floor(
  poles3D(list,critterHud()&&players.length>0)}
 
 // ---------- Floor decals ----------
+// X39.10 pass 14 fix: in 3D the zone ring is a band of geometry lying on the ground, climbing the island's kerbs where it
+// crosses them, so the kerbs never hide it and it stays on the zone's true edge. drawZoneRing paints it each frame into
+// its own small texture (every state: neutral, held, the RECOUNT! dashes and rim) and the band shows it unlit, like the
+// floor decals, in the transparent pass, so critters, cars and shadows still cover it. The tint and Seal stay on the floor.
+const RING_S=1.5,RING_IN=4.5,RING_OUT=8.5,RING_LIFT=.35;
+function ringSpan(){return settings.zoneRadius+RING_OUT+4}
+function paintZoneRing3D(){let S=ringSpan(),n=Math.ceil(2*S*RING_S),c=R3.ringCanvas??=document.createElement('canvas');if(c.width!==n)c.width=c.height=n;let x=c.getContext('2d'),saved=ctx;ctx=x;
+ try{x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,n,n);let k=n/(2*S);x.setTransform(k,0,0,k,-(W/2-S)*k,-(H/2-S)*k);drawZoneRing()}finally{ctx=saved}
+ if(R3.ringTex)uploadTex(R3.ringTex,c,true);else R3.ringTex=makeTex(c,true)}
+// The ground's height under the ring: the island's kerb tops, with a 1.2u lip so the band climbs their faces; else 0.
+function groundY(x,z){if(!MEDIAN_HALF||x<-TUNNEL_EXT||x>W+TUNNEL_EXT)return 0;let dz=Math.abs(z-H/2),d=Math.max(MEDIAN_HALF-PODIUM_KERB_W-dz,dz-MEDIAN_HALF);return d<=0?PODIUM_KERB_H:d<1.2?PODIUM_KERB_H*(1-d/1.2):0}
+// The band, from RING_IN inside the zone's edge to RING_OUT outside it, sampled about every unit so it follows the kerbs.
+function zoneRingGeo(){let R=settings.zoneRadius,S=ringSpan(),g=geo(),na=Math.max(96,Math.ceil(TAU*R)),nr=Math.ceil(RING_IN+RING_OUT),cx=W/2,cz=H/2;
+ for(let i=0;i<=na;i++){let a=i/na*TAU,ca=Math.cos(a),sa=Math.sin(a);for(let j=0;j<=nr;j++){let r=R-RING_IN+(RING_IN+RING_OUT)*j/nr,x=cx+ca*r,z=cz+sa*r;g.p.push(x,groundY(x,z)+RING_LIFT,z);g.n.push(0,1,0);g.c.push(1,1,1);g.uv.push((x-cx+S)/(2*S),(z-cz+S)/(2*S))}}
+ for(let i=0;i<na;i++)for(let j=0;j<nr;j++){let a=i*(nr+1)+j,b=a+nr+1;g.i.push(a,a+1,b+1,a,b+1,b)}return g}
+function zoneRing3D(list){if(!R3.ringLive||!R3.ringTex)return;let key=[settings.zoneRadius,MEDIAN_HALF,W,H].join();if(R3.ringKey!==key){freeMesh(R3.ringMesh);R3.ringMesh=upload(zoneRingGeo());R3.ringKey=key}
+ PM(list,R3.ringMesh,null,IDENT,null,[1,1,1,1],{pass:'t',tex:R3.ringTex,alpha:true,cast:false});list[list.length-1].mode=7}
 // Drawn each frame with X39.03's own 2D code, in world units, into the decal texture: the zone, blood, ground rings, the
 // lane telegraphs, spawn pads and each player's disc and rings, without the car-threat "!" (floor3D), which stands over
 // the head instead. Critters, cars, remains and airborne pieces shadow from the shadow map, or (Low, or shadows off) as
 // soft lilac blobs: critters and airborne or standing remains as ellipses, cars as their footprints.
 let floor3D=false;
-function worldDecals(live){if(!live&&R3.decalClear)return;R3.decalClear=!live;let c=R3.decalCanvas,x=R3.dctx,saved=ctx;ctx=x;floor3D=true;
+function worldDecals(live){R3.ringLive=live;if(!live&&R3.decalClear)return;R3.decalClear=!live;let c=R3.decalCanvas,x=R3.dctx,saved=ctx;ctx=x;floor3D=true;
  try{x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);if(!live)return;let k=c.width/(W+2*TUNNEL_EXT);x.setTransform(k,0,0,c.height/H,TUNNEL_EXT*k,0);let sc=gameScene;
-  drawZoneFloor();drawDecals(x,sc);drawZoneRing();let noShadow=!settings.shadows||lowQuality();
+  drawZoneFloor();drawDecals(x,sc);paintZoneRing3D();let noShadow=!settings.shadows||lowQuality();
   if(noShadow)for(let pc of sc.remains)if((pc.z>2||pc.stand>0)&&!pc.held){x.fillStyle='rgba(45,25,75,.2)';x.beginPath();x.ellipse(pc.x,pc.y,pc.r*.7/(1+pc.z/220),pc.r*.32/(1+pc.z/220),0,0,TAU);x.fill()}
   if(noShadow)for(let p of players)if(p.alive){let r=crR(p);x.fillStyle='rgba(45,25,75,.26)';x.beginPath();x.ellipse(p.x+r*.45,p.y-r*.12,r*.8,r*.55,0,0,TAU);x.fill()}
   drawFxOver(x,{fx:sc.fx.filter(f=>f.kind==='ring'),remains:[],drops:[]},[]);drawSwipes(x);
@@ -5916,7 +5934,7 @@ function tunBox(){return[-TUNNEL_EXT-RAMP_LEN,W+TUNNEL_EXT+RAMP_LEN,H/2,MAIN_ROA
 const SKY3=gDim(GROUND.lawn);
 // The arena's 3D list: vehicles, each live critter with its cues (and any dropping in), the remains and the effects;
 // X39.10: with the On-critter HUD, the civic props.
-function collect3D(t,dt){let list=[],sc=gameScene;for(let car of cars)car3D(list,car);for(let p of players){if(p.alive){playerCritter(list,p,t,dt);cues3D(list,p,t)}else dropIn3D(list,p,t)}remains3D(list,sc,t);fx3D(list,sc.fx);street3D(list,t);smoke3D(list,t);if(critterHud()&&players.length)civic3D(list,t,dt);return list}
+function collect3D(t,dt){let list=[],sc=gameScene;zoneRing3D(list);for(let car of cars)car3D(list,car);for(let p of players){if(p.alive){playerCritter(list,p,t,dt);cues3D(list,p,t)}else dropIn3D(list,p,t)}remains3D(list,sc,t);fx3D(list,sc.fx);street3D(list,t);smoke3D(list,t);if(critterHud()&&players.length)civic3D(list,t,dt);return list}
 // X39.10 pass 7: soft puffs drifting up from one or two of the south row's chimneys (R3.smoke: x, y, z, u), an extra.
 function smoke3D(list,t){if(lowQuality()||!R3.smoke)return;let T={pass:'t',ow:0,cast:false,mode:1};
  for(let [j,[x,y,z,u]] of R3.smoke.entries())for(let i=0;i<4;i++){let k=(t*.16+i/4+j*.37)%1,r=(.1+.2*k)*u;
