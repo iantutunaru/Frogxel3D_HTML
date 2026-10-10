@@ -1920,10 +1920,10 @@ const OBSTACLE_LAYOUT=[
  {kind:'bed',cls:'hurdle',anchor:'avenue',d:28,u0:370,u1:438,r:9},
  {kind:'bench',cls:'low',anchor:'avenue',d:145,u0:390,u1:430,r:11}
 ];
-// Flat ground detail: drain covers, fallen leaves and (pass 10) a darker flagstone band along each building row in the
-// open ends, placed like the furniture (d from the kerb). Drawing only; nothing collides with it. Each entry is reflected
-// into all four quarters.
-const GROUND_DECOR=[{kind:'band',u:450,u1:715,d:122,d1:190},{kind:'drain',u:250,d:40},{kind:'leaves',u:100,d:115,spread:36},{kind:'drain',u:585,d:70},{kind:'leaves',u:540,d:104,spread:40}];
+// Flat ground detail: drain covers and fallen leaves, placed like the furniture (d from the kerb). Drawing only; nothing
+// collides with it. Each entry is reflected into all four quarters. (X39.10 pass 13: pass 10's flagstone band is gone;
+// the plazas are flagstones now.)
+const GROUND_DECOR=[{kind:'drain',u:250,d:40},{kind:'leaves',u:100,d:115,spread:36},{kind:'drain',u:585,d:70},{kind:'leaves',u:540,d:104,spread:40}];
 let obstacles=[],hiddenObstacles=0;
 function roadPoint(u,v){return{x:W/2+u,y:H/2+v}}
 function obstacleV(piece,d=piece.d){return piece.anchor==='avenue'?-(MAIN_ROAD_HALF+d):-d}
@@ -2794,10 +2794,20 @@ function flowInput(m){if(statsOpen){if(m.back||m.stats||m.act)toggleStats(false)
 // a deep violet road with white lanes, candy roofs and furniture, and candy vehicles: a lemon taxi, a peach ice-cream truck and a mint sports
 // car with a pink stripe. The road stays the darkest surface, so lightness still carries the rules; the lane
 // telegraphs keep their colours (TELEGRAPH_RGB).
-const PAL={land:'#a9d79c',kerb:'#dcc08f',slab:'rgba(40,90,50,.13)',sidewalk:'#efd8aa',sidewalkJoint:'rgba(120,85,45,.18)',kerbStone:'#cfaa72',median:'#8fc985',medianEdge:'#e2f5d8',road:'#66598f',roadEdge:'#efe7ff',laneMark:'#ffffff',zebra:'rgba(240,234,252,.74)',sportTint:'rgba(255,130,190,.18)',manhole:'#54457f',prize:'#ffc93c',prizeInk:'#2b2111',ink:'#2a1e33',car:'#ffe24a',carGlass:'#5d72b0',truckBox:'#ffa772',truckCab:'#ff8752',sport:'#7fe4bd',sportStripe:'#ff6fa6',tyre:'#3d3150',truckFairing:'#ffc9a3',bumper:'#b6a2d6',headlight:'#fffbd0',taxiSign:'#ffffff',fence:'#6b528c',fenceLight:'#efe2ff',shadow:'rgba(45,25,75,.24)',
- plaza:['#e6dccb','#e2d7c4','#e9e0d1','#dfd3bf'],plazaJoint:'#d0c2ab',
+// X39.10 pass 13: one ground palette for every floor layer. A soft slate road (still the darkest surface, so it still
+// reads as the one that kills), cream-white markings, one stone family shared with the hall and the cutting (pavement
+// slabs, plaza flagstones, header and border courses, kerbs), two greens (lawn, bed), soil and gravel. The plazas are
+// paving now, so PAL.land, the safe ground in every preview, is the flagstone. Gameplay colours (the slots, prize gold,
+// telegraph red) never appear in the floor, and its detail stays within a few percent of lightness.
+const GROUND={road:'#6b6580',roadLight:'rgba(255,250,240,.035)',roadDark:'rgba(30,22,45,.05)',grainLight:'rgba(255,250,240,.035)',grainDark:'rgba(20,14,30,.06)',
+ mark:'#f4eedf',markRGB:'244,238,223',sportTint:'rgba(232,140,180,.13)',chevron:'rgba(244,238,223,.28)',zebra:'rgba(244,238,223,.72)',manhole:'#5a546c',
+ pave:'#ece2cf',flag:'#e4d7c0',header:'#d3c2a5',joint:'#d6c8ad',seam:'rgba(110,88,60,.16)',kerb:'#ddd0b8',kerbLit:'#efe6d4',kerbFace:'#b9a98c',warm:'#e9d8bf',
+ litEdge:'rgba(255,252,244,.4)',shadeEdge:'rgba(110,88,60,.09)',lawn:'#a4d293',bed:'#8cc27f',soil:'#9a7660',gravel:'#ecdfc0',grate:'#8a8094',
+ flowers:['#fff3c4','#f2b09a','#d9c7e6']};
+const PAL={land:GROUND.flag,kerb:'#dcc08f',slab:'rgba(150,125,90,.2)',sidewalk:GROUND.pave,sidewalkJoint:'rgba(120,85,45,.18)',kerbStone:GROUND.kerb,median:GROUND.lawn,medianEdge:'#e2f5d8',road:GROUND.road,roadEdge:GROUND.mark,laneMark:GROUND.mark,zebra:GROUND.zebra,sportTint:GROUND.sportTint,manhole:GROUND.manhole,prize:'#ffc93c',prizeInk:'#2b2111',ink:'#2a1e33',car:'#ffe24a',carGlass:'#5d72b0',truckBox:'#ffa772',truckCab:'#ff8752',sport:'#7fe4bd',sportStripe:'#ff6fa6',tyre:'#3d3150',truckFairing:'#ffc9a3',bumper:'#b6a2d6',headlight:'#fffbd0',taxiSign:'#ffffff',fence:'#6b528c',fenceLight:'#efe2ff',shadow:'rgba(45,25,75,.24)',
+ plaza:['#e6dccb','#e2d7c4','#e9e0d1','#dfd3bf'],plazaJoint:GROUND.joint,
  roofs:['#ee8fb2','#f2c35c','#7fbbe8','#ad93ea','#f0a26e','#8fd1a8'],awnings:['#e05f92','#4fa8e0','#e9ad2c','#8e6ce0'],glass:'#7c99d4',
- lamp:'#6b528c',lampHead:'#fff0a0',kiosk:'#ff8f7f',kioskTop:'#ffe7dc',planter:'#a9784c',canopy:'#ff7fb0',canopyEdge:'#c4507e',benchFrame:'#8f63b5',benchSlat:'#ffc9df',hedge:'#62b45d',hedgeEdge:'#367f40',bin:'#3f9d92',binLid:'#93dbd0',bollard:'#6b528c',bollardTop:'#efe2ff',planterBox:'#cf8f6c',soil:'#8f6644',shrub:'#ff9cc8',shrubEdge:'#c4609a',parasol:['#ff7fb0','#fff3e0'],cafeTable:'#8f63b5',chair:'#7fc6f5',rack:'#6b528c',bike:'#5e4a7e',leaves:['#ff9ec6','#ffe07a','#b39cf5'],
+ lamp:'#6b528c',lampHead:'#fff0a0',kiosk:'#ff8f7f',kioskTop:'#ffe7dc',planter:'#a9784c',canopy:'#ff7fb0',canopyEdge:'#c4507e',benchFrame:'#8f63b5',benchSlat:'#ffc9df',hedge:'#62b45d',hedgeEdge:'#367f40',bin:'#3f9d92',binLid:'#93dbd0',bollard:'#6b528c',bollardTop:'#efe2ff',planterBox:'#cf8f6c',soil:'#8f6644',shrub:'#ff9cc8',shrubEdge:'#c4609a',parasol:['#ff7fb0','#fff3e0'],cafeTable:'#8f63b5',chair:'#7fc6f5',rack:'#6b528c',bike:'#5e4a7e',leaves:['#e3a37e','#e7c682','#c99c8a'],
  canopies:['#ff7fb0','#4fd19e','#ffc93a','#a07ff0'],flowers:['#ff6fa6','#ffe24a','#ffffff','#9a78ef']};
 // Height reads from the shadow: Solids cast long shadows, Low walls short ones, Hurdles barely any.
 const OBSTACLE_SHADOW={solid:[12,16],low:[5,7],hurdle:[2,3]},OBSTACLE_MAP_COLOR={solid:'#2a2e33',low:'#a4773f',hurdle:'#5f9a4a'};
@@ -2845,18 +2855,19 @@ let streetGen=0;
 // without a seam. X38.11 readability: the play floor is the only undimmed ground; the rooftops, the decks and the
 // apron past each out-of-bounds line are dimmed (OUTSIDE_DIM, APRON_DIM), and every hard edge is raised and shaded.
 const OUTSIDE_DIM='rgba(60,45,80,.3)',APRON_DIM='rgba(60,45,80,.2)';
-function drawStreet(x,R){let ext=!!R;R??={x0:0,y0:0,x1:W,y1:H};let roads=roadStrips(),reach=ext?Math.max(ROAD_REACH,W/2-R.x0,R.x1-W/2)+60:ROAD_REACH;
- drawGround(x,R);for(let road of roads)drawSidewalks(x,road,reach);for(let road of roads)drawRoad(x,road,reach);for(let road of roads)drawPedestrianCrossings(x,road);drawSportMarkings(x,reach);
+function drawStreet(x,R){let ext=!!R;R??={x0:0,y0:0,x1:W,y1:H};let roads=roadStrips(),reach=ext?Math.max(ROAD_REACH,W/2-R.x0,R.x1-W/2)+60:ROAD_REACH,far=Math.max(H/2-R.y0,R.y1-H/2)+10;
+ drawGround(x,R);for(let road of roads)drawPlazas(x,road,reach,far);for(let road of roads)drawSidewalks(x,road,reach);for(let road of roads)drawRoad(x,road,reach);for(let road of roads)drawPedestrianCrossings(x,road);drawSportMarkings(x,reach);
  if(!ext)drawGroundDecor(x);drawSideEdges(x);drawBuildings(x,R);if(ext)drawDecks(x,R);else{drawDeckShadows(x);for(let ob of obstacles)drawObstacle(x,ob)}}
-function drawFlatDecor(x,kind,px,py,h){x.save();x.translate(px,py);x.rotate((h-.5)*.6);
- if(kind==='grass'||kind==='flowers'){let w=26+h*16,d=14+h*6;x.fillStyle=PAL.hedgeEdge;x.globalAlpha=.35;x.beginPath();x.ellipse(1.5,2,w,d,0,0,TAU);x.fill();x.globalAlpha=1;x.fillStyle=PAL.land;x.beginPath();x.ellipse(0,0,w,d,0,0,TAU);x.fill();x.strokeStyle='rgba(60,110,60,.45)';x.lineWidth=2;x.stroke();
-  if(kind==='flowers')for(let i=0;i<9;i++){let a=previewRand(h*50+i)*TAU,r=Math.sqrt(previewRand(h*70+i))*.75;x.fillStyle=PAL.flowers[i%PAL.flowers.length];x.beginPath();x.arc(Math.cos(a)*w*r,Math.sin(a)*d*r,3,0,TAU);x.fill()}
-  else{x.strokeStyle=PAL.hedge;x.lineWidth=2;x.lineCap='round';for(let i=0;i<4;i++){let tx=(previewRand(h*90+i)-.5)*w*1.2,ty=(previewRand(h*30+i)-.5)*d;x.beginPath();x.moveTo(tx-3,ty+3);x.lineTo(tx-4,ty-4);x.moveTo(tx,ty+3);x.lineTo(tx+1,ty-5);x.moveTo(tx+3,ty+3);x.lineTo(tx+5,ty-3);x.stroke()}}}
- else if(kind==='drain'){x.fillStyle=PAL.manhole;x.fillRect(-12,-12,24,24);x.fillStyle='rgba(255,255,255,.14)';for(let s=-8;s<=8;s+=5)x.fillRect(s-1,-9,2,18)}
- else if(kind==='vent'){x.rotate(-(h-.5)*.6);x.fillStyle='#8a7d92';x.fillRect(-26,-10,52,20);x.fillStyle='#5e5268';for(let s=-22;s<=20;s+=6)x.fillRect(s,-7,3,14);x.strokeStyle='rgba(42,30,51,.5)';x.lineWidth=2;x.strokeRect(-26,-10,52,20)}
- else if(kind==='leaves'){for(let i=0;i<6;i++){let a=previewRand(h*40+i)*TAU,r=Math.sqrt(previewRand(h*60+i))*22;x.save();x.translate(Math.cos(a)*r,Math.sin(a)*r);x.rotate(previewRand(h*80+i)*TAU);x.fillStyle=PAL.leaves[i%PAL.leaves.length];x.beginPath();x.ellipse(0,0,5,2.6,0,0,TAU);x.fill();x.restore()}}
- else if(kind==='hop'){x.strokeStyle='rgba(255,255,255,.75)';x.lineWidth=2.4;let S=13;for(let [cx,cy] of [[0,0],[0,-S],[-S/2,-2*S],[S/2,-2*S],[0,-3*S],[-S/2,-4*S],[S/2,-4*S]])x.strokeRect(cx-S/2,cy-S/2+S*2,S,S)}
- x.restore()}
+// X39.10 pass 13: a flush planted bed on the paving grid (pass 4's oval stickers are gone): a stone edge in the header
+// tone around soil with soft clumps and a few flowers, or a grass plot in the lawn. Flat, so it reads as ground.
+function drawBed(x,u,v,w,h,kind,seed){x.fillStyle=GROUND.header;x.fillRect(u,v,w,h);x.fillStyle=GROUND.litEdge;x.fillRect(u,v+h-1.5,w,1.5);x.fillStyle=GROUND.seam;x.fillRect(u+w-1.2,v,1.2,h);
+ if(kind==='grass'){drawLawn(x,u+5,v+5,u+w-5,v+h-5);return}x.fillStyle=GROUND.soil;x.fillRect(u+5,v+5,w-10,h-10);
+ for(let i=0,n=Math.round(w*h/160);i<n;i++){let a=u+8+cellRand(i,seed,51)*(w-16),b=v+8+cellRand(i,seed,52)*(h-16),r=5+cellRand(i,seed,53)*4;x.fillStyle=cellRand(i,seed,54)<.5?GROUND.bed:shadeCol(GROUND.bed,-.12);x.beginPath();x.arc(a,b,r,0,TAU);x.fill()}
+ for(let i=0,n=Math.round(w*h/500);i<n;i++){x.fillStyle=GROUND.flowers[i%GROUND.flowers.length];x.beginPath();x.arc(u+9+cellRand(i,seed,55)*(w-18),v+9+cellRand(i,seed,56)*(h-18),2.4,0,TAU);x.fill()}}
+// A scatter of fallen leaves in muted autumn tones.
+function drawLeaves(x,px,py,spread,seed){for(let i=0;i<7;i++){let a=cellRand(i,seed,61)*TAU,rr=Math.sqrt(cellRand(i,seed,62))*spread;x.save();x.translate(px+Math.cos(a)*rr,py+Math.sin(a)*rr);x.rotate(cellRand(i,seed,63)*TAU);x.fillStyle=PAL.leaves[i%PAL.leaves.length];x.beginPath();x.ellipse(0,0,5,2.6,0,0,TAU);x.fill();x.restore()}}
+// A square tree grate set in the paving under a planter tree.
+function drawGrate(x,px,py,size){let h=size/2;x.fillStyle=GROUND.header;x.fillRect(px-h,py-h,size,size);x.fillStyle=GROUND.grate;x.fillRect(px-h+4,py-h+4,size-8,size-8);x.strokeStyle='rgba(255,250,240,.18)';x.lineWidth=1.5;x.beginPath();for(let r=8;r<h-4;r+=6)x.rect(px-r,py-r,2*r,2*r);x.stroke()}
 // X38.10 side decks: past each end of the arena a raised paved park covers the avenue, which runs on under it in a
 // tunnel. Only flat things lie on it (grass and flower beds, leaves, a hopscotch; X39.10 pass 5: a lawn over the tunnel
 // instead of vent grilles). Its edge facing the arena is a stone coping; the arena layer draws the shadow
@@ -2865,7 +2876,7 @@ const DECK_COPING=16;
 function drawDecks(x,R){let road=roadStrips()[0],E=TUNNEL_EXT;for(let side of [-1,1]){let x0=side<0?R.x0:W+E,x1=side<0?-E:R.x1;if(x1<=x0)continue;x.save();x.beginPath();x.rect(x0,R.y0,x1-x0,R.y1-R.y0);x.clip();
   // X39.10 pass 5: the whole deck top is one mown lawn, over the road and beside it, with soil beds (deckBeds) that
   // decks3D plants.
-  let la=H/2-road.half-TUN_HW,s0=la+14-36*Math.ceil((la+14-R.y0)/36);x.fillStyle=PODIUM.grass;x.fillRect(x0,R.y0,x1-x0,R.y1-R.y0);x.fillStyle='rgba(255,255,255,.1)';for(let c=s0;c<R.y1;c+=36)x.fillRect(x0,c,x1-x0,18);
+  drawGround(x,{x0,y0:R.y0,x1,y1:R.y1});
   x.fillStyle=TUN.soil;for(let [d0,d1,z0,z1] of deckBeds())x.fillRect(side<0?-d1:W+d0,z0,d1-d0,z1-z0);
   x.fillStyle=OUTSIDE_DIM;x.fillRect(x0,R.y0,x1-x0,R.y1-R.y0);
   // X38.11: the coping is a raised wall: a lit top, a darker face toward the arena and a dark lip at its foot.
@@ -2877,18 +2888,13 @@ function drawDeckShadows(x){for(let side of [-1,1]){let e=side<0?0:W,g=x.createL
 // the dark under the deck. The telegraph glow is drawn over it.
 function drawTunnelMouths(x=ctx){let road=roadStrips()[0];x.save();x.beginPath();x.rect(-10,road.y-road.half,W+20,2*road.half);x.clip();for(let side of [-1,1]){let e=side<0?0:W,g=x.createLinearGradient(e,0,e-side*120,0);g.addColorStop(0,'rgba(14,8,22,.88)');g.addColorStop(.35,'rgba(14,8,22,.45)');g.addColorStop(1,'rgba(14,8,22,0)');x.fillStyle=g;x.fillRect(side<0?-10:W-120,road.y-road.half,130,2*road.half)}x.restore()}
 // Ground detail sits flat on the paving: square drain grates and small leaves in warm autumn tones.
-function drawGroundDecor(x){for(let item of GROUND_DECOR)for(let su of item.u?[1,-1]:[1])for(let sv of item.south?[-1]:[1,-1]){if(item.kind==='band'){drawFlagBand(x,item,su,sv);continue}let p=roadPoint(item.u*su,-(MAIN_ROAD_HALF+item.d)*sv);if(p.y<GROUND_EDGE+16||p.y>H-GROUND_EDGE-16)continue;x.save();x.translate(p.x,p.y);
+// X39.10 pass 13: each planter tree stands in a square grate in the paving.
+function drawGroundDecor(x){for(let ob of obstacles)if(ob.kind==='tree')drawGrate(x,(ob.ax+ob.bx)/2,(ob.ay+ob.by)/2,2*ob.r+22);
+ for(let item of GROUND_DECOR)for(let su of item.u?[1,-1]:[1])for(let sv of item.south?[-1]:[1,-1]){let p=roadPoint(item.u*su,-(MAIN_ROAD_HALF+item.d)*sv);if(p.y<GROUND_EDGE+16||p.y>H-GROUND_EDGE-16)continue;x.save();x.translate(p.x,p.y);
  if(item.kind==='drain'){x.fillStyle=PAL.manhole;x.fillRect(-13,-13,26,26);x.fillStyle='rgba(255,255,255,.12)';for(let s=-9;s<=9;s+=6)x.fillRect(s-1,-10,2,20)}
  else if(item.kind==='bikebay'){x.strokeStyle='rgba(236,230,214,.9)';x.lineWidth=3;x.strokeRect(-46,-26,92,52);x.lineWidth=3.5;x.beginPath();x.arc(-15,6,10,0,TAU);x.moveTo(25,6);x.arc(15,6,10,0,TAU);x.moveTo(-15,6);x.lineTo(-3,-9);x.lineTo(12,-9);x.lineTo(15,6);x.moveTo(-3,-9);x.lineTo(2,6);x.lineTo(12,-9);x.moveTo(-6,-13);x.lineTo(0,-13);x.stroke()}
- else{for(let i=0;i<7;i++){let k=item.u*7+item.d*3+su*11+sv*5+i*13,a=previewRand(k)*TAU,rr=Math.sqrt(previewRand(k+1))*item.spread;x.save();x.translate(Math.cos(a)*rr,Math.sin(a)*rr);x.rotate(previewRand(k+2)*TAU);x.fillStyle=PAL.leaves[i%PAL.leaves.length];x.beginPath();x.ellipse(0,0,5,2.6,0,0,TAU);x.fill();x.restore()}}
+ else drawLeaves(x,0,0,item.spread,item.u*7+item.d*3+su*11+sv*5);
  x.restore()}}
-// X39.10 pass 10: a band of darker flagstones in courses along a building row, edged on the plaza side, from u to u1
-// and d to d1 out from the kerb; flat paving, so it reads as ground and never as furniture.
-const FLAG_BAND=['#d8ccb7','#d2c5ae','#dcd1bd','#cfc1a9'];
-function drawFlagBand(x,b,su,sv){let T=PLAZA_TILE,y0=H/2-sv*(MAIN_ROAD_HALF+b.d),y1=H/2-sv*(MAIN_ROAD_HALF+b.d1),top=Math.min(y0,y1),bot=Math.max(y0,y1),u0=Math.min(b.u*su,b.u1*su),u1=Math.max(b.u*su,b.u1*su);
- x.fillStyle='#c4b59c';x.fillRect(W/2+u0,top,u1-u0,bot-top);
- for(let row=0,y=top;y<bot-1;row++,y+=T){let h=Math.min(T,bot-y),off=row%2?T/2:0;for(let u=u0-off;u<u1;u+=T*1.5){let a=Math.max(u,u0),e=Math.min(u+T*1.5,u1);if(e-a<4)continue;x.fillStyle=FLAG_BAND[Math.floor(previewRand(Math.round(u*7+y*3+sv*11))*FLAG_BAND.length)];x.fillRect(W/2+a+1.5,y+1.5,e-a-3,h-3)}}
- x.fillStyle='#bfae95';x.fillRect(W/2+u0,sv>0?bot-4:top,u1-u0,4)}
 // X38.11 buildings: a continuous row of town buildings stands on each plaza's old fence line (the walls in placeFences).
 // Everything is sized from the door, a frog's drawn width plus half (buildingUnit, u): doors are DOOR_H_U doors tall,
 // the shop storey FACADE_U, shops 2.5–3.5 doors wide and the town hall HALL_U. With a big frog the unit shrinks so the
@@ -2965,11 +2971,43 @@ function drawSideEdges(x){let v=fenceV(),y0=H/2-v,y1=H/2+v,d=settings.oobDepth,s
   for(let [a,b] of [[y0,H/2-road],[H/2+road,y1]]){x.fillStyle='#e2c493';x.fillRect(wx,a,SIDE_WALL,b-a);x.fillStyle='rgba(255,255,255,.5)';x.fillRect(wx,a,SIDE_WALL,3);x.fillRect(side<0?wx:wx+SIDE_WALL-3,a,3,b-a);x.fillStyle='#b38a55';x.fillRect(side<0?face-5:face,a,5,b-a);x.fillStyle='rgba(60,40,30,.35)';for(let y=a+26;y<b;y+=26)x.fillRect(wx,y,SIDE_WALL,2)}
   for(let y=H/2-road,k=0;y<H/2+road;y+=20,k++){x.fillStyle=k%2?'#fff3e0':'#e9ad2c';x.fillRect(wx+3,y,SIDE_WALL-6,Math.min(20,H/2+road-y))}}
  x.restore()}
-// Grass slabs follow the road grid; a few darker slabs break up the lawn (X38.09: fainter, so less competes with play).
-function drawGround(x,R={x0:0,y0:0,x1:W,y1:H}){x.fillStyle=PAL.land;x.fillRect(R.x0,R.y0,R.x1-R.x0,R.y1-R.y0);let L=Math.ceil(Math.max(1320,W/2-R.x0,R.x1-W/2,H/2-R.y0,R.y1-H/2)/60)*60;x.save();x.translate(W/2,H/2);x.rotate(ROAD_ANGLE);for(let i=0;i<340;i++){let a=Math.floor(previewRand(i*2+11)*44-22)*60,c=Math.floor(previewRand(i*2+12)*44-22)*60;x.fillStyle=`rgba(40,95,50,${.025+previewRand(i+900)*.03})`;x.fillRect(a,c,60,60)}x.strokeStyle=PAL.slab;x.lineWidth=2;x.beginPath();for(let a=-L;a<=L;a+=60){x.moveTo(a,-L);x.lineTo(a,L);x.moveTo(-L,a);x.lineTo(L,a)}x.stroke();x.restore()}
-// A sidewalk band with its own joints runs along both edges of every road, finished with a kerb stone at the road edge.
+// X39.10 pass 13: world-anchored noise. Every pattern keys on its cell's coordinates in the road's frame (origin at the
+// arena centre), never on draw order or a layer's extent, so each layer that paints the same ground paints the same
+// marks at the same density and the layers meet without a seam.
+function cellRand(i,j,k){let h=(i*374761393+j*668265263+k*1013904223)|0;h=Math.imul(h^h>>>13,1274126177);h^=h>>>16;return(h>>>0)/4294967296}
+function shadeCol(hex,k){let c=rgb(hex).map(v=>v*255),f=v=>Math.round(Math.max(0,Math.min(255,k>0?v+(255-v)*k:v*(1+k))));return`rgb(${f(c[0])},${f(c[1])},${f(c[2])})`}
+// Soft round blotches, one per C-unit cell, light or dark.
+function blotches(x,u0,v0,u1,v1,C,r0,r1,light,dark,pLight,seed){for(let i=Math.floor(u0/C)-1;i<=Math.ceil(u1/C);i++)for(let j=Math.floor(v0/C)-1;j<=Math.ceil(v1/C);j++){let cx=(i+cellRand(i,j,seed))*C,cy=(j+cellRand(i,j,seed+1))*C,r=r0+cellRand(i,j,seed+2)*(r1-r0);
+ if(cx+r<u0||cx-r>u1||cy+r<v0||cy-r>v1)continue;let c=cellRand(i,j,seed+3)<pLight?light:dark,g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,c);g.addColorStop(1,c.replace(/[\d.]+\)$/,'0)'));x.fillStyle=g;x.fillRect(cx-r,cy-r,2*r,2*r)}}
+// Paving: courses `course` deep across v from a0 (par flips which course is the first), stones `len` long along u from
+// u=0, every other course offset by bond of a stone. Each stone has its own shade (±3%), about one in twelve a warmer
+// stone, and soft edges: lit on the west and south, the sun's side, faintly shaded on the east.
+function paveStones(x,u0,u1,v0,v1,{course,len,tone,a0=0,bond=.5,par=0,seed=0}){x.save();x.beginPath();x.rect(u0,v0,u1-u0,v1-v0);x.clip();x.fillStyle=GROUND.joint;x.fillRect(u0,v0,u1-u0,v1-v0);let J=1.6,e=1.4;
+ for(let r=Math.floor((v0-a0)/course);a0+r*course<v1;r++){let y=a0+r*course+J/2,h=course-J,off=(r+par)&1?len*bond:0;for(let k=Math.floor((u0-off)/len);k*len+off<u1;k++){let a=k*len+off+J/2,w=len-J;
+  x.fillStyle=shadeCol(cellRand(k,r,seed+7)<.08?GROUND.warm:tone,(cellRand(k,r,seed)-.5)*.06);x.fillRect(a,y,w,h);x.fillStyle=GROUND.litEdge;x.fillRect(a,y,e,h);x.fillRect(a,y+h-e,w,e);x.fillStyle=GROUND.shadeEdge;x.fillRect(a+w-e,y,e,h)}}x.restore()}
+// A flat kerb: a stone top with a lit edge and a darker face on the side toward the lower surface (face +1: toward +v).
+function drawKerbStrip(x,u0,u1,v,w,face){x.fillStyle=GROUND.kerb;x.fillRect(u0,v,u1-u0,w);x.fillStyle=GROUND.kerbLit;x.fillRect(u0,face>0?v:v+w-1.6,u1-u0,1.6);x.fillStyle=GROUND.kerbFace;x.fillRect(u0,face>0?v+w-2.5:v,u1-u0,2.5);
+ x.fillStyle=GROUND.seam;for(let a=Math.ceil(u0/60)*60;a<u1;a+=60)x.fillRect(a,v,1.2,w)}
+// One lawn for every grass surface: 36u mow stripes along the avenue, anchored on its centre line, under soft clumps
+// (C sets the clump cell, coarser on the far low-resolution lawn).
+function drawLawn(x,u0,v0,u1,v1,C=46){x.save();x.beginPath();x.rect(u0,v0,u1-u0,v1-v0);x.clip();x.fillStyle=GROUND.lawn;x.fillRect(u0,v0,u1-u0,v1-v0);x.fillStyle='rgba(255,255,240,.07)';for(let b=Math.floor(v0/72)*72;b<v1;b+=72)x.fillRect(u0,b,u1-u0,36);
+ blotches(x,u0,v0,u1,v1,C,C*.4,C*.87,'rgba(255,255,230,.07)','rgba(60,110,50,.07)',.45,40);x.restore()}
+// Grass: the lawn, in world units (X39.10 pass 13: the plazas are paved now; this shows on the far lawn, the town hall's
+// grounds, over the tunnels and on the 2D decks).
+function drawGround(x,R={x0:0,y0:0,x1:W,y1:H},C){x.save();x.translate(W/2,H/2);drawLawn(x,R.x0-W/2,R.y0-H/2,R.x1-W/2,R.y1-H/2,C);x.restore()}
+// A pavement of 42u square slabs runs along both edges of every road, joints anchored on the arena centre, with a
+// kerb stone at the road edge.
 const SIDEWALK=42;
-function drawSidewalks(x,road,R=ROAD_REACH){x.save();x.translate(road.x,road.y);x.rotate(ROAD_ANGLE);for(let side of [-1,1]){let inner=side*road.half,outer=side*(road.half+SIDEWALK);x.fillStyle=PAL.sidewalk;x.fillRect(-R,Math.min(inner,outer),2*R,SIDEWALK);x.strokeStyle=PAL.sidewalkJoint;x.lineWidth=2;x.beginPath();for(let a=-R;a<=R;a+=42){x.moveTo(a,inner);x.lineTo(a,outer)}x.moveTo(-R,outer);x.lineTo(R,outer);x.stroke();x.fillStyle=PAL.kerbStone;x.fillRect(-R,inner+(side>0?0:-7),2*R,7)}x.restore()}
+function drawSidewalks(x,road,R=ROAD_REACH){x.save();x.translate(road.x,road.y);x.rotate(ROAD_ANGLE);for(let side of [-1,1]){let a=side*road.half,b=side*(road.half+SIDEWALK);
+ paveStones(x,-R,R,Math.min(a,b),Math.max(a,b),{course:SIDEWALK,len:SIDEWALK,tone:GROUND.pave,bond:0,a0:Math.min(a,b),seed:3});drawKerbStrip(x,-R,R,side<0?a-7:a,7,side<0?1:-1)}x.restore()}
+// X39.10 pass 13: past each pavement the plaza is paved: a darker header course, then flagstones in running bond, two
+// courses to the building line (each about two critters deep, so no joint lands at critter scale), running on out to
+// far. The first course on each side starts unshifted, so beds on the grid mirror across the avenue.
+const PLAZA_HEADER=10;
+function plazaCourse(){return Math.max(40,(FENCE_D-SIDEWALK-PLAZA_HEADER)/2)}
+function drawPlazas(x,road,R=ROAD_REACH,far=H){let c=plazaCourse(),L=Math.round(c*1.5),k=road.half+SIDEWALK;x.save();x.translate(road.x,road.y);x.rotate(ROAD_ANGLE);for(let side of [-1,1]){let h0=side<0?-k-PLAZA_HEADER:k;
+ x.fillStyle=GROUND.header;x.fillRect(-R,h0,2*R,PLAZA_HEADER);x.fillStyle=GROUND.seam;for(let a=Math.ceil(-R/52)*52;a<=R;a+=52)x.fillRect(a,h0,1.2,PLAZA_HEADER);
+ if(side<0)paveStones(x,-R,R,-far,-k-PLAZA_HEADER,{course:c,len:L,tone:GROUND.flag,a0:-k-PLAZA_HEADER,par:1,seed:5});else paveStones(x,-R,R,k+PLAZA_HEADER,far,{course:c,len:L,tone:GROUND.flag,a0:k+PLAZA_HEADER,seed:6})}x.restore()}
 // The avenue runs west–east across the arena centre. dividers are the dashed lines' offsets across the road; its two
 // carriageways meet at a solid double centre line, or either side of the median island when there is one.
 const ROAD_ANGLE=0,ROAD_REACH=1400;
@@ -2982,13 +3020,16 @@ function drawMiniMap(x){let E=TUNNEL_EXT,X0=-E,WW=W+2*E;x.beginPath();x.rect(X0,
 function drawMiniObstacles(x){x.lineCap='round';for(let ob of obstacles){x.strokeStyle=OBSTACLE_MAP_COLOR[ob.cls];x.lineWidth=Math.max(26*W/BASE_W,ob.r*2+14*W/BASE_W);x.beginPath();x.moveTo(ob.ax,ob.ay);x.lineTo(ob.bx+.01,ob.by);x.stroke()}}
 // A dash is centred on each road's centre point, so both halves of a road match. Asphalt
 // grain, worn paint, manholes and kerb drains are laid out symmetrically in the road's own frame.
-function drawRoad(x,road,R=ROAD_REACH){x.save();x.translate(road.x,road.y);x.rotate(ROAD_ANGLE);x.fillStyle=PAL.road;x.fillRect(-R,-road.half,2*R,2*road.half);
- for(let i=0;i<road.half*9;i++){let a=(previewRand(i*3+1)*2-1)*R,c=(previewRand(i*3+2)*2-1)*road.half;x.fillStyle=previewRand(i*3+3)<.5?'rgba(255,255,255,.05)':'rgba(0,0,0,.08)';x.fillRect(a,c,4,4)}
- x.fillStyle=PAL.roadEdge;for(let side of [-1,1])x.fillRect(-R,side*(road.half-6)-2,2*R,4);let mh=road.main?MEDIAN_HALF:0;
- let k0=Math.ceil(-R/62);for(let d of road.dividers)for(let k=k0;k*62-17<R;k++){x.fillStyle=`rgba(255,255,255,${.6+previewRand(k*7+d)*.35})`;x.fillRect(k*62-17,d-2,34,4)}
- if(road.main&&!mh){x.fillStyle='rgba(236,230,214,.8)';x.fillRect(-R,-6,2*R,3);x.fillRect(-R,3,2*R,3)}
- for(let [a,c] of road.main?[[250,120+mh],[700,120+mh],[480,200+mh]]:[[300,40]])for(let sa of [-1,1])for(let sc of [-1,1]){x.fillStyle=PAL.manhole;x.beginPath();x.arc(a*sa,c*sc,15,0,TAU);x.fill();x.strokeStyle='rgba(255,255,255,.12)';x.lineWidth=2;x.beginPath();x.arc(a*sa,c*sc,10,0,TAU);x.stroke()}
- for(let a of [200,650,1050])for(let sa of [-1,1])for(let sc of [-1,1]){x.fillStyle=PAL.manhole;x.fillRect(a*sa-14,sc*(road.half-17)-5,28,10);x.fillStyle='rgba(255,255,255,.1)';for(let s=-10;s<=10;s+=5)x.fillRect(a*sa+s-1,sc*(road.half-17)-4,2,8)}
+// X39.10 pass 13: the asphalt is soft slate with broad blotches and a quiet grain, both on world cells (120u and 24u),
+// so the grounds layer's stretch down each ramp matches the floor's. The markings are cream-white.
+function drawRoad(x,road,R=ROAD_REACH){x.save();x.translate(road.x,road.y);x.rotate(ROAD_ANGLE);let hf=road.half;x.fillStyle=PAL.road;x.fillRect(-R,-hf,2*R,2*hf);
+ x.save();x.beginPath();x.rect(-R,-hf,2*R,2*hf);x.clip();blotches(x,-R,-hf,R,hf,120,70,150,GROUND.roadLight,GROUND.roadDark,.5,10);
+ for(let S=24,i=Math.floor(-R/S);i<=Math.ceil(R/S);i++)for(let j=Math.floor(-hf/S);j<=Math.ceil(hf/S);j++)for(let k=0;k<2;k++){x.fillStyle=cellRand(i,j,20+k)<.5?GROUND.grainLight:GROUND.grainDark;x.fillRect((i+cellRand(i,j,22+k))*S,(j+cellRand(i,j,24+k))*S,3,3)}x.restore();
+ x.fillStyle=PAL.roadEdge;for(let side of [-1,1])x.fillRect(-R,side*(hf-6)-2,2*R,4);let mh=road.main?MEDIAN_HALF:0;
+ let k0=Math.ceil(-R/62);for(let d of road.dividers)for(let k=k0;k*62-17<R;k++){x.fillStyle=`rgba(${GROUND.markRGB},${.6+previewRand(k*7+d)*.35})`;x.fillRect(k*62-17,d-2,34,4)}
+ if(road.main&&!mh){x.fillStyle=`rgba(${GROUND.markRGB},.8)`;x.fillRect(-R,-6,2*R,3);x.fillRect(-R,3,2*R,3)}
+ for(let [a,c] of road.main?[[250,120+mh],[700,120+mh],[480,200+mh]]:[[300,40]])for(let sa of [-1,1])for(let sc of [-1,1]){x.fillStyle=PAL.manhole;x.beginPath();x.arc(a*sa,c*sc,15,0,TAU);x.fill();x.strokeStyle='rgba(255,250,240,.12)';x.lineWidth=2;x.beginPath();x.arc(a*sa,c*sc,10,0,TAU);x.stroke()}
+ for(let a of [200,650,1050])for(let sa of [-1,1])for(let sc of [-1,1]){x.fillStyle=PAL.manhole;x.fillRect(a*sa-14,sc*(hf-17)-5,28,10);x.fillStyle='rgba(255,250,240,.1)';for(let s=-10;s<=10;s+=5)x.fillRect(a*sa+s-1,sc*(hf-17)-4,2,8)}
  if(mh)drawMedian(x,mh,R);
  x.restore()}
 // X39.09 (C4) the Mayor's podium, in the road's frame, between the arena's ends (±W/2): warm stage boards running along
@@ -2996,11 +3037,12 @@ function drawRoad(x,road,R=ROAD_REACH){x.save();x.translate(road.x,road.y);x.rot
 // stands on it) and a yellow edge line on the asphalt beside it. X39.10 pass 4: a kerb caps each end, and from there to
 // the tunnel mouth (±(W/2+TUNNEL_EXT); past it the tunnel columns cover it) the median is a mown grass island in a plain
 // stone kerb, with a few flower tufts.
-const PODIUM={boards:['#d9a66c','#cf9b60','#e1b37c','#d4a065'],joint:'#9c6a3a',carpet:'#8e2c43',carpetEdge:'#f3e6c8',cream:'#f3e6c8',navy:'#2f3d6b',wood:'#b77a45',woodDark:'#8a5530',stone:'#bfae95',grass:'#97cd88',kerb:'#d8ccb6'};
+const PODIUM={boards:['#d9a66c','#cf9b60','#e1b37c','#d4a065'],joint:'#9c6a3a',carpet:'#8e2c43',carpetEdge:'#f3e6c8',cream:'#f3e6c8',navy:'#2f3d6b',wood:'#b77a45',woodDark:'#8a5530',stone:'#bfae95',grass:GROUND.lawn,kerb:'#d8ccb6'};
 const PODIUM_KERB_W=10,PODIUM_KERB_H=8,PODIUM_BOARD=16;
-function drawMedian(x,mh,R){let L=Math.min(R,W/2),G=Math.min(R,W/2+TUNNEL_EXT),K=PODIUM_KERB_W,cw=Math.min(52,mh*.5);x.fillStyle='rgba(236,200,70,.75)';for(let side of [-1,1])x.fillRect(-G,side*(mh+7)-1.5,2*G,3);
-  if(G>L)for(let s of [-1,1]){let a0=s<0?-G:L,gl=G-L;x.fillStyle=PODIUM.grass;x.fillRect(a0,-mh,gl,2*mh);x.fillStyle='rgba(255,255,255,.1)';for(let c=-mh+K+12;c<mh-K;c+=36)x.fillRect(a0,c,gl,18);
-   for(let i=0;i<3;i++){let h=previewRand(i*11+s*5+90);drawFlatDecor(x,i===1?'grass':'flowers',s*(L+gl*(i+.5)/3),(i-1)*mh*.42+(h-.5)*12,h)}
+function drawMedian(x,mh,R){let L=Math.min(R,W/2),G=Math.min(R,W/2+TUNNEL_EXT),K=PODIUM_KERB_W,cw=Math.min(52,mh*.5);x.fillStyle=`rgba(${GROUND.markRGB},.8)`;for(let side of [-1,1])x.fillRect(-G,side*(mh+7)-1.5,2*G,3);
+  // X39.10 pass 13: the grass ends are the shared lawn with two flush flower beds each.
+  if(G>L)for(let s of [-1,1]){let a0=s<0?-G:L,gl=G-L,inner=mh-K;drawLawn(x,a0,-mh,a0+gl,mh);
+   if(gl>=150&&inner>=70)for(let i=0;i<2;i++)drawBed(x,(s<0?-G:L)+30+i*80,-inner+22+i*(inner*2-88),60,44,'flowers',i+(s>0?5:0))
    x.fillStyle=PODIUM.kerb;x.fillRect(a0,-mh,gl,K);x.fillRect(a0,mh-K,gl,K);x.fillStyle=PODIUM.stone;x.fillRect(s<0?-L:L-K,-mh,K,2*mh)}
  x.fillStyle=PODIUM.joint;x.fillRect(-L,-mh,2*L,2*mh);
  for(let c=-mh,i=0;c<mh;c+=PODIUM_BOARD,i++){let h=Math.min(PODIUM_BOARD,mh-c);x.fillStyle=PODIUM.boards[i%PODIUM.boards.length];x.fillRect(-L,c+1,2*L,h-2);x.fillStyle=PODIUM.joint;for(let a=-L+previewRand(i*5+3)*120;a<L;a+=150+previewRand(i*7+Math.round(a))*90)x.fillRect(a,c+1,2,h-2)}
@@ -3012,7 +3054,8 @@ function kerbLift(x,y){if(!MEDIAN_HALF||x<-TUNNEL_EXT||x>W+TUNNEL_EXT)return 0;l
   // X39.10 pass 4: the grass island's kerbs run on to the mouths, and a kerb caps each end of the podium.
   if(dy<MEDIAN_HALF)d=Math.min(d,Math.min(Math.abs(x-K/2),Math.abs(x-W+K/2))-K/2);if(d>=KERB_HOP)return 0;let k=d<=0?1:1-d/KERB_HOP;return PODIUM_KERB_H*(.5-.5*Math.cos(k*Math.PI))}
 // Sport lanes carry a warm tint and chevrons pointing the way the traffic runs.
-function drawSportMarkings(x,R=ROAD_REACH){x.save();x.translate(W/2,H/2);x.rotate(ROAD_ANGLE);let c=MAIN_LANES[0],A=Math.floor((R-280)/160)*160;for(let side of [-1,1]){let dir=side;x.fillStyle=PAL.sportTint;x.fillRect(-R,side*c-LANE_WIDTH/2,2*R,LANE_WIDTH);x.strokeStyle='rgba(236,230,214,.32)';x.lineWidth=5;x.lineJoin='round';x.lineCap='round';for(let a=-A;a<=A;a+=160)for(let o of [0,22]){let tip=a+dir*(o+12);x.beginPath();x.moveTo(tip-dir*16,side*c-16);x.lineTo(tip,side*c);x.lineTo(tip-dir*16,side*c+16);x.stroke()}}x.restore()}
+// X39.10 pass 13: the tint and chevrons run the whole reach, so they carry on past the mouth lines down the ramps.
+function drawSportMarkings(x,R=ROAD_REACH){x.save();x.translate(W/2,H/2);x.rotate(ROAD_ANGLE);let c=MAIN_LANES[0],A=Math.floor(R/160)*160;for(let side of [-1,1]){let dir=side;x.fillStyle=PAL.sportTint;x.fillRect(-R,side*c-LANE_WIDTH/2,2*R,LANE_WIDTH);x.strokeStyle=GROUND.chevron;x.lineWidth=5;x.lineJoin='round';x.lineCap='round';for(let a=-A;a<=A;a+=160)for(let o of [0,22]){let tip=a+dir*(o+12);x.beginPath();x.moveTo(tip-dir*16,side*c-16);x.lineTo(tip,side*c);x.lineTo(tip-dir*16,side*c+16);x.stroke()}}x.restore()}
 // Furniture in top-down silhouette. Capsules are drawn in their own frame: a runs along the piece, c across it.
 function drawObstacle(x,ob){let [sx,sy]=OBSTACLE_SHADOW[ob.cls],L=len(ob.bx-ob.ax,ob.by-ob.ay),angle=L>.01?Math.atan2(ob.by-ob.ay,ob.bx-ob.ax):ROAD_ANGLE,r=ob.r;x.save();x.translate((ob.ax+ob.bx)/2,(ob.ay+ob.by)/2);
  x.fillStyle=PAL.shadow;x.lineCap='round';if(ob.kind==='tree'){x.beginPath();x.arc(sx,sy,r+10,0,TAU);x.fill()}else{x.strokeStyle=PAL.shadow;x.lineWidth=2*r;x.save();x.translate(sx,sy);x.rotate(angle);x.beginPath();x.moveTo(-L/2,0);x.lineTo(L/2+.01,0);x.stroke();x.restore()}
@@ -4475,7 +4518,8 @@ function ensureStatics(){prepVehicles();let key=staticKey3D(),spots=southFlatSpo
 // town hall's grounds behind the north building line, across the whole width, laid just over the floor; and on each
 // side, from the north building line to the floor's south edge, the pavements, the lawn over the tunnel and the
 // cutting, whose floor eases down the ramp (rampY) and runs on level into the bores.
-const GROUNDS_S=.9;
+// X39.10 pass 13: at the play floor's density, so nothing steps at the mouth lines.
+const GROUNDS_S=FLOOR_S;
 function groundsMeshes(r){let G=GROUNDS_EXT,E=TUNNEL_EXT,out=[],far=DECK_LEN-E,
   mk=(R,fill)=>{let T=[R.x0,R.y0,R.x1,R.y1],g=geo();fill(g,T);out.push({mesh:upload(g),tex:makeTex(buildGrounds3D(R),true)})};
  mk({x0:-G,y0:GROUNDS_BACK,x1:W+G,y1:r.yT},(g,T)=>groundQuad(g,T[0],T[1],T[2],T[3],.3,.3,T));
@@ -4500,26 +4544,32 @@ function worldMeshes(spots){let w=buildWorld3D(spots);R3.statics=[upload(w.g),up
 // markings, the zebras, the ground decor and the side aprons (their dashed line when soft). X39.10 pass 4: it runs
 // TUNNEL_EXT past each end, to the tunnel mouths, with flat beds on the strips' plazas.
 function buildFloor3D(){let E=TUNNEL_EXT,c=document.createElement('canvas');c.width=Math.round((W+2*E)*FLOOR_S);c.height=Math.round(H*FLOOR_S);let x=c.getContext('2d'),roads=roadStrips();x.scale(FLOOR_S,FLOOR_S);x.translate(E,0);
- drawGround(x,{x0:-E,y0:0,x1:W+E,y1:H});for(let r of roads)drawSidewalks(x,r);for(let r of roads)drawRoad(x,r);for(let r of roads)drawPedestrianCrossings(x,r);drawSportMarkings(x);drawGroundDecor(x);drawStripDecor(x);
+ drawGround(x,{x0:-E,y0:0,x1:W+E,y1:H});for(let r of roads)drawPlazas(x,r,ROAD_REACH,H);for(let r of roads)drawSidewalks(x,r);for(let r of roads)drawRoad(x,r);for(let r of roads)drawPedestrianCrossings(x,r);drawSportMarkings(x);drawGroundDecor(x);drawStripDecor(x);
  drawRampLips(x);if(settings.sideEdges>0)drawSideEdges(x);else{let v=fenceV(),d=settings.oobDepth;x.fillStyle=OUTSIDE_DIM;x.fillRect(-E-10,H/2-v,d+E+10,2*v);x.fillRect(W-d,H/2-v,d+E+10,2*v)}return c}
 // X39.10 pass 11: a hatched yellow band across each carriageway at the top of the ramp, where a critter stops.
 function drawRampLips(x){let E=TUNNEL_EXT,w=22;for(let a of [-E,W+E-w])for(let [za,zb] of boreSpans()){x.save();x.beginPath();x.rect(a,za+2,w,zb-za-4);x.clip();x.fillStyle='rgba(30,26,40,.25)';x.fillRect(a,za,w,zb-za);
  x.strokeStyle='#f2cf4a';x.lineWidth=5;x.beginPath();for(let z=za-w;z<zb+w;z+=13){x.moveTo(a,z);x.lineTo(a+w,z+w)}x.stroke();x.restore();
  x.strokeStyle='#f6ecd4';x.lineWidth=2.5;x.beginPath();for(let v of [a+1.25,a+w-1.25]){x.moveTo(v,za+2);x.lineTo(v,zb-2)}x.stroke()}}
-// X39.10 pass 4: flat grass and flower beds and leaves on the plazas between the arena's ends and the tunnel mouths.
-// Drawing only, so nothing there can stop a thrown player.
-function drawStripDecor(x){let v=fenceV(),k=MAIN_ROAD_HALF+SIDEWALK;for(let side of [-1,1])for(let ns of [-1,1])for(let i=0;i<3;i++){let h=previewRand(i*13+side*7+ns*3+40),
- px=side<0?-TUNNEL_EXT+30+i*55+h*20:W+TUNNEL_EXT-30-i*55-h*20,py=H/2+ns*(k+(v-k)*(.3+.45*previewRand(i*5+side+ns*9+70)));drawFlatDecor(x,['flowers','leaves','grass'][(i+(side>0?1:0)+(ns>0?1:0))%3],px,py,h)}}
+// X39.10 pass 4: flat beds and leaves on the plazas between the arena's ends and the tunnel mouths. Drawing only, so
+// nothing there can stop a thrown player. X39.10 pass 13: the beds are flush, on the paving grid: a flower bed of one
+// flagstone in the first course and a grass plot of half a stone in the second, wherever one fits inside the strip.
+function drawStripDecor(x){let c=plazaCourse(),L=Math.round(c*1.5),k=MAIN_ROAD_HALF+SIDEWALK+PLAZA_HEADER,lo=W/2+6,hi=W/2+TUNNEL_EXT-6;x.save();x.translate(W/2,H/2);
+ for(let side of [-1,1])for(let ns of [-1,1]){let seed=(side>0?2:0)+(ns>0?1:0);for(let r=0;r<2&&(r+1)*c<=FENCE_D-SIDEWALK-PLAZA_HEADER+1;r++){let off=r?L/2:0,len=r?L/2:L;
+   for(let s=Math.ceil((lo-off)/L);s*L+off+len<=hi;s++){let a=s*L+off;drawBed(x,side<0?-(a+len):a,ns<0?-(k+(r+1)*c):k+r*c,len,c,r?'grass':'flowers',seed*7+r);break}}
+  drawLeaves(x,side*(W/2+TUNNEL_EXT*.55),ns*(k+c*.55),26,40+seed)}x.restore()}
 // Past the grounds: plain lawn at low resolution (X39.10 pass 11: the avenue runs underground out here).
+// X39.10 pass 13: under the same dim as everything past the mouth lines, with coarser clumps for its low resolution.
 function buildOuter3D(o){let c=document.createElement('canvas');c.width=Math.round((o.x1-o.x0)*o.s);c.height=Math.round((o.z1-o.z0)*o.s);let x=c.getContext('2d'),R={x0:o.x0,y0:o.z0,x1:o.x1,y1:o.z1};x.scale(o.s,o.s);x.translate(-o.x0,-o.z0);
- drawGround(x,R);return c}
+ drawGround(x,R,110);x.fillStyle=GROUNDS_DIM;x.fillRect(R.x0,R.y0,R.x1-R.x0,R.y1-R.y0);return c}
 // X39.10 pass 11: one grounds texture over R at GROUNDS_S: the lawn, the pavements and the avenue running on down each
 // ramp to its portal, a paved walk over each portal, the town hall's grounds (drawGroundsPlan), all under GROUNDS_DIM.
 const GROUNDS_DIM='rgba(91,77,115,.2)';
 function gDim(c){return mixc(typeof c==='string'?rgb(c):c,rgb('#5b4d73'),.2)}
-function buildGrounds3D(R){let s=GROUNDS_S,E=TUNNEL_EXT,c=document.createElement('canvas');c.width=Math.round((R.x1-R.x0)*s);c.height=Math.round((R.y1-R.y0)*s);let x=c.getContext('2d'),reach=Math.max(W/2-R.x0,R.x1-W/2)+60,[c0,c1]=cutSpan();x.scale(s,s);x.translate(-R.x0,-R.y0);
- drawGround(x,R);x.save();x.beginPath();x.rect(-E-RAMP_LEN,R.y0,W+2*(E+RAMP_LEN),R.y1-R.y0);x.clip();for(let road of roadStrips())drawSidewalks(x,road,reach);for(let road of roadStrips())drawRoad(x,road,reach);x.restore();
- x.fillStyle=PAL.sidewalk;for(let a of [-E-RAMP_LEN-50,W+E+RAMP_LEN])x.fillRect(a,c0-SIDEWALK,50,c1-c0+2*SIDEWALK);
+// X39.10 pass 13: the plazas' paving, the sport lanes and every pattern run on from the floor without a seam; the walk
+// over each portal is pavement slabs.
+function buildGrounds3D(R){let s=GROUNDS_S,E=TUNNEL_EXT,c=document.createElement('canvas');c.width=Math.round((R.x1-R.x0)*s);c.height=Math.round((R.y1-R.y0)*s);let x=c.getContext('2d'),reach=Math.max(W/2-R.x0,R.x1-W/2)+60,far=Math.max(H/2-R.y0,R.y1-H/2)+10,[c0,c1]=cutSpan();x.scale(s,s);x.translate(-R.x0,-R.y0);
+ drawGround(x,R);x.save();x.beginPath();x.rect(-E-RAMP_LEN,R.y0,W+2*(E+RAMP_LEN),R.y1-R.y0);x.clip();for(let road of roadStrips())drawPlazas(x,road,reach,far);for(let road of roadStrips())drawSidewalks(x,road,reach);for(let road of roadStrips())drawRoad(x,road,reach);drawSportMarkings(x,reach);x.restore();
+ x.save();x.translate(W/2,H/2);for(let a of [-E-RAMP_LEN-50,W+E+RAMP_LEN])paveStones(x,a-W/2,a-W/2+50,c0-SIDEWALK-H/2,c1+SIDEWALK-H/2,{course:SIDEWALK,len:SIDEWALK,tone:GROUND.pave,bond:0,a0:c0-SIDEWALK-H/2,seed:3});x.restore();
  drawGroundsPlan(x);x.fillStyle=GROUNDS_DIM;x.fillRect(R.x0,R.y0,R.x1-R.x0,R.y1-R.y0);return c}
 // X39.10 pass 11: the town hall's west grounds in world units, shared by the texture (drawGroundsPlan) and the planting
 // (hallGrounds3D); the east side mirrors them about W/2. Along the fence a flower border and a gravel walk. Beside the
@@ -4533,9 +4583,9 @@ function gardenPlan(){let P=hallPlan(),{u,yT}=P,e=P.e,G=GROUNDS_EXT,back=yT-HALL
  return{u,yT,e,G,back,walk,border:[yT-.42*u,yT-.12*u],PX0,PX1,PZ0,PZ1,fx,fz,fr:.82*u,pw,path,rounds,
   beds:[[PX0+.15*u,fx-1.45*u],[fx+1.45*u,PX1-.15*u]].map(([a,b])=>[a,b,PZ0+.15*u,PZ1-.12*u]),
   benches:[2.2,7.5,12].map(k=>{let x=PX0-k*u;return[x,wave(x)-.62*u]}),backWalk:[back-.62*u,back-.1*u],sideWalk:[PX1,e-.08*u]}}
-const GARDEN={gravel:'#ecdfc0',edge:'#cdb894',lawn:'#a9d998',stripe:'rgba(255,255,255,.08)',bed:'#94c987',water:'#8fd0e6'};
+const GARDEN={gravel:GROUND.gravel,edge:'#cdb894',lawn:GROUND.lawn,bed:GROUND.bed,water:'#8fd0e6'};
 function drawGroundsPlan(x){let gp=gardenPlan(),{u,yT,G}=gp,y0=GROUNDS_BACK;x.save();x.beginPath();x.rect(-G,y0,W+2*G,yT-y0);x.clip();
- x.fillStyle=GARDEN.lawn;x.fillRect(-G,y0,W+2*G,yT-y0);x.fillStyle=GARDEN.stripe;for(let a=W/2-.45*u-Math.ceil((W/2+G)/(1.8*u))*1.8*u;a<W+G;a+=1.8*u)x.fillRect(a,y0,.9*u,yT-y0);
+ drawGround(x,{x0:-G,y0,x1:W+G,y1:yT});
  for(let s of [-1,1]){x.save();if(s>0){x.translate(W,0);x.scale(-1,1)}drawGardenSide(x,gp);x.restore()}x.restore()}
 function drawGardenSide(x,gp){let {u,e,G,walk,border,PX0,PX1,PZ0,PZ1,fx,fz,fr,beds,path,pw,rounds,benches,backWalk,sideWalk}=gp,
   gravel=(a,b,z0,z1)=>{x.fillStyle=GARDEN.edge;x.fillRect(a-1.5,z0-1.5,b-a+3,z1-z0+3);x.fillStyle=GARDEN.gravel;x.fillRect(a,z0,b-a,z1-z0)};
@@ -4548,9 +4598,11 @@ function drawGardenSide(x,gp){let {u,e,G,walk,border,PX0,PX1,PZ0,PZ1,fx,fz,fr,be
  for(let [bx,bz] of benches){x.fillStyle=GARDEN.edge;x.fillRect(bx-.5*u,bz-.3*u,u,.62*u)}
  for(let [rx,rz,r] of rounds){x.fillStyle=GARDEN.bed;x.beginPath();x.arc(rx,rz,r+4,0,TAU);x.fill();x.fillStyle=HCOL.soil;x.beginPath();x.arc(rx,rz,r-3,0,TAU);x.fill()}}
 // Pass 5 fixes: X39.03's paving behind the south row, so a low or wide camera never shows bare lawn past its roofs.
-function buildApronCanvas(R){let s=.32,T=PLAZA_TILE,c=document.createElement('canvas');c.width=Math.round((R.x1-R.x0)*s);c.height=Math.round((R.y1-R.y0)*s);let x=c.getContext('2d');x.scale(s,s);x.translate(-R.x0,-R.y0);
- x.fillStyle=PAL.plazaJoint;x.fillRect(R.x0,R.y0,R.x1-R.x0,R.y1-R.y0);for(let cx=Math.floor((R.x0-W/2)/T)-1;cx<=Math.ceil((R.x1-W/2)/T)+1;cx++)for(let ry=Math.floor((R.y0-H/2)/T)-1;ry<=Math.ceil((R.y1-H/2)/T)+1;ry++){x.fillStyle=PAL.plaza[Math.floor(previewRand(cx*31+ry*17+555)*97)%PAL.plaza.length];x.fillRect(W/2+cx*T+1.5,H/2+ry*T+1.5,T-3,T-3)}
- x.fillStyle=OUTSIDE_DIM;x.fillRect(R.x0,R.y0,R.x1-R.x0,R.y1-R.y0);return c}
+// X39.10 pass 13: at this low resolution only broad colour (the flagstone tone with soft blotches, no joints that
+// would blur), under the one dim past the mouth lines.
+function buildApronCanvas(R){let s=.32,c=document.createElement('canvas');c.width=Math.round((R.x1-R.x0)*s);c.height=Math.round((R.y1-R.y0)*s);let x=c.getContext('2d');x.scale(s,s);x.translate(-R.x0,-R.y0);
+ x.fillStyle=GROUND.flag;x.fillRect(R.x0,R.y0,R.x1-R.x0,R.y1-R.y0);x.save();x.translate(W/2,H/2);blotches(x,R.x0-W/2,R.y0-H/2,R.x1-W/2,R.y1-H/2,140,60,130,'rgba(255,252,240,.07)','rgba(110,88,60,.07)',.5,70);x.restore();
+ x.fillStyle=GROUNDS_DIM;x.fillRect(R.x0,R.y0,R.x1-R.x0,R.y1-R.y0);return c}
 // ---------- Static geometry ----------
 function buildWorld3D(spots=[]){let g=geo(),h=geo(),xg=geo(),xh=geo(),ow=INKW(),baker=(g,h)=>{let B=(sh,m,d,col,k=1,hd)=>bake(g,h,sh,m,d,typeof col==='string'?rgb(col):col,ow*k,hd);return{B,g,box:(x0,y0,z0,x1,y1,z1,col,k=1,sh=SHAPE.box)=>B(sh,M4.t((x0+x1)/2,(y0+y1)/2,(z0+z1)/2),[Math.abs(x1-x0),Math.abs(y1-y0),Math.abs(z1-z0)],col,k)}},
   {B,box}=baker(g,h),X=baker(xg,xh),S=baker(g,h);
@@ -4842,7 +4894,7 @@ function deckBeds(){let r=rows3D(),road=MAIN_ROAD_HALF,a0=H/2-road-TUN_HW,a1=H/2
 // - The gates: at the mouth line, a balustrade across each pavement between a pier at the cutting's corner (carrying a
 //   no-pedestrians sign to the arena), a middle pier and the fence's gate pier or a pier against the south row, so
 //   the stop there shows.
-const UP={wall:'#eadcc2',band:'#d8c8ab',cope:'#f3e7cf',bal:'#efe3ca',grass:'#a9d79c',sign:'#d8433f',signInk:'#2a2433'};
+const UP={wall:'#eadcc2',band:'#d8c8ab',cope:'#f3e7cf',bal:'#efe3ca',grass:GROUND.lawn,sign:'#d8433f',signInk:'#2a2433'};
 // A stone balustrade from (xa, za) to (xb, zb), along x or z, standing on y0: a plinth, a moulded handrail, posts
 // about every 70u and vase balusters (extras, X).
 function balustrade3D(B,X,xa,za,xb,zb,y0){let ax=Math.abs(xb-xa)>=Math.abs(zb-za),L=ax?Math.abs(xb-xa):Math.abs(zb-za),cx=(xa+xb)/2,cz=(za+zb)/2,
@@ -5837,7 +5889,7 @@ function statics3D(){return R3.extras&&!lowQuality()?[R3.statics,R3.extras]:[R3.
 function groundsList(){return[{mesh:R3.outer,tex:R3.outerTex},{mesh:R3.ground,tex:R3.floorTex,decal:R3.decalTex},{mesh:R3.apron,tex:R3.apronTex},...R3.grounds]}
 // X39.10 pass 11: the tunnels' fade starts at the portals, below the bores' roof (uTunH).
 function tunBox(){return[-TUNNEL_EXT-RAMP_LEN,W+TUNNEL_EXT+RAMP_LEN,H/2,MAIN_ROAD_HALF+2]}
-const SKY3=rgb(PAL.land);
+const SKY3=gDim(GROUND.lawn);
 // The arena's 3D list: vehicles, each live critter with its cues (and any dropping in), the remains and the effects;
 // X39.10: with the On-critter HUD, the civic props.
 function collect3D(t,dt){let list=[],sc=gameScene;for(let car of cars)car3D(list,car);for(let p of players){if(p.alive){playerCritter(list,p,t,dt);cues3D(list,p,t)}else dropIn3D(list,p,t)}remains3D(list,sc,t);fx3D(list,sc.fx);street3D(list,t);smoke3D(list,t);if(critterHud()&&players.length)civic3D(list,t,dt);return list}
