@@ -2000,8 +2000,18 @@ const FENCE_D=190;
 // X39.10 pass 4: the tunnel mouths stand TUNNEL_EXT past the old arena ends (x 0 and W), just inside the sides of a 16:9
 // window at the default camera, and the avenue, its median and both plazas run on to them. The strip between is out
 // of bounds (the dashed line stays oobDepth in from x 0 and W). Behind the north building line the town hall's
-// gardens run on to GARDEN_EXT, past the window's top corners, where the side decks begin. Fixed world units.
+// gardens run on to GARDEN_EXT, past the window's top corners, where the side decks begin (2D since pass 11). Fixed world units.
 const TUNNEL_EXT=180,GARDEN_EXT=560;
+// X39.10 pass 11: the underpass. The raised side decks are gone and the town around the arena is at street level. Past
+// each mouth line (the top of the ramp, where the traffic timing is still measured) the avenue eases down DECK_H over
+// RAMP_LEN (about 1:3 on average) between cream-stone retaining walls RAMP_WALL thick, into a twin-bore portal. The
+// town hall's grounds, the south row and the side pavements are laid out GROUNDS_EXT past each arena end, and the
+// grounds run back to GROUNDS_BACK behind the north building line. Fixed world units.
+const RAMP_LEN=380,RAMP_WALL=12,GROUNDS_EXT=1050,GROUNDS_BACK=-480;
+// Distance past the nearer mouth line (0 inside them), the road's height there and its slope dy/dx.
+function pastMouth(x){return x<-TUNNEL_EXT?-TUNNEL_EXT-x:x>W+TUNNEL_EXT?x-W-TUNNEL_EXT:0}
+function rampY(x){let t=Math.min(1,pastMouth(x)/RAMP_LEN);return-DECK_H*t*t*(3-2*t)}
+function rampSlope(x){let d=pastMouth(x),t=d/RAMP_LEN;if(d<=0||t>=1)return 0;return(x<W/2?1:-1)*DECK_H*6*t*(1-t)/RAMP_LEN}
 function fenceV(){return MAIN_ROAD_HALF+FENCE_D}
 function placeFences(){let v=fenceV(),x0=-GARDEN_EXT-50,w=W+2*GARDEN_EXT+100;walls.length=0;walls.push({x:x0,y:-50,w,h:H/2-v+50},{x:x0,y:H/2+v,w,h:H/2-v+50})}
 function placeLayout(){placeRoad();let changed=applyZoom();placeFences();placeSpawns();placeObstacles();streetGen++;if(changed)layout()}
@@ -4213,7 +4223,7 @@ void main(){vec4 w=uModel*vec4(aPos,1.);if(uWob>0.){w.x+=sin(w.y*.23+uTime*11.)*
 // per channel, A light, dark, pink, white and B ink, red, purple, fill, laid over the part's colour in a fixed order
 // with edges kept crisp at any size; uRole holds the eight role colours). Lighting is hard two-band cel
 // shading: the sunny side takes uLit, the rest uShade (a cool lilac), and shadows blend softly between them. Inside the
-// tunnels under the side decks (uTun: x0, x1, centre z, half-width; uTunH: roof height, darkest) everything fades
+// bores past the portals (uTun: x0, x1, centre z, half-width; uTunH: roof height, darkest) everything fades
 // toward dark with depth, so the traffic comes out of the dark as it did in 2D.
 const MAIN_FS=`#version 300 es
 precision highp float;precision highp sampler2DShadow;
@@ -4266,7 +4276,7 @@ function createGL(canvas,opts,shadowSize){let g=canvas.getContext('webgl2',opts)
 // the lit band; shadows fall east, as the 2D shadows fell right. The shade band is a cool lilac, never grey.
 const SUN=nrm3([-.55,1,.2]),LIT=[1.03,1.01,.98],SHADE=[.73,.67,.9],SHADOW_SIZE=2048;
 // The sun's orthographic view over a box, for the shadow map.
-function lightFor(x0,x1,z0,z1,h,sun=SUN){let C=[(x0+x1)/2,0,(z0+z1)/2],lv=M4.look(add3(C,sun.map(v=>v*3000)),C,[0,1,0]),lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(let x of [x0,x1])for(let y of [0,h])for(let z of [z0,z1]){let q=M4.ap(lv,x,y,z);for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],q[k]);hi[k]=Math.max(hi[k],q[k])}}return M4.mul(M4.ortho(lo[0],hi[0],lo[1],hi[1],-hi[2]-50,-lo[2]+50),lv)}
+function lightFor(x0,x1,z0,z1,h,sun=SUN,y0=0){let C=[(x0+x1)/2,0,(z0+z1)/2],lv=M4.look(add3(C,sun.map(v=>v*3000)),C,[0,1,0]),lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(let x of [x0,x1])for(let y of [y0,h])for(let z of [z0,z1]){let q=M4.ap(lv,x,y,z);for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],q[k]);hi[k]=Math.max(hi[k],q[k])}}return M4.mul(M4.ortho(lo[0],hi[0],lo[1],hi[1],-hi[2]-50,-lo[2]+50),lv)}
 
 // ---------- Draw lists ----------
 // Entries: mesh, model matrix, colour, outline matrix (mo, in the part's darker shade unless ink overrides it), pass ('o'
@@ -4450,15 +4460,39 @@ function outRect3D(){return{x0:-DECK_LEN-300,z0:-1700,x1:W+DECK_LEN+300,z1:H+130
 // moves a south board rebuilds the roofs under it; the ground textures are kept unless the layout changes.
 function ensureStatics(){let key=staticKey3D(),spots=southFlatSpots(),gk=key+'|'+spots.join();if(gk===R3.geoKey&&R3.statics)return;
  if(key===R3.staticKey&&R3.statics){for(let m of [...R3.statics,...R3.extras||[]])freeMesh(m);R3.geoKey=gk;worldMeshes(spots);return}R3.staticKey=key;R3.geoKey=gk;
- for(let m of [...R3.statics||[],...R3.extras||[]])freeMesh(m);for(let k of ['ground','outer','apron'])freeMesh(R3[k]);for(let m of R3.decks||[])freeMesh(m);for(let k of ['floorTex','outerTex','deckTex','decalTex','apronTex'])if(R3[k])gl.deleteTexture(R3[k]);
- let o=outRect3D(),r=rows3D(),E=TUNNEL_EXT,dr={x0:-DECK_LEN,y0:DECK_Z0,x1:W+DECK_LEN,y1:DECK_Z1};
- R3.floorTex=makeTex(buildFloor3D(),true);R3.outerTex=makeTex(buildOuter3D(o),true);R3.deckTex=makeTex(buildDeckCanvas(dr),true);
+ for(let m of [...R3.statics||[],...R3.extras||[]])freeMesh(m);for(let k of ['ground','outer','apron'])freeMesh(R3[k]);for(let gr of R3.grounds||[])freeMesh(gr.mesh);for(let k of ['floorTex','outerTex','decalTex','apronTex'])if(R3[k])gl.deleteTexture(R3[k]);for(let gr of R3.grounds||[])gl.deleteTexture(gr.tex);
+ let o=outRect3D(),r=rows3D(),E=TUNNEL_EXT;
+ R3.floorTex=makeTex(buildFloor3D(),true);R3.outerTex=makeTex(buildOuter3D(o),true);
  R3.decalCanvas??=document.createElement('canvas');R3.decalCanvas.width=Math.round((W+2*E)*DECAL_S);R3.decalCanvas.height=Math.round(H*DECAL_S);R3.dctx=R3.decalCanvas.getContext('2d');R3.decalTex=makeTex(R3.decalCanvas,false);
- R3.ground=quadMesh(-E,0,W+E,H);R3.outer=quadMesh(o.x0,o.z0,o.x1,o.z1,-.6);
- // X39.10 pass 4: each deck's top steps back to GARDEN_EXT behind the north building line (decks3D).
- let dk=[dr.x0,dr.y0,dr.x1,dr.y1],G=GARDEN_EXT;R3.decks=[quadMesh(-DECK_LEN,DECK_Z0,-G,r.yT,DECK_H+.4,dk),quadMesh(-DECK_LEN,r.yT,-E,DECK_Z1,DECK_H+.4,dk),quadMesh(W+G,DECK_Z0,W+DECK_LEN,r.yT,DECK_H+.4,dk),quadMesh(W+E,r.yT,W+DECK_LEN,DECK_Z1,DECK_H+.4,dk)];
- let ar={x0:-E,y0:r.yB+LOW_D*r.u-4,x1:W+E,y1:DECK_Z1};R3.apronTex=makeTex(buildApronCanvas(ar),true);R3.apron=quadMesh(ar.x0,ar.y0,ar.x1,ar.y1,.3);
- worldMeshes(spots);R3.lightVP=lightFor(-560,W+560,-520,H+300,340)}
+ R3.ground=quadMesh(-E,0,W+E,H);
+ // X39.10 pass 11: the street-level town past the floor (groundsMeshes) and the far lawn under it, both with the
+ // cuttings left open.
+ let o4=[o.x0,o.z0,o.x1,o.z1],og=geo();for(let q of rectsMinus(o4,cuttingHoles()))groundQuad(og,q[0],q[1],q[2],q[3],-.6,-.6,o4);R3.outer=upload(og);R3.grounds=groundsMeshes(r);
+ let ar={x0:-GROUNDS_EXT,y0:r.yB+LOW_D*r.u-4,x1:W+GROUNDS_EXT,y1:H+1300};R3.apronTex=makeTex(buildApronCanvas(ar),true);R3.apron=quadMesh(ar.x0,ar.y0,ar.x1,ar.y1,.3);
+ worldMeshes(spots);R3.lightVP=lightFor(-760,W+760,-520,H+300,340,SUN,-DECK_H)}
+// X39.10 pass 11: the street-level grounds past the floor, each a texture (buildGrounds3D) on its own geometry: the
+// town hall's grounds behind the north building line, across the whole width, laid just over the floor; and on each
+// side, from the north building line to the floor's south edge, the pavements, the lawn over the tunnel and the
+// cutting, whose floor eases down the ramp (rampY) and runs on level into the bores.
+const GROUNDS_S=.9;
+function groundsMeshes(r){let G=GROUNDS_EXT,E=TUNNEL_EXT,out=[],far=DECK_LEN-E,
+  mk=(R,fill)=>{let T=[R.x0,R.y0,R.x1,R.y1],g=geo();fill(g,T);out.push({mesh:upload(g),tex:makeTex(buildGrounds3D(R),true)})};
+ mk({x0:-G,y0:GROUNDS_BACK,x1:W+G,y1:r.yT},(g,T)=>groundQuad(g,T[0],T[1],T[2],T[3],.3,.3,T));
+ for(let s of [-1,1]){let X=d=>s<0?-E-d:W+E+d,R=s<0?{x0:-G,y0:r.yT,x1:-E,y1:H}:{x0:W+E,y0:r.yT,x1:W+G,y1:H};
+  mk(R,(g,T)=>{for(let q of rectsMinus(T,cuttingHoles()))groundQuad(g,q[0],q[1],q[2],q[3],0,0,T);let [c0,c1]=cutSpan(),n=16;
+   for(let i=0;i<n;i++){let a=X(RAMP_LEN*i/n),b=X(RAMP_LEN*(i+1)/n),xa=Math.min(a,b),xb=Math.max(a,b);groundQuad(g,xa,c0,xb,c1,rampY(xa),rampY(xb),T)}
+   let a=X(RAMP_LEN),b=X(far);groundQuad(g,Math.min(a,b),c0,Math.max(a,b),c1,-DECK_H,-DECK_H,T)})}
+ return out}
+// The road's span across the avenue, and each cutting as a hole in the street-level ground: the road and both walls.
+function cutSpan(){return[H/2-MAIN_ROAD_HALF,H/2+MAIN_ROAD_HALF]}
+function cuttingHoles(){let [c0,c1]=cutSpan(),E=TUNNEL_EXT;return[[-E-RAMP_LEN,c0-RAMP_WALL,-E,c1+RAMP_WALL],[W+E,c0-RAMP_WALL,W+E+RAMP_LEN,c1+RAMP_WALL]]}
+// The rectangle T ([x0, z0, x1, z1]) less the holes, as non-overlapping rectangles in x strips.
+function rectsMinus(T,holes){let xs=[T[0],T[2]];for(let h of holes)for(let v of [h[0],h[2]])if(v>T[0]&&v<T[2])xs.push(v);xs.sort((a,b)=>a-b);let out=[];
+ for(let i=0;i+1<xs.length;i++){let a=xs[i],b=xs[i+1];if(b-a<1e-6)continue;let z=T[1],cuts=holes.filter(h=>h[0]<=a&&h[2]>=b).map(h=>[Math.max(T[1],h[1]),Math.min(T[3],h[3])]).filter(c=>c[1]>c[0]).sort((p,q)=>p[0]-q[0]);
+  for(let [c0,c1] of cuts){if(c0>z)out.push([a,z,b,c0]);z=Math.max(z,c1)}if(z<T[3])out.push([a,z,b,T[3]])}return out}
+// A ground quad from x0 to x1 and z0 to z1, its height running from y0 at x0 to y1 at x1, its texture spanning T.
+const GROUND_QUAD={p:[0,0,0,1,0,0,1,0,1,0,0,1],n:[0,1,0,0,1,0,0,1,0,0,1,0],i:[0,2,1,0,3,2]};
+function groundQuad(g,x0,z0,x1,z1,y0,y1,T){let m=M4.id();m[0]=x1-x0;m[1]=y1-y0;m[10]=z1-z0;m[12]=x0;m[13]=y0;m[14]=z0;geoAdd(g,GROUND_QUAD,m,[1,1,1],(x,z)=>[(x-T[0])/(T[2]-T[0]),(z-T[1])/(T[3]-T[1])])}
 function worldMeshes(spots){let w=buildWorld3D(spots);R3.statics=[upload(w.g),upload(w.h)];R3.extras=w.xg.i.length?[upload(w.xg),upload(w.xh)]:null;R3.smoke=w.smoke}
 // ---------- Floor textures ----------
 // The arena floor is X39.03's street drawing without anything that stands up: lawn, sidewalks, the avenue and its
@@ -4466,16 +4500,52 @@ function worldMeshes(spots){let w=buildWorld3D(spots);R3.statics=[upload(w.g),up
 // TUNNEL_EXT past each end, to the tunnel mouths, with flat beds on the strips' plazas.
 function buildFloor3D(){let E=TUNNEL_EXT,c=document.createElement('canvas');c.width=Math.round((W+2*E)*FLOOR_S);c.height=Math.round(H*FLOOR_S);let x=c.getContext('2d'),roads=roadStrips();x.scale(FLOOR_S,FLOOR_S);x.translate(E,0);
  drawGround(x,{x0:-E,y0:0,x1:W+E,y1:H});for(let r of roads)drawSidewalks(x,r);for(let r of roads)drawRoad(x,r);for(let r of roads)drawPedestrianCrossings(x,r);drawSportMarkings(x);drawGroundDecor(x);drawStripDecor(x);
- if(settings.sideEdges>0)drawSideEdges(x);else{let v=fenceV(),d=settings.oobDepth;x.fillStyle=OUTSIDE_DIM;x.fillRect(-E-10,H/2-v,d+E+10,2*v);x.fillRect(W-d,H/2-v,d+E+10,2*v)}return c}
+ drawRampLips(x);if(settings.sideEdges>0)drawSideEdges(x);else{let v=fenceV(),d=settings.oobDepth;x.fillStyle=OUTSIDE_DIM;x.fillRect(-E-10,H/2-v,d+E+10,2*v);x.fillRect(W-d,H/2-v,d+E+10,2*v)}return c}
+// X39.10 pass 11: a hatched yellow band across each carriageway at the top of the ramp, where a critter stops.
+function drawRampLips(x){let E=TUNNEL_EXT,w=22;for(let a of [-E,W+E-w])for(let [za,zb] of boreSpans()){x.save();x.beginPath();x.rect(a,za+2,w,zb-za-4);x.clip();x.fillStyle='rgba(30,26,40,.25)';x.fillRect(a,za,w,zb-za);
+ x.strokeStyle='#f2cf4a';x.lineWidth=5;x.beginPath();for(let z=za-w;z<zb+w;z+=13){x.moveTo(a,z);x.lineTo(a+w,z+w)}x.stroke();x.restore();
+ x.strokeStyle='#f6ecd4';x.lineWidth=2.5;x.beginPath();for(let v of [a+1.25,a+w-1.25]){x.moveTo(v,za+2);x.lineTo(v,zb-2)}x.stroke()}}
 // X39.10 pass 4: flat grass and flower beds and leaves on the plazas between the arena's ends and the tunnel mouths.
 // Drawing only, so nothing there can stop a thrown player.
 function drawStripDecor(x){let v=fenceV(),k=MAIN_ROAD_HALF+SIDEWALK;for(let side of [-1,1])for(let ns of [-1,1])for(let i=0;i<3;i++){let h=previewRand(i*13+side*7+ns*3+40),
  px=side<0?-TUNNEL_EXT+30+i*55+h*20:W+TUNNEL_EXT-30-i*55-h*20,py=H/2+ns*(k+(v-k)*(.3+.45*previewRand(i*5+side+ns*9+70)));drawFlatDecor(x,['flowers','leaves','grass'][(i+(side>0?1:0)+(ns>0?1:0))%3],px,py,h)}}
-// Past the arena: the lawn and the avenue running on under the decks, at low resolution.
-function buildOuter3D(o){let c=document.createElement('canvas');c.width=Math.round((o.x1-o.x0)*o.s);c.height=Math.round((o.z1-o.z0)*o.s);let x=c.getContext('2d'),R={x0:o.x0,y0:o.z0,x1:o.x1,y1:o.z1},reach=Math.max(W/2-o.x0,o.x1-W/2)+60;x.scale(o.s,o.s);x.translate(-o.x0,-o.z0);
- drawGround(x,R);for(let road of roadStrips()){drawSidewalks(x,road,reach);drawRoad(x,road,reach)}drawSportMarkings(x,reach);return c}
-// The raised side decks' paving, beds and vents (X38.10's drawDecks), laid on the decks' tops.
-function buildDeckCanvas(R){let s=.32,c=document.createElement('canvas');c.width=Math.round((R.x1-R.x0)*s);c.height=Math.round((R.y1-R.y0)*s);let x=c.getContext('2d');x.scale(s,s);x.translate(-R.x0,-R.y0);drawDecks(x,R);return c}
+// Past the grounds: plain lawn at low resolution (X39.10 pass 11: the avenue runs underground out here).
+function buildOuter3D(o){let c=document.createElement('canvas');c.width=Math.round((o.x1-o.x0)*o.s);c.height=Math.round((o.z1-o.z0)*o.s);let x=c.getContext('2d'),R={x0:o.x0,y0:o.z0,x1:o.x1,y1:o.z1};x.scale(o.s,o.s);x.translate(-o.x0,-o.z0);
+ drawGround(x,R);return c}
+// X39.10 pass 11: one grounds texture over R at GROUNDS_S: the lawn, the pavements and the avenue running on down each
+// ramp to its portal, a paved walk over each portal, the town hall's grounds (drawGroundsPlan), all under GROUNDS_DIM.
+const GROUNDS_DIM='rgba(91,77,115,.2)';
+function gDim(c){return mixc(typeof c==='string'?rgb(c):c,rgb('#5b4d73'),.2)}
+function buildGrounds3D(R){let s=GROUNDS_S,E=TUNNEL_EXT,c=document.createElement('canvas');c.width=Math.round((R.x1-R.x0)*s);c.height=Math.round((R.y1-R.y0)*s);let x=c.getContext('2d'),reach=Math.max(W/2-R.x0,R.x1-W/2)+60,[c0,c1]=cutSpan();x.scale(s,s);x.translate(-R.x0,-R.y0);
+ drawGround(x,R);x.save();x.beginPath();x.rect(-E-RAMP_LEN,R.y0,W+2*(E+RAMP_LEN),R.y1-R.y0);x.clip();for(let road of roadStrips())drawSidewalks(x,road,reach);for(let road of roadStrips())drawRoad(x,road,reach);x.restore();
+ x.fillStyle=PAL.sidewalk;for(let a of [-E-RAMP_LEN-50,W+E+RAMP_LEN])x.fillRect(a,c0-SIDEWALK,50,c1-c0+2*SIDEWALK);
+ drawGroundsPlan(x);x.fillStyle=GROUNDS_DIM;x.fillRect(R.x0,R.y0,R.x1-R.x0,R.y1-R.y0);return c}
+// X39.10 pass 11: the town hall's west grounds in world units, shared by the texture (drawGroundsPlan) and the planting
+// (hallGrounds3D); the east side mirrors them about W/2. Along the fence a flower border and a gravel walk. Beside the
+// pavilion a parterre: two box-hedged beds either side of a round fountain in a gravel circle. Past it a lawn with a
+// winding gravel path, benches facing the arena and round flower beds, and a walk along the hall's back. Everything
+// stays under about one door, in front of the tree belt (backdrop3D).
+function gardenPlan(){let P=hallPlan(),{u,yT}=P,e=P.e,G=GROUNDS_EXT,back=yT-HALL.D*u,walk=[yT-1.02*u,yT-.42*u],PX1=e-.7*u,PX0=PX1-8*u,PZ1=walk[0],PZ0=PZ1-2.1*u,fx=(PX0+PX1)/2,fz=(PZ0+PZ1)/2,
+  wave=x=>fz-.15*u-.35*u*Math.cos((PX0-x-4*u)/(2.2*u)),pw=.46*u,path=[[PX0-.5*u,PZ1],[PX0-1.3*u,wave(PX0-1.5*u)]];
+ for(let x=PX0-1.5*u;x>-G-40;x-=.4*u)path.push([x,wave(x)]);
+ let rounds=[4,9.5].map(k=>{let x=PX0-k*u,top=wave(x)+pw/2;return[x,(top+PZ1)/2,Math.min(.34*u,(PZ1-top)/2-4)]});
+ return{u,yT,e,G,back,walk,border:[yT-.42*u,yT-.12*u],PX0,PX1,PZ0,PZ1,fx,fz,fr:.82*u,pw,path,rounds,
+  beds:[[PX0+.15*u,fx-1.45*u],[fx+1.45*u,PX1-.15*u]].map(([a,b])=>[a,b,PZ0+.15*u,PZ1-.12*u]),
+  benches:[2.2,7.5,12].map(k=>{let x=PX0-k*u;return[x,wave(x)-.62*u]}),backWalk:[back-.62*u,back-.1*u],sideWalk:[PX1,e-.08*u]}}
+const GARDEN={gravel:'#ecdfc0',edge:'#cdb894',lawn:'#a9d998',stripe:'rgba(255,255,255,.08)',bed:'#94c987',water:'#8fd0e6'};
+function drawGroundsPlan(x){let gp=gardenPlan(),{u,yT,G}=gp,y0=GROUNDS_BACK;x.save();x.beginPath();x.rect(-G,y0,W+2*G,yT-y0);x.clip();
+ x.fillStyle=GARDEN.lawn;x.fillRect(-G,y0,W+2*G,yT-y0);x.fillStyle=GARDEN.stripe;for(let a=W/2-.45*u-Math.ceil((W/2+G)/(1.8*u))*1.8*u;a<W+G;a+=1.8*u)x.fillRect(a,y0,.9*u,yT-y0);
+ for(let s of [-1,1]){x.save();if(s>0){x.translate(W,0);x.scale(-1,1)}drawGardenSide(x,gp);x.restore()}x.restore()}
+function drawGardenSide(x,gp){let {u,e,G,walk,border,PX0,PX1,PZ0,PZ1,fx,fz,fr,beds,path,pw,rounds,benches,backWalk,sideWalk}=gp,
+  gravel=(a,b,z0,z1)=>{x.fillStyle=GARDEN.edge;x.fillRect(a-1.5,z0-1.5,b-a+3,z1-z0+3);x.fillStyle=GARDEN.gravel;x.fillRect(a,z0,b-a,z1-z0)};
+ x.fillStyle=HCOL.soil;x.fillRect(-G,border[0],e+G,border[1]-border[0]);
+ gravel(-G,e,walk[0],walk[1]);gravel(sideWalk[0],sideWalk[1],backWalk[0],walk[1]);gravel(sideWalk[0],W/2+1,backWalk[0],backWalk[1]);gravel(PX0,PX1,PZ0,PZ1);
+ x.lineJoin=x.lineCap='round';for(let [w,c] of [[pw+3,GARDEN.edge],[pw,GARDEN.gravel]]){x.strokeStyle=c;x.lineWidth=w;x.beginPath();path.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.stroke()}
+ for(let [r,c] of [[1.25*u+1.5,GARDEN.edge],[1.25*u,GARDEN.gravel]]){x.fillStyle=c;x.beginPath();x.arc(fx,fz,r,0,TAU);x.fill()}
+ x.fillStyle='rgba(60,45,80,.18)';x.beginPath();x.arc(fx+3,fz+4,fr+2,0,TAU);x.fill();
+ for(let [a,b,z0,z1] of beds){let cx=(a+b)/2,cz=(z0+z1)/2,i=.28*u;x.fillStyle=GARDEN.bed;x.fillRect(a,z0,b-a,z1-z0);x.fillStyle=HCOL.soil;x.beginPath();x.moveTo(cx,z0+i);x.lineTo(b-i,cz);x.lineTo(cx,z1-i);x.lineTo(a+i,cz);x.closePath();x.fill()}
+ for(let [bx,bz] of benches){x.fillStyle=GARDEN.edge;x.fillRect(bx-.5*u,bz-.3*u,u,.62*u)}
+ for(let [rx,rz,r] of rounds){x.fillStyle=GARDEN.bed;x.beginPath();x.arc(rx,rz,r+4,0,TAU);x.fill();x.fillStyle=HCOL.soil;x.beginPath();x.arc(rx,rz,r-3,0,TAU);x.fill()}}
 // Pass 5 fixes: X39.03's paving behind the south row, so a low or wide camera never shows bare lawn past its roofs.
 function buildApronCanvas(R){let s=.32,T=PLAZA_TILE,c=document.createElement('canvas');c.width=Math.round((R.x1-R.x0)*s);c.height=Math.round((R.y1-R.y0)*s);let x=c.getContext('2d');x.scale(s,s);x.translate(-R.x0,-R.y0);
  x.fillStyle=PAL.plazaJoint;x.fillRect(R.x0,R.y0,R.x1-R.x0,R.y1-R.y0);for(let cx=Math.floor((R.x0-W/2)/T)-1;cx<=Math.ceil((R.x1-W/2)/T)+1;cx++)for(let ry=Math.floor((R.y0-H/2)/T)-1;ry<=Math.ceil((R.y1-H/2)/T)+1;ry++){x.fillStyle=PAL.plaza[Math.floor(previewRand(cx*31+ry*17+555)*97)%PAL.plaza.length];x.fillRect(W/2+cx*T+1.5,H/2+ry*T+1.5,T-3,T-3)}
@@ -4485,13 +4555,14 @@ function buildWorld3D(spots=[]){let g=geo(),h=geo(),xg=geo(),xh=geo(),ow=INKW(),
   {B,box}=baker(g,h),X=baker(xg,xh),S=baker(g,h);
  // X39.04 pass 5: the arena is a closed box, as in 2D. Both rows stop at its ends (a building cut by an end keeps the
  // part inside, as the 2D canvas clipped it) and the raised decks fill everything beyond. X39.10 pass 4: the south row
- // runs on to the tunnel mouths; the town hall keeps its place and its gardens run on (hallGarden3D). X39.10 pass 7:
- // the south row is one roofscape (southRow3D) over southBuildings, a flat terrace and a ridge-mounted pole by each
- // south camp (spots).
+ // runs on to the tunnel mouths; the town hall keeps its place and its gardens run on. X39.10 pass 7: the south row
+ // is one roofscape (southRow3D) over southBuildings, a flat terrace and a ridge-mounted pole by each south camp
+ // (spots). X39.10 pass 11: no decks; the street-level town runs on past the mouths, the avenue down into the
+ // underpass (underpass3D), the south row with it and the town hall's grounds behind the fence (hallGrounds3D).
  let r=rows3D(),E=TUNNEL_EXT,clip=b=>{let x0=Math.max(-E,b.x),x1=Math.min(W+E,b.x+b.w);return x1-x0>.4*r.u?{...b,x:x0,w:x1-x0}:null};
  roofLog=[];for(let b0 of buildingRow(r.u,0,W,0)){let b=clip(b0);if(b)b.hall?hall3D(B,box,b,r,X):shop3D(B,box,b,r)}roofParapets(B,roofLog);roofLog=null;
  let smoke=southRow3D(S,X,r,southBuildings(r),spots);
- decks3D(B,box,r);if(MEDIAN_HALF>0)podium3D(B,box);if(settings.sideEdges<=0)kerbWalls3D(box,r);
+ underpass3D(B,box,X,r);if(MEDIAN_HALF>0)podium3D(B,box);if(settings.sideEdges<=0)kerbWalls3D(box,r);
  for(let ob of obstacles)furniture3D(B,ob);
  backdrop3D(B,box,r);return{g,h,xg,xh,smoke}}
 // North row: full-height shopfronts facing the arena, as X38.11 drew them: wall, cornice, plinth, a door at one end, a
@@ -4528,7 +4599,8 @@ function roofParapets(B,log){log.sort((a,b)=>a.x0-b.x0);for(let i=1;i<log.length
 // clock up to half a door when the camera leaves less room). Link wings run in bays of about HALL.bay doors, arched windows
 // below and square windows above. An end pavilion stands just inside each side line, stepped forward, quoined, under a
 // front gable with a round window and its own hipped roof. Beyond each pavilion a garden fence (a low brick wall,
-// slate-teal railings with gold tips, capped brick piers) runs to the arena's end in front of a dimmed garden. Window
+// slate-teal railings with gold tips, capped brick piers) runs to the arena's end in front of a dimmed garden (X39.10
+// pass 11: on past the mouth line, in front of the town hall's grounds, hallGrounds3D). Window
 // boxes, flowers and the topiary are extras, dropped on Low. Collision is unchanged: nothing stands proud of the old
 // plinth (.3 door past the building line).
 const HALL={F:2.8,G:1.9,D:1.6,bay:2,pavW:2.7,pav:.15,cen:.1,tow:.2,porW:2.6,ent:2.12,CR:.72,cap:.12,roof:.78,fin:.22,tdep:.6,tilt:.2,plinth:.22},
@@ -4589,8 +4661,8 @@ function hall3D(B,box,b,r,X){let P=hallPlan(r),{u,yT,F,G,D,tz,CR,tb,hw,e,pw}=P,c
  B(SHAPE.cyl,at(0,-10,0),[CR+6,3,CR+6],HCOL.gold,.6);B(SHAPE.cyl,at(0,-9.5,0),[CR-1,3,CR-1],'#fffaf0',0);
  B(SHAPE.ball,at(0,-8.4,CR*.12),[CR*.55,2,CR*.42],'#6cc46a',.5);for(let s of [-1,1]){B(SHAPE.ball,at(s*CR*.3,-8,-CR*.3),[CR*.24,2.2,CR*.24],'#6cc46a',.5);B(SHAPE.ball,at(s*CR*.3,-7.4,-CR*.32),[CR*.15,1.6,CR*.15],'#ffffff',0);B(SHAPE.ball,at(s*CR*.28,-7,-CR*.33),[CR*.07,1.2,CR*.07],PAL.ink,0)}
  B(SHAPE.box,at(0,-7.6,CR*.26),[CR*.42,1.2,CR*.05],'#2f6d3a',0);for(let s of [-1,1])B(SHAPE.star,at(s*CR*.62,-8.2,CR*.3),[CR*.13,1.5,CR*.13],HCOL.gold,.3);
- // Garden fences beyond the pavilions, and the gardens behind them.
- for(let s of [-1,1])hallGarden3D(B,box,X,s,e,yT,u)}
+ // The grounds either side, behind the garden fence (hallGrounds3D).
+ for(let s of [-1,1])hallGrounds3D(B,box,X,s)}
 // A door (wd doors wide, double when wider than one) of height dh on a sill at y0, under a fanlight, at front z.
 function hallDoor3D(B,box,mx,z,y0,u,wd,dh){let hw=wd*u/2,oc=M4.rx(Math.PI/2);box(mx-hw-.07*u,y0,z,mx+hw+.07*u,y0+dh+.07*u,z+.05*u,BLD.trim,.6);
  let n=wd>1.1?2:1,lw=2*hw/n;for(let i=0;i<n;i++){let x0=mx-hw+lw*i;box(x0+.01*u,y0,z+.04*u,x0+lw-.01*u,y0+dh,z+.09*u,HCOL.door,.6);box(x0+.18*u,y0+dh-.6*u,z+.08*u,x0+lw-.18*u,y0+dh-.15*u,z+.11*u,PAL.glass,0);B(SHAPE.ball,M4.t(n>1?(i?x0+.12*u:x0+lw-.12*u):x0+lw*.8,y0+dh*.48,z+.12*u),[.06*u,.06*u,.04*u],PAL.lampHead,0)}
@@ -4608,26 +4680,40 @@ function squareWindow3D(B,box,X,mx,z,u,y0,y1,w){box(mx-w-.06*u,y0-.06*u,z,mx+w+.
  box(mx-w-.1*u,y1+.06*u,z,mx+w+.1*u,y1+.12*u,z+.1*u,BLD.trim,.5);box(mx-w-.1*u,y0-.12*u,z,mx+w+.1*u,y0-.06*u,z+.12*u,BLD.trim,.5);
  if(!X)return;X.box(mx-w,y0-.24*u,z+.02*u,mx+w,y0-.12*u,z+.18*u,FLAG_BRICK,.5);
  for(let i=0;i<5;i++){let fx=mx-w+(i+.5)*2*w/5;X.B(SHAPE.ball,M4.t(fx,y0-.1*u,z+.11*u),[.07*u,.06*u,.06*u],'#5aa05a',0);X.B(SHAPE.ball,M4.t(fx,y0-.06*u,z+.14*u),[.045*u,.045*u,.045*u],PAL.canopies[(i+Math.round(mx))%PAL.canopies.length],.3)}}
-// The garden fence from a pavilion's outer corner to the tunnel mouth's line (side s), ending in a taller pier where the
-// deck's corner meets it, and the dimmed garden behind it. X39.10 pass 4: the garden runs on past the fence's end to
-// GARDEN_EXT, behind the deck, off the window's top corner: a lawn under a back hedge, a flower strip along the fence, a
-// topiary by the pavilion and two round flower beds (the north campaign billboard stands on this lawn, civicBuild).
-function hallGarden3D(B,box,X,s,e,yT,u){let E=TUNNEL_EXT,G=GARDEN_EXT,x0=s<0?-E:W-e,x1=s<0?e:W+E,g0=s<0?-G:W-e,g1=s<0?e:W+G,L=x1-x0,end=s<0?x0+.24*u:x1-.24*u,
-  dim=c=>mixc(rgb(c),rgb('#5b4d73'),.2),piers=[],nb=Math.max(1,Math.round((L-.42*u)/(2*u)));
-  for(let i=0;i<nb;i++)piers.push(s<0?x1-.18*u-(L-.42*u)*i/nb:x0+.18*u+(L-.42*u)*i/nb);
-  box(g0,0,4,g1,1.2,yT-.12*u,dim(HCOL.lawn),0);B(SHAPE.rbox,M4.t((g0+g1)/2,.26*u,4+.26*u),[g1-g0-.1*u,.52*u,.5*u],dim(HCOL.hedge),.6);
-  B(SHAPE.rbox,M4.t(s<0?g0+.24*u:g1-.24*u,.24*u,(4+yT)/2),[.44*u,.48*u,yT-4-.4*u],dim(HCOL.hedge),.6);
-  box(x0+.5*u,0,yT-.82*u,x1-.5*u,.1*u,yT-.38*u,dim(HCOL.soil),.4);
-  box(x0,0,yT-.12*u,x1,.3*u,yT+.1*u,FLAG_BRICK,.6);box(x0,.28*u,yT-.14*u,x1,.34*u,yT+.12*u,HCOL.stone,.5);
-  box(x0,.86*u,yT-.04*u,x1,.92*u,yT+.02*u,HCOL.rail,.4);box(x0,.42*u,yT-.04*u,x1,.47*u,yT+.02*u,HCOL.rail,.4);
-  for(let x=x0+.1*u;x<x1-.05*u;x+=.17*u){if(piers.some(p=>Math.abs(p-x)<.24*u)||Math.abs(end-x)<.3*u)continue;box(x-.022*u,.34*u,yT-.03*u,x+.022*u,.98*u,yT+.01*u,HCOL.rail,.4);B(SHAPE.cone,M4.t(x,1.03*u,yT-.01*u),[.045*u,.1*u,.045*u],HCOL.gold,0)}
-  for(let p of piers){box(p-.18*u,0,yT-.18*u,p+.18*u,1.2*u,yT+.16*u,FLAG_BRICK,.6);box(p-.23*u,1.2*u,yT-.23*u,p+.23*u,1.3*u,yT+.21*u,HCOL.stone,.6);B(SHAPE.ball,M4.t(p,1.42*u,yT-.01*u),[.13*u,.13*u,.13*u],HCOL.stone,.6)}
-  box(end-.24*u,0,yT-.24*u,end+.24*u,1.62*u,yT+.2*u,FLAG_BRICK,.6);box(end-.3*u,1.62*u,yT-.3*u,end+.3*u,1.74*u,yT+.26*u,HCOL.stone,.6);box(end-.2*u,1.74*u,yT-.2*u,end+.2*u,1.8*u,yT+.16*u,HCOL.stone,.5);B(SHAPE.ball,M4.t(end,1.98*u,yT-.02*u),[.18*u,.18*u,.18*u],HCOL.gold,.6);
-  if(!X)return;let nf=Math.max(6,Math.round((L-1.3*u)/(.9*u)));
-  for(let i=0;i<nf;i++)X.B(SHAPE.ball,M4.t(x0+.65*u+(L-1.3*u)*(i+.5)/nf,.16*u,yT-.6*u+(i%2?.1:-.1)*u),[.09*u,.08*u,.09*u],dim(PAL.canopies[i%PAL.canopies.length]),.3);
-  let tx=s<0?e-1.1*u:W-e+1.1*u,tz=yT-1.5*u;X.B(SHAPE.cyl,M4.t(tx,.3*u,tz),[.06*u,.6*u,.06*u],dim('#8a6248'),.5);X.B(SHAPE.sphere,M4.t(tx,.86*u,tz),[.4*u,.4*u,.4*u],dim(PAL.canopies[s<0?0:3]),.7);
-  for(let [bx,bz,k] of [[s<0?-E*.45:W+E*.45,yT-1.6*u,1],[s<0?-E-2.6*u:W+E+2.6*u,yT-1.35*u,2]]){X.B(SHAPE.cyl,M4.t(bx,.06*u,bz),[.62*u,.12*u,.36*u],dim(HCOL.soil),.4);X.B(SHAPE.cyl,M4.t(bx,.13*u,bz),[.5*u,.04*u,.28*u],dim(HCOL.hedge),0);
-   for(let i=0;i<9;i++){let a=i/9*TAU,rr=i%3?.36:.14;X.B(SHAPE.ball,M4.t(bx+Math.cos(a)*rr*u,.2*u,bz+Math.sin(a)*rr*.55*u),[.08*u,.07*u,.08*u],dim(PAL.canopies[(i+k)%PAL.canopies.length]),.3)}}}
+// X39.10 pass 11: the town hall's grounds on side s (gardenPlan, mirrored for the east). The pass 3 fence (a low brick
+// wall, slate-teal railings with gold tips, capped brick piers) runs along the building line from the pavilion to the
+// gate at the mouth line (underpass3D), then on, dimmed, past the window's edge. Behind it, dimmed: the flower border,
+// the parterre's box hedges, diamond flower beds and clipped cones round a stone fountain, the park's benches (pass
+// 10's), round flower beds and a row of low shrubs between the tree belt's trunks.
+function hallGrounds3D(B,box,X,s){let gp=gardenPlan(),{u,yT,e,G,border,PX0,PX1,PZ0,PZ1,fx,fz,fr,beds,benches,rounds}=gp,gate=-TUNNEL_EXT-9,
+  mx=v=>s<0?v:W-v,mb=(x0,y0,z0,x1,y1,z1,col,k)=>box(Math.min(mx(x0),mx(x1)),y0,z0,Math.max(mx(x0),mx(x1)),y1,z1,col,k),T=(x,y,z)=>M4.t(mx(x),y,z),
+  dB=(sh,m,d,col,k=1)=>B(sh,m,d,gDim(col),k),dX=(sh,m,d,col,k=1)=>X&&X.B(sh,m,d,gDim(col),k);
+ // The fence: pass 3's from the pavilion to the gate pier, then the same dimmed to the grounds' end.
+ for(let [xa,xb,dim] of [[gate+9,e,false],[-G,gate-9,true]]){let c=v=>dim?gDim(v):v,L=xb-xa,nb=Math.max(1,Math.round((L-.42*u)/(2*u))),piers=[];
+  for(let i=0;i<=nb;i++)if(dim||i<nb)piers.push(xb-.18*u-(L-.42*u)*i/nb);
+  mb(xa,0,yT-.12*u,xb,.3*u,yT+.1*u,c(FLAG_BRICK),.6);mb(xa,.28*u,yT-.14*u,xb,.34*u,yT+.12*u,c(HCOL.stone),.5);
+  mb(xa,.86*u,yT-.04*u,xb,.92*u,yT+.02*u,c(HCOL.rail),.4);mb(xa,.42*u,yT-.04*u,xb,.47*u,yT+.02*u,c(HCOL.rail),.4);
+  for(let x=xa+.1*u;x<xb-.05*u;x+=.17*u){if(piers.some(p=>Math.abs(p-x)<.24*u))continue;mb(x-.022*u,.34*u,yT-.03*u,x+.022*u,.98*u,yT+.01*u,c(HCOL.rail),.4);B(SHAPE.cone,T(x,1.03*u,yT-.01*u),[.045*u,.1*u,.045*u],c(HCOL.gold),0)}
+  for(let p of piers){mb(p-.18*u,0,yT-.18*u,p+.18*u,1.2*u,yT+.16*u,c(FLAG_BRICK),.6);mb(p-.23*u,1.2*u,yT-.23*u,p+.23*u,1.3*u,yT+.21*u,c(HCOL.stone),.6);B(SHAPE.ball,T(p,1.42*u,yT-.01*u),[.13*u,.13*u,.13*u],c(HCOL.stone),.6)}}
+ // The parterre: box hedges round each bed, a clipped cone at each outer corner, flowers along each bed's diamond.
+ for(let [a,b,z0,z1] of beds){let cx=(a+b)/2,cz=(z0+z1)/2,h=.26*u,t=.2*u;
+  for(let z of [z0,z1])dB(SHAPE.rbox,T(cx,h/2,z),[b-a+t,h,t],HCOL.hedge,.6);for(let x of [a,b])dB(SHAPE.rbox,T(x,h/2,cz),[t,h,z1-z0+t],HCOL.hedge,.6);
+  let i=.28*u,dia=[[cx,z0+i],[b-i,cz],[cx,z1-i],[a+i,cz]];
+  for(let k=0;k<4;k++){let [p,q]=dia[k],[p2,q2]=dia[(k+1)%4],n=Math.max(2,Math.round(Math.hypot(p2-p,q2-q)/(.2*u)));for(let j=0;j<n;j++){let t2=j/n;dX(SHAPE.ball,T(p+(p2-p)*t2,.1*u,q+(q2-q)*t2),[.075*u,.07*u,.075*u],PAL.flowers[(j+k)%PAL.flowers.length],.3)}}
+  dB(SHAPE.sphere,T(cx,.2*u,cz),[.2*u,.2*u,.2*u],HCOL.hedge,.6)}
+ for(let x of [PX0+.15*u,PX1-.15*u])for(let z of [PZ0+.15*u,PZ1-.12*u]){dB(SHAPE.cyl,T(x,.08*u,z),[.15*u,.16*u,.15*u],'#c9805f',.5);dB(SHAPE.cone,T(x,.5*u,z),[.17*u,.7*u,.17*u],HCOL.hedge,.6)}
+ // The fountain: a stone basin with a coping rim and water, a pedestal, an upturned bowl and a little jet.
+ dB(SHAPE.cyl,T(fx,.15*u,fz),[fr,.3*u,fr],HCOL.stone,.7);dB(SHAPE.cyl,T(fx,.31*u,fz),[fr+.04*u,.06*u,fr+.04*u],HCOL.pil,.6);dB(SHAPE.cyl,T(fx,.3*u,fz),[fr-.09*u,.03*u,fr-.09*u],GARDEN.water,0);
+ dB(SHAPE.cyl,T(fx,.52*u,fz),[.11*u,.44*u,.11*u],HCOL.stone,.6);dB(SHAPE.frustum,M4.ch(T(fx,.76*u,fz),M4.rx(Math.PI)),[.36*u,.1*u,.36*u],HCOL.stone,.6);
+ dB(SHAPE.cyl,T(fx,.815*u,fz),[.3*u,.02*u,.3*u],GARDEN.water,0);dB(SHAPE.cyl,T(fx,.88*u,fz),[.045*u,.14*u,.045*u],HCOL.stone,.5);dB(SHAPE.cone,T(fx,1.01*u,fz),[.07*u,.13*u,.07*u],'#d8f1f7',.4);
+ for(let i=0;i<6;i++){let a=i/6*TAU;dX(SHAPE.ball,T(fx+Math.cos(a)*.5*u,.32*u,fz+Math.sin(a)*.5*u),[.05*u,.015*u,.05*u],'#ffffff',0)}
+ // The park: benches facing the arena, round beds in a hedge ring, the flower border along the fence and the shrubs.
+ for(let [bx,bz] of benches){let a=mx(bx-16),b=mx(bx+16);furniture3D(dB,{kind:'bench',ax:Math.min(a,b),ay:bz,bx:Math.max(a,b),by:bz,r:11})}
+ for(let [rx,rz,r] of rounds){dB(SHAPE.cyl,T(rx,.05*u,rz),[r,.1*u,r],HCOL.soil,.4);let n=Math.max(8,Math.round(r*TAU/(.2*u)));
+  for(let i=0;i<n;i++){let a=i/n*TAU;dB(SHAPE.sphere,T(rx+Math.cos(a)*r,.1*u,rz+Math.sin(a)*r),[.12*u,.12*u,.12*u],HCOL.hedge,.4)}
+  for(let i=0;i<9;i++){let a=i/9*TAU,rr=i%3?.62:.2;dX(SHAPE.ball,T(rx+Math.cos(a)*rr*r,.16*u,rz+Math.sin(a)*rr*r),[.08*u,.07*u,.08*u],PAL.canopies[(i+(s>0?2:0))%PAL.canopies.length],.3)}}
+ let bz=(border[0]+border[1])/2;for(let x=-G+.3*u,i=0;x<e-.3*u;x+=.45*u,i++)dX(SHAPE.ball,T(x,.12*u,bz+(i%2?.06:-.06)*u),[.09*u,.08*u,.09*u],i%3?PAL.canopies[i%PAL.canopies.length]:HCOL.hedge,.3);
+ for(let x=-G+.6*u,i=0;x<PX1;x+=1.25*u,i++){let h=previewRand(i*4.7+(s>0?30:0)),r=(.26+h*.16)*u;dB(SHAPE.sphere,T(x+h*.4*u,r*.9,PZ0-.32*u-h*.22*u),[r,r*.9,r],i%4===1?'#79b86e':HCOL.hedge,.6)}}
 // South row (X39.10 pass 7, replacing pass 5's low closed boxes): a storybook roofscape of the same shops and houses,
 // seen from above. The camera looks north, so only the roofs and the south (camera-facing) faces show.
 // - Height: the eave on the building line stays under .7 u (cornice, gutter and flat-roof parapets at .64 u at most), so
@@ -4665,20 +4751,24 @@ function tileFace(g,BL,BR,TL,TR,col,fish,u){let mid=(a,b)=>a.map((v,i)=>(v+b[i])
   for(let j=0;j<=nc;j++){let c=(j+off)/nc;if(c-hw>=1||c+hw<=0)continue;let pts=[[S(c-hw),t1,1],[S(c+hw),t1,1]];
    for(let q=0;q<=6;q++){let a=q/6*Math.PI;pts.push([S(c+hw*Math.cos(a)),tm-rt*Math.sin(a),.96-.24*Math.sin(a)])}
    let C=P(S(c),(t1+tm)/2,l);for(let q=0;q<pts.length;q++){let A=pts[q],Z=pts[(q+1)%pts.length];triN(g,C,P(A[0],A[1],l),P(Z[0],Z[1],l),n,col,1,A[2],Z[2])}}}}
-// The south row's buildings from west to east, clipped to the tunnel mouths, any over 4 u wide (the middle one) split in
-// two. Shared by southRow3D and the south camps' ridge mounts (ridgeMount), so both see the same houses.
-function southBuildings(r=rows3D()){let E=TUNNEL_EXT,u=r.u,out=[];for(let b of buildingRow(u,-E,W+E,1).sort((a,c)=>a.x-c.x)){let x0=Math.max(-E,b.x),w=Math.min(W+E,b.x+b.w)-x0;if(w<=.4*u)continue;
+// The south row's buildings from west to east, any over 4 u wide (the middle one) split in two. Shared by southRow3D and
+// the south camps' ridge mounts (ridgeMount), so both see the same houses. X39.10 pass 11: the row runs on past the
+// mouth lines to the grounds' ends (GROUNDS_EXT).
+function southBuildings(r=rows3D()){let E=GROUNDS_EXT,u=r.u,out=[];for(let b of buildingRow(u,-E,W+E,1).sort((a,c)=>a.x-c.x)){let x0=Math.max(-E,b.x),w=Math.min(W+E,b.x+b.w)-x0;if(w<=.4*u)continue;
   if(w>4*u)out.push({...b,x:x0,w:w/2,i:b.i+500},{...b,x:x0+w/2,w:w/2,i:b.i+700});else out.push({...b,x:x0,w})}return out}
 // The south row from list (southBuildings); spots are [planned x, pole x] for each south camp standing on the row: the
 // building holding the planned x is a flat roof terrace, the one holding the pole (when it moved) a plain side gable.
 // Returns the chimney tops that smoke (smoke3D).
 function southRow3D(S,X,r,list,spots){let {u,yB}=r,{B,box,g}=S,D=LOW_D*u,e=SOUTH.eave*u,zr=yB+SOUTH.ridgeD*u,z1=yB+D,chims=[],q=0,
   trim=sDim(BLD.trim),glass=sDim(PAL.glass),dark=c=>mixc(c,rgb('#2a1e33'),.28),inset=.6;
- let n=list.length,inB=(b,x)=>x>=b.x&&x<b.x+b.w;
- list.forEach((b,k)=>{let sp=spots.find(([f])=>inB(b,f));b.pole=sp?sp[1]:null;b.house=!sp&&spots.some(([f,p])=>p!==f&&inB(b,p));
-  b.kind=sp?'flat':b.house?'side':k===0||k===n-1?'hip':k%7===2?'front':k%7===5?'step':'side';
+ // X39.10 pass 11: the forms and the roof materials count from the first house past the west mouth line, as pass 7 laid
+ // them out, eastward and then westward over the row's new west end, so the houses between the mouths keep theirs.
+ let n=list.length,inB=(b,x)=>x>=b.x&&x<b.x+b.w,k0=Math.max(0,list.findIndex(b=>b.x+b.w/2>=-TUNNEL_EXT)),mod=(a,m)=>(a%m+m)%m,
+  order=[...list.keys()].slice(k0).concat([...list.keys()].slice(0,k0).reverse());
+ for(let k of order){if(k===k0)q=0;else if(k===k0-1)q=SOUTH_SEQ.length*50-1;let b=list[k],kk=k-k0,sp=spots.find(([f])=>inB(b,f));b.pole=sp?sp[1]:null;b.house=!sp&&spots.some(([f,p])=>p!==f&&inB(b,p));
+  b.kind=sp?'flat':b.house?'side':k===0||k===n-1?'hip':mod(kk,7)===2?'front':mod(kk,7)===5?'step':'side';
   b.wall=sDim(BLD.walls[Math.floor(previewRand(b.i*3.1+.5)*BLD.walls.length)]);b.h=previewRand(b.i*9.1+4);b.x1=b.x+b.w;b.cx=b.x+b.w/2;
-  if(b.kind==='flat')return;b.mat=SOUTH_ROOFS[SOUTH_SEQ[q++%SOUTH_SEQ.length]];let t=previewRand(b.i*6.7+11);b.col=mixc(sDim(b.mat.c),t<.5?[1,1,1]:rgb('#2a1e33'),Math.abs(t-.5)*.14)});
+  if(b.kind==='flat')continue;b.mat=SOUTH_ROOFS[SOUTH_SEQ[mod(k<k0?q--:q++,SOUTH_SEQ.length)]];let t=previewRand(b.i*6.7+11);b.col=mixc(sDim(b.mat.c),t<.5?[1,1,1]:rgb('#2a1e33'),Math.abs(t-.5)*.14)}
  for(let b of list){let {x:x0,x1,cx,col,wall}=b,fish=!!b.mat?.fish,xi0=x0+inset,xi1=x1-inset;
   if(b.kind==='side'||b.kind==='step'){let rise=(SOUTH.rise+(b.kind==='step'?SOUTH.step:0))*u;b.rise=rise;
    box(x0,0,yB,x1,e,z1,wall,.5);B(SHAPE.gable,M4.ch(M4.t(cx,e+rise/2,yB+D/2),M4.ry(Math.PI/2)),[D,rise,b.w],wall,.8);
@@ -4726,16 +4816,9 @@ function southRow3D(S,X,r,list,spots){let {u,yB}=r,{B,box,g}=S,D=LOW_D*u,e=SOUTH
  // Smoke from up to two chimneys well clear of the billboards.
  let smoke=[];for(let c of chims.filter(c=>!spots.some(s=>s.some(x=>Math.abs(x-c[0])<3*u))).sort((a,c)=>c[4]-a[4]))if(smoke.length<2&&smoke.every(s=>Math.abs(s[0]-c[0])>5*u))smoke.push(c);
  return smoke}
-// X38.10's side decks, raised: a solid paved block either side of the avenue, a slab over the road (the tunnel the
-// traffic comes out of) and a pale coping along the arena edge. X39.10 pass 4: the face stands TUNNEL_EXT past the
-// arena's end, and behind the north building line the deck steps back to GARDEN_EXT (off the window's top corners),
-// leaving the town hall's gardens room; the coping follows the step.
-// X39.10 pass 5: Queensway-style twin bores in warm pale concrete. Over the road (TUN_HW past each edge, its ends
-// turning back into the deck) a plain headwall with a darker band under a parapet, a green pipe railing with the
-// bunting swagged along it, and a navy and cream clearance bar across each bore (X39.10 pass 8: no rush lamps, no bore
-// lamps; the crossings' traffic lights carry the warning alone). Inside, each bore's walls are pale tiles with a slate-teal
-// band at critter height for the first TUN_DEPTH; past that the tunnel's fade has it dark. The deck top over the road
-// is one lawn in a low kerb with two beds of silver-green mounds and flower clumps (the lawn and soil are drawDecks').
+// X38.10's side decks (2D only since X39.10 pass 11): a paved block either side of the avenue past each arena end, laid
+// out by drawDecks with these beds. TUN's tile colours line the 3D bores (underpass3D) for their first TUN_DEPTH; past
+// that the tunnel's fade has them dark.
 const DECK_Z0=-1100,DECK_Z1=2600,TUN_HW=12,TUN_DEPTH=260;
 const TUN={concrete:'#ddd0ba',band:'#b9a688',tile:'#efe7d8',joint:'#d3c6af',teal:'#6aa3a6',rail:'#5aa66b',silver:'#b9cdb4',soil:'#9a7660'};
 // Each bore's span across the avenue (two with a median, one without), and the roof bed bands (distances behind the
@@ -4744,55 +4827,71 @@ function boreSpans(){let road=MAIN_ROAD_HALF,mh=MEDIAN_HALF;return mh>0?[[H/2-ro
 const TUN_BEDS=[[16,56],[170,210]];
 // X39.10 pass 5 fix: every soil bed on the decks' lawn, as [d0, d1, z0, z1] with d the distance past the arena's end:
 // the two across the road, then one along the coping on each side of the road and along the step behind the north
-// building line (drawDecks lays the soil, decks3D plants it).
+// building line (drawDecks lays the soil).
 function deckBeds(){let r=rows3D(),road=MAIN_ROAD_HALF,a0=H/2-road-TUN_HW,a1=H/2+road+TUN_HW,E=TUNNEL_EXT,G=GARDEN_EXT,C=DECK_COPING,yT=r.yT+C;
  return[...TUN_BEDS.map(([d0,d1])=>[E+d0,E+d1,a0+8,a1-8]),[E+C+6,E+C+46,yT+6,a0-8],[E+C+6,E+C+46,a1+8,r.yB+700],[E+C+46,G+C+46,yT+6,yT+46],[G+C+6,G+C+46,r.yT-600,yT+6]].filter(b=>b[1]-b[0]>20&&b[3]-b[2]>20)}
-function decks3D(B,box,r){let road=MAIN_ROAD_HALF,c0=H/2-road,c1=H/2+road,z0=DECK_Z0,z1=DECK_Z1,stone='#d6c9b4',face='#bfae95',cope='#e6d3b2',E=TUNNEL_EXT,G=GARDEN_EXT,C=DECK_COPING,
-  BH=DECK_H-DECK_SLAB,a0=c0-TUN_HW,a1=c1+TUN_HW;
- for(let side of [-1,1]){let X=v=>side<0?-v:W+v,span=(a,b)=>[Math.min(X(a),X(b)),Math.max(X(a),X(b))],[ga,gb]=span(G,DECK_LEN),[xa,xb]=span(E,DECK_LEN),fx0=X(E)-(side<0?10:1.5),fx1=X(E)+(side<0?1.5:10),
-   f=-side,F=X(E),at=(a,b,y0,y1,za,zb,col,k=.6)=>box(F+f*a,y0,za,F+f*b,y1,zb,col,k);
-  box(ga,0,z0,gb,DECK_H,r.yT,stone,.8);box(xa,0,r.yT,xb,DECK_H,c0,stone,.8);box(xa,0,c1,xb,DECK_H,z1,stone,.8);box(xa,BH,c0,xb,DECK_H,c1,stone,.8);
-  box(fx0,0,r.yT,fx1,DECK_H*.32,c0,face,.5);box(fx0,0,c1,fx1,DECK_H*.32,r.yB,face,.5);
-  let [ca,cb]=span(E,E+C);box(ca,DECK_H,r.yT,cb,DECK_H+8,a0,cope,.6);box(ca,DECK_H,a1,cb,DECK_H+8,z1,cope,.6);[ca,cb]=span(E,G);box(ca,DECK_H,r.yT,cb,DECK_H+8,r.yT+C,cope,.6);[ca,cb]=span(G,G+C);box(ca,DECK_H,z0,cb,DECK_H+8,r.yT+C,cope,.6);
-  // Headwall, its band, the parapet and the lawn's kerb running back from it.
-  at(-9,3,BH,DECK_H,a0,a1,TUN.concrete,.7);at(3,4,DECK_H-8,DECK_H-2,a0,a1,TUN.band,.3);at(-9,4,DECK_H,DECK_H+10,a0-2,a1+2,cope,.6);
-  for(let z of [a0,a1-6])at(E-DECK_LEN,-9,DECK_H,DECK_H+5,z,z+6,cope,.4);
-  // The railing: posts on the parapet and two rails, the bunting swagged from the top rail on the arena side.
-  let rx=F-f*2.5,ry=DECK_H+10,n=Math.max(2,Math.round((a1-a0)/34));
-  for(let i=0;i<=n;i++)B(SHAPE.cyl,M4.t(rx,ry+8,a0+(a1-a0)*i/n),[1.7,16,1.7],TUN.rail,.4);
-  for(let y of [ry+8,ry+15.5])B(SHAPE.cyl,M4.ch(M4.t(rx,y,(a0+a1)/2),M4.rx(Math.PI/2)),[1.4,a1-a0,1.4],TUN.rail,.4);
-  for(let i=0,hooks=Math.ceil(n/2);i<hooks;i++){let za=a0+(a1-a0)*i/hooks,zb=a0+(a1-a0)*(i+1)/hooks,m=5;
-   for(let j=0;j<m;j++){let u=(j+.5)/m,zz=za+(zb-za)*u,yy=ry+15-7*4*u*(1-u),c=[PODIUM.navy,PODIUM.cream,PODIUM.carpet][(i*m+j)%3];B(SHAPE.box,M4.ch(M4.t(rx+f*2.2,yy-4,zz),M4.rx(Math.PI/4)),[1,6,6],c,.3)}}
-  // Clearance bars striped navy and cream, tucked under the headwall's front edge.
-  for(let [za,zb] of boreSpans()){let k=Math.max(2,Math.round((zb-za)/26));for(let i=0;i<k;i++)at(-3,6,BH-10,BH,za+(zb-za)*i/k,za+(zb-za)*(i+1)/k,i%2?PODIUM.cream:PODIUM.navy,.4)}
-  // The bores' tiled walls: a pale lining, the teal band, joints, for TUN_DEPTH in from the face.
-  for(let [za,zb] of boreSpans())for(let [w0,w1] of [[za,za+2],[zb-2,zb]]){let o0=w0===za?w0:w0-.4,o1=w0===za?w1+.4:w1;
-   at(-TUN_DEPTH,0,0,BH,w0,w1,TUN.tile,0);at(-TUN_DEPTH,0,22,31,o0,o1,TUN.teal,0);
-   for(let d=24;d<TUN_DEPTH;d+=24)at(-d-.6,-d+.6,0,BH,o0,o1,TUN.joint,0);for(let y of [BH*.55,BH*.8])at(-TUN_DEPTH,0,y-.5,y+.5,o0,o1,TUN.joint,0)}
-  // The beds: silver-green mounds and flower clumps alternating along each, kept low (under 20u).
-  for(let [d0,d1,b0,b1] of deckBeds()){let alongZ=b1-b0>=d1-d0,len=(alongZ?b1-b0:d1-d0)-24,cnt=Math.max(1,Math.round(len/30));for(let i=0;i<=cnt;i++){let h=previewRand(i*7.3+d0+b0*.13+(side>0?50:0)),t=12+len*i/cnt,j=(h-.5)*14,
-    z=alongZ?b0+t:(b0+b1)/2+j,x=F+f*E-f*(alongZ?(d0+d1)/2+j:d0+t);
-   if(i%2===0)B(SHAPE.sphere,M4.t(x,DECK_H+3,z),[11+h*3,8+h*4,11+h*3],TUN.silver,.5);
-   else for(let q=0;q<3;q++){let a=q*TAU/3+h*3;B(SHAPE.ball,M4.t(x+Math.cos(a)*5,DECK_H+5+q,z+Math.sin(a)*5),[4.5,4.5,4.5],PAL.flowers[(i+q)%PAL.flowers.length],.4)}}}}}
+// X39.10 pass 11: the underpass, in the hall's cream stone and dimmed with the rest of the town past the mouth lines.
+// - The cutting: from each mouth line to the portal (RAMP_LEN) a retaining wall RAMP_WALL thick along each edge of the
+//   road, its top level with the pavement under a coping and a stone balustrade, pilasters and a string course on its
+//   face, a darker plinth following the ramp at its foot. With a median, a kerbed grass island runs down the middle.
+// - The portal: a headwall with a cornice at ground level, a balustraded parapet over it carrying pass 5's bunting, and
+//   over each bore a raised stone panel with the town crest (a gold star on slate-teal in a cream border), facing the
+//   arena. Pass 5's navy and cream clearance bars, tiled bores and centre pier stay, the pier in plain stone with a
+//   projecting nose, banded at its foot and head. The road's slab and walls run on DECK_LEN into the dark.
+// - The gates: at the mouth line, a balustrade across each pavement between a pier at the cutting's corner (carrying a
+//   no-pedestrians sign to the arena), a middle pier and the fence's gate pier or a pier against the south row, so
+//   the stop there shows.
+const UP={wall:'#eadcc2',band:'#d8c8ab',cope:'#f3e7cf',bal:'#efe3ca',grass:'#a9d79c',sign:'#d8433f',signInk:'#2a2433'};
+// A stone balustrade from (xa, za) to (xb, zb), along x or z, standing on y0: a plinth, a moulded handrail, posts
+// about every 70u and vase balusters (extras, X).
+function balustrade3D(B,X,xa,za,xb,zb,y0){let ax=Math.abs(xb-xa)>=Math.abs(zb-za),L=ax?Math.abs(xb-xa):Math.abs(zb-za),cx=(xa+xb)/2,cz=(za+zb)/2,
+  dims=(l,h,w)=>ax?[l,h,w]:[w,h,l],pt=t=>ax?[Math.min(xa,xb)+t,cz]:[cx,Math.min(za,zb)+t];
+ B(SHAPE.box,M4.t(cx,y0+3,cz),dims(L,6,10),UP.cope,.6);B(SHAPE.rbox,M4.t(cx,y0+30.5,cz),dims(L+4,5,10),UP.cope,.6);
+ let np=Math.max(1,Math.round(L/70));for(let i=0;i<=np;i++){let [px,pz]=pt(L*i/np);B(SHAPE.box,M4.t(px,y0+16,pz),[9,26,9],UP.wall,.6)}
+ if(X)for(let t=6;t<L-3;t+=8){let [px,pz]=pt(t);X(SHAPE.frustum,M4.t(px,y0+11,pz),[2.6,10,2.6],UP.bal,.4);X(SHAPE.frustum,M4.ch(M4.t(px,y0+22,pz),M4.rx(Math.PI)),[2.6,12,2.6],UP.bal,.4)}}
+function underpass3D(B0,box0,X0,r){let E=TUNNEL_EXT,L=RAMP_LEN,far=DECK_LEN-E,RW=RAMP_WALL,[c0,c1]=cutSpan(),mh=MEDIAN_HALF,K=PODIUM_KERB_W,roof=-DECK_SLAB,bot=-DECK_H-2,
+  B=(sh,m,d,col,k=1)=>B0(sh,m,d,gDim(col),k),X=X0&&((sh,m,d,col,k=1)=>X0.B(sh,m,d,gDim(col),k)),box=(x0,y0,z0,x1,y1,z1,col,k=1)=>box0(x0,y0,z0,x1,y1,z1,gDim(col),k);
+ for(let s of [-1,1]){let F=d=>s<0?-E-d:W+E+d,f=-s,
+   at=(d0,d1,y0,y1,z0,z1,col,k=.6)=>box(Math.min(F(d0),F(d1)),y0,z0,Math.max(F(d0),F(d1)),y1,z1,col,k),
+   // A box from d0 to d1 whose foot follows the ramp, h tall, in n sheared pieces.
+   slope=(d0,d1,z0,z1,h,col,k=.5,n=8)=>{for(let i=0;i<n;i++){let a=F(d0+(d1-d0)*i/n),b=F(d0+(d1-d0)*(i+1)/n),ya=rampY(a),yb=rampY(b),m=M4.t((a+b)/2,(ya+yb)/2+h/2,(z0+z1)/2);m[1]=(yb-ya)/(b-a);B(SHAPE.box,m,[Math.abs(b-a),h,z1-z0],col,k)}};
+  // The cutting's walls (running on as the bores' outer walls under the slab), copings and balustrades, the pilasters,
+  // string course and ramp-following plinth on each wall's face.
+  at(0,far,bot,-1,c0-RW,c0,UP.wall,.8);at(0,far,bot,-1,c1,c1+RW,UP.wall,.8);at(18,L,0,5,c0-RW-2,c0+2,UP.cope);at(18,L,0,5,c1-2,c1+RW+2,UP.cope);
+  for(let z of [c0-RW/2,c1+RW/2])balustrade3D(B,X,F(18),z,F(L),z,5);
+  for(let [z0,z1] of [[c0,c0+3],[c1-3,c1]]){for(let d=40;d<L-12;d+=56)at(d-4,d+4,bot,-3,z0,z1,UP.band,.5);at(18,L,-13,-8,z0,z1,UP.band,.4);slope(0,L,z0,z1,9,UP.band,.4)}
+  if(mh>0){slope(0,L-9,H/2-mh,H/2-mh+K,PODIUM_KERB_H,PODIUM.kerb);slope(0,L-9,H/2+mh-K,H/2+mh,PODIUM_KERB_H,PODIUM.kerb);slope(0,L-9,H/2-mh+K,H/2+mh-K,PODIUM_KERB_H-1.5,UP.grass,0)}
+  // The portal: the slab over the road with its headwall face, the cornice, the parapet and the crest panels.
+  at(L,far,roof,-1,c0-RW,c1+RW,UP.wall,.8);at(L-4,L+14,-6,0,c0-RW-4,c1+RW+4,UP.cope,.6);at(L-1,L+1,roof+2,roof+6,c0,c1,UP.band,.3);
+  balustrade3D(B,X,F(L+6),c0-RW-2,F(L+6),c1+RW+2,0);
+  for(let [za,zb] of boreSpans()){let zc=(za+zb)/2,pw=Math.min(26,(zb-za)/2-6);at(L+1,L+12,0,48,zc-pw,zc+pw,UP.wall,.7);at(L-1,L+14,48,53,zc-pw-3,zc+pw+3,UP.cope,.6);
+   at(L,L+1,8,42,zc-14,zc+14,UP.cope,.4);B(SHAPE.rbox,M4.t(F(L-.6),25,zc),[1.6,30,22],HCOL.roof,.4);B(SHAPE.star,M4.ch(M4.t(F(L-1.6),27,zc),M4.rz(Math.PI/2)),[7,1,7],HCOL.gold,0);B(SHAPE.ball,M4.t(F(L),45,zc),[3.4,3.4,3.4],HCOL.gold,.4);
+   // Pass 5's clearance bars, striped navy and cream under the headwall's front edge, and the bore's tiled walls.
+   let k=Math.max(2,Math.round((zb-za)/26));for(let i=0;i<k;i++)at(L-6,L+3,roof-10,roof,za+(zb-za)*i/k,za+(zb-za)*(i+1)/k,i%2?PODIUM.cream:PODIUM.navy,.4);
+   for(let [w0,w1] of [[za,za+2],[zb-2,zb]]){let o0=w0===za?w0:w0-.4,o1=w0===za?w1+.4:w1;at(L,L+TUN_DEPTH,bot+2,roof,w0,w1,TUN.tile,0);at(L,L+TUN_DEPTH,bot+24,bot+33,o0,o1,TUN.teal,0);
+    for(let d=24;d<TUN_DEPTH;d+=24)at(L+d-.6,L+d+.6,bot+2,roof,o0,o1,TUN.joint,0);for(let y of [.55,.8])at(L,L+TUN_DEPTH,bot+2+(roof-bot)*y-.5,bot+2+(roof-bot)*y+.5,o0,o1,TUN.joint,0)}}
+  // The bunting swagged along the parapet's handrail on the arena side.
+  let rx=F(L+6)-f*5.5,hooks=Math.max(2,Math.round((c1-c0+2*RW)/70));for(let i=0;i<hooks;i++){let za=c0-RW+(c1-c0+2*RW)*i/hooks,zb=c0-RW+(c1-c0+2*RW)*(i+1)/hooks;
+   for(let j=0;j<5;j++){let t=(j+.5)/5,yy=32-9*4*t*(1-t);B(SHAPE.box,M4.ch(M4.t(rx,yy-4,za+(zb-za)*t),M4.rx(Math.PI/4)),[1,6,6],[PODIUM.navy,PODIUM.cream,PODIUM.carpet][(i*5+j)%3],.3)}}
+  // The centre pier between the bores: plain stone, a projecting nose, banded at its foot and under the headwall.
+  if(mh>0){at(L,far,bot,roof,H/2-mh,H/2+mh,UP.wall,.8);at(L-6,L,bot,roof,H/2-mh+8,H/2+mh-8,UP.wall,.6);for(let [y0,y1] of [[bot+2,bot+12],[roof-10,roof]])at(L-9,L+1.5,y0,y1,H/2-mh-3,H/2+mh+3,UP.band,.6)}
+  // The gates at the mouth line: the corner pier's sign is a red ring on white, a walking figure and a red bar.
+  let pier=(d,z,sign)=>{let x=F(d);box(x-9,0,z-9,x+9,46,z+9,UP.wall,.6);box(x-11,46,z-11,x+11,51,z+11,UP.cope,.6);B(SHAPE.sphere,M4.t(x,57,z),[6,6,6],UP.cope,.6);
+    if(!sign)return;let px=x+f*9,disc=(dx,rad,col)=>B(SHAPE.cyl,M4.ch(M4.t(px+f*dx,31,z),M4.rz(Math.PI/2)),[rad,1,rad],col,.4),bar=(dx,y,dz,dims,col,rot)=>B(SHAPE.box,M4.ch(M4.t(px+f*dx,y,z+dz),rot),dims,col,0);
+    disc(.5,9,UP.sign);disc(1.2,7.2,'#ffffff');B(SHAPE.ball,M4.t(px+f*1.9,36,z),[.5,1.5,1.5],UP.signInk,0);bar(1.9,32,0,[.6,4.6,1.6],UP.signInk,M4.id());
+    for(let q of [-1,1])bar(1.9,28.2,q*.9,[.6,4,1.3],UP.signInk,M4.rx(q*.35));bar(2.4,31,0,[.6,15,1.8],UP.sign,M4.rx(Math.PI/4))};
+  let u=r.u,yT=r.yT,nz=c0-RW/2-3,sz=c1+RW/2+3,nm=(yT+nz)/2,sm=(sz+r.yB-9)/2;
+  pier(9,nz,true);pier(9,nm);balustrade3D(B,X,F(9),nm+9,F(9),nz-9,0);balustrade3D(B,X,F(9),yT+.24*u,F(9),nm-9,0);
+  pier(9,sz,true);pier(9,sm);pier(9,r.yB-9);balustrade3D(B,X,F(9),sz+9,F(9),sm-9,0);balustrade3D(B,X,F(9),sm+9,F(9),r.yB-18,0);
+  // The fence's gate pier on the building line, taller, with a gold ball (pass 3's end pier), not dimmed.
+  let x=F(9);box0(x-.24*u,0,yT-.24*u,x+.24*u,1.62*u,yT+.2*u,FLAG_BRICK,.6);box0(x-.3*u,1.62*u,yT-.3*u,x+.3*u,1.74*u,yT+.26*u,HCOL.stone,.6);box0(x-.2*u,1.74*u,yT-.2*u,x+.2*u,1.8*u,yT+.16*u,HCOL.stone,.5);B0(SHAPE.ball,M4.t(x,1.98*u,yT-.02*u),[.18*u,.18*u,.18*u],HCOL.gold,.6)}}
 // X39.09 (C4) the Mayor's podium: an 8u kerb along both edges striped cream and navy, mouth to mouth (X39.10 pass 4:
 // between the arena's ends, with a striped kerb across each end, then a plain stone kerb round the grass island on to
-// the mouth). X39.10 pass 5: at each tunnel mouth a concrete centre pier the median's width splits the tunnel into two
-// bores, running back under the slab, with a projecting nose on a plinth under a cap and a VOTE! poster carrying a
-// star on the nose (the bunting moved to the parapet's railing, decks3D).
-const VOTE_FONT={V:['101','101','101','101','010'],O:['111','101','101','101','111'],T:['111','010','010','010','010'],E:['111','100','110','100','111'],'!':['1','1','1','0','1']};
-function podium3D(B,box){let mh=MEDIAN_HALF,K=PODIUM_KERB_W,seg=40,top=DECK_H-DECK_SLAB;
+// the mouth). X39.10 pass 11: the centre pier between the bores is underpass3D's (pass 5's VOTE! poster is removed).
+function podium3D(B,box){let mh=MEDIAN_HALF,K=PODIUM_KERB_W,seg=40;
  for(let s of [-1,1]){let z0=s<0?H/2-mh:H/2+mh-K,z1=z0+K;for(let x=0,k=0;x<W;x+=seg,k++)box(x,0,z0,Math.min(W,x+seg),PODIUM_KERB_H,z1,k%2?PODIUM.navy:PODIUM.cream,.4);
   box(-TUNNEL_EXT,0,z0,0,PODIUM_KERB_H,z1,PODIUM.kerb,.4);box(W,0,z0,W+TUNNEL_EXT,PODIUM_KERB_H,z1,PODIUM.kerb,.4)}
- for(let ex of [0,W-K]){let n=Math.max(2,Math.round((2*mh-2*K)/seg));for(let k=0;k<n;k++){let a=H/2-mh+K+(2*mh-2*K)*k/n;box(ex,0,a,ex+K,PODIUM_KERB_H,a+(2*mh-2*K)/n,k%2?PODIUM.navy:PODIUM.cream,.4)}}
- for(let side of [-1,1]){let face=side<0?-TUNNEL_EXT:W+TUNNEL_EXT,back=side<0?-DECK_LEN:W+DECK_LEN,f=-side,c0=H/2-mh,c1=H/2+mh,nose=face+f*6;
-  box(Math.min(face,back),0,c0,Math.max(face,back),top,c1,TUN.concrete,.8);box(face,0,c0+8,nose,top,c1-8,TUN.concrete,.6);
-  box(face-f*1.5,0,c0-3,face+f*9,10,c1+3,TUN.band,.6);box(face-f*1.5,top-10,c0-3,face+f*9,top,c1+3,TUN.band,.6);
-  // The poster: a navy board with a cream border, a star above VOTE! in pixel letters, read from the arena.
-  let pw=Math.min(mh*.62,48),px=nose,y0=20,y1=52,zc=H/2,right=-f;
-  box(px,y0-2,zc-pw-2,px+f*1.2,y1+2,zc+pw+2,PODIUM.cream,.4);box(px+f*1.2,y0,zc-pw,px+f*2,y1,zc+pw,PODIUM.navy,0);
-  B(SHAPE.star,M4.ch(M4.t(px+f*2.4,y1-7,zc),M4.rz(Math.PI/2)),[5.5,1,5.5],PODIUM.cream,0);
-  let word='VOTE!',cols=[...word].reduce((a,ch)=>a+VOTE_FONT[ch][0].length+1,-1),pxs=Math.min(2*pw/(cols+2),3.6),zl=zc-right*cols*pxs/2,ly=y0+3;
-  for(let ch of word){let g=VOTE_FONT[ch];g.forEach((row,ri)=>[...row].forEach((on,ci)=>{if(on==='1'){let zz=zl+right*(ci+.5)*pxs,yy=ly+(4-ri+.5)*pxs;box(px+f*2,yy-pxs/2,zz-pxs/2,px+f*2.8,yy+pxs/2,zz+pxs/2,PODIUM.cream,0)}}));zl+=right*(g[0].length+1)*pxs}}}
+ for(let ex of [0,W-K]){let n=Math.max(2,Math.round((2*mh-2*K)/seg));for(let k=0;k<n;k++){let a=H/2-mh+K+(2*mh-2*K)*k/n;box(ex,0,a,ex+K,PODIUM_KERB_H,a+(2*mh-2*K)/n,k%2?PODIUM.navy:PODIUM.cream,.4)}}}
 // Wall-mode side edges (sideEdges 0): X38.11's raised kerb wall on the out-of-bounds line, and the low striped road
 // barrier across the avenue that the traffic runs over.
 function kerbWalls3D(box,r){let d=settings.oobDepth,road=MAIN_ROAD_HALF;for(let side of [-1,1]){let wx0=side<0?d-SIDE_WALL:W-d,wx1=wx0+SIDE_WALL;
@@ -4844,14 +4943,19 @@ function furniture3D(B,ob){let L=len(ob.bx-ob.ax,ob.by-ob.ay),ang=L>.01?Math.ata
   case'kiosk':Q(SHAPE.rbox,0,25,0,[r*1.5,50,r*1.5],PAL.kiosk);Q(SHAPE.rbox,0,52,0,[r*1.75,6,r*1.75],PAL.kioskTop,.6);break;
   case'bikerack':{let n=Math.max(2,Math.round(L/22)+1);for(let i=0;i<n;i++){let a=-L/2+L*i/(n-1);Q(SHAPE.cyl,a,9,0,[1.6,18,r],PAL.rack,.4)}break}
   default:Q(SHAPE.rbox,0,10,0,[Lr,20,2*r],PAL.kiosk)}}
-// The town past the play area: lollipop trees and soft lilac hills behind the north row, a few trees on the decks' far
-// ends, and low bushes past the south row (nothing tall near the camera). Pass 5: the trees and bushes stay within the
-// arena's ends, as the rows do (X39.10 pass 4: the trees within the hall's gardens, the bushes within the mouths).
-function backdrop3D(B,box,r){let tree=(x,z,s,i,y=0)=>{let hh=(110+previewRand(i)*70)*s,c=['#ff7fb0','#c58cf0','#ffa1c9','#a07ff0','#ff9fb8'][i%5];B(SHAPE.frustum,M4.t(x,y+hh*.45,z),[6*s,hh*.9,6*s],'#8c6a9e',.8);B(SHAPE.sphere,M4.t(x,y+hh,z),[(38+previewRand(i+3)*16)*s,(32+previewRand(i+4)*12)*s,(38+previewRand(i+3)*16)*s],c,.8)},HX=2400;
- for(let i=0,x=40-GARDEN_EXT;x<W+GARDEN_EXT-40;i++,x+=90+previewRand(i)*80)tree(x,r.yT-r.D-70-previewRand(i+50)*260,1+previewRand(i+9)*.4,i);
+// The town past the play area: lollipop trees and soft lilac hills behind the north row, trees beyond the portals and
+// low bushes past the south row (nothing tall near the camera). X39.10 pass 11: behind the town hall's grounds a belt
+// of trees across their whole width: a front row of smaller trees between the shrubs (hallGrounds3D), their crowns
+// along the window's top edge, and two rows of full-size trees behind; the old deck trees stand at street level past
+// the portals, clear of the cuttings; the bushes run the south row's length.
+function backdrop3D(B,box,r){let tree=(x,z,s,i,y=0)=>{let hh=(110+previewRand(i)*70)*s,c=['#ff7fb0','#c58cf0','#ffa1c9','#a07ff0','#ff9fb8'][i%5];B(SHAPE.frustum,M4.t(x,y+hh*.45,z),[6*s,hh*.9,6*s],'#8c6a9e',.8);B(SHAPE.sphere,M4.t(x,y+hh,z),[(38+previewRand(i+3)*16)*s,(32+previewRand(i+4)*12)*s,(38+previewRand(i+3)*16)*s],c,.8)},HX=2400,G=GROUNDS_EXT,gp=gardenPlan();
+ for(let i=0,u=r.u,x=-G+1.225*u;x<W+G-10;i++,x+=1.25*u){let z=gp.PZ0-.8*u-previewRand(i+3)*.3*u,h=previewRand(i+7),c=['#ff7fb0','#c58cf0','#ffa1c9','#a07ff0','#ff9fb8'][i%5],cy=(1.2+h*.2)*u,cr=(.5+h*.1)*u;
+  B(SHAPE.frustum,M4.t(x,cy*.4,z),[.1*u,cy*.8,.1*u],'#8c6a9e',.8);B(SHAPE.sphere,M4.t(x,cy,z),[cr,cr*.85,cr],c,.8)}
+ for(let [k,z0,zr,s0,sr,step] of [[1,-170,90,.95,.25,88],[2,-300,150,1.1,.3,104]])
+  for(let i=0,x=-G+10+previewRand(k*7+1)*30;x<W+G-10;i++,x+=step*(.8+previewRand(i*3+k*101)*.5))tree(x,z0-previewRand(i+k*57)*zr,s0+previewRand(i+k*31)*sr,i+k*40);
  for(let i=0;i<26;i++){let x=-HX+i*(W+2*HX)/25+(previewRand(i+70)-.5)*200,rr=320+previewRand(i+71)*320;B(SHAPE.sphere,M4.t(x,-40,DECK_Z0-200-previewRand(i+72)*500),[rr,140+previewRand(i+73)*160,rr*.7],['#c7b5ef','#b9a2e8','#d6c3f2','#f0bcd8'][i%4],0)}
- for(let side of [-1,1])for(let i=0;i<9;i++){let z=DECK_Z0+200+previewRand(i*3+side)*(DECK_Z1-DECK_Z0-400),d=(z<r.yT+40?GARDEN_EXT+60:TUNNEL_EXT+240)+i*170+previewRand(i)*80,x=side<0?-d:W+d;if(Math.abs(z-H/2)<MAIN_ROAD_HALF+80)continue;tree(x,z,.9,i+40+(side>0?20:0),DECK_H)}
- for(let i=0,x=30-TUNNEL_EXT;x<W+TUNNEL_EXT-30;i++,x+=60+previewRand(i+200)*70)B(SHAPE.ball,M4.t(x,6,r.yB+LOW_D*r.u+60+previewRand(i+201)*120),[22+previewRand(i+202)*16,16+previewRand(i+203)*8,20],['#62b45d','#7ccf6e','#ff9cc8'][i%3],.6)}
+ for(let side of [-1,1])for(let i=0;i<9;i++){let z=r.yT+70+previewRand(i*3+side)*(r.yB-r.yT-140),d=TUNNEL_EXT+RAMP_LEN+80+i*110+previewRand(i)*60,x=side<0?-d:W+d;if(Math.abs(z-H/2)<MAIN_ROAD_HALF+SIDEWALK+50)continue;tree(x,z,.85,i+40+(side>0?20:0))}
+ for(let i=0,x=30-G;x<W+G-30;i++,x+=60+previewRand(i+200)*70)B(SHAPE.ball,M4.t(x,6,r.yB+LOW_D*r.u+60+previewRand(i+201)*120),[22+previewRand(i+202)*16,16+previewRand(i+203)*8,20],['#62b45d','#7ccf6e','#ff9cc8'][i%3],.6)}
 
 // ---------- Critters ----------
 // X39.04 Happy Tree Friends critters: the picked species (rat, cat, frog, penguin) in the Happy Tree Friends look (a big
@@ -5086,7 +5190,7 @@ function dropIn3D(list,p,t){if(p.alive||!settings.fxRespawn||p.respawn>settings.
 // the mint 1960s GT with bulging fenders and pink stripes. Bodies stay inside the hitbox; wheels may poke out. Hidden
 // vehicles on the arena show as silhouettes in their telegraph colour.
 const CAR_SIL={car:rgb('#ffd23f'),truck:rgb('#ff8a1e'),sport:rgb('#ffffff')};
-function car3D(list,car){let type=car.type||'car',L=VEHICLES[type].length,w=CAR_WIDTH,M=M4.ch(M4.t(car.x,0,car.y),M4.ry(-car.angle)),sil=!car.menu&&carOnArena(car)&&car.x>-TUNNEL_EXT-10&&car.x<W+TUNNEL_EXT+10?CAR_SIL[type]:null,
+function car3D(list,car){let type=car.type||'car',L=VEHICLES[type].length,w=CAR_WIDTH,M=M4.ch(M4.t(car.x,rampY(car.x),car.y),M4.ry(-car.angle),M4.rz(Math.atan(rampSlope(car.x)*Math.cos(car.angle||0)))),sil=!car.menu&&carOnArena(car)&&car.x>-TUNNEL_EXT-10&&car.x<W+TUNNEL_EXT+10?CAR_SIL[type]:null,
   add=(sh,x,y,z,d,c,e={})=>P(list,sh,e.rot?M4.ch(M,M4.t(x,y,z),e.rot):M4.mul(M,M4.t(x,y,z)),d,typeof c==='string'?rgb(c):c,{pass:'r',sil,mode:e.flat?1:0,ow:e.ow==null?INKW():INKW()*e.ow}),
   wheel=(x,z,r=9)=>{add(SHAPE.cyl,x,r,z,[r,7,r],PAL.tyre,{rot:M4.rx(Math.PI/2)});add(SHAPE.cyl,x,r,z+Math.sign(z)*3.6,[r*.45,1,r*.45],'#d9cfe8',{rot:M4.rx(Math.PI/2),ow:0})};
  if(type==='truck'){let cab=40,tl=L-cab-6,tx=-L/2+tl/2;for(let a of [L/2-14,-L/2+tl-14,-L/2+16,-L/2+36])for(let s of [-1,1])wheel(a,s*(w/2-2),10);
@@ -5246,8 +5350,8 @@ function cues3D(list,p,t){if(!p.alive)return;let R=crR(p),mid=CR.mid*R,top=crTop
 //   and (pass 9) a win lamp per round needed; ladder rungs run up the slate-teal pole. The face is a texture (campFaceCanvas) in a thin slate frame.
 //   North camps rise on a thick metal pole from a concrete footing at the north plaza's outer flag spots (streetProps, role
 //   'camp'; the pole as thick as the spot's collision), reaching outward, their
-//   catwalk over the tallest critter's head and their top inside the window. South camps stand on the side deck, wholly
-//   past the tunnel mouth, when they fit there, otherwise (pass 7) on a flat roof of the south row in a steel base frame.
+//   catwalk over the tallest critter's head and their top inside the window. South camps stand (pass 7) on a flat roof of
+//   the south row in a steel base frame (X39.10 pass 11: the row runs on past the mouths; the side decks are gone).
 //   A dead player's board tips a little on the pole head and greys, with BACK SOON taped across it (pass 9: its vote %
 //   and lit lamps stay in colour).
 // - The score (pass 9, replacing pass 6's score flags): each board shows its player's vote % in the face's top row,
@@ -5283,7 +5387,7 @@ function campBox(fx,fy,fz,yaw,d){let yc=Math.cos(yaw),ys=Math.sin(yaw),a=1e9,b=-
 // - North: the pole rises from the corner's camp column; the catwalk clears the tallest critter's head (flagLow) and the
 //   pole is as tall as keeps the face's top 4 px inside the window. A face that can't fit even at that height shrinks.
 // - South: the face is centred on the card box, its pole's visible length about half the face's height on screen,
-//   standing on the side deck when the whole board is past the tunnel mouth, otherwise on a flat roof of the south row (pass 7); it slides
+//   standing on a flat roof of the south row (pass 7; X39.10 pass 11: the row runs on past the mouths, so never on a deck); it slides
 //   inward to stay in the window and shrinks (to 55%) while it would still leave it.
 // Bf is the camp's frame at the pole's foot.
 function campPlan(p){let R=campRect(p),s=R.west?-1:1,yaw=-s*CAMP_YAW,yc=Math.cos(yaw),north=p.baseSlot<2,rr=rows3D(),tw=CAMP_PX*Math.min(innerWidth/1280,innerHeight/720),best=null,
@@ -5297,14 +5401,12 @@ function campPlan(p){let R=campRect(p),s=R.west?-1:1,yaw=-s*CAMP_YAW,yc=Math.cos
    let lo=clear,hi=clear+1200;for(let i=0;i<28;i++){let m=(lo+hi)/2;if(top(m)>=4)lo=m;else hi=m}
    if(done(fx,0,fz,D(Math.min(lo,flagPoleTop()+200)),k)){ok=true;break}}
   return best}
- let edge=R.west?-TUNNEL_EXT-CAMP_PAD:W+TUNNEL_EXT+CAMP_PAD,cxPx=R.x0+R.w/2,cyPx=R.y0+R.h/2;
+ let cxPx=R.x0+R.w/2,cyPx=R.y0+R.h/2;
  for(let k=1;k>=.549;k-=.05){let wPx=tw*k,fPx=wPx/CAMP_ASPECT,polePx=fPx*.5,feetY=cyPx+(fPx*1.25+polePx)/2,poleX=cxPx-s*wPx/6,
    plan=(fx,fy,fz)=>{let f0=project(fx,fy,fz,true).y,lo=0,hi=2000;for(let i=0;i<28;i++){let m=(lo+hi)/2;if(f0-project(fx,fy+m,fz,true).y<polePx)lo=m;else hi=m}return campDims(widthAt(fx,fy,fz,wPx,lo),lo,s,0)},
-   [fx,fz]=unprojectTo(poleX,feetY,DECK_H),fy=DECK_H;fz=clamp(fz,DECK_Z0+80,DECK_Z1-80);let d=plan(fx,fy,fz),reach=d.bw/3*yc+d.cd,deck=s<0?fx+reach<=edge:fx-reach>=edge;
-  if(!deck){[fx,fz]=unprojectTo(poleX,feetY,0);fy=0;fz=Math.max(fz,rr.yB+LOW_D*rr.u*.45);d=plan(fx,fy,fz);d.base=SOUTH.flat*rr.u;d.roof=true;reach=d.bw/3*yc+d.cd}
+   [fx,fz]=unprojectTo(poleX,feetY,0),fy=0;fz=Math.max(fz,rr.yB+LOW_D*rr.u*.45);let d=plan(fx,fy,fz);d.base=SOUTH.flat*rr.u;d.roof=true;
   let ppu=pxPerUnit(fx,fy+d.fb,fz)||.5,q=campBox(fx,fy,fz,yaw,d);fx+=(cxPx-(q.a+q.b)/2)/ppu;q=campBox(fx,fy,fz,yaw,d);
   if(q.b>innerWidth-6)fx-=(q.b-innerWidth+6)/ppu;else if(q.a<6)fx+=(6-q.a)/ppu;
-  if(deck)fx=s<0?Math.min(fx,edge-reach):Math.max(fx,edge+reach);
   if(done(fx,fy,fz,d,k))break}
  if(best?.roof)ridgeMount(best,yaw,rr);return best}
 // X39.10 pass 7 fix: a south camp planned onto the south row moves its pole (only) one building sideways, to the ridge of
@@ -5512,7 +5614,7 @@ function drawPlayerGround(x,p){if(!p.alive)return;let r=p.r*ZOOM,face=Math.atan2
 
 // ---------- Rendering ----------
 function setCommon(u,view,shadowOn,sc){gl.uniformMatrix4fv(u.uVP,false,view.vp);gl.uniformMatrix4fv(u.uLightVP,false,sc.lightVP||IDENT);gl.uniform3fv(u.uSun,sc.sun||SUN);gl.uniform3fv(u.uLit,LIT);gl.uniform3fv(u.uShade,SHADE);gl.uniform3fv(u.uCam,view.eye);
- gl.uniform4fv(u.uTun,sc.tun||[-1e6,1e6,0,0]);gl.uniform2fv(u.uTunH,[DECK_H-DECK_SLAB+1,.14]);gl.uniform1f(u.uTime,performance.now()*.001%1000);gl.uniform1f(u.uWob,0);gl.uniform1f(u.uShadowOn,shadowOn?1:0);gl.uniform1f(u.uTexel,1/(sc.shadowSize||R3.shadowSize));gl.uniform1i(u.uTex,0);gl.uniform1i(u.uDecal,1);gl.uniform1i(u.uShadow,2);gl.uniform1i(u.uSkinA,3);gl.uniform1i(u.uSkinB,4);
+ gl.uniform4fv(u.uTun,sc.tun||[-1e6,1e6,0,0]);gl.uniform2fv(u.uTunH,[1-DECK_SLAB,.14]);gl.uniform1f(u.uTime,performance.now()*.001%1000);gl.uniform1f(u.uWob,0);gl.uniform1f(u.uShadowOn,shadowOn?1:0);gl.uniform1f(u.uTexel,1/(sc.shadowSize||R3.shadowSize));gl.uniform1i(u.uTex,0);gl.uniform1i(u.uDecal,1);gl.uniform1i(u.uShadow,2);gl.uniform1i(u.uSkinA,3);gl.uniform1i(u.uSkinB,4);
  let L=sc.lightVP;gl.uniform1f(u.uNOff,L?1.6*2/(Math.hypot(L[0],L[4],L[8])*(sc.shadowSize||R3.shadowSize)):0)}
 // Binds a skin entry's two textures and role colours (mode 4).
 function useSkin(u,s){gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,s.a);gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,s.b);gl.activeTexture(gl.TEXTURE0);gl.uniform3fv(u['uRole[0]'],s.roles)}
@@ -5558,8 +5660,9 @@ function renderScene(view,sc){let list=sc.list||[],statics=sc.statics||[],shadow
  gl.enable(gl.BLEND);gl.depthMask(false);gl.disable(gl.CULL_FACE);for(let e of trans)drawMesh(u,e.mesh,e.m,e.col,e.mode,1,e.wob);gl.depthMask(true);gl.enable(gl.CULL_FACE);gl.disable(gl.BLEND);gl.disable(gl.SCISSOR_TEST);gl.bindVertexArray(null);R3.dynI=0}
 // The town's static meshes: X39.10 pass 3's hall extras (window boxes, flowers, topiary) only above Low.
 function statics3D(){return R3.extras&&!lowQuality()?[R3.statics,R3.extras]:[R3.statics]}
-function groundsList(){return[{mesh:R3.outer,tex:R3.outerTex},{mesh:R3.ground,tex:R3.floorTex,decal:R3.decalTex},{mesh:R3.apron,tex:R3.apronTex},...R3.decks.map(mesh=>({mesh,tex:R3.deckTex}))]}
-function tunBox(){return[-TUNNEL_EXT,W+TUNNEL_EXT,H/2,MAIN_ROAD_HALF+2]}
+function groundsList(){return[{mesh:R3.outer,tex:R3.outerTex},{mesh:R3.ground,tex:R3.floorTex,decal:R3.decalTex},{mesh:R3.apron,tex:R3.apronTex},...R3.grounds]}
+// X39.10 pass 11: the tunnels' fade starts at the portals, below the bores' roof (uTunH).
+function tunBox(){return[-TUNNEL_EXT-RAMP_LEN,W+TUNNEL_EXT+RAMP_LEN,H/2,MAIN_ROAD_HALF+2]}
 const SKY3=rgb(PAL.land);
 // The arena's 3D list: vehicles, each live critter with its cues (and any dropping in), the remains and the effects;
 // X39.10: with the On-critter HUD, the civic props.
