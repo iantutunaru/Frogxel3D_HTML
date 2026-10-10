@@ -6,12 +6,12 @@
 | Milestone | <M#> |
 | Players | <names; mark players from outside the team> |
 | Player count / inputs | <e.g. 4 players: 2 gamepads + shared keyboard> |
-| Settings | <file next to this log, or "defaults"> |
-| Results | <results JSON file(s) next to this log> |
+| Settings | <file next to this log, or "defaults"; from X39.12 each match's settingsDiff is in the session file> |
+| Results | <session JSON file next to this log (X39.12 onward), or results JSON file(s)> |
 
 ## Rubric
 
-Each item scored 1–5; take the group average.
+Each item scored 1–5; take the group average. From X39.12 the players' own post-match ratings (`log.ratings`) give a per-match average for each item; quote it next to the designers' score.
 
 | Item | Score | Notes |
 | --- | ---: | --- |

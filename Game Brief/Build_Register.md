@@ -191,6 +191,7 @@ Each entry here is that build's spec. There is no separate issue tracker; see `d
 | X39.10 | `0.28.0+X39.10` | Experiment | [X39.10 — Indicator Language](Specs/X39.10-indicator-language.md) | building (pass 15 built: vehicles from the bores, square billboard frames) |
 | X39.10 (C8) | `0.28.0+X39.10` | Experiment | [C8 — Indicator language](#c8--indicator-language) | building in X39.10 |
 | X39.11 | `0.28.0+X39.11` | Experiment | [X39.11 — Anti-spam](Specs/X39.11-anti-spam.md) | building (built; awaiting hands-on check) |
+| X39.12 | `0.28.0+X39.12` | Experiment | [X39.12 — Playtest Logger](Specs/X39.12-playtest-logger.md) | building (built; awaiting hands-on check) |
 | TBD (C9) | `0.28.0+X39.NN` | Experiment | [C9 — Warm-up lobby](#c9--warm-up-lobby) | draft |
 
 #### 2026-10-07 playtest candidates
@@ -341,8 +342,11 @@ C1–C9 come from the [2026-10-07 playtest](Playtests/2026-10-07.md). Each one i
 | X39.09 | `39-experiment-09-guard-throws-podium` | Ianis | X39.08 | Candidates C1–C4 together: one guard meter for Block and Phase that only defence spends, refilling Continuously (C1) or after a Cooldown (C2); Heavy 50, harder and longer throws with an impact bonus and bowling (C3); and a 200 u median dressed as the Mayor's podium that holds the whole zone, with tunnel columns (C4); each with a one-tap X39.08 value; 3D only ([spec](Specs/X39.09-guard-throws-podium.md)) | Open |
 | X39.10 | `39-experiment-10-indicator-language` | Ianis | X39.09 | Candidate C8: no HUD cards; HP as body state, a floor guard arc, a taunt-refreshed pop, the vote % and a win lamp per round on each billboard (pass 9, replacing score flags), a physical clock at the town hall, rush lights, a striped contested Seal, and a campaign billboard on a pole per player in the old card corners; Push charges removed (Push/Dash limited by its animation); each with a one-tap X39.09 value; 3D only ([spec](Specs/X39.10-indicator-language.md)) | Open |
 | X39.11 | `39-experiment-11-anti-spam` | Ianis | X39.10 | Mash fixes: a missed parry tap costs stamina in every guard mode (`parryWhiffScope`), and under `pushLimit` Animation a Push/Dash waits 0.4 s from firing (`pushCooldown`); each with a one-tap X39.10 value; 3D only ([spec](Specs/X39.11-anti-spam.md)) | Open |
+| X39.12 | `39-experiment-12-playtest-logger` | Ianis | X39.11 | Playtest logger: a session log of events, inputs, 10 Hz snapshots, F7–F9 and L3 + R3 markers and post-match player ratings, auto-saved per match and exported as one session file; rules identical ([spec](Specs/X39.12-playtest-logger.md)) | Open |
 
 ### Experiment notes
+
+**X39.12.** Agreed in a grilling session on 2026-10-10, after the 2026-10-07 playtest saved no results. Built the same day from X39.11, with identical rules. It is adopted once one real table session gives a session file that a playtest note can be written from, with no noticeable frame drops at 4 players. No deviations. See the [spec](Specs/X39.12-playtest-logger.md).
 
 **X39.11.** Agreed in a grilling session on 2026-10-10 from the designer's report that players spam parry by mashing Block and spam Push/Dash by mashing it. Built the same day from X39.10 pass 15. It stays Open until a table playtest against X39.10, flipping `parryWhiffScope` and `pushCooldown` between matches. Deviations for this experiment only: missed parries cost stamina again in every guard mode (reversing X39.09 for missed taps only; raising stays free); under Animation a push waits 0.4 s from firing. See the [spec](Specs/X39.11-anti-spam.md).
 
