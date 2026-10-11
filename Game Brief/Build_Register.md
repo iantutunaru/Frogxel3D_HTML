@@ -193,7 +193,9 @@ Each entry here is that build's spec. There is no separate issue tracker; see `d
 | X39.11 | `0.28.0+X39.11` | Experiment | [X39.11 — Anti-spam](Specs/X39.11-anti-spam.md) | building (built; awaiting hands-on check) |
 | X39.12 | `0.28.0+X39.12` | Experiment | [X39.12 — Playtest Logger](Specs/X39.12-playtest-logger.md) | building (fix built: dead boards, tumbling critters; awaiting hands-on check) |
 | X39.13 | `0.28.0+X39.13` | Experiment | [X39.13 — Health Readability](Specs/X39.13-health-readability.md) | building (built; awaiting hands-on check) |
+| X39.14 | `0.28.0+X39.14` | Experiment | [X39.14 — Guard Readability](Specs/X39.14-guard-readability.md) | building (built; awaiting hands-on check) |
 | TBD (C9) | `0.28.0+X39.NN` | Experiment | [C9 — Warm-up lobby](#c9--warm-up-lobby) | draft |
+| TBD (C10) | `0.28.0+X39.NN` | Experiment | [C10 — Block refills during its lockout](#c10--block-refills-during-its-lockout) | draft |
 
 #### 2026-10-07 playtest candidates
 
@@ -293,6 +295,16 @@ C1–C9 come from the [2026-10-07 playtest](Playtests/2026-10-07.md). Each one i
 - Joined players move and use every verb on each other and on a training dummy, with button prompts, until everyone is ready.
 - Tickets: [ ] grilling; [ ] build; [ ] table playtest with first-time players.
 
+#### C10 — Block refills during its lockout
+
+From the X39.14 grilling session (2026-10-11), not the 2026-10-07 playtest.
+
+**Hypothesis.** Block feels fair after a break when it comes back partly refilled, as Phase does.
+- Today Block's meter stays at 0 through its 2 s break lockout, then refills over 3 s. So it is usable again at 0%, and a raise breaks again almost at once. Phase refills during its own lockout.
+- Smash refills the shield to 50–75% after a break ([research](Research/2026-10-11-defensive-state-readability.md)).
+- A rule change, so it was kept out of X39.14, which only changes readability.
+- Tickets: [ ] grilling; [ ] build; [ ] table playtest against X39.14.
+
 ## Experiments
 
 | ID | File | Owner | Based on | Tests | Status |
@@ -344,9 +356,12 @@ C1–C9 come from the [2026-10-07 playtest](Playtests/2026-10-07.md). Each one i
 | X39.10 | `39-experiment-10-indicator-language` | Ianis | X39.09 | Candidate C8: no HUD cards; HP as body state, a floor guard arc, a taunt-refreshed pop, the vote % and a win lamp per round on each billboard (pass 9, replacing score flags), a physical clock at the town hall, rush lights, a striped contested Seal, and a campaign billboard on a pole per player in the old card corners; Push charges removed (Push/Dash limited by its animation); each with a one-tap X39.09 value; 3D only ([spec](Specs/X39.10-indicator-language.md)) | Open |
 | X39.11 | `39-experiment-11-anti-spam` | Ianis | X39.10 | Mash fixes: a missed parry tap costs stamina in every guard mode (`parryWhiffScope`), and under `pushLimit` Animation a Push/Dash waits 0.4 s from firing (`pushCooldown`); each with a one-tap X39.10 value; 3D only ([spec](Specs/X39.11-anti-spam.md)) | Open |
 | X39.12 | `39-experiment-12-playtest-logger` | Ianis | X39.11 | Playtest logger: a session log of events, inputs, 10 Hz snapshots, F7–F9 and L3 + R3 markers and post-match player ratings, auto-saved per match and exported as one session file; rules identical ([spec](Specs/X39.12-playtest-logger.md)) | Open |
+| X39.14 | `39-experiment-14-guard-readability` | Ianis | X39.13 | Guard at a glance: a meter icon over the head (a shield or a ghost; grey while it can't be used, cracked while Block can't take a push), Broken (dazed under pale stars) and Exhausted (pale, sweat, wisps) looks, a gold Ready pop once the guard can take a push again, and a Full sparkle; a `guardCue` A/B against X39.13's floor arc; `punishesLanded` and `crackedRaises` stats; rules identical ([spec](Specs/X39.14-guard-readability.md)) | Open |
 | X39.13 | `39-experiment-13-health-readability` | Ianis | X39.12 | Health at a glance: injury tiers at 90/60/30%, the body darkening and drooping with every lost point, and an `hpCue` A/B (Body only / Floor HP ring (default) / Health bar); the low-HP threshold follows tier 3; rules identical ([spec](Specs/X39.13-health-readability.md)) | Open |
 
 ### Experiment notes
+
+**X39.14.** Agreed in a grilling session on 2026-10-11 from the designer's report that players can't tell when Block is ready again or fully recovered, with [research](Research/2026-10-11-defensive-state-readability.md) on defensive-state readability and an in-chat preview sheet. Built the same day from X39.13, with identical rules. It is adopted once one table session plays a match under each `guardCue` and players can say, unprompted, when their guard is usable again and when it's full, with more `punishesLanded` per Broken/Exhausted event under X39.14. Deviations for this experiment only: the guard leaves the floor for an icon over the head (the arc survives as `guardCue` X39.13), and the pale Broken stars are as big as the gold stun stars rather than smaller, because smaller ones were unreadable at the play camera. Block refilling during its lockout is logged as candidate [C10](#c10--block-refills-during-its-lockout). See the [spec](Specs/X39.14-guard-readability.md).
 
 **X39.13.** Agreed in a grilling session on 2026-10-10 from the designer's report that about 60–70% of the damage caused no visible change and that players found health hard to judge. Built the same day from X39.12 after its fix, with identical rules. It is adopted once one table session compares the `hpCue` values and players can tell, without the cards, which critter is close to a KO. Deviations for this experiment only: an HP cue joins C8's body-only HP, defaulting to a floor HP ring; the damage-look tiers and the low-HP threshold move to 90/60/30%; and the ring sits outside the guard arc and drains from the bottom, agreed late in the session once a ring on the disc's rim proved hidden under the critters. See the [spec](Specs/X39.13-health-readability.md).
 
