@@ -1,10 +1,11 @@
 // ---------- Campaign HQ: what the room does ----------
-// The room's moving parts, reset on every entry (bootInitParts under the flag): the wobbly dummy's sway, the ballot
+// The room's moving parts, reset on every entry (bootInitParts under the flag), and the room's reader for X41.02's
+// status strip (lobbyRoom: ready on your own mat): the wobbly dummy's sway, the ballot
 // box's lid, and the toy car (bootCart, the bootcamp's cart slot), which runs its track along the east wall as a
 // pendulum: fastest mid-track at about taxi speed, phase-driven so it never runs down. It hits as a taxi would; a
 // Block bounces it back (for the guard's cost) instead of destroying it; Phase passes through.
 const HQ_CAR_V=170;let hqWob={a:0,v:0,dir:0,last:null},hqLid=0;
-function hqInitParts(){bootRoom=null;bootForceT=0;bootRec={t:0,exploded:0,slots:{}};hqWob={a:0,v:0,dir:0,last:null};hqLid=0;let t=hqPlan().track,c=(t.y0+t.y1)/2;
+function hqInitParts(){lobbyRoom={ready:hqOnMat,count:()=>bootCount,goal:'Everyone on <b>their own mat</b> by the door'};bootRoom=null;bootForceT=0;bootRec={t:0,exploded:0,slots:{}};hqWob={a:0,v:0,dir:0,last:null};hqLid=0;let t=hqPlan().track,c=(t.y0+t.y1)/2;
  bootCart={ph:0,dir:1,cx:c,amp:Math.max(10,(t.y1-t.y0-CAR_LENGTH)/2-14),x:c,v:HQ_CAR_V,car:{x:t.x,y:c,angle:Math.PI/2,type:'car',length:80,speed:0,cart:true,progress:0,route:null}}}
 // Two Straw Candidates in sash and rosette: one by the wobbly dummy, one by the ballot box.
 function hqNpc(k,s){let p=makePlayer({type:'npc',slot:30+k,sp:'frog',ability:'block',tut:false},110+k);Object.assign(p,{npc:'dummy',name:'Straw Candidate',tag:'Straw Candidate',
