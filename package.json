@@ -1,0 +1,10 @@
+{
+  "name": "frogxel3d-html-tools",
+  "private": true,
+  "description": "Dev-only tooling. Built prototypes stay dependency-free.",
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "usage": "node tools/usage.mjs"
+  }
+}

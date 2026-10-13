@@ -1,6 +1,6 @@
 # Workflow overhaul (agreed 2026-10-13)
 
-**Status: stage 0 done; next is stage 1.** Until stage 4 writes `HANDOFF.md`, this file is the handoff: a new chat
+**Status: stages 0 and 1 done; next is stage 2.** Until stage 4 writes `HANDOFF.md`, this file is the handoff: a new chat
 for a stage reads this file, then only what the stage needs.
 
 ## Why
@@ -94,8 +94,8 @@ Each stage runs in its own fresh chat and logs a row in [token-baseline.md](toke
 | # | Stage | Done when | Status |
 |---|---|---|---|
 | 0 | Baseline (`tools/usage.mjs`, `docs/token-baseline.md`) and this doc | numbers logged | **done** 2026-10-13 |
-| 1 | Split X39.17 into `src/`; `tools/build.mjs`; `.gitignore`; `package.json` | rebuilt X39.17 is byte-identical to `prototypes/39-experiment-17-bootcamp-lobby.html` | next |
-| 2 | ESLint on the bundle; `smoke.mjs`; `--dev` with `window.DBG`; `src/experiments.js` and `--exp`; `new-experiment.mjs`, `new-integration.mjs`; subagent model setting; language-server plugin if available | lint and smoke pass on the X39.17 rebuild | |
+| 1 | Split X39.17 into `src/`; `tools/build.mjs`; `.gitignore`; `package.json` | rebuilt X39.17 is byte-identical to `prototypes/39-experiment-17-bootcamp-lobby.html` | **done** 2026-10-13 |
+| 2 | ESLint on the bundle; `smoke.mjs`; `--dev` with `window.DBG`; `src/experiments.js` and `--exp`; `new-experiment.mjs`, `new-integration.mjs`; subagent model setting; language-server plugin if available | lint and smoke pass on the X39.17 rebuild | next |
 | 3 | Cleanup passes (decision 7), each its own commit with a smoke run; then write `prototypes/40-integration.html` once (`BUILD` I40 / 0.29.0) | I40 builds and smokes clean, and plays like X39.17 in a manual check | |
 | 4 | Docs: `AGENTS.md` rewrite (3D, src/build rules, experiment model, allowed dev tooling, never read `prototypes/*.html`), `HANDOFF.md`, `docs/INDEX.md`, Roadmap scope, register split and the I40/X39 rows, `domain.md` | a fresh chat can start from `HANDOFF.md` alone | |
 | 5 | First real feature chat on the new workflow; log its cost | row in the baseline compared with $13.3/chat | |
@@ -106,6 +106,11 @@ overwritten later (build numbers never change).
 ## Stage notes
 
 - **Stage 0.** `usage.mjs` is a Node port of Sparta's `usage.py`, adding the `proto ~k` and `html w` columns.
-- **For stage 1.** Git converts LF to CRLF in the working copy (`core.autocrlf`), and X39.17 has CRLF on every line.
-  The byte-identical check has to compare against the working-copy file, and `build.mjs` must write CRLF
-  (or normalise both sides the same way).
+- **Stage 1.** `src/` holds `page.html`, `style.css`, `settings.html` and 41 files in `src/js/`. `src/README.md` maps
+  what each holds, and `JS_ORDER` in `tools/build.mjs` is the run order. The build checks that each JS file parses on
+  its own (so every file ends on a statement boundary) and that the joined script parses. `--check FILE` compares the
+  output byte for byte, and `node tools/build.mjs --check prototypes/39-experiment-17-bootcamp-lobby.html` passes.
+  The stage 0 CRLF note was wrong: X39.17 is LF in the working copy (only some older prototypes are CRLF). The build
+  normalises sources to LF and writes LF, so a CRLF checkout of `src/` gives the same bytes. The build refuses to
+  overwrite an existing `prototypes/NN-*.html` without `--force`. Over the 40 KB budget, for stage 3: `style.css`
+  (63 KB), `settings.html` (61 KB), `previews-defence.js` (44 KB), `menus.js` (40 KB).

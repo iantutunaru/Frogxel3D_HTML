@@ -51,4 +51,5 @@ Record per stage: $, calls, avg/max ctx, and smoke/build runs. Compare with $13.
 
 | date | chat | stage | $ | turns | calls | start ctx k | avg ctx k | max ctx k | out k | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 10-13 | 1b42787f | 0: grilling (6 rounds, 2 Explore subagents), usage.mjs, baseline, overhaul doc | 2.25 (at measuring time) | 8 | 46 | 64 | 66 | 116 | 30 | numbers taken mid-chat; final figure goes in stage 1's row |
+| 10-13 | 1b42787f | 0: grilling (6 rounds, 2 Explore subagents), usage.mjs, baseline, overhaul doc | 3.07 | 9 | 59 | 64 | 82 | 140 | 44 | final figures |
+| 10-13 | 6de571e2 | 1: split X39.17 into src/ (one-off split script, parse check per chunk), build.mjs, byte-identical check | ~1.8 (at measuring time) | 1 | ~24 | 64 | ~100 | ~130 | ~30 | no subagents; the file was mapped with awk/grep outlines, never read whole |

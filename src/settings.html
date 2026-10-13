@@ -1,0 +1,400 @@
+  <section id="settings" class="screen menu"><div class="card">
+    <div class="set-head"><div><div class="eyebrow">No persistence · defaults reset on reload</div><h2>Match Settings</h2></div><span class="spacer"></span><button id="defaultsBtn" class="small">Reset Defaults</button><button id="exportSettings" class="small">Export JSON</button><button id="importSettings" class="small">Import JSON</button><button id="settingsBack" class="primary">Done</button></div>
+    <div id="jsonBox" class="jsonbox"><textarea id="settingsJson" spellcheck="false"></textarea><div id="jsonError" class="error"></div></div>
+    <div class="set-body">
+      <nav class="cats" id="cats"><button data-cat="score" class="active">Score</button><button data-cat="lobby">Lobby</button><button data-cat="round">Round &amp; Zone</button><button data-cat="move">Movement</button><button data-cat="push">Push/Dash</button><button data-cat="block">Block &amp; Parry</button><button data-cat="phase">Phase</button><button data-cat="combat">Combat</button><button data-cat="traffic">Traffic</button><button data-cat="streets">Streets &amp; Furniture</button><button data-cat="bounds">Bounds</button><button data-cat="death">Death &amp; Respawn</button><button data-cat="slapstick">Slapstick</button><button data-cat="trash">Trash Talk</button><button data-cat="indicators">Indicators</button><button data-cat="display">Display</button><button data-cat="perf">View &amp; Performance</button><button data-cat="camera">Camera</button><button data-cat="log">Playtest Log</button></nav>
+      <section class="cat active" data-cat="score"><div class="cat-controls">
+        <h3>Match</h3>
+        <label class="control"><span>Round wins to match</span><input data-setting="roundWins" type="range" min="1" max="5" step="1"><output></output></label>
+        <label class="control"><span>Resume countdown after pause</span><input data-setting="resumeDelay" type="range" min="0" max="3" step="0.5"><output></output></label>
+        <h3>Round</h3>
+        <label class="control"><span>Time to fill</span><input data-setting="zoneFillTime" type="range" min="5" max="60" step="1"><output></output></label>
+        <label class="control"><span>Drain outside the zone</span><input data-setting="zoneDrainRate" type="range" min="0" max="2" step="0.05"><output></output></label>
+        <label class="control"><span>Round time limit</span><input data-setting="roundTimeLimit" type="range" min="0" max="300" step="15"><output></output></label>
+      </div><div class="cat-previews"></div></section>
+      <section class="cat" data-cat="lobby"><div class="cat-controls">
+        <h3>Bootcamp (X39.17)</h3>
+        <label class="control"><span>Parade-ground countdown (s)</span><input data-setting="lobbyCountdown" type="range" min="1" max="6" step="0.5"><output></output></label>
+        <label class="control"><span>Instructor off-post timer (s)</span><input data-setting="lobbyInstructorReturn" type="range" min="2" max="12" step="0.5"><output></output></label>
+        <label class="control"><span>Straw Candidate off-stand timer (s)</span><input data-setting="lobbyDummyReturn" type="range" min="2" max="12" step="0.5"><output></output></label>
+        <label class="control"><span>Instructor talk range</span><input data-setting="lobbyTipRadius" type="range" min="60" max="240" step="10"><output></output></label>
+        <label class="control"><span>Tip bubble time (s)</span><input data-setting="lobbyTipTime" type="range" min="2" max="8" step="0.5"><output></output></label>
+        <label class="check"><input data-setting="lobbyForceStart" type="checkbox"> Force start: once half the candidates have stood on the parade ground this long, the countdown runs anyway</label>
+        <label class="control" data-needs="lobbyForceStart"><span>Force-start delay (s)</span><input data-setting="lobbyForceDelay" type="range" min="5" max="60" step="5"><output></output></label>
+        <label class="check"><input data-setting="tutorialBubbles" type="checkbox"> Round-1 tutorial bubbles for everyone (X39.16's per-player tutorial; off to compare with the bootcamp)</label>
+      </div><div class="cat-previews"></div></section>
+      <section class="cat" data-cat="round"><div class="cat-controls">
+        <h3>Round flow</h3>
+        <label class="control"><span>Respawn delay</span><input data-setting="respawnDelay" type="range" min="0.25" max="8" step="0.25"><output></output></label>
+        <h3>King of the Hill</h3>
+        <label class="control"><span>Zone radius</span><input data-setting="zoneRadius" type="range" min="45" max="240" step="5"><output></output></label>
+      </div><div class="cat-previews"><canvas id="zonePreview" class="preview" width="500" height="180"></canvas></div></section>
+      <section class="cat" data-cat="move"><div class="cat-controls">
+        <h3>Arcade movement</h3>
+        <label class="control"><span>Top speed</span><input data-setting="moveSpeed" type="range" min="100" max="400" step="5"><output></output></label>
+        <label class="control" data-terrain="ice"><span>Slip acceleration</span><input data-setting="acceleration" type="range" min="200" max="2200" step="10"><output></output></label>
+        <label class="control" data-terrain="ice"><span>Slip friction</span><input data-setting="iceFriction" type="range" min="0.25" max="8" step="0.25"><output></output></label>
+        <h3>Knockback</h3>
+        <label class="control"><span>Knockback stop speed</span><input data-setting="knockbackStopSpeed" type="range" min="0.5" max="60" step="0.5"><output></output></label>
+        <label class="control"><span>Knockback steering</span><input data-setting="knockbackSteerRate" type="range" min="0" max="360" step="5"><output></output></label>
+      </div><div class="cat-previews"><canvas id="movePreview" class="preview" width="500" height="84" data-terrain="ice"></canvas><canvas id="steerPreview" class="preview" width="500" height="150"></canvas></div></section>
+      <section class="cat" data-cat="push"><div class="cat-controls">
+        <h3>Limit</h3>
+        <div class="control"><span>Push/Dash limit</span><span class="seg" data-seg="pushLimit"><button type="button" data-v="animation">Animation</button><button type="button" data-v="charges">Charges</button></span></div>
+        <p id="pushLimitDesc" class="mode-desc"></p>
+        <label class="control" data-needs="charges"><span>Push charges</span><input data-setting="pushCharges" type="range" min="1" max="5" step="1"><output></output></label>
+        <label class="control" data-needs="charges"><span>Refill per charge</span><input data-setting="pushRecovery" type="range" min="0.15" max="3" step="0.05"><output></output></label>
+        <label class="control"><span>Minimum gap between pushes</span><input data-setting="pushMinGap" type="range" min="0" max="1" step="0.05"><output></output></label>
+        <label class="control" data-needs="animation"><span>Push/Dash cooldown, from firing (Animation only; 0: X39.10)</span><input data-setting="pushCooldown" type="range" min="0" max="1" step="0.05"><output></output></label>
+        <h3>Hold to charge</h3>
+        <label class="check"><input data-setting="pushChargeEnabled" type="checkbox"> Hold Push/Dash to charge, release to fire (off: fires on press at full strength)</label>
+        <label class="control" data-needs="pushChargeEnabled"><span>Tap strength</span><input data-setting="pushChargeMin" type="range" min="0.05" max="1" step="0.05"><output></output></label>
+        <label class="control" data-needs="pushChargeEnabled"><span>Time to full charge</span><input data-setting="pushChargeTime" type="range" min="0.1" max="3" step="0.05"><output></output></label>
+        <label class="control" data-needs="chargeSmooth"><span>Curve sharpness (smooth charge only)</span><input data-setting="pushChargeCurve" type="range" min="0.5" max="30" step="0.5"><output></output></label>
+        <label class="control" data-needs="pushChargeEnabled"><span>Walk speed while charging</span><input data-setting="pushChargeMoveScale" type="range" min="0" max="1" step="0.05"><output></output></label>
+        <label class="check" data-needs="pushChargeEnabled"><input data-setting="pushChargeSteps" type="checkbox"> Charge steps (X39.16): tap, mid and full, each a fixed strength (off: X39.15's smooth curve)</label>
+        <label class="control" data-needs="chargeSteps"><span>Mid step at</span><input data-setting="pushStepMidTime" type="range" min="0.05" max="2" step="0.05"><output></output></label>
+        <label class="control" data-needs="chargeSteps"><span>Mid step strength</span><input data-setting="pushStepMidStrength" type="range" min="0.05" max="1" step="0.05"><output></output></label>
+        <label class="control" data-needs="pushChargeEnabled"><span>Max hold past full (0: hold for ever)</span><input data-setting="pushMaxHold" type="range" min="0" max="5" step="0.25"><output></output></label>
+        <div class="control" data-needs="maxHold"><span>When max hold runs out</span><span class="seg" data-seg="pushMaxHoldAction"><button type="button" data-v="fire">Fire</button><button type="button" data-v="decay">Decay to tap</button></span></div>
+        <h3>Charge cue (X39.16)</h3>
+        <label class="control" data-needs="pushChargeEnabled"><span>Charge pose strength</span><input data-setting="chargePoseScale" type="range" min="0" max="3" step="0.1"><output></output></label>
+        <label class="check" data-needs="pushChargeEnabled"><input data-setting="fxChargeFlash" type="checkbox"> Full-charge flash: the body flashes white on reaching full</label>
+        <label class="check" data-needs="pushChargeEnabled"><input data-setting="fxChargeRing" type="checkbox"> Charge ring (X39.15; off in X39.16): a ring in the charger's colour fills with hold time and flashes when full. It sits under the HP ring</label>
+        <h3>Push/Dash (full strength)</h3>
+        <label class="control"><span>Push force</span><input data-setting="pushForce" type="range" min="300" max="4000" step="20"><output></output></label>
+        <label class="control"><span>Push momentum bonus</span><input data-setting="pushMomentumScale" type="range" min="0" max="1.5" step="0.01"><output></output></label>
+        <label class="control"><span>Lunge distance</span><input data-setting="pushLungeDistance" type="range" min="5" max="400" step="5"><output></output></label>
+        <label class="control"><span>Lunge duration</span><input data-setting="pushLungeDuration" type="range" min="0.03" max="0.5" step="0.01"><output></output></label>
+      </div><div class="cat-previews"><canvas id="chargePosePreview" class="preview" width="500" height="172"></canvas><canvas id="chargePreview" class="preview" width="500" height="170"></canvas><canvas id="chargeTimeline" class="preview" width="500" height="110"></canvas><canvas id="forcePreview" class="preview" width="500" height="84"></canvas><canvas id="pushPreview" class="preview" width="500" height="84"></canvas></div></section>
+      <section class="cat" data-cat="block"><div class="cat-controls">
+        <h3>Controls · keyboard H or ,</h3>
+        <div class="control"><span>Block on gamepad</span><input data-setting="blockPadButton" type="range" min="0" max="1" step="1" hidden><span class="seg" data-seg="blockPadButton"><button type="button" data-v="0">R1</button><button type="button" data-v="1">R2</button></span><output></output></div>
+        <h3>Guard meter · shared by Block and Phase</h3>
+        <div class="control"><span>Guard recharge</span><span class="seg" data-seg="guardRecharge"><button type="button" data-v="continuous">Continuous</button><button type="button" data-v="cooldown">Cooldown</button><button type="button" data-v="x39.08">X39.08</button></span></div>
+        <p id="guardModeDesc" class="mode-desc"></p>
+        <label class="control"><span>Hold to empty</span><input data-setting="guardDuration" type="range" min="0.5" max="6" step="0.1"><output></output></label>
+        <label class="control"><span>Refill from empty</span><input data-setting="guardRegenTime" type="range" min="0.5" max="8" step="0.1"><output></output></label>
+        <label class="control" data-needs="guardLegacy"><span>Refill delay after release (X39.08 only)</span><input data-setting="guardRegenDelay" type="range" min="0" max="2" step="0.05"><output></output></label>
+        <label class="control" data-needs="guardNotCool"><span>Break lockout (ran dry)</span><input data-setting="guardBreakTime" type="range" min="0" max="5" step="0.25"><output></output></label>
+        <label class="control" data-needs="guardCool"><span>Cooldown after a hold or a break, then full</span><input data-setting="guardCooldown" type="range" min="0" max="8" step="0.25"><output></output></label>
+        <label class="control" data-needs="guardLegacy"><span>Cost to raise (X39.08 only)</span><input data-setting="blockStartCost" type="range" min="0" max="0.5" step="0.05"><output></output></label>
+        <label class="control"><span>Cost per push absorbed</span><input data-setting="blockHitCost" type="range" min="0" max="1" step="0.05"><output></output></label>
+        <h3>Braking</h3>
+        <label class="control"><span>Slide friction while blocking</span><input data-setting="blockSlideFriction" type="range" min="1" max="8" step="0.25"><output></output></label>
+        <label class="control"><span>Lunge speed while blocking</span><input data-setting="blockMotionScale" type="range" min="0" max="1" step="0.05"><output></output></label>
+        <label class="control"><span>Walk speed while blocking (0: planted, as X39.07)</span><input data-setting="blockMoveScale" type="range" min="0" max="1" step="0.05"><output></output></label>
+        <h3>Bubble</h3>
+        <label class="control"><span>Bubble radius at full</span><input data-setting="blockBubbleRadius" type="range" min="1.2" max="3" step="0.1"><output></output></label>
+        <label class="control"><span>3D shield size at empty stamina (Smash-style shrink; limbs poke out)</span><input data-setting="blockBubbleMinScale" type="range" min="0.2" max="1" step="0.05"><output></output></label>
+        <h3>Parry</h3>
+        <label class="control"><span>Parry window after raising</span><input data-setting="parryWindow" type="range" min="0.05" max="0.4" step="0.01"><output></output></label>
+        <label class="check"><input data-setting="mashParry" type="checkbox"> Mash-friendly parry: a tap opens the full window and a missed tap costs stamina (off: releasing closes the window)</label>
+        <div class="control"><span>Missed-tap cost applies in</span><span class="seg" data-seg="parryWhiffScope"><button type="button" data-v="all">All modes</button><button type="button" data-v="x39.08">X39.08 only</button></span></div>
+        <p id="whiffScopeDesc" class="mode-desc"></p>
+        <label class="control" data-needs="whiffCost"><span>Stamina cost of a missed tap</span><input data-setting="parryWhiffCost" type="range" min="0" max="0.5" step="0.05"><output></output></label>
+        <label class="control"><span>Parry cooldown after a whiff</span><input data-setting="parryCooldown" type="range" min="0" max="2" step="0.05"><output></output></label>
+        <label class="control"><span>Attacker stun</span><input data-setting="parryStunTime" type="range" min="0.2" max="2" step="0.05"><output></output></label>
+        <label class="control"><span>Attacker stamina lost</span><input data-setting="parryStaminaDrain" type="range" min="0" max="1" step="0.05"><output></output></label>
+        <h3>Parry feedback</h3>
+        <label class="check"><input data-setting="fxParryReady" type="checkbox"> Parry-ready marker on the frog and card, break countdown, and a chime when parry returns</label>
+        <label class="check"><input data-setting="fxParryWhiff" type="checkbox"> Missed-tap feedback: a dull sound and a grey rim flash</label>
+        <h3>Cars</h3>
+        <div class="control"><span>Shield vs cars</span><span class="seg" data-seg="blockVsCars"><button type="button" data-v="destroy">Destroy</button><button type="button" data-v="none">None (X39.07)</button></span></div>
+        <label class="control" data-needs="shieldCars"><span>Stamina per vehicle (a truck costs double; a phaser pays it too)</span><input data-setting="blockCarCost" type="range" min="0" max="1" step="0.05"><output></output></label>
+        <label class="check" data-needs="shieldCars"><input data-setting="blockCarTrucks" type="checkbox"> The shield destroys trucks too (off: a truck drives through the shield and hits)</label>
+        <p class="muted" style="font-size:12px;margin:.4rem 0 0">Any raised shield destroys a vehicle it meets, parry window or not. A shield that can't pay breaks and the vehicle hits. Parry counters pushes, strikes and parts only.</p>
+      </div><div class="cat-previews"><canvas id="blockPreview" class="preview" width="500" height="226"></canvas><canvas id="shieldCarPreview" class="preview" width="500" height="200"></canvas></div></section>
+      <section class="cat" data-cat="phase"><div class="cat-controls">
+        <h3>Controls · keyboard H or ,</h3>
+        <div class="control"><span>Phase on gamepad</span><input data-setting="phasePadButton" type="range" min="0" max="1" step="1" hidden><span class="seg" data-seg="phasePadButton"><button type="button" data-v="0">R1</button><button type="button" data-v="1">R2</button></span><output></output></div>
+        <h3>Meter · the shared guard meter (see Block &amp; Parry)</h3>
+        <label class="control"><span>Phase drain speed (1.33: X39.08's 1.5 s meter)</span><input data-setting="phaseDrainScale" type="range" min="0.5" max="2" step="0.01"><output></output></label>
+        <h3>While phasing</h3>
+        <label class="control"><span>Move speed while phasing</span><input data-setting="phaseMoveScale" type="range" min="0" max="1.5" step="0.05"><output></output></label>
+        <label class="check"><input data-setting="phaseDuringKnockback" type="checkbox"> Can phase while knocked back (off: a press during the slide is ignored; release and press again)</label>
+        <h3>Feedback</h3>
+        <label class="control"><span>Low-meter flicker</span><input data-setting="phaseWarnTime" type="range" min="0" max="1" step="0.05"><output></output></label>
+        <h3>Safety</h3>
+        <label class="check"><input data-setting="phaseSafeExit" type="checkbox"> Safe exit: turning solid inside a vehicle waits until clear (off: it kills)</label>
+        <label class="control"><span>Minimum meter to enter</span><input data-setting="phaseMinEnter" type="range" min="0" max="0.5" step="0.05"><output></output></label>
+      </div><div class="cat-previews"><canvas id="phaseMeterPreview" class="preview" width="500" height="226"></canvas><canvas id="phaseCrossPreview" class="preview" width="500" height="200"></canvas></div></section>
+      <section class="cat" data-cat="combat"><div class="cat-controls">
+        <h3>Controls · Attack G or . (pad X) · Heavy T or ; (pad Y), Split only · Grab R or L (pad B or L1): Snap throws at once, Current again to throw</h3>
+        <div class="control"><span>Attack buttons</span><span class="seg" data-seg="attackMode"><button type="button" data-v="tap">Tap/Hold</button><button type="button" data-v="heavy">Heavy only</button><button type="button" data-v="split">Split (X39.07)</button></span></div>
+        <label class="control" data-needs="tapAttack"><span>Hold for Heavy after (the hold counts toward the wind-up)</span><input data-setting="heavyHoldTime" type="range" min="0.1" max="0.3" step="0.01"><output></output></label>
+        <h3>Damage tune · C3</h3>
+        <div class="control"><span>Damage tune</span><span class="seg" data-seg="damageTune"><button type="button" data-v="c3">C3</button><button type="button" data-v="x39.08">X39.08</button></span></div>
+        <p class="muted" style="font-size:12px;margin:.2rem 0 .4rem">X39.08: Heavy 100, throws deal 20 at the Push force, no impact damage. The Heavy damage, throw damage, throw force and impact settings apply under C3 only.</p>
+        <h3>Health</h3>
+        <label class="control"><span>Health per life</span><input data-setting="maxHealth" type="range" min="20" max="400" step="5"><output></output></label>
+        <label class="control"><span>Kill credit window (last attacker)</span><input data-setting="killCreditTime" type="range" min="0" max="8" step="0.25"><output></output></label>
+        <label class="control"><span>Health regeneration</span><input data-setting="healthRegen" type="range" min="0" max="30" step="1"><output></output></label>
+        <label class="control"><span>Regeneration delay after damage</span><input data-setting="healthRegenDelay" type="range" min="0" max="10" step="0.5"><output></output></label>
+        <label class="control"><span>Damage when knockback slams an obstacle</span><input data-setting="slamDamage" type="range" min="0" max="40" step="1"><output></output></label>
+        <h3>Light attack</h3>
+        <label class="control"><span>Damage</span><input data-setting="lightDamage" type="range" min="1" max="200" step="1"><output></output></label>
+        <label class="control"><span>Start-up</span><input data-setting="lightStartup" type="range" min="0" max="0.5" step="0.01"><output></output></label>
+        <label class="control"><span>Active</span><input data-setting="lightActive" type="range" min="0.02" max="0.4" step="0.01"><output></output></label>
+        <label class="control"><span>Recovery</span><input data-setting="lightRecovery" type="range" min="0" max="1" step="0.01"><output></output></label>
+        <label class="control"><span>Arc</span><input data-setting="lightArc" type="range" min="20" max="180" step="5"><output></output></label>
+        <label class="control"><span>Reach past the body</span><input data-setting="lightReach" type="range" min="5" max="150" step="5"><output></output></label>
+        <label class="control"><span>Knockback</span><input data-setting="lightKnockback" type="range" min="0" max="2500" step="25"><output></output></label>
+        <label class="control"><span>Victim flinch</span><input data-setting="lightFlinch" type="range" min="0" max="1" step="0.05"><output></output></label>
+        <label class="control"><span>Walk speed while attacking</span><input data-setting="lightMoveScale" type="range" min="0" max="1" step="0.05"><output></output></label>
+        <h3>Heavy attack</h3>
+        <label class="control" data-needs="c3"><span>Damage (C3)</span><input data-setting="heavyDamage" type="range" min="1" max="300" step="1"><output></output></label>
+        <label class="control"><span>Wind-up</span><input data-setting="heavyStartup" type="range" min="0.05" max="1.2" step="0.01"><output></output></label>
+        <label class="control"><span>Active</span><input data-setting="heavyActive" type="range" min="0.02" max="0.4" step="0.01"><output></output></label>
+        <label class="control"><span>Recovery</span><input data-setting="heavyRecovery" type="range" min="0" max="1.5" step="0.01"><output></output></label>
+        <label class="control"><span>Arc</span><input data-setting="heavyArc" type="range" min="20" max="220" step="5"><output></output></label>
+        <label class="control"><span>Reach past the body</span><input data-setting="heavyReach" type="range" min="5" max="200" step="5"><output></output></label>
+        <label class="control"><span>Step forward on the swing</span><input data-setting="heavyStep" type="range" min="0" max="200" step="5"><output></output></label>
+        <label class="control"><span>Knockback</span><input data-setting="heavyKnockback" type="range" min="0" max="4000" step="25"><output></output></label>
+        <label class="control"><span>Victim flinch</span><input data-setting="heavyFlinch" type="range" min="0" max="1.5" step="0.05"><output></output></label>
+        <label class="control"><span>Turning during the wind-up</span><input data-setting="heavyTurnRate" type="range" min="0" max="720" step="15"><output></output></label>
+        <h3>Strikes against Block</h3>
+        <label class="control"><span>Block stamina per light absorbed</span><input data-setting="blockLightCost" type="range" min="0" max="1" step="0.05"><output></output></label>
+        <label class="control"><span>Block stamina per heavy absorbed</span><input data-setting="blockHeavyCost" type="range" min="0" max="1" step="0.05"><output></output></label>
+        <h3>Grapple · grab mode (X39.15)</h3>
+        <div class="control"><span>Grab mode</span><span class="seg" data-seg="grabMode"><button type="button" data-v="snap">Snap</button><button type="button" data-v="current">Current (X39.14)</button><button type="button" data-v="none">None</button></span></div>
+        <p id="grabModeDesc" class="mode-desc"></p>
+        <label class="check" data-needs="grabPlayers"><input data-setting="grabGuardOnly" type="checkbox"> Guard-breaker only: a grab connects only on a critter who is blocking, Broken, Exhausted or stunned (anyone else flashes immune and the grab misses)</label>
+        <label class="control" data-needs="grabNotSnap"><span>Grab start-up (Current, None)</span><input data-setting="grabStartup" type="range" min="0" max="0.5" step="0.01"><output></output></label>
+        <label class="control" data-needs="grabSnap"><span>Snap start-up (a hit in it stops the grab)</span><input data-setting="snapStartup" type="range" min="0" max="0.5" step="0.01"><output></output></label>
+        <label class="control" data-needs="grabSnap"><span>Snap: the grab stays live this long after start-up (catches anyone who steps in)</span><input data-setting="snapActive" type="range" min="0" max="0.3" step="0.01"><output></output></label>
+        <label class="control"><span>Grab reach past the body</span><input data-setting="grabReach" type="range" min="5" max="120" step="5"><output></output></label>
+        <label class="control" data-needs="grabPlayers"><span>Recovery after a missed grab</span><input data-setting="grabMissRecovery" type="range" min="0" max="1.5" step="0.05"><output></output></label>
+        <label class="control" data-needs="grabSnap"><span>Snap wind-up before the throw (aim with the stick; neither critter can be hit)</span><input data-setting="snapWindup" type="range" min="0.1" max="0.6" step="0.05"><output></output></label>
+        <label class="control" data-needs="grabSnap"><span>Snap: grab immunity after landing</span><input data-setting="snapImmunity" type="range" min="0" max="3" step="0.05"><output></output></label>
+        <label class="check" data-needs="grabSnap"><input data-setting="snapCounter" type="checkbox"> Snap: the victim can counter with Grab inside the counter window</label>
+        <label class="control" data-needs="grabHold"><span>Hold time before auto-release</span><input data-setting="grabHoldTime" type="range" min="0.5" max="6" step="0.25"><output></output></label>
+        <label class="control" data-needs="grabHold"><span>Walk speed while dragging</span><input data-setting="grabDragScale" type="range" min="0" max="1" step="0.05"><output></output></label>
+        <label class="control" data-needs="c3"><span>Throw damage (C3)</span><input data-setting="throwDamage" type="range" min="0" max="200" step="1"><output></output></label>
+        <label class="control" data-needs="c3"><span>Throw force (C3; X39.08 throws at the Push force)</span><input data-setting="throwForce" type="range" min="500" max="5000" step="50"><output></output></label>
+        <label class="control" data-needs="c3"><span>Throw impact: a thrown player who hits a wall, building, obstacle or car takes this, once per throw (C3)</span><input data-setting="throwImpactDamage" type="range" min="0" max="100" step="1"><output></output></label>
+        <label class="check" data-needs="impact"><input data-setting="throwBowling" type="checkbox"> Bowling: a thrown player who hits another player deals the impact to both (X39.15: off by default)</label>
+        <label class="control"><span>Steering while thrown</span><input data-setting="throwSteerScale" type="range" min="0" max="1" step="0.05"><output></output></label>
+        <label class="control" data-needs="grabHold"><span>Presses to break free</span><input data-setting="grabBreakPresses" type="range" min="1" max="20" step="1"><output></output></label>
+        <label class="control" data-needs="grabCounter"><span>Counter window after being grabbed</span><input data-setting="grabCounterWindow" type="range" min="0" max="0.6" step="0.01"><output></output></label>
+        <label class="control" data-needs="grabPlayers"><span>Grab immunity after release (Snap: the thrower's)</span><input data-setting="grabImmunity" type="range" min="0" max="2" step="0.05"><output></output></label>
+        <label class="control" data-needs="grabHold"><span>Grab dash: Push while grabbing lunges this share of a Push, dragging the victim (one per grab, spends a charge; 0: Push throws, as X39.07)</span><input data-setting="grabDashScale" type="range" min="0" max="1" step="0.05"><output></output></label>
+        <h3>Throw cues (X39.15)</h3>
+        <label class="check" data-needs="grabPlayers"><input data-setting="fxThrowArrow" type="checkbox"> Throw arrow: a floor arrow in the grabber's colour shows where the throw goes, while winding up or holding</label>
+        <label class="check" data-needs="grabPlayers"><input data-setting="fxThrowTrail" type="checkbox"> Throw trail: a thrown critter leaves a streak in the thrower's colour</label>
+        <h3>Shared stamina · Guard recharge X39.08 only (otherwise attacks are free)</h3>
+        <label class="check" data-needs="guardLegacy"><input data-setting="sharedStamina" type="checkbox"> Attacks spend the guard meter (off: attacks are free)</label>
+        <label class="control" data-needs="attackCosts"><span>Light attack cost</span><input data-setting="staminaLightCost" type="range" min="0" max="0.6" step="0.05"><output></output></label>
+        <label class="control" data-needs="attackCosts"><span>Heavy attack cost</span><input data-setting="staminaHeavyCost" type="range" min="0" max="1" step="0.05"><output></output></label>
+        <label class="control" data-needs="attackCosts"><span>Grab cost</span><input data-setting="staminaGrabCost" type="range" min="0" max="1" step="0.05"><output></output></label>
+        <h3>Damage feedback</h3>
+        <label class="check"><input data-setting="fxDamageFlash" type="checkbox"> Damage flash: white then red, longer and stronger for bigger hits</label>
+        <label class="check" data-needs="cardsHud"><input data-setting="fxHealthBars" type="checkbox"> Health bar under the avatar when below full (X39.09 cards; On-critter uses the HP cue in Indicators)</label>
+        <label class="check"><input data-setting="fxDamageLook" type="checkbox"> Injury look as health drops: nosebleed, torn ear, dangling eye at Full gore; scuffs, black eye, dazed eyes otherwise (also on the HUD portrait)</label>
+        <label class="check"><input data-setting="fxDamageNumbers" type="checkbox"> Floating damage numbers</label>
+      </div><div class="cat-previews"><canvas id="tapHoldPreview" class="preview" width="500" height="150"></canvas><canvas id="strikePreview" class="preview" width="500" height="262"></canvas><canvas id="grapplePreview" class="preview" width="500" height="210"></canvas><div class="row pv-controls"><label class="control" style="border:0;padding:0;flex:1;grid-template-columns:auto 1fr 52px"><span>Preview hit</span><input id="pvDmg" type="range" min="1" max="100" step="1" value="17"><output id="pvDmgOut">17</output></label></div><canvas id="damagePreview" class="preview" width="500" height="200"></canvas></div></section>
+      <section class="cat" data-cat="traffic"><div class="cat-controls">
+        <h3>Vehicles</h3>
+        <label class="control" data-needs="x39cars"><span>Taxi speed (middle and outer lanes)</span><input data-setting="taxiSpeed" type="range" min="60" max="450" step="5"><output></output></label>
+        <label class="control" data-needs="x39cars"><span>Truck speed (outer slow lane only)</span><input data-setting="truckSpeed" type="range" min="40" max="400" step="5"><output></output></label>
+        <label class="control" data-needs="x39cars"><span>Sports car speed (inner lane only)</span><input data-setting="sportSpeed" type="range" min="100" max="700" step="10"><output></output></label>
+        <label class="control"><span>Tunnel exit warning</span><input data-setting="carTelegraphLead" type="range" min="0.2" max="1.5" step="0.1"><output></output></label>
+        <label class="check"><input data-setting="fxCarThreat" type="checkbox"> Threat cue: a ring and "!" on any frog a vehicle will reach soon (never a parry timing hint)</label>
+        <label class="control" data-needs="fxCarThreat"><span>Threat cue lead</span><input data-setting="carThreatLead" type="range" min="0.2" max="1.5" step="0.05"><output></output></label>
+        <h3>Traffic mode · a ready player's Light also switches it in the lobby</h3>
+        <div class="control"><span>Traffic mode</span><span class="seg" data-seg="trafficMode"><button type="button" data-v="classic">Classic</button><button type="button" data-v="steady">Steady</button><button type="button" data-v="waves">Waves</button><button type="button" data-v="random">Random</button></span></div>
+        <p id="trafficModeDesc" class="mode-desc"></p>
+        <h3>Waves (Waves and Random modes)</h3>
+        <label class="control" data-needs="waves"><span>First rush after GO</span><input data-setting="firstRushDelay" type="range" min="0" max="20" step="0.5"><output></output></label>
+        <label class="control" data-needs="waves"><span>Rush length (patterns start)</span><input data-setting="rushDuration" type="range" min="1" max="20" step="0.5"><output></output></label>
+        <label class="control" data-needs="waves"><span>Lull length (after the last rush vehicle is out)</span><input data-setting="lullDuration" type="range" min="0" max="30" step="0.5"><output></output></label>
+        <label class="control" data-needs="waves"><span>Rush warning (horn, tunnel glow, RUSH pip)</span><input data-setting="rushWarnTime" type="range" min="0" max="4" step="0.25"><output></output></label>
+        <label class="control" data-needs="waves"><span>Gap in a train (tail to nose)</span><input data-setting="waveCarGap" type="range" min="0" max="2" step="0.05"><output></output></label>
+        <label class="control" data-needs="waves"><span>Pattern beat (sweeps, rows)</span><input data-setting="patternBeat" type="range" min="0.1" max="2" step="0.05"><output></output></label>
+        <label class="control" data-needs="waves"><span>Pause between patterns in a rush</span><input data-setting="rushPatternGap" type="range" min="0" max="4" step="0.1"><output></output></label>
+        <label class="control" data-needs="escalate"><span>Difficulty steps up (Waves only)</span><input data-setting="escalateEvery" type="range" min="1" max="5" step="1"><output></output></label>
+        <label class="control" data-needs="waves"><span>Lull trickle (single vehicles)</span><input data-setting="lullTrickle" type="range" min="0" max="5" step="0.5"><output></output></label>
+        <h3>Wave patterns · edit the list through the settings JSON (wavePatterns)</h3>
+        <div id="patternList" class="pattern-list" data-needs="waves"></div>
+        <h3>Steady lanes (Classic and Steady modes)</h3>
+        <label class="control" data-needs="lanes"><span>Lane spawn interval</span><input data-setting="carSpawnInterval" type="range" min="0.4" max="4" step="0.05"><output></output></label>
+        <label class="control" data-needs="lanes"><span>Spawn variation</span><input data-setting="carSpawnJitter" type="range" min="0" max="1.5" step="0.05"><output></output></label>
+        <label class="control" data-needs="lanes"><span>Truck chance (outer lane; Classic: middle and outer)</span><input data-setting="truckChance" type="range" min="0" max="60" step="5"><output></output></label>
+        <label class="control" data-needs="lanes"><span>Sport lane spawn interval</span><input data-setting="sportSpawnMultiplier" type="range" min="1" max="3" step="0.05"><output></output></label>
+        <h3>Car damage</h3>
+        <label class="check"><input data-setting="carsLethal" type="checkbox"> Vehicles kill on contact, as before (off: each type deals its own damage)</label>
+        <label class="control" data-needs="x39cars"><span>Taxi damage</span><input data-setting="taxiDamage" type="range" min="1" max="400" step="1"><output></output></label>
+        <label class="control" data-needs="x39cars"><span>Truck damage</span><input data-setting="truckDamage" type="range" min="1" max="400" step="1"><output></output></label>
+        <label class="control" data-needs="x39cars"><span>Sports car damage</span><input data-setting="sportDamage" type="range" min="1" max="400" step="1"><output></output></label>
+        <label class="control" data-needs="x39cars"><span>Stagger shove along the vehicle</span><input data-setting="carHitThrow" type="range" min="0" max="150" step="5"><output></output></label>
+        <label class="control" data-needs="x39cars"><span>Traffic grace after a hit</span><input data-setting="carHitGrace" type="range" min="0" max="2" step="0.05"><output></output></label>
+        <h3>Classic (I39) traffic · Classic mode only</h3>
+        <label class="control" data-needs="classic"><span>Avenue speed (taxis and trucks)</span><input data-setting="carSpeed" type="range" min="60" max="450" step="5"><output></output></label>
+        <label class="control" data-needs="classic"><span>Sport lane speed</span><input data-setting="sportCarSpeed" type="range" min="1" max="2.5" step="0.05"><output></output></label>
+        <label class="control" data-needs="classic"><span>Damage of a taxi at avenue speed</span><input data-setting="carDamage" type="range" min="5" max="150" step="1"><output></output></label>
+        <label class="control" data-needs="classic"><span>Survivor throw per point of damage</span><input data-setting="carHitForce" type="range" min="0" max="60" step="1"><output></output></label>
+      </div><div class="cat-previews"><canvas id="wavePreview" class="preview" width="500" height="312"></canvas><canvas id="trafficPreview" class="preview" width="500" height="190"></canvas><canvas id="carDamagePreview" class="preview" width="500" height="150"></canvas></div></section>
+      <section class="cat" data-cat="streets"><div class="cat-controls">
+        <h3>World scale</h3>
+        <label class="control"><span>World zoom (frog size vs world)</span><input data-setting="worldZoom" type="range" min="1" max="1.4" step="0.05"><output></output></label>
+        <label class="control"><span>Player size (body and hitbox, camera fixed)</span><input data-setting="playerSize" type="range" min="0.5" max="3" step="0.05"><output></output></label>
+        <h3>Avenue</h3>
+        <label class="control"><span>Mayor's podium width (0: no median, as X39.08)</span><input data-setting="medianWidth" type="range" min="0" max="300" step="10"><output></output></label>
+        <h3>Obstacles</h3>
+        <label class="check"><input data-setting="solidObstacles" type="checkbox"> Solid: trees block everything (crossing signals, crossing signs and billboard poles always stand)</label>
+        <label class="check"><input data-setting="lowWallObstacles" type="checkbox"> Low walls: benches block walking and push lunges</label>
+        <label class="check"><input data-setting="hurdleObstacles" type="checkbox"> Hurdles: flower beds let push lunges over</label>
+      </div><div class="cat-previews"><canvas id="scalePreview" class="preview" width="500" height="200"></canvas><canvas id="roadPreview" class="preview" width="500" height="180"></canvas><canvas id="obstaclePreview" class="preview" width="500" height="180"></canvas><canvas id="obstacleClassPreview" class="preview" width="500" height="112"></canvas></div></section>
+      <section class="cat" data-cat="bounds"><div class="cat-controls">
+        <h3>Side edges</h3>
+        <div class="control"><span>Arena ends</span><input data-setting="sideEdges" type="range" min="0" max="1" step="1" hidden><span class="seg" data-seg="sideEdges"><button type="button" data-v="0">Wall</button><button type="button" data-v="1">Soft</button></span><output></output></div>
+        <label class="control"><span>Out-of-bounds line (in from each end)</span><input data-setting="oobDepth" type="range" min="40" max="200" step="10"><output></output></label>
+        <h3>Out of bounds</h3>
+        <label class="control" data-needs="sideEdges"><span>Time to leave before dying</span><input data-setting="oobKillTime" type="range" min="1" max="6" step="0.25"><output></output></label>
+        <p class="muted" style="font-size:12px;margin:.4rem 0 0">Soft: past the dashed line a player blinks faster and faster and dies after the timer; stepping back in resets it. Wall: a raised kerb on the same line, so the play area is identical. The buildings along the top and bottom are always walls.</p>
+      </div><div class="cat-previews"><canvas id="boundsPreview" class="preview" width="500" height="200"></canvas><canvas id="oobPreview" class="preview" width="500" height="150"></canvas></div></section>
+      <section class="cat" data-cat="slapstick"><div class="cat-controls">
+        <h3>Gore</h3>
+        <div class="control"><span>Gore level</span><input data-setting="goreLevel" type="range" min="0" max="2" step="1" hidden><span class="seg" data-seg="goreLevel"><button type="button" data-v="0">Off</button><button type="button" data-v="1">Cartoon</button><button type="button" data-v="2">Full</button></span><output></output></div>
+        <label class="control"><span>Part lifetime</span><input data-setting="partLife" type="range" min="2" max="15" step="0.5"><output></output></label>
+        <label class="check"><input data-setting="partPickRefresh" type="checkbox"> Picking up a part restarts its lifetime (X39.04)</label>
+        <label class="control"><span>Blood pool fade</span><input data-setting="poolFade" type="range" min="2" max="30" step="1"><output></output></label>
+        <label class="check"><input data-setting="footprints" type="checkbox"> Bloody footprints after walking through a pool (Full gore)</label>
+        <label class="control" data-needs="footprints"><span>Footprint fade</span><input data-setting="footprintFade" type="range" min="1" max="10" step="0.5"><output></output></label>
+        <label class="control"><span>Max live parts</span><input data-setting="maxParts" type="range" min="8" max="96" step="4"><output></output></label>
+        <h3>Physics</h3>
+        <label class="control"><span>Ragdoll bounciness</span><input data-setting="ragdollBounce" type="range" min="0" max="0.8" step="0.05"><output></output></label>
+        <label class="control"><span>Ground friction</span><input data-setting="groundFriction" type="range" min="0.5" max="10" step="0.5"><output></output></label>
+        <label class="control"><span>Kick strength (walk into a part)</span><input data-setting="kickStrength" type="range" min="0" max="600" step="20"><output></output></label>
+        <label class="control"><span>Punt strength (strike a part)</span><input data-setting="puntStrength" type="range" min="0" max="1200" step="40"><output></output></label>
+        <label class="control"><span>Part throw speed</span><input data-setting="throwSpeed" type="range" min="200" max="1400" step="40"><output></output></label>
+        <h3>Part damage (X39.05)</h3>
+        <label class="control"><span>Thrown or punted part damage (until its first bounce)</span><input data-setting="partDamage" type="range" min="0" max="100" step="1"><output></output></label>
+        <label class="control"><span>Crown damage</span><input data-setting="crownDamage" type="range" min="0" max="150" step="1"><output></output></label>
+        <label class="control"><span>Crown durability (player hits before it breaks)</span><input data-setting="crownDurability" type="range" min="1" max="10" step="1"><output></output></label>
+        <label class="control"><span>Victim flinch</span><input data-setting="partHitFlinch" type="range" min="0" max="1" step="0.05"><output></output></label>
+        <label class="control"><span>Knockback</span><input data-setting="partHitKnockback" type="range" min="0" max="1500" step="25"><output></output></label>
+        <p class="muted" style="font-size:12px;margin:.4rem 0 0">Parts and eyeballs break on any player hit; the crown cracks and lasts until it breaks or the round ends. Block absorbs a part for the light-strike stamina cost; a parry sends it back.</p>
+        <h3>Comedy</h3>
+        <label class="check"><input data-setting="reactions" type="checkbox"> Survivor reactions: living players near a death pull a horror face</label>
+        <label class="control" data-needs="reactions"><span>Reaction radius</span><input data-setting="reactionRadius" type="range" min="60" max="400" step="10"><output></output></label>
+        <label class="check"><input data-setting="irisOut" type="checkbox"> Iris-out on the winner at round end</label>
+        <label class="check"><input data-setting="moralCard" type="checkbox"> Moral of the story on the results, by the round's most common death</label>
+        <label class="check"><input data-setting="voiceBlips" type="checkbox"> Squeaky gibberish voices on hits, deaths and bonks</label>
+      </div><div class="cat-previews"><div class="row pv-controls"><button class="small" data-slap="car">Taxi</button><button class="small" data-slap="sport">Sport</button><button class="small" data-slap="truck">Truck</button><button class="small" data-slap="phase">Phase</button><button class="small" data-slap="light">Light KO</button><button class="small" data-slap="heavy">Heavy KO</button><button class="small" data-slap="throw">Throw</button><label class="check"><input id="slapSound" type="checkbox"> Sound</label><button class="small" id="slapReplay">Replay</button></div><canvas id="slapPreview" class="preview" width="500" height="284"></canvas></div></section>
+      <section class="cat" data-cat="trash"><div class="cat-controls">
+        <h3>Taunts · D-pad (one per direction) · keyboard Y or K (a random one)</h3>
+        <div class="control"><span>Taunt level</span><input data-setting="tauntLevel" type="range" min="0" max="2" step="1" hidden><span class="seg" data-seg="tauntLevel"><button type="button" data-v="0">Off</button><button type="button" data-v="1">Cheeky</button><button type="button" data-v="2">Rude</button></span><output></output></div>
+        <label class="control"><span>Taunt length (open to hits)</span><input data-setting="tauntDuration" type="range" min="0.3" max="2" step="0.05"><output></output></label>
+        <label class="control"><span>Slow while taunting (0: full speed; 100%: rooted, as X39.07)</span><input data-setting="tauntMoveSlow" type="range" min="0" max="1" step="0.05"><output></output></label>
+        <h3>Pumped · what a finished taunt earns (all 0: no reward, as X39.07)</h3>
+        <label class="control"><span>Stamina refill</span><input data-setting="tauntStamina" type="range" min="0" max="1" step="0.05"><output></output></label>
+        <label class="control"><span>Damage dealt bonus while pumped</span><input data-setting="tauntDamageBuff" type="range" min="0" max="2" step="0.05"><output></output></label>
+        <label class="control"><span>Damage taken reduction while pumped (every source, cars too)</span><input data-setting="tauntDefenceBuff" type="range" min="0" max="0.9" step="0.05"><output></output></label>
+        <label class="control" data-needs="rewards"><span>Pumped time</span><input data-setting="tauntBuffTime" type="range" min="1" max="10" step="0.5"><output></output></label>
+        <label class="control" data-needs="rewards"><span>Reward cooldown (taunts inside it earn nothing)</span><input data-setting="tauntRewardCooldown" type="range" min="0" max="20" step="0.5"><output></output></label>
+        <p class="muted" style="font-size:12px;margin:.4rem 0 0">A hit, grab, part or car mid-taunt cancels the reward, and so does pressing Push, an attack, Grab or the ability. Countdown taunts earn nothing. Pumped doesn't stack; a new one restarts the timer.</p>
+        <p class="muted" style="font-size:12px;margin:.4rem 0 0">Rude: bleeped swears, a mosaic-censored middle finger and bum, a throat slash. Cheeky: raspberries, a thumbs-down, a butt wiggle. Hitting a taunter scores a SHUT IT!</p>
+        <h3>Election Day</h3>
+        <label class="check"><input data-setting="introCard" type="checkbox"> Intro card before each match: the zone is the Mayor's Seal</label>
+      </div><div class="cat-previews"><div id="tauntPreview" class="taunt-pv"></div></div></section>
+      <section class="cat" data-cat="indicators"><div class="cat-controls">
+        <h3>HUD · C8 indicator language</h3>
+        <div class="control"><span>Player state</span><span class="seg" data-seg="hudStyle"><button type="button" data-v="critter">On-critter</button><button type="button" data-v="cards">X39.09 cards</button></span></div>
+        <p id="hudStyleDesc" class="mode-desc"></p>
+        <div class="control" data-needs="critterHud"><span>Guard meter</span><span class="seg" data-seg="indicatorVisibility"><button type="button" data-v="contextual">Contextual</button><button type="button" data-v="always">Always</button></span></div>
+        <p class="mode-desc" data-needs="critterHud">Contextual shows the guard icon (or X39.13's arc) only while the meter isn't full, or is locked or cooling. Always keeps it on every critter.</p>
+        <h3>Guard cues · X39.14</h3>
+        <div class="control" data-needs="critterHud"><span>Guard cue</span><span class="seg" data-seg="guardCue"><button type="button" data-v="x39.14">X39.14 icon</button><button type="button" data-v="x39.13">X39.13 arc</button></span></div>
+        <p id="guardCueDesc" class="mode-desc" data-needs="critterHud"></p>
+        <label class="control" data-needs="guard14"><span>Guard icon size</span><input data-setting="guardIconScale" type="range" min="0.6" max="2" step="0.1"><output></output></label>
+        <label class="check" data-needs="guard14"><input data-setting="fxReadyShake" type="checkbox"> Ready: the critter shakes itself off as the guard comes back</label>
+        <label class="check" data-needs="guard14"><input data-setting="fxFullSparkle" type="checkbox"> Full: a sparkle on the icon and a soft tick</label>
+        <label class="check" data-needs="guard14"><input data-setting="fxBrokenDazed" type="checkbox"> Broken look: dazed eyes and sway under pale stars (gold stars stay parry stun)</label>
+        <label class="check" data-needs="guard14"><input data-setting="fxExhaustedLook" type="checkbox"> Exhausted look: a pale body, tired eyes and tongue, sweat and leaking wisps</label>
+        <p class="mode-desc" data-needs="guard14">The crack follows Block's push cost (Block & Parry): a cracked guard won't take a push. Broken and Exhausted last as long as the lockout. Ready fires only after a lockout or a Cooldown-mode cooldown.</p>
+        <h3>Health · X39.13</h3>
+        <div class="control" data-needs="critterHud"><span>HP cue</span><span class="seg" data-seg="hpCue"><button type="button" data-v="body">Body only</button><button type="button" data-v="ring">Floor HP ring</button><button type="button" data-v="bar">Health bar</button></span></div>
+        <p id="hpCueDesc" class="mode-desc" data-needs="critterHud"></p>
+        <label class="control"><span>Injury tier 1 below (% health)</span><input data-setting="hpTier1" type="range" min="5" max="100" step="5"><output></output></label>
+        <label class="control"><span>Injury tier 2 below (% health)</span><input data-setting="hpTier2" type="range" min="5" max="100" step="5"><output></output></label>
+        <label class="control"><span>Injury tier 3 and danger zone below (% health)</span><input data-setting="hpTier3" type="range" min="5" max="100" step="5"><output></output></label>
+        <label class="control"><span>Body darkening at 0 HP</span><input data-setting="hurtDarken" type="range" min="0" max="60" step="5"><output></output></label>
+        <label class="control"><span>Droop strength (×1: the full slump at 0 HP)</span><input data-setting="hurtDroop" type="range" min="0" max="2" step="0.1"><output></output></label>
+        <p class="mode-desc">Every lost point darkens the body and deepens its droop; the injury marks arrive at each tier, and the danger zone adds panting and a weary sway. Body changes need Injury look (Combat) and apply under either HUD.</p>
+      </div><div class="cat-previews"><canvas id="indicatorPreview" class="preview" width="500" height="240"></canvas><canvas id="guardCuePreview" class="preview" width="500" height="270"></canvas><canvas id="hallPreview" class="preview" width="500" height="250"></canvas></div></section>
+      <section class="cat" data-cat="display"><div class="cat-controls">
+        <h3>Audio</h3>
+        <label class="control"><span>Master volume</span><input data-setting="masterVolume" type="range" min="0" max="1" step="0.05"><output></output></label>
+        <label class="control"><span>Effects volume</span><input data-setting="sfxVolume" type="range" min="0" max="1" step="0.05"><output></output></label>
+        <label class="control"><span>Voices volume</span><input data-setting="voiceVolume" type="range" min="0" max="1" step="0.05"><output></output></label>
+        <label class="check"><input data-setting="music" type="checkbox"> Music: a soft guitar loop that dips and muffles on every death (also the Audio panel and - / = in a match)</label>
+        <label class="control" data-needs="music"><span>Music volume</span><input data-setting="musicVolume" type="range" min="0" max="1" step="0.05"><output></output></label>
+        <label class="control" data-needs="music"><span>Music dip on death</span><input data-setting="musicDuck" type="range" min="0" max="1" step="0.05"><output></output></label>
+        <h3>Comic text</h3>
+        <label class="control"><span>Comic text size: death bursts, stamps (BONK!, PARRY!…) and damage numbers</span><input data-setting="comicScale" type="range" min="0.5" max="2" step="0.05"><output></output></label>
+        <h3>Debug</h3>
+        <label class="check"><input data-setting="debugOverlay" type="checkbox"> Debug overlay (toggle with F3 during play)</label>
+        <label class="check"><input data-setting="fxLungeAim" type="checkbox"> Show lunge aim while charging (debug; always on with the debug overlay)</label>
+      </div><div class="cat-previews"><canvas id="avatarPreview" class="preview" width="500" height="270"></canvas><canvas id="comicPreview" class="preview" width="500" height="190"></canvas></div></section>
+      <section class="cat" data-cat="perf"><div class="cat-controls">
+        <h3>3D view</h3>
+        <label class="check" data-needs="r3d"><input data-setting="shadows" type="checkbox"> Soft shadows (Low: the town's shadows only, with soft blobs under critters, cars and remains)</label>
+        <label class="check" data-needs="r3d"><input data-setting="outlines" type="checkbox"> Outlines (a darker shade of each part's own colour)</label>
+        <label class="control" data-needs="r3dOutline"><span>Outline width</span><input data-setting="outlineWidth" type="range" min="0.5" max="4" step="0.25"><output></output></label>
+        <label class="control" data-needs="r3d"><span>Critter size (3D figure only; the hitbox never changes)</span><input data-setting="critterScale" type="range" min="1" max="2.4" step="0.05"><output></output></label>
+        <label class="check" data-needs="r3d"><input data-setting="nameTags" type="checkbox"> Name tags over the critters</label>
+        <h3>Quality</h3>
+        <div class="control"><span>Quality</span><span class="seg" data-seg="quality"><button type="button" data-v="auto">Auto</button><button type="button" data-v="high">High</button><button type="button" data-v="low">Low</button></span></div>
+        <p id="qualityDesc" class="mode-desc"></p>
+        <label class="control" data-needs="autoQ"><span>Auto: drop to Low above (late frames)</span><input data-setting="autoLatePct" type="range" min="2" max="50" step="1"><output></output></label>
+        <label class="control" data-needs="autoQ"><span>Auto: each window (two in a row)</span><input data-setting="autoWindow" type="range" min="1" max="10" step="0.5"><output></output></label>
+        <label class="control" data-needs="r3d"><span>Low: 3D render scale (the pinned overlay stays sharp)</span><input data-setting="lowRenderScale" type="range" min="0.5" max="1" step="0.05"><output></output></label>
+        <h3>Latency &amp; diagnostics</h3>
+        <label class="check"><input data-setting="lowLatencyCanvas" type="checkbox"> Low-latency canvas (experimental: frames may tear, and Chrome may not grant it; the F2 overlay says)</label>
+        <label class="check"><input data-setting="perfOverlay" type="checkbox"> Performance overlay (toggle with F2 anywhere)</label>
+      </div><div class="cat-previews"><canvas id="outlinePreview" class="preview" width="500" height="170"></canvas></div></section>
+      <section class="cat" data-cat="camera"><div class="cat-controls">
+        <h3>3D camera</h3>
+        <p class="mode-desc">One fixed camera shared by everyone during play. Outside play (round ends, the match win, the menus) it may move. The preview shows a 1920×1080 window: the dashed box is the arena box the 2D layout gives, and the side cards stand in the gutters.</p>
+        <label class="control"><span>Camera zoom (past the arena box; the play area's ends may pass under the side cards)</span><input data-setting="cameraZoom" type="range" min="0.8" max="1.8" step="0.05"><output></output></label>
+        <label class="control"><span>Camera pitch</span><input data-setting="cameraPitch" type="range" min="35" max="80" step="1"><output></output></label>
+        <label class="control"><span>Camera field of view</span><input data-setting="cameraFov" type="range" min="12" max="45" step="1"><output></output></label>
+        <label class="control"><span>Camera margin</span><input data-setting="cameraMargin" type="range" min="-120" max="200" step="10"><output></output></label>
+      </div><div class="cat-previews"><canvas id="cameraPreview" class="preview" width="500" height="282"></canvas></div></section>
+      <section class="cat" data-cat="death"><div class="cat-controls">
+        <h3>Impact</h3>
+        <label class="check"><input data-setting="fxParticles" type="checkbox"> Impact particles (sport streaks, truck dust)</label>
+        <label class="control"><span>Particle amount</span><input data-setting="particleAmount" type="range" min="0.25" max="2" step="0.25"><output></output></label>
+        <label class="check"><input data-setting="fxAudio" type="checkbox"> Layered death and respawn sounds, per vehicle</label>
+        <h3>Feel</h3>
+        <label class="control"><span>Hit-stop</span><input data-setting="hitStopMs" type="range" min="0" max="200" step="10"><output></output></label>
+        <label class="check"><input data-setting="screenShake" type="checkbox"> Screen shake when a vehicle hits a player</label>
+        <label class="control"><span>Shake intensity</span><input data-setting="shakeIntensity" type="range" min="0.2" max="2.5" step="0.1"><output></output></label>
+        <h3>Kill credit</h3>
+        <label class="check"><input data-setting="fxKillCredit" type="checkbox"> Show who pushed: +KO stamp on the pusher's card, "pushed by" under the victim's</label>
+        <h3>While dead</h3>
+        <label class="check"><input data-setting="fxCountdownRing" type="checkbox"> Countdown ring around the spawn</label>
+        <h3>Respawn</h3>
+        <label class="check"><input data-setting="fxRespawn" type="checkbox"> Warning pulse and ticks, drop-in, landing ring</label>
+        <label class="control"><span>Warning before respawn</span><input data-setting="respawnWarnTime" type="range" min="0.2" max="1.5" step="0.1"><output></output></label>
+        <label class="control"><span>Drop-in time</span><input data-setting="dropInTime" type="range" min="0.1" max="0.8" step="0.05"><output></output></label>
+        <label class="check"><input data-setting="fxProtectBubble" type="checkbox"> Protection bubble that pops on leaving the spawn</label>
+        <h3>HUD &amp; controller</h3>
+        <label class="check"><input data-setting="fxCardFeedback" type="checkbox"> Card shakes on death, respawn bar, flash on respawn</label>
+        <label class="check"><input data-setting="rumble" type="checkbox"> Gamepad rumble: victim strong, pusher light, respawn light</label>
+        <label class="control"><span>Rumble intensity</span><input data-setting="rumbleIntensity" type="range" min="0.1" max="1" step="0.1"><output></output></label>
+      </div><div class="cat-previews"><div class="row pv-controls"><button class="small" data-pv-type="car">Taxi</button><button class="small" data-pv-type="truck">Truck</button><button class="small" data-pv-type="sport">Sport</button><label class="check"><input id="pvCredit" type="checkbox" checked> Pushed by P2</label><label class="check"><input id="pvSound" type="checkbox"> Sound</label><button class="small" id="pvReplay">Replay</button></div><canvas id="deathPreview" class="preview" width="500" height="284"></canvas></div></section>
+      <section class="cat" data-cat="log"><div class="cat-controls">
+        <h3>Session log</h3>
+        <p class="muted" id="logStatus"></p>
+        <div class="row"><button type="button" class="small" id="logExport">Export Session JSON</button></div>
+        <label class="check"><input data-setting="logAutoSave" type="checkbox"> Auto-save each match as a JSON download when it ends or is quit (Chrome asks once to allow multiple downloads)</label>
+        <h3>Player ratings</h3>
+        <label class="check"><input data-setting="logRatings" type="checkbox"> After each match, before the awards, every player rates it 1–5 on their own controls (20 s, skippable; scores are never shown in the game)</label>
+        <h3>Events</h3>
+        <label class="control"><span>Near-miss radius: a car passing this close without touching</span><input data-setting="nearMissRadius" type="range" min="0" max="100" step="5"><output></output></label>
+        <p class="muted">Markers, any time: <b>F7</b> good · <b>F8</b> bad · <b>F9</b> bug, or <b>L3 + R3</b> together on a gamepad during a match. A marker keeps the 5 s of events before it.</p>
+      </div><div class="cat-previews"></div></section>
+    </div>
+  </div></section>

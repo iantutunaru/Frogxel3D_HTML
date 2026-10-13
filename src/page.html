@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Frogxel3D — X39.17 v0.28.0+X39.17</title>
+  <style>
+<!-- build:include style.css -->
+  </style>
+</head>
+<body>
+  <canvas id="backdrop" aria-hidden="true"></canvas>
+  <canvas id="world" aria-hidden="true"></canvas>
+  <section id="mainMenu" class="screen mm active">
+    <canvas id="mmCanvas" aria-label="Frogxel"></canvas>
+    <div class="mm-buttons" id="mainButtons"><button type="button" data-menu="play"><span>Play</span></button><button type="button" data-menu="binds"><span>Key Bindings</span></button><button type="button" data-menu="settings"><span>Settings</span></button><button type="button" data-menu="audio" id="menuAudio"><span>Audio</span></button></div>
+    <div class="mm-ver" id="buildPill"></div><div class="mm-log"><span id="mmLogText"></span><button type="button" class="small" id="mmLogExport">Export Session</button></div>
+    <div class="mm-confirm">Confirm <i class="key wide">Enter</i><i class="key round">A</i></div>
+  </section>
+
+  <section id="join" class="screen cream cs"><div class="cs-wrap">
+    <div class="cs-head"><h2>Choose your critter</h2><span id="csSub">Push/Dash or <i class="key round">A</i> to join</span></div>
+    <div id="joinGrid" class="join-grid"></div>
+    <div class="cs-foot"><div class="foot-left"><button id="csBack" type="button"><kbd>Esc</kbd><kbd>Ⓑ</kbd> Back</button><button id="trafficChip" class="traffic-chip" type="button" title="Traffic mode for the match: a ready player's Light or X switches it (or click)"><span class="tc-top">Traffic</span><b id="trafficName">WAVES</b><span id="trafficDesc" class="tc-desc"></span><span id="trafficHint" class="tc-hint"></span></button><div id="optLine" class="opt-line"></div></div>
+      <div class="start-wrap"><button id="startBtn" class="start-circle" type="button" disabled><canvas id="startCanvas" aria-hidden="true"></canvas><span class="sc-label"><b id="startBig">HOLD</b><small id="startSmall">Need 2+ players</small></span></button><div id="startPrompt" class="start-hint">Hold <i class="key wide">Enter</i> or <i class="key wide">Start</i></div></div>
+      <div class="foot-right"><button id="grabChip" class="traffic-chip grab-chip" type="button" title="Grab mode for the match: a ready player's Grab (R, L or pad LB) switches it (or click)"><span class="tc-top">Grab</span><b id="grabName">SNAP</b><span id="grabDesc" class="tc-desc"></span><span id="grabHint" class="tc-hint"></span></button><button id="csControls" type="button"><kbd>C</kbd><kbd>Ⓨ</kbd> Controls</button><button id="csTips" type="button"><kbd>Tab</kbd><kbd>Select</kbd> Tips</button></div></div>
+    <div id="tipsOverlay" class="tips-overlay"><div class="tips-card">
+      <div class="tips-head"><h2>How to play</h2><span class="spacer"></span><button id="tipsClose" type="button" class="small"><kbd>Tab</kbd> Close</button></div>
+      <div class="rules">
+        <div class="rule"><canvas class="tip-ico" data-tip="zone" width="112" height="112"></canvas><div><b id="zoneTipTitle">Alone on the Mayor's Seal</b><span id="zoneTipText">Your vote count fills · first to fill takes office</span></div></div>
+        <div class="rule"><canvas class="tip-ico" data-tip="two" width="112" height="112"></canvas><div><b>Two inside</b><span id="drainRule">Timers pause · outside, they hold</span></div></div>
+        <div class="rule"><canvas class="tip-ico" data-tip="traffic" width="112" height="112"></canvas><div><b>Traffic hurts</b><span id="trafficRule">Taxis, ice-cream trucks and sports cars come in rushes · trucks hit hardest · a horn and red tunnels warn</span></div></div>
+        <div class="rule"><canvas class="tip-ico" data-tip="push" width="112" height="112"></canvas><div><b>Hold Push/Dash to charge</b><span>Release to lunge · shoves, never hurts</span></div></div>
+        <div class="rule"><canvas class="tip-ico" data-tip="fight" width="112" height="112"></canvas><div><b>Fight</b><span id="fightRule">Tap to slap · hold to bonk · grab, again to throw · mash to break free · grab a body part and throw it: it hurts and breaks · the crown takes 3 hits</span></div></div>
+        <div class="rule pick"><span class="pick-label">Pick one · ▲▼ on your card</span>
+          <div class="pick-row"><canvas class="tip-ico small" data-tip="block" width="112" height="112"></canvas><div><b>Hold to block</b><span id="blockHint">Tap on impact to parry</span></div></div>
+          <div class="pick-row"><canvas class="tip-ico small" data-tip="phase" width="112" height="112"></canvas><div><b>Hold to phase</b><span id="phaseHint">Pass through critters &amp; cars</span></div></div>
+        </div>
+      </div>
+      <p class="tips-pick">On your card: <b>◀ ▶</b> pick a critter · <b>▲ ▼</b> pick Block or Phase · <b>Light</b> tutorial on or off (once ready: traffic mode) · <b>Push/Dash</b> to ready · hold <b>Start</b> or <b>Enter</b> to play</p>
+    </div></div>
+    <div id="controlsOverlay" class="tips-overlay"><div class="tips-card ctl-card">
+      <div class="tips-head"><h2>Controls</h2><span class="spacer"></span><button id="ctlBinds" type="button" class="small">Key Bindings…</button><button id="ctlClose" type="button" class="small"><kbd>C</kbd><kbd>Ⓨ</kbd> Close</button></div>
+      <div id="ctlTable" class="ctl-table"></div>
+      <p class="tips-pick">On your card: <b>◀ ▶</b> pick a critter · <b>▲ ▼</b> pick Block or Phase · <b>Light</b> tutorial on or off (once ready: traffic mode) · <b>Push/Dash</b> ready · <b>Block / Phase</b> unready, then leave</p>
+    </div></div>
+  </div></section>
+
+  <section id="keybinds" class="screen cream kb-screen"><div class="kb-wrap">
+    <h1 class="kb-title">Key bindings</h1>
+    <div id="kbTable" class="kb-table"></div>
+    <canvas id="kbMascot" class="kb-mascot" aria-hidden="true"></canvas>
+    <div class="kb-foot"><button id="kbBack" type="button"><kbd>Esc</kbd><kbd>Ⓑ</kbd> Back</button><div id="kbRestore" class="kb-restore"><span>Hold <i class="key wide">Backspace</i> Restore defaults</span><i class="kb-hold"></i></div><div class="kb-hint"><i class="key wide">Enter</i><i class="key round">A</i> Rebind · <i class="key wide">Esc</i> Cancel</div></div>
+  </div></section>
+
+<!-- build:include settings.html -->
+
+  <section id="game" class="screen">
+    <canvas id="ov3d" aria-hidden="true"></canvas>
+    <div class="center"><div class="canvas-wrap"><canvas id="arena" width="2200" height="1800"></canvas><div class="side left" id="sideL"><div class="clock-block" id="clockBlock"><div id="timer" class="timer">0:00</div><div id="rushPip" class="rush-pip">RUSH</div><div class="round-info"><b id="roundLabel">ROUND 1</b> · <span id="roundSub">FIRST TO 2</span></div><div id="zoneBadge" class="zone-badge"><i class="zone-ring"></i><span id="zoneLabel">OPEN</span></div></div></div><div class="side right" id="sideR"><div class="brand-block" id="brandBlock"><pre id="debugGlobal" class="dbg" hidden></pre></div></div><div id="callout" class="callout"></div><div id="bootHint" class="boot-hint"></div></div></div>
+    <div id="pauseMenu" class="pause-ov"><i class="pz-corner tl"></i><i class="pz-corner tr"></i><i class="pz-corner bl"></i><i class="pz-corner br"></i><div class="pz-head"><h2>PAUSED</h2><div class="pz-build"><b>FROGXEL3D</b> <span id="buildTag">X39.09 v0.28.0+X39.09</span></div><p id="pausedBy"></p><p id="pauseTraffic"></p><p id="pauseLog"></p></div><div id="pauseButtons" class="pz-pills"></div><div class="pz-hint"><i class="key wide">Esc</i><i class="key wide">Start</i> resume</div></div>
+    <div id="tally" class="flow tally"><div class="tally-head"><svg class="laurel left" viewBox="0 0 90 60" aria-hidden="true"><path d="M86 52C60 52 26 42 8 10" fill="none" stroke="#d99a1e" stroke-width="4" stroke-linecap="round"/><ellipse cx="72" cy="44" rx="9" ry="4.2" transform="rotate(-150 72 44)" fill="#ffd23f" stroke="#a86f0c" stroke-width="1.4"/><ellipse cx="66" cy="56" rx="9" ry="4.2" transform="rotate(160 66 56)" fill="#ffc83a" stroke="#a86f0c" stroke-width="1.4"/><ellipse cx="54" cy="38" rx="9" ry="4.2" transform="rotate(-140 54 38)" fill="#ffd23f" stroke="#a86f0c" stroke-width="1.4"/><ellipse cx="46" cy="50" rx="9" ry="4.2" transform="rotate(150 46 50)" fill="#ffc83a" stroke="#a86f0c" stroke-width="1.4"/><ellipse cx="38" cy="30" rx="9" ry="4.2" transform="rotate(-125 38 30)" fill="#ffd23f" stroke="#a86f0c" stroke-width="1.4"/><ellipse cx="28" cy="40" rx="9" ry="4.2" transform="rotate(140 28 40)" fill="#ffc83a" stroke="#a86f0c" stroke-width="1.4"/><ellipse cx="25" cy="19" rx="9" ry="4.2" transform="rotate(-110 25 19)" fill="#ffd23f" stroke="#a86f0c" stroke-width="1.4"/><ellipse cx="14" cy="27" rx="9" ry="4.2" transform="rotate(120 14 27)" fill="#ffc83a" stroke="#a86f0c" stroke-width="1.4"/><ellipse cx="10" cy="6" rx="9" ry="4.2" transform="rotate(-95 10 6)" fill="#ffd23f" stroke="#a86f0c" stroke-width="1.4"/></svg><svg class="trophy" viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="108" rx="40" ry="6" fill="#0004"/><path d="M16 84q4-14 44-14t44 14q-2 16-44 18-42-2-44-18z" fill="#d93a52" stroke="#2a1e33" stroke-width="3" stroke-linejoin="round"/><path d="M24 82q8-6 36-6t36 6" fill="none" stroke="#ff7a8c" stroke-width="3" stroke-linecap="round"/><circle cx="16" cy="88" r="5" fill="#ffd23f" stroke="#2a1e33" stroke-width="2"/><circle cx="104" cy="88" r="5" fill="#ffd23f" stroke="#2a1e33" stroke-width="2"/><path d="M28 76 22 30l18 16 20-26 20 26 18-16-6 46z" fill="#ffcf3f" stroke="#2a1e33" stroke-width="3.4" stroke-linejoin="round"/><path d="M30 62h60v14H30z" fill="#e8a417" stroke="#2a1e33" stroke-width="3.4" stroke-linejoin="round"/><path d="M34 54 31 36l8 7" fill="none" stroke="#fff3b0" stroke-width="3" stroke-linecap="round" opacity=".8"/><circle cx="22" cy="30" r="4.5" fill="#fff3b0" stroke="#2a1e33" stroke-width="2"/><circle cx="60" cy="20" r="4.5" fill="#fff3b0" stroke="#2a1e33" stroke-width="2"/><circle cx="98" cy="30" r="4.5" fill="#fff3b0" stroke="#2a1e33" stroke-width="2"/><circle cx="60" cy="50" r="6" fill="#ff5c7c" stroke="#2a1e33" stroke-width="2.4"/><circle cx="40" cy="69" r="3" fill="#7fe4bd" stroke="#2a1e33" stroke-width="1.6"/><circle cx="80" cy="69" r="3" fill="#7fbbe8" stroke="#2a1e33" stroke-width="1.6"/><path class="spark" d="M100 8l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#fffbe0"/></svg><svg class="laurel right" viewBox="0 0 90 60" aria-hidden="true"><path d="M86 52C60 52 26 42 8 10" fill="none" stroke="#d99a1e" stroke-width="4" stroke-linecap="round"/><ellipse cx="72" cy="44" rx="9" ry="4.2" transform="rotate(-150 72 44)" fill="#ffd23f" stroke="#a86f0c" stroke-width="1.4"/><ellipse cx="66" cy="56" rx="9" ry="4.2" transform="rotate(160 66 56)" fill="#ffc83a" stroke="#a86f0c" stroke-width="1.4"/><ellipse cx="54" cy="38" rx="9" ry="4.2" transform="rotate(-140 54 38)" fill="#ffd23f" stroke="#a86f0c" stroke-width="1.4"/><ellipse cx="46" cy="50" rx="9" ry="4.2" transform="rotate(150 46 50)" fill="#ffc83a" stroke="#a86f0c" stroke-width="1.4"/><ellipse cx="38" cy="30" rx="9" ry="4.2" transform="rotate(-125 38 30)" fill="#ffd23f" stroke="#a86f0c" stroke-width="1.4"/><ellipse cx="28" cy="40" rx="9" ry="4.2" transform="rotate(140 28 40)" fill="#ffc83a" stroke="#a86f0c" stroke-width="1.4"/><ellipse cx="25" cy="19" rx="9" ry="4.2" transform="rotate(-110 25 19)" fill="#ffd23f" stroke="#a86f0c" stroke-width="1.4"/><ellipse cx="14" cy="27" rx="9" ry="4.2" transform="rotate(120 14 27)" fill="#ffc83a" stroke="#a86f0c" stroke-width="1.4"/><ellipse cx="10" cy="6" rx="9" ry="4.2" transform="rotate(-95 10 6)" fill="#ffd23f" stroke="#a86f0c" stroke-width="1.4"/></svg></div><div id="tallyRound" class="tally-round"></div><div id="tallyRows" class="tally-rows"></div><div class="flow-foot"><button class="fpill small-pill" id="tallyStats">Stats <i class="key wide">Tab</i></button><span class="spacer"></span><button class="fpill sel" id="tallyGo">Continue</button></div></div>
+    <div id="awards" class="flow awards"><h1 id="awTitle"></h1><p id="awMoral" class="aw-moral"></p><div id="awCards" class="aw-cards"></div><div class="flow-foot"><button class="fpill small-pill" id="awStats">Stats <i class="key wide">Tab</i></button><span class="spacer"></span><div id="awButtons" class="aw-buttons"><button class="fpill" data-a="rematch">Rematch</button><button class="fpill" data-a="select">Back to Bootcamp</button><button class="fpill" data-a="menu">Main Menu</button></div></div></div>
+    <div id="ratings" class="flow ratings"><h1>HOW WAS THAT?</h1><p class="rt-sub">Rate the match · only the designers see this</p><div id="rtCards" class="rt-cards"></div><div class="rt-timer"><u id="rtBar"></u></div></div>
+    <div id="statsPanel" class="flow stats-panel"><div class="sp-card"><div class="row"><h2 id="spTitle">Match stats</h2><span class="spacer"></span><button id="copyResults" class="small">Copy Results JSON</button><button id="spSession" class="small">Export Session JSON</button><button id="spClose" class="small">Close <i class="key wide">Tab</i></button></div><div id="scoreRows"></div><details class="stats"><summary id="spDetail">Detailed stats</summary><div id="resultBody"></div></details></div></div>
+  </section>
+  <div id="audioPanel" class="audio-overlay"><div class="pause-panel audio-panel"><h2>AUDIO</h2><p class="muted">↑↓ choose · ◀ ▶ change · Esc / Ⓑ back</p><div id="audioRows" class="audio-rows"></div></div></div>
+  <div id="introCard" class="intro-ov"><div class="intro-card"><div class="intro-eyebrow">A Puddleton storybook</div><h2>Election Day!</h2><p id="introLead">Puddleton picks its mayor the old-fashioned way: whoever stands <b>alone</b> on the painted <b>Mayor's Seal</b> the longest takes office, and the crown.</p><p id="introTail">The traffic never stops for elections. Neither should you.</p><div class="intro-go">Press any button</div></div></div>
+  <div id="toast" class="toast"></div>
+  <div id="markTick" class="mark-tick"></div>
+  <pre id="perfHud" class="perf-hud" hidden></pre>
+
+<script>
+(()=>{'use strict';
+<!-- build:js -->
+})();
+</script>
+</body>
+</html>

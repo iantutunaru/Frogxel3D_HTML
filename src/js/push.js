@@ -1,0 +1,95 @@
+function movePushLunge(p,dt){let l=p.pushLunge,step=Math.min(dt,l.time),speed=settings.pushLungeDistance/Math.max(.001,settings.pushLungeDuration)*(l.cancelled?settings.blockMotionScale:1),result=moveBodyAgainstWalls(p,l.x*speed*step,l.y*speed*step,playerWallRadius(p),playerWallMargin(p)),slideX=result.hitX?0:l.x,slideY=result.hitY?0:l.y;p.stats.distance+=len(result.movedX,result.movedY);p.stats.lungeDistance+=len(result.movedX,result.movedY);l.time=Math.max(0,l.time-step);if((result.hitX||result.hitY)&&len(slideX,slideY)<=WALL_SLIDE_EPS)l.ending=true;if(pushOutOfObstacles(p,playerWallRadius(p),BLOCK_LUNGE))l.ending=true;if(l.time<=.0001)l.ending=true}
+function sweptPlayerContact(p,q,radius=p.r+q.r){let sx=p.frameStartX-q.frameStartX,sy=p.frameStartY-q.frameStartY,vx=(p.x-p.frameStartX)-(q.x-q.frameStartX),vy=(p.y-p.frameStartY)-(q.y-q.frameStartY),c=sx*sx+sy*sy-radius*radius;if(c<=0)return 0;let a=vx*vx+vy*vy;if(a<.000001)return null;let b=2*(sx*vx+sy*vy),disc=b*b-4*a*c;if(disc<0)return null;let time=(-b-Math.sqrt(disc))/(2*a);return time>=0&&time<=1?time:null}
+function resolvePushLungeContacts(){let contacts=[];for(let p of players){if(!p.alive||!p.pushLunge)continue;let contact=null;for(let q of players){if(q===p||!q.alive||!q.frameContactEligible||q.stageSafe||q.room)continue;let time=sweptPlayerContact(p,q);if(time==null)continue;let px=p.frameStartX+(p.x-p.frameStartX)*time,py=p.frameStartY+(p.y-p.frameStartY)*time,qx=q.frameStartX+(q.x-q.frameStartX)*time,qy=q.frameStartY+(q.y-q.frameStartY)*time,forward=(qx-px)*p.pushLunge.x+(qy-py)*p.pushLunge.y;if(forward<=.01)continue;if(isPhasing(q)){if(!p.pushLunge.phasedThrough.has(q)){p.pushLunge.phasedThrough.add(q);pushPhased(q,p)}continue}if(!contact||time<contact.time)contact={attacker:p,target:q,time,x:p.pushLunge.x,y:p.pushLunge.y,force:p.pushLunge.force,kind:p.pushLunge.cancelled?'cancelled':inParryWindow(q.block)?'parried':q.block.blocking?'blocked':isKnockedBack(q)||snapLocked(q)?'immune':'hit'}}if(contact)contacts.push(contact)}
+ // A lunge passes straight through a phasing target: no contact, no knockback, and the lunge carries on.
+ // Every contact but a hit stops the lunge against the target like a wall and counts as a miss: a lunge its own attacker
+ // cancelled by blocking, a parrying target (who stuns the attacker), a blocking target (whose bubble pays
+ // blockHitCost), or a knocked-back target (immune). A hit on a stunned target lands normally and ends the stun.
+ for(let c of contacts){let p=c.attacker,hit=c.kind==='hit';logEv('pushContact',p,{q:c.target.id,out:c.kind});p.x=p.frameStartX+(p.x-p.frameStartX)*c.time;p.y=p.frameStartY+(p.y-p.frameStartY)*c.time;finishPushLunge(p,hit);if(!hit)stopAtPlayer(p);if(c.kind==='immune')c.target.immuneFlash=.3;else if(c.kind==='blocked')absorbPush(c.target);else if(c.kind==='parried')parryPush(c.target,p)}
+ let landed=contacts.filter(c=>c.kind==='hit');if(contacts.some(c=>c.kind==='immune'))beep(150,.07,'triangle');let impacts=new Map();for(let c of landed){c.attacker.stats.hits++;c.attacker.stats.pushesLanded++;if(c.target.stunT>0)c.attacker.stats.parryPunishes++;if(c.target.gcDown)c.attacker.stats.punishesLanded++;let impact=impacts.get(c.target)||{x:0,y:0,attackers:[]};impact.x+=c.x*c.force;impact.y+=c.y*c.force;impact.attackers.push(c.attacker);impacts.set(c.target,impact)}for(let [target,impact] of impacts){rescueFrom(target,impact.attackers,norm(impact.x,impact.y));interruptAction(target);markHit(target,impact.attackers,'push');cancelMotionForPush(target);target.stunT=0;target.knockKind='push';target.thrown=false;target.pushedBy=impact.attackers;target.slamCounted=false;target.knockActive=true;target.kx=impact.x;target.ky=impact.y}if(landed.length)beep(105,.1,'square');for(let p of players)if(p.pushLunge?.ending)finishPushLunge(p,false)}
+function absorbPush(q){q.stats.pushesBlocked++;q.blockHitFx=BLOCK_HIT_FX;beep(140,.09,'triangle',.06);beep(95,.12,'sine',.05);if(absorbBlockHit(q.block))blockBroken(q)}
+// A parry costs the parrier nothing and ends their own stun. The attacker is stunned in place and, with the Block
+// loadout, loses parryStaminaDrain block stamina, which can break their block (not again while already locked out).
+// A Phase attacker has no block to drain and takes the stun alone.
+function parryPush(q,a){logEv('parry',q,{q:a.id});q.block.parryHit=true;q.stunT=0;q.stats.parries++;a.stats.timesParried++;
+ a.stunT=settings.parryStunTime;a.vx=0;a.vy=0;a.kx=0;a.ky=0;a.pushLunge=null;
+ dropGuard(a.block);
+ if(a.ability==='block'&&a.block.lock<=0&&!guardCooling(a.block)&&drainBlock(a.block,settings.parryStaminaDrain))blockBroken(a);
+ parryFeedback(gameScene,q,a)}
+function blockBroken(p){p.stats.blocksBroken++;p.gcDown='broken';p.blockBreakFx=BLOCK_BREAK_FX;beep(1650,.04,'square',.035);beep(980,.07,'sawtooth',.04,.02);beep(420,.14,'triangle',.04,.05)}
+// Hold-to-charge: strength rises from pushChargeMin to 1 over pushChargeTime along a log curve, front-loaded by
+// pushChargeCurve (k). With charging off every push is full strength. X39.16 steps (pushChargeSteps): pushChargeMin
+// until pushStepMidTime, pushStepMidStrength until pushChargeTime, then full. chargeStep is the step a hold has reached
+// (0 tap, 1 mid, 2 full) on those thresholds in either mode, so the step stats compare across modes; a mid step at or
+// past pushChargeTime is skipped.
+function chargeMidTime(){return Math.min(settings.pushStepMidTime,settings.pushChargeTime)}
+function chargeStep(t){return t>=settings.pushChargeTime?2:t>=chargeMidTime()?1:0}
+function chargeStrength(t){if(!settings.pushChargeEnabled)return 1;if(settings.pushChargeSteps){let lv=chargeStep(t);return lv===2?1:lv===1?Math.max(settings.pushChargeMin,settings.pushStepMidStrength):settings.pushChargeMin}let u=clamp(t/settings.pushChargeTime,0,1),k=settings.pushChargeCurve,m=settings.pushChargeMin;return m+(1-m)*Math.log1p(k*u)/Math.log1p(k)}
+const TAP_TIME=.1;
+// X39.16 charge pose: the body is the charge cue (the ring is off by default). chargePoseK is how far into the charge
+// pose a charger is, times chargePoseScale. Smooth: hold time over pushChargeTime, as X39.15. Steps: a fixed lean per
+// step (STEP_POSE), eased in over CHARGE_EASE, with a squash pulse over CHARGE_PULSE as the mid step lands.
+// chargeFlashK is the full-charge white body flash (fxChargeFlash), 1 → 0 over CHARGE_FLASH from reaching full; a
+// released charge waiting out the cooldown keeps its pose but doesn't flash.
+const CHARGE_EASE=.08,CHARGE_PULSE=.16,CHARGE_FLASH=.2,STEP_POSE=[.3,.65,1];
+function chargePoseK(p){if(p.chargeT==null)return 0;let t=p.chargeT,k;
+ if(!settings.pushChargeSteps)k=clamp(t/settings.pushChargeTime,0,1);
+ else{let m=chargeMidTime(),T=settings.pushChargeTime,lv=chargeStep(t),at=lv===2?T:lv===1?m:0,from=lv===2?STEP_POSE[m<T?1:0]:lv===1?STEP_POSE[0]:0;k=from+(STEP_POSE[lv]-from)*clamp((t-at)/CHARGE_EASE,0,1);if(lv>=1&&m<T&&t-m<CHARGE_PULSE)k+=.35*Math.sin(Math.PI*(t-m)/CHARGE_PULSE)}
+ return k*settings.chargePoseScale}
+function chargeFlashK(p){if(!settings.fxChargeFlash||!settings.pushChargeEnabled||p.chargeT==null||p.chargeReleased||p.chargeDecayed)return 0;let d=p.chargeT-settings.pushChargeTime;return d>=0&&d<CHARGE_FLASH?1-d/CHARGE_FLASH:0}
+// X39.16 max hold (pushMaxHold > 0): pushMaxHold s after reaching full, a held charge either fires itself (Fire) or
+// drops back to tap strength until released (Decay to tap). 0 keeps a full charge for as long as the button is held.
+const MAX_HOLD_ACTIONS=['fire','decay'];
+function maxHoldCheck(p){if(!(settings.pushMaxHold>0)||p.chargeDecayed||p.chargeT<settings.pushChargeTime+settings.pushMaxHold)return;
+ if(settings.pushMaxHoldAction==='decay'){p.chargeT=0;p.chargeDecayed=true;p.chargeFull=false;p.chargeStepN=0;p.stats.maxHoldDecays++;logEv('maxHold',p,{act:'decay'});sweep(700,220,.18,'triangle',.025)}
+ else{p.stats.maxHoldFires++;logEv('maxHold',p,{act:'fire'});if(p.pushT>0)p.pushQueued=true;p.chargeReleased=true}}
+// A press needs a charge; a press with none counts as an empty press. With charging on the press starts a charge and
+// the release fires it; a release while another lunge or the gap (pushGap) is still running waits for both, then fires.
+// pushQueued marks a release that had to wait for the gap, counted as pushesQueued when it fires.
+// The charge is spent on firing, so a cancelled charge (Block raised, Phase entered, hit, stunned, killed) costs nothing.
+function pushInput(p,i,dt){
+ if(p.chargeT!=null){if(!p.chargeReleased&&i.pushHeld){if(!p.chargeDecayed)p.chargeT+=dt;chargeCue(p,dt);maxHoldCheck(p)}else{if(!p.chargeReleased&&p.pushT>0)p.pushQueued=true;p.chargeReleased=true}if(p.chargeReleased&&!p.pushLunge&&p.pushT<=0)firePush(p);return}
+ if(!i.push||p.protected)return;
+ if(pushCharged()&&p.charges<1){p.stats.emptyPushPresses++;beep(120,.06,'triangle',.03);return}
+ if(!settings.pushChargeEnabled){if(!p.pushLunge&&p.pushT<=0){p.chargeT=0;firePush(p)}return}
+ Object.assign(p,{chargeT:0,chargeReleased:!i.pushHeld,chargeTick:0,chargeFull:false,chargeStepN:0,chargeDecayed:false,pushQueued:!i.pushHeld&&p.pushT>0});
+ if(p.chargeReleased&&!p.pushLunge&&p.pushT<=0)firePush(p)}
+function firePush(p){let held=p.chargeT||0,s=chargeStrength(held),lv=chargeStep(held),charged=pushCharged();p.chargeT=null;p.chargeReleased=false;p.chargeDecayed=false;if(charged){p.charges--;if(p.chargeRefill<=0)p.chargeRefill=settings.pushRecovery}p.pushT=pushGap();p.pushFlash=.22;
+ let st=p.stats;st.pushes++;st.pushAttempts++;if(p.pushQueued){st.pushesQueued++;p.pushQueued=false}if(charged)st.pushChargesSpent++;st.chargeSum+=s;if(settings.pushChargeEnabled){if(s>=.999)st.fullChargePushes++;if(held<TAP_TIME)st.tapPushes++;st[['pushesTap','pushesMid','pushesFull'][lv]]++}
+ logEv('push',p,{s:+s.toFixed(2),held:+held.toFixed(2),lv});beginPushLunge(p,s);beep(150+90*s,.05+.04*s,'sawtooth')}
+function cancelCharge(p){p.chargeT=null;p.chargeReleased=false;p.pushQueued=false;p.chargeDecayed=false}
+// Entering Phase drops any push charge in progress (no Push charge is spent) and starts a fresh count of cars passed.
+// Missed tap: a dull thud and a grey rim flash (fxParryWhiff). Parry back after a break: a soft two-note chime
+// (fxParryReady). A safe exit pops white; a refused phase press beeps and flashes the meter ring grey.
+const WHIFF_FX=.3,DENY_FX=.3;
+function parryMissFeedback(p){p.whiffFx=WHIFF_FX;beep(140,.09,'triangle',.04)}
+function parryReadyChime(){beep(1320,.07,'sine',.03);beep(1760,.09,'sine',.025,.06)}
+// X39.09 Cooldown: a soft chime when a player's guard is full again.
+function guardReadyChime(p){beep(880,.08,'sine',.03);beep(1175,.12,'sine',.026,.07);if(p)p.guardReadyFx=GUARD_READY_FX}
+// X39.10 (C8): the taunt reward is ready again: a bright three-note fanfare under the megaphone pop.
+function refreshChime(){beep(988,.06,'square',.02);beep(1319,.08,'square',.02,.07);beep(1976,.14,'sine',.022,.14)}
+function phaseSaved(p){p.stats.phaseSaves++;gameScene.fx.push({kind:'pop',p,color:'#fff',t:0,life:.35});beep(660,.06,'sine',.03)}
+function phaseDenied(p){p.stats.phaseDenied++;p.stats.crackedRaises++;p.phaseDenyFx=DENY_FX;if(guardCue14())noise(.09,.03,700,0,'lowpass');else beep(150,.05,'triangle',.02)}
+function phaseEntered(p){if(p.chargeT!=null){cancelCharge(p);p.stats.chargesCancelled++}p.stats.phaseEntries++;p.phasedCars=new Set();p.lastPhaseCars=new Set();phaseEnterFeedback(gameScene,p)}
+// A manual exit is free; running dry is an Exhaustion.
+function phaseExited(p,forced){if(forced){p.stats.exhaustions++;p.gcDown='exhausted';phaseExhaustFeedback(gameScene,p)}else phaseExitFeedback(gameScene,p)}
+function pushPhased(q,a){q.stats.pushesPhased++;a.stats.pushesIntoPhase++;phaseRippleFeedback(gameScene,q)}
+// Charging cue: soft ticks rising in pitch with strength, then one bright ping on reaching full. X39.16 steps: no
+// ticks; a low thup as the mid step lands and the same ping at full. A decayed charge (max hold) is silent.
+function chargeCue(p,dt){if(p.chargeDecayed)return;if(settings.pushChargeSteps){let lv=chargeStep(p.chargeT);if(lv>(p.chargeStepN||0)){p.chargeStepN=lv;if(lv===2){p.chargeFull=true;beep(1320,.09,'sine',.035);beep(1760,.12,'sine',.025,.05)}else{beep(196,.08,'triangle',.045);noise(.05,.025,500,0,'lowpass')}}return}let s=chargeStrength(p.chargeT);if(s>=.999){if(!p.chargeFull){p.chargeFull=true;beep(1320,.09,'sine',.035);beep(1760,.12,'sine',.025,.05)}return}p.chargeTick-=dt;if(p.chargeTick<=0){p.chargeTick=.075;beep(300+600*s,.035,'triangle',.018)}}
+function stepCharges(p,dt){let max=settings.pushCharges;p.charges=Math.min(p.charges,max);if(p.charges>=max){p.chargeRefill=0;return}p.chargeRefill-=dt;if(p.chargeRefill<=0){p.charges++;p.chargeRefill=p.charges<max?settings.pushRecovery+p.chargeRefill:0}}
+// Steering turns a knockback toward the held direction by at most maxTurn radians, keeping its speed.
+function turnToward(kx,ky,ix,iy,maxTurn){let speed=len(kx,ky),cur=Math.atan2(ky,kx),d=Math.atan2(iy,ix)-cur;d=Math.atan2(Math.sin(d),Math.cos(d));let a=cur+clamp(d,-maxTurn,maxTurn);return{x:Math.cos(a)*speed,y:Math.sin(a)*speed}}
+// A thrown player steers at throwSteerScale of the rate.
+function steerKnockback(p,i,il,dt){let rate=settings.knockbackSteerRate*(p.thrown?settings.throwSteerScale:1);if(il<=.1||rate<=0)return;let r=turnToward(p.kx,p.ky,i.x,i.y,rate*Math.PI/180*dt);p.kx=r.x;p.ky=r.y}
+// Deaths during a knockback credit whoever caused it; otherwise the last attacker (strike, throw or push) within
+// killCreditTime. vehicle is 'car', 'truck', 'sport' or 'ko' (health ran out to a strike, throw or slam). A death
+// breaks any grapple. Death clears Phase and Exhausted; the meter is full again.
+function deathCredit(p){let list=p.knockActive&&p.pushedBy?p.pushedBy:p.lastHitBy&&simTime-p.lastHitT<=settings.killCreditTime+1e-9?p.lastHitBy:[];return list.filter(a=>a!==p)}
+function creditKind(p){return p.knockActive&&p.pushedBy?(p.knockKind||'push'):p.lastHitKind||'push'}
+// X38.07: how a death comes apart (spawnRemains) and which way it flies: a KO by the last damage taken (heavy, throw,
+// otherwise light), a vehicle by type, or a phase that ended inside the vehicle. The direction is the vehicle's travel,
+// else the knockback if moving, else away from the attacker, else the victim's facing.
+function deathStyleFor(p,vehicle,car,credit,kind){let a=credit[0],kd=len(p.kx||0,p.ky||0);
+ p.deathDir=car?car.angle:kd>20?Math.atan2(p.ky,p.kx):a?Math.atan2(p.y-a.y,p.x-a.x):Math.atan2(p.fy,p.fx);
+ p.deathStyle=vehicle==='oob'?'oob':vehicle==='ko'?(p.lastDamageKind==='heavy'?'heavy':p.lastDamageKind==='part'?'part':p.lastDamageKind==='throw'||kind==='throw'?'throw':'light'):car&&p.lastPhaseCars?.has(car)?'phase':vehicle==='truck'?'truck':vehicle==='sport'?'sport':'car'}
