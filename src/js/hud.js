@@ -133,6 +133,7 @@ function updateHUD(){let now=performance.now(),debug=settings.debugOverlay,debug
  // for the last URGENT_TIME seconds, and reads OT in overtime.
  let limit=settings.roundTimeLimit,elapsed=phase==='countdown'?0:phaseTime,left=Math.max(0,limit-elapsed);
  put(hudLast,'clock',overtime?'OT':limit?fmtClock(Math.ceil(left-1e-9)):fmtClock(Math.floor(elapsed)),v=>$('#timer').textContent=v);
+ if(EXP.statusStrip)stripUpdate();
  put(hudLast,'rush',phase==='play'?wavePhase():'',v=>$('#rushPip').className='rush-pip'+(v==='warn'?' warn':v==='rush'?' on':''));
  put(hudLast,'urgent',overtime||!!limit&&phase==='play'&&left<=URGENT_TIME,v=>$('#timer').classList.toggle('urgent',v));
  let owner=zoneOwner();

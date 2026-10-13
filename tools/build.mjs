@@ -30,7 +30,7 @@ const JS_ORDER = [
   'core', 'join', 'menus', 'settings', 'guard', 'previews-defence', 'phase', 'previews-moves', 'previews-combat',
   'arena', 'players', 'push', 'combat', 'grapple', 'feedback', 'movement', 'traffic', 'match', 'log',
   'draw2d-town', 'draw2d-road', 'avatar2d', 'player2d', 'remains', 'audio', 'fx', 'hud', 'main',
-  'bootcamp', 'bootcamp-world', 'bootcamp-play', 'gl', 'skins', 'world3d', 'town3d', 'critters3d',
+  'bootcamp', 'bootcamp-world', 'bootcamp-play', 'strip', 'gl', 'skins', 'world3d', 'town3d', 'critters3d',
   'vehicles3d', 'effects3d', 'civic3d', 'render3d', 'views3d', 'init',
 ];
 

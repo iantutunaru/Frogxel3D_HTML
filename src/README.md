@@ -53,6 +53,7 @@ HUD, UI overlays, the 3D floor's decal texture and settings previews; the world 
 | `bootcamp.js` | bootcamp lobby: layout, walls, join and leave, stages, start |
 | `bootcamp-world.js` | bootcamp floor and 3D world, signs |
 | `bootcamp-play.js` | bootcamp moving parts, changing room, Hill, cart, NPCs, march music, overlay |
+| `strip.js` | lobby status strip (X41.02): `lobbyState` and the room feed `lobbyRoom`, slots, next-step line |
 | `gl.js` | WebGL2 core: matrices, colours, geometry, shaders, shadows, tubes |
 | `skins.js` | critter skins, static key, `ensureStatics` |
 | `world3d.js` | grounds, floor, shops, roofs, town hall |
