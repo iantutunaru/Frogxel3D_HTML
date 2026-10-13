@@ -98,6 +98,7 @@ Milestones apply from build 37 onward. Dates are first commits.
 | I37 | 0.26.0 | Feature | 2026-10-02 | Ianis | CK · M1 | Avenue, median, death effects, portraits, frog scale, Parry, round limit, charged Push; Dash off |
 | I38 | 0.27.0 | Feature | 2026-10-04 | Ianis | CK · M1 | Loadout baseline: X37.02–X37.06 merged; 2026-10-04 tuning baseline as defaults; Dash removed; first `BUILD` stamp |
 | I39 | 0.28.0 | Feature | 2026-10-06 | Ianis | CM · M1 | Promotes X38.11: melee and a health pool, slapstick storybook town, character select and onboarding, match polish, tunnels and HUD, readable bounds |
+| I40 | 0.29.0 | Feature | 2026-10-13 | Ianis | CM · M1 | Promotes X39.17 (the 3D view and the X39.04–X39.17 line, bootcamp lobby); approved as the base without the first-time-player table session its spec called for. Source now in src/ with a build; 2D world renderer retired, WebGL2 required |
 
 ### Integration notes
 

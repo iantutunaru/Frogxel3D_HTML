@@ -194,7 +194,7 @@ function matchTotals(){let T={},wins={};for(let p of players){T[p.name]={roundWi
 // logAutoSave is on. Export Session saves every match so far, the one in progress included, as one file. t is match
 // seconds of simulated play: the countdown counts; pauses, the intro card and hit-stop don't. Wall-clock ISO times mark
 // the match start, each round start and each marker, to line the log up with notes and recordings.
-const LOG_SCHEMA=1,SNAP_EVERY=12,MARK_BACK=5,RATE_TIME=20,PROTOTYPE_FILE='39-experiment-16-charge-pose';
+const LOG_SCHEMA=1,SNAP_EVERY=12,MARK_BACK=5,RATE_TIME=20,PROTOTYPE_FILE='40-integration';
 const MARK_KEYS={F7:'good',F8:'bad',F9:'bug'},MARK_ICON={good:'👍 marked',bad:'👎 marked',bug:'🐞 marked',mark:'📍 marked'};
 const PAD_NAMES=['A','B','X','Y','LB','RB','LT','RT','View','Start','LS','RS','Up','Down','Left','Right','Guide'],PAD_ACTION={0:'push',1:'grab',2:'light',3:'heavy',4:'grab',5:'ability',7:'ability',9:'pause',12:'taunt',13:'taunt',14:'taunt',15:'taunt'};
 const STICK_DIRS=['E','SE','S','SW','W','NW','N','NE'];

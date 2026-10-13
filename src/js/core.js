@@ -128,7 +128,7 @@ const WAVE_PATTERNS=freezeDeep([
  {id:'crossfire',name:'Crossfire',tier:3,on:true,cars:[WV('middle','car',0,0),WV('middle','car',0,1),WV('inner','sport',1,0),WV('inner','sport',1,1)]},
  {id:'convoy',name:'Convoy',tier:3,on:true,cars:[WV('outer','truck'),WV('middle','car'),WV('middle','car')]},
  {id:'roadblock',name:'Rolling roadblock',tier:3,on:true,cars:[WV('outer','truck',0,0),WV('outer','truck',0,1),WV('middle','car',1,0),WV('middle','car',1,1)]}]);
- const BUILD=Object.freeze({id:'X39.17',build:'39',version:'0.28.0+X39.17',name:'39.17: Bootcamp Lobby'});
+ const BUILD=Object.freeze({id:'I40',build:'40',version:'0.29.0',name:'40: Integration'});
  const DEFAULTS=Object.freeze({lobbyCountdown:3,lobbyInstructorReturn:5,lobbyDummyReturn:5,lobbyTipRadius:120,lobbyTipTime:4,lobbyForceStart:false,
   lobbyForceDelay:20,tutorialBubbles:false,resumeDelay:0,debugOverlay:false,fxLungeAim:false,screenShake:true,roundWins:2,roundTimeLimit:0,respawnDelay:2,
   zoneRadius:90,zoneFillTime:20,zoneDrainRate:0,moveSpeed:255,acceleration:1040,iceFriction:1.5,pushForce:2000,pushMomentumScale:.42,pushRecovery:1.1,
