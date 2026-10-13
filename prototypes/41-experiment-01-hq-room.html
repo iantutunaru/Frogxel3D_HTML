@@ -5837,8 +5837,32 @@ function hqToys3D(list,t){let q=hqPlan(),T=M4.t,ow=INKW(),o=k=>({ow:ow*k});
  for(let n of players){if(n.npc!=='dummy'||!n.alive)continue;let R=crR(n),a=Math.atan2(n.fy,n.fx);
   P(list,SHAPE.cyl,M4.ch(T(n.x,R*.75,n.y),M4.ry(-a),M4.rz(.6)),[R*1.03,R*.16,R*1.03],rgb('#e0606e'),{ow:0});
   P(list,SHAPE.star,M4.ch(T(n.x+Math.cos(a)*R*.92,R*1.05,n.y+Math.sin(a)*R*.92),M4.ry(-a+Math.PI/2),M4.rx(Math.PI/2)),[R*.3,1.5,R*.3],rgb(HQC.gold),{ow:0})}}
-// The room loop (bootMarch under the flag): silent for now.
-function hqMusic(){}
+// ---------- Campaign HQ: the room's sound ----------
+// The room loop (bootMarch under the flag), on the music bus, so the music volume sets it: a soft half-time lounge
+// groove, one music step a sixteenth (four bars of sixteen): electric-piano chords (Fmaj7, Dm7, Gm7, C7) swelling in
+// on each bar, a round bass on beats one and three, a soft kick, a brushed shaker and a ukulele line over it. Under
+// it the office: a wall clock's tick, a typewriter burst with its bell once a loop, papers shuffled.
+const HQ_CHORDS=[[53,57,60,64],[50,53,57,60],[55,58,62,65],[48,52,55,58]],HQ_ROOTS=[41,38,43,36],
+ HQ_TUNE=[[4,72],[6,74],[8,76],[14,72],[20,74],[22,72],[24,69],[30,72],[36,74],[38,77],[40,76],[46,74],[52,72],[54,70],[56,69],[60,67]];
+function hqMusic(t,i,e8){let k=i%64,b=Math.floor(k/16),s=k%16;
+ if(s===0)for(let m of HQ_CHORDS[b])hqKeys(t,m,e8*15,.012);if(s===8)for(let m of HQ_CHORDS[b].slice(1))hqKeys(t,m+12,e8*6,.008);
+ if(s===0||s===8)musicPluck(t,HQ_ROOTS[b]+(s?7:0),.2,e8*6,700);if(s===0||s===10)marchHit(t,55,.35,.05);
+ if(s%4===2)musicShaker(t,.014);else if(s%2)musicShaker(t,.006);
+ for(let [st,m] of HQ_TUNE)if(st===k)musicPluck(t,m,.11,e8*3,2400);
+ if(s%4===0)hqClick(t,3200,.006,.012);
+ if(k>=40&&k<44)for(let n=0;n<3;n++)hqClick(t+n*e8/3+Math.random()*.02,2200,.022,.02);if(k===44)hqBell(t);if(k===58)hqRustle(t,e8*3)}
+function hqKeys(t,m,dur,vol){let o=audioCtx.createOscillator(),o2=audioCtx.createOscillator(),f=audioCtx.createBiquadFilter(),g=audioCtx.createGain();o.type='sine';o2.type='triangle';
+ o.frequency.value=o2.frequency.value=midiHz(m);o2.detune.value=7;f.type='lowpass';f.frequency.value=1500;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.06);
+ g.gain.exponentialRampToValueAtTime(vol*.45,t+dur*.5);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(f);o2.connect(f);f.connect(g).connect(musicGain);o.start(t);o2.start(t);o.stop(t+dur+.02);o2.stop(t+dur+.02)}
+// The shared noise buffer, made as musicShaker makes it.
+function hqNoise(){if(noiseBuffer)return;noiseBuffer=audioCtx.createBuffer(1,audioCtx.sampleRate,audioCtx.sampleRate);let d=noiseBuffer.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+// A short click of high-passed noise: a clock tick or a typewriter key.
+function hqClick(t,hz,vol,dur){hqNoise();let s=audioCtx.createBufferSource(),f=audioCtx.createBiquadFilter(),g=audioCtx.createGain();s.buffer=noiseBuffer;f.type='highpass';f.frequency.value=hz;
+ g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f).connect(g).connect(musicGain);s.start(t,Math.random()*.5);s.stop(t+dur+.01)}
+function hqBell(t){let o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.value=2093;g.gain.setValueAtTime(.025,t);g.gain.exponentialRampToValueAtTime(.0001,t+.6);
+ o.connect(g).connect(musicGain);o.start(t);o.stop(t+.62)}
+function hqRustle(t,dur){hqNoise();let s=audioCtx.createBufferSource(),f=audioCtx.createBiquadFilter(),g=audioCtx.createGain();s.buffer=noiseBuffer;f.type='bandpass';f.frequency.value=3000;f.Q.value=.7;
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.014,t+dur*.4);g.gain.linearRampToValueAtTime(0,t+dur);s.connect(f).connect(g).connect(musicGain);s.start(t,Math.random()*.2);s.stop(t+dur+.01)}
 // ================================================================================================================
 // 3D view. The simulation stays on its 2D plane: game x is world x, game y is world z (south, toward the camera) and
 // world y is height. Everything here only reads game state. The look follows Happy Tree Friends, read like Boomerang
