@@ -10,7 +10,8 @@ build. Keep this file under 3 KB: status, next step, commands, gotchas. Everythi
 - X40.01 (C10: Block refills during its lockout) is open
   ([spec](Game%20Brief/Specs/X40.01-block-break-refill.md)). It and every X39 experiment owe a table playtest; the
   list and I40's GDD v0.3 deviations are in the I40 note in `Game Brief/Build_Register.md`.
-- Lobby rebuild: Planned, draft ([brief](Game%20Brief/Specs/lobby-rebuild.md)); step 2 follows the weekend playtest.
+- Lobby rebuild: Planned, draft ([brief](Game%20Brief/Specs/lobby-rebuild.md)); step 2 (evaluation, Campaign HQ
+  theme, candidates L1–L5) done. After the weekend playtest: append its lobby notes, then step 3 cuts L1 and L2.
 - `src/` since I40 (no rule changes): the dead join screen and dead 2D drawing are gone.
 
 ## Next

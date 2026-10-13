@@ -133,7 +133,7 @@ Each entry here is that build's spec. There is no separate issue tracker; see `d
 
 | ID | Planned version | Class | Spec | Status |
 | --- | --- | --- | --- | --- |
-| X40.NN (IDs cut in step 3) | `0.29.0+X40.NN` | Experiments | [Lobby rebuild](Specs/lobby-rebuild.md): a readable, low-pressure home-base lobby replaces the bootcamp | draft |
+| X40.NN (IDs cut in step 3) | `0.29.0+X40.NN` | Experiments | [Lobby rebuild](Specs/lobby-rebuild.md): a readable, low-pressure Campaign HQ lobby replaces the bootcamp; five candidates (L1 room and L2 status strip first) | draft |
 
 ## Experiments
 

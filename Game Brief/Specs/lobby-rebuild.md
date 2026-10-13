@@ -1,4 +1,4 @@
-Status: draft (step 1 research done; step 2 evaluation next)
+Status: draft (step 2 evaluation done 2026-10-13; step 3 cuts the experiments after the weekend playtest)
 
 # Lobby rebuild
 
@@ -75,9 +75,93 @@ Three steps, each in its own chat. Each step ends in a file the next one reads.
 Lobby observations with first-time players, round-1 bubbles on (the owed X39.17 ticket): where they hesitate, what
 they ask, which stations they skip, how long until everyone is ready.
 
+## Evaluation (step 2, 2026-10-13)
+
+Today's lobby measured at 1280×720 in a `--dev` build of I40, two pads joined, with close-ups of every station. The
+weekend playtest has not run yet; its notes may re-rank this list.
+
+### Measurements
+
+| What | Today | Target (research §4) |
+| --- | --- | --- |
+| Character height | ~5% of screen height (about 35 px); the match camera frames the whole 1630-unit clearing plus `bootSpan` | 15–25% (LBP, Rubber Bandits), or ~3% only with UCH's strip and huge labels |
+| World labels | Building and station boards 5–8 px tall (~1%); lever, course-step and notice boards ~3 px, unreadable; the largest world text is the instructors' name tags | ≥ 2.4% (17 px) as a floor; 4% (29 px) or more on an outlined plate |
+| Screen-edge UI | One 14 px hint pill at the bottom; the player cards are hidden in the lobby | A strip with one slot per player, join prompt in free slots |
+| Player status | Over heads: P1/P2 tags, UNDECIDED / ★ SWORN IN pills (12 px), hidden when players bunch | In the strip; over heads only as a brief pop |
+| "Start here" | The parade ground: a pale grey disc on pale sand, unlabelled, four footprints; the faintest thing in the centre | The brightest, most saturated object, centre-back, labelled |
+| Destinations | ~10 usable (3 check-in buildings, 2 levers, 4 instructors, 5 course stations, the parade ground) among ~12 décor props (truck, mess, campfire, goat, water tank, tents, laundry, jeep, latrine, flags) | 3–5, each a landmark |
+| Saturation | The loudest things are the pink, purple and yellow trees at the frame edge and the salmon tackle-bag lane; usable things are blockout grey or tan, like the décor | Usable = lit and saturated; décor dark and desaturated at the edges |
+| Teaching | Walk to an instructor, press Use, read a 13 px bubble of 15–25 shouted words; 4–5 lines per instructor, one at a time | Glyph → result plate, a ghost demo, a target that reacts and resets |
+| Tone | March music, "MAGGOT", instructors that beep and explode when moved off post, a numbered drill course, UNDECIDED labels | Residents who cheer; warm light, soft ambience; untimed, unscored |
+| Kickoff | POLLS OPEN IN 3-2-1 callout, then a hard cut to the match and the intro card | A camera move into the arena; juice at state changes |
+
+### Ranked problems
+
+Priority order from the brief: readability, then fun, then polish. Each row names the complaints it explains.
+
+1. **Everything is too small to read** (readability). Characters at 5% and labels at ~1% of screen height, because
+   the lobby borrows the match camera over a room bigger than the arena. No sign fix can work at this distance; the
+   room has to shrink and the camera close in. *Complaints: all text too small; unreadable; everything blends in.*
+2. **Nothing says "start here" or "what next"** (readability). The start disc is the faintest object, nothing on
+   screen says who has joined or is ready, and the only instruction is a small bottom pill.
+   *Complaints: hard to understand what you need to do.*
+3. **Inverted value hierarchy and too many destinations** (readability). The frame edges are the loudest part;
+   usable things share grey and tan with ~12 décor props; ten destinations compete.
+   *Complaints: everything blends in; environment unreadable.*
+4. **Teaching is a lecture** (fun, readability). Mechanics arrive as shouted text, one line at a time; push/dash
+   charge, the cart (taxi), throw and the sand ring are described, never shown, and their stations don't react
+   much on their own. *Complaints: mechanics not taught well; hard to understand.*
+5. **The tone is pressure** (fun). Drill-sergeant voice, exploding instructors on a timer, a numbered course and
+   UNDECIDED labels read as homework and judgement. *Complaints: too much pressure; feels like a bootcamp.*
+6. **Half-finished materials** (polish). Blockout greys next to finished trees, procedural road and worn-sand
+   textures, many props at blockout quality, hats that float. *Complaints: road and textures artificial; armoury and
+   changing room half done; sergeants' hats and polish.*
+7. **Flat transitions** (polish, hype). Join is a respawn drop; ready is a two-note beep; kickoff is a hard cut.
+
+### Decisions (grilled 2026-10-13, step 2)
+
+- **Theme: Campaign HQ.** A cozy storefront campaign office on the storybook avenue, keeping the election names
+  (candidates, polls open, the Seal). Material: painted wood and paper (plank floor, posters, cardboard cutouts,
+  bunting, painted lettering), flat colours with real light and soft shadow, no noise or stripe textures.
+- **Camera: close.** A compact room, roughly a third of the arena's width, under its own fixed camera; characters
+  about 15–20% of screen height. Room size is tuned against dash and throw distances in the spec.
+- **Destinations (four):** the lit front door with a ready mat per player (the start, same rule as today: 2+ joined,
+  everyone on their mat, 3 s countdown, stepping off cancels, no hits on the mats); one wardrobe rack for species and
+  Block/Phase; the toy corner; Traffic and Grab as two lit wall switches by the door. The Command tent goes: controls
+  move to the status strip.
+- **Toys (three):** a wobbly dummy for push and dash charge, a ballot box to throw dummies into, a toy car on a small
+  track to block or phase. The push-out ring and the zone are taught at the kickoff and by round-1 tips.
+- **Residents:** two campaign volunteers by the door who wave at joins, cheer ready-ups and the countdown, and squeak
+  when pushed or thrown, then waddle back. No tips, timers or explosions; the instructors go.
+- **Audio:** a soft campaign-office loop and room ambience replace the march, with a music layer added when everyone
+  is ready.
+- **Kickoff:** at zero the doors swing open and the camera pulls out through them onto the avenue, pausing over the
+  Seal and the road with big labels, then settles on the match framing; the intro card follows as today.
+- **Slicing:** the room first, then layers. The status strip is independent and runs alongside it. The room alone
+  teaches less than today (plain toys, no instructors); teaching is judged with the toy-station flag combined in a
+  `_dev` build.
+
+### Experiment candidates
+
+IDs are assigned in step 3 with `node tools/new-experiment.mjs`. L1 and L2 start together; L3–L5 build on L1 and
+start once it is adopted, so each numbered build is meaningful alone.
+
+| # | Candidate | Fixes | Contents | Needs |
+| --- | --- | --- | --- | --- |
+| L1 | **Campaign HQ room** | 1, 3, 5, 6 | The room, its camera, material and value hierarchy; the lit door and ready mats; the wardrobe rack; the wall switches; the three toys ported as plain reactive props; at most six world labels, ≥ 4% of screen height on outlined plates; cozy audio. Instructors, the course, the Command tent and camp décor go. | — |
+| L2 | **Status strip** | 2 | A screen-edge strip, one slot per player in its colour: 3D species bust, name, loadout icon, the player's own control glyphs, a ready tick. Free slots are grey with the join glyph and key. Replaces the over-head tags and UNDECIDED / SWORN IN pills. Works on today's bootcamp and on L1. | — |
+| L3 | **Toy stations** | 4 | A plate per toy (input glyph → arrow → result pictogram), a looping ghost demo of the move, a big reaction (pop, number, spin) and a self-reset. Untimed, unscored. | L1 |
+| L4 | **Join, ready and volunteers** | 5, 7 | Join pop and sting with the strip slot sliding in; ready tick and chime; all ready: the door brightens; the two volunteers. | L1 (L2 for the slot slide) |
+| L5 | **Kickoff** | 7, 4 | Doors open, the camera pulls out onto the avenue, pauses over the Seal and the road with big labels, settles on the match framing. | L1 |
+
+Open for the step-3 specs: the room's size against dash and throw distances; which screen edge the strip uses,
+given the match HUD cards; how controls show in L1 before L2 is adopted; whether the Straw Candidates become
+cardboard-cutout dummies.
+
 ## Tickets
 
 - [x] Step 1: gap research doc
 - [ ] Weekend table playtest: lobby observations appended above
-- [ ] Step 2: evaluation (ranked problems, theme pick, experiment candidates)
-- [ ] Step 3: experiments cut with `node tools/new-experiment.mjs`; this file splits into their specs
+- [x] Step 2: evaluation (ranked problems, theme pick, experiment candidates), done before the playtest; re-rank
+      if its notes disagree
+- [ ] Step 3: L1 and L2 cut with `node tools/new-experiment.mjs`; this file splits into their specs
