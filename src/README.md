@@ -3,12 +3,19 @@
 The prototype's source. `node tools/build.mjs` joins it into one HTML file (see the header of `tools/build.mjs`).
 The split was made at function boundaries from X39.17 with no code changes, so code sits where it sat in the single
 file: some files mix rules with their settings previews. Each `js/` file must parse on its own (the build checks).
+Source files stay under about 40 KB (the build warns); split a file that grows past it at a function boundary (or a
+CSS rule or settings category) and check the split with `node tools/same-code.mjs`. The 2D canvas code left is the
+HUD, UI overlays, the 3D floor's decal texture, tips icons and settings previews; the world is drawn only in 3D.
 
 | File | Holds |
 |---|---|
-| `page.html` | page shell and screens markup; includes the two files below and the script |
-| `style.css` | all CSS |
-| `settings.html` | the settings screen markup |
+| `page.html` | page shell and screens markup; includes the CSS and settings files below and the script |
+| `style.css` | CSS: shared UI, storybook screens (main menu, character select, overlays, Key Bindings), settings |
+| `style-match.css` | CSS: game layout, 3D view, perf overlay, match clock, player cards, HUD meters and stamps |
+| `style-flow.css` | CSS: Audio panel, round tally, awards, player ratings, on-critter HUD |
+| `settings.html` | settings screen: header, JSON box, category nav; Score, Lobby, Round, Movement, Push/Dash, Block |
+| `settings-rules.html` | settings categories Phase, Combat, Traffic |
+| `settings-view.html` | settings categories Streets to Playtest Log; closes the settings screen |
 | `experiments.js` | open experiment flags (`EXP.<flag>`); see its header and `tools/new-experiment.mjs` |
 
 `js/`, in run order (all inside one strict IIFE, sharing one scope):
@@ -17,10 +24,11 @@ file: some files mix rules with their settings previews. Each `js/` file must pa
 |---|---|
 | `core.js` | world zoom, `BUILD`, `DEFAULTS`, key bindings, rule helpers (push gap, grab/traffic modes), quality |
 | `join.js` | `show`, `clamp`, `beep`, `toast`; the join cards |
-| `menus.js` | main menu (and its town and debris), Tips, Controls, Key Bindings, Audio menu, pad menu steps |
+| `menus.js` | main menu (paper, band onto the 3D town, gag, debris), Tips, Controls, Key Bindings, Audio menu, pad menu steps |
 | `settings.js` | pattern import, `bindSettings`, `fmtSetting`, `updateSettingsUI`, taunt and zone previews |
 | `guard.js` | guard/block rules (cooldown, parry, block drain) and guard cue previews |
-| `previews-defence.js` | indicator, hall, block, shield-car and tap/hold previews; phase rules (`stepPhase`) and previews; steer |
+| `previews-defence.js` | indicator, hall, block, shield-car and tap/hold previews |
+| `phase.js` | phase rules (`stepPhase`) and the phase previews; the knockback steer preview |
 | `previews-moves.js` | road, obstacle, charge, push, comic and avatar previews; `pushDistanceFor`, `pushForceFor` |
 | `previews-combat.js` | strike, grapple, snap, damage, wave and bounds previews |
 | `arena.js` | spawns, `applyZoom`, road geometry, obstacles, fences, `placeLayout`, collisions |
@@ -33,10 +41,10 @@ file: some files mix rules with their settings previews. Each `js/` file must pa
 | `traffic.js` | routes, vehicle types and lanes, waves, out of bounds, threats, shield cars |
 | `match.js` | zone, round time, flow (tally, next round, rematch), stats, results JSON |
 | `log.js` | playtest log and session export, ratings, awards, stats panel, flow input |
-| `draw2d-town.js` | 2D world: interpolation, zone floor, spawns, street, buildings, town hall |
-| `draw2d-road.js` | 2D world: side edges, ground, plazas, minimap, road, median, obstacles, telegraphs, vehicles |
-| `avatar2d.js` | 2D critter rig (`avDraw`), crowns, injuries, health tiers, portrait palettes |
-| `player2d.js` | busts and portraits, `drawPlayerAvatar`, defence and combat cues, HP ring, charge arrow |
+| `draw2d-town.js` | interpolation; 2D floor layers for the 3D decal texture: zone floor, spawns, beds, ground decor; building sizes |
+| `draw2d-road.js` | 2D floor layers and previews: side edges, ground, plazas, minimap, road, median, telegraphs, 2D vehicles |
+| `avatar2d.js` | 2D critter rig (`avDraw`, for tips icons and 2D previews), crowns, injuries, health tiers |
+| `player2d.js` | sign frames and portraits (busts are `drawBust3D`), `drawPlayerAvatar`, defence and combat cues, HP ring |
 | `remains.js` | remains, decals, gore, carrying parts, comic bursts, iris |
 | `audio.js` | voice blips, music, volumes, audio wake |
 | `fx.js` | scene, shake, death and other feedback effects, respawn drop-in, bursts |

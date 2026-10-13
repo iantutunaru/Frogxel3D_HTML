@@ -27,7 +27,7 @@ const BUDGET = 40 * 1024;
 
 // Run order. Every file in src/js must be listed exactly once.
 const JS_ORDER = [
-  'core', 'join', 'menus', 'settings', 'guard', 'previews-defence', 'previews-moves', 'previews-combat',
+  'core', 'join', 'menus', 'settings', 'guard', 'previews-defence', 'phase', 'previews-moves', 'previews-combat',
   'arena', 'players', 'push', 'combat', 'grapple', 'feedback', 'movement', 'traffic', 'match', 'log',
   'draw2d-town', 'draw2d-road', 'avatar2d', 'player2d', 'remains', 'audio', 'fx', 'hud', 'main',
   'bootcamp', 'bootcamp-world', 'bootcamp-play', 'gl', 'skins', 'world3d', 'town3d', 'critters3d',
@@ -107,7 +107,7 @@ export async function build({ dev = false, exp = [] } = {}) {
   for (const e of on) if (e.id.slice(0, 2) !== base.build)
     fail(`experiment ${e.id} is based on build ${e.id.slice(0, 2)}, but src/ is build ${base.build}`);
   const parts = jsParts(), warnings = checkFlags(parts, list);
-  for (const name of ['page.html', 'style.css', 'settings.html', ...JS_ORDER.map(n => `js/${n}.js`)]) {
+  for (const name of [...fs.readdirSync(SRC).filter(f => /\.(html|css)$/.test(f)), ...JS_ORDER.map(n => `js/${n}.js`)]) {
     const size = fs.statSync(path.join(SRC, name)).size;
     if (size > BUDGET) warnings.push(`src/${name} is ${(size / 1024).toFixed(0)} KB, over the ${BUDGET / 1024} KB budget`);
   }

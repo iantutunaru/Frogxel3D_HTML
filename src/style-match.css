@@ -1,0 +1,178 @@
+    /* Game: layout() sets --arena-w and --arena (the height) to the largest W:H rectangle that fits the window. Every HUD
+       size is in --u, a hundredth of the arena height clamped for readability, so the layout keeps its proportions at any
+       size. The HUD lies over the arena, in the strips behind each plaza's fence that nobody can reach: player cards at
+       the strip ends on their spawn's side, the clock top-centre and the brand bottom-centre (positionCards). A card is 28u
+       plus its portrait's pixel width, so the text column keeps the same room at any size and never spills past the card. */
+    :root{--arena:680px;--arena-w:866px;--u:clamp(6.5px,calc(var(--arena)/100),16px);--gap:16px;--ps:1}
+    #backdrop{position:fixed;inset:0;width:100%;height:100%;z-index:0;filter:blur(2px) brightness(.34) saturate(.8)}body.live #backdrop{filter:none}
+    /* 3D view (renderMode 3d): the WebGL world canvas fills the window behind every screen, blurred and dimmed
+       behind the menus as the 2D backdrop is. #ov3d carries the upright 2D cues pinned over it during a match. The 2D
+       arena canvas keeps its box (the HUD is laid out on it) but isn't shown. */
+    #world{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:none;filter:blur(2px) brightness(.34) saturate(.8)}body.live #world{filter:none}
+    body.r3d #world{display:block}body.r3d #backdrop{display:none}body.r3d #arena{visibility:hidden}
+    body.r3d .mm{background:transparent}body.r3d.mmshow #world{filter:none}
+    #ov3d{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;display:none}body.r3d.live #ov3d{display:block}
+    .glnote{position:fixed;left:50%;bottom:18px;translate:-50% 0;z-index:9998;max-width:620px;padding:10px 16px;border-radius:10px;background:#2a1e33;color:#fffaf0;font:700 14px/1.4 system-ui,sans-serif;box-shadow:0 6px 18px #0007}
+    /* F2 performance overlay. */
+    .perf-hud{position:fixed;left:8px;top:8px;z-index:9999;margin:0;padding:6px 9px;border-radius:7px;background:rgba(12,9,20,.82);color:#e9f1ff;font:600 12px/1.45 ui-monospace,Consolas,monospace;white-space:pre;pointer-events:none}.perf-hud[hidden]{display:none}
+    .screen{z-index:1}.menu{background:rgba(8,11,15,.58);backdrop-filter:blur(6px)}
+    .center{position:absolute;left:50%;top:50%;width:var(--arena-w);height:var(--arena);transform:translate(-50%,-50%)}
+    .side{position:absolute;inset:0;pointer-events:none}
+    .side>*{position:absolute}
+    /* Match clock: a cream tile with chunky plum digits, a plum round ribbon under it and the zone pill below. */
+    .clock-block{left:50%;translate:-50% 0;display:flex;flex-direction:column;align-items:center;gap:calc(.35*var(--u));font-family:"Arial Black","Segoe UI Black",system-ui,sans-serif}
+    .clock-block .timer{min-width:calc(12.5*var(--u));padding:0 calc(1.1*var(--u))}
+    .timer{height:calc(6.2*var(--u));border-radius:calc(1.5*var(--u));background:#fffaf0;color:#4a2252;display:grid;place-items:center;
+     font:900 calc(4.6*var(--u))/1 "Arial Black","Segoe UI Black",system-ui,sans-serif;font-variant-numeric:tabular-nums;
+     box-shadow:0 calc(.45*var(--u)) 0 #4a2252,0 calc(.9*var(--u)) calc(1.8*var(--u)) #0006;transition:background .2s,color .2s}
+    .round-info{position:relative;padding:calc(.3*var(--u)) calc(1.4*var(--u));background:#4a2252;color:#fffaf0;font-size:calc(1.3*var(--u));
+     letter-spacing:.12em;white-space:nowrap;clip-path:polygon(0 0,100% 0,calc(100% - .8em) 50%,100% 100%,0 100%,.8em 50%);text-shadow:none}
+     .round-info b{color:#ffd23f;font-weight:900}
+    .zone-badge{--zc:#d9cfe0;--p:0;display:flex;align-items:center;gap:calc(.7*var(--u));height:calc(3.9*var(--u));
+     padding:0 calc(1.5*var(--u)) 0 calc(.45*var(--u));border-radius:999px;background:#fffaf0;color:#4a2252;box-shadow:0 calc(.3*var(--u)) 0 #0004;
+     letter-spacing:.1em;font-size:calc(1.4*var(--u));transition:box-shadow .2s}
+    .zone-ring{flex:none;width:calc(3*var(--u));height:calc(3*var(--u));border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--zc) calc(var(--p)*1turn),#e6dcec 0)}
+    .zone-ring::after{content:'';width:58%;height:58%;border-radius:50%;background:#fffaf0;box-shadow:inset 0 0 0 2px #4a225233}
+    .zone-badge.owned{background:var(--zc);color:#fffaf0;box-shadow:0 calc(.3*var(--u)) 0 color-mix(in srgb,var(--zc) 55%,#000)}
+     .zone-badge.owned .zone-ring{background:conic-gradient(#fffaf0 calc(var(--p)*1turn),color-mix(in srgb,var(--zc) 60%,#000) 0)}
+     .zone-badge.owned .zone-ring::after{background:var(--zc)}.zone-badge.owned #zoneLabel{color:#fffaf0}
+    .zone-badge.contested{background:repeating-linear-gradient(45deg,#fffaf0 0 8px,#efe4f2 8px 16px);background-size:23px 23px;animation:stripes .6s linear infinite}.zone-badge.contested .zone-ring{background:repeating-linear-gradient(45deg,#4a2252 0 6px,#fffaf0 6px 12px)}
+    .zone-badge.contested .zone-ring::after{background:#fffaf0}
+    .canvas-wrap{position:relative;width:100%;height:100%}
+    #arena{display:block;width:100%;height:100%;background:#a9d79c}
+    .pcard{--pc:#fff;--p:0;--cs:.8;scale:var(--cs);width:calc(28*var(--u) + 48px*var(--ps));display:grid;grid-template-columns:auto minmax(0,1fr);
+     column-gap:calc(.9*var(--u));align-items:center;border-radius:calc(1.6*var(--u));
+     padding:calc(.6*var(--u)) calc(1.2*var(--u)) calc(.7*var(--u)) calc(.7*var(--u));background:var(--pc);color:var(--ink);
+     box-shadow:0 calc(.5*var(--u)) 0 color-mix(in srgb,var(--pc) 50%,#000),0 calc(1.2*var(--u)) calc(3*var(--u)) #0008;
+     transition:filter .25s,box-shadow .2s,top .2s}
+    .pcard .portrait{grid-row:1/5;align-self:end;margin-bottom:calc(-.7*var(--u));width:calc(48px*var(--ps));height:calc(49px*var(--ps));filter:drop-shadow(0 calc(.25*var(--u)) 0 #000a)}
+    .pcard .head{display:flex;align-items:center;gap:calc(.7*var(--u));font-weight:900;letter-spacing:.08em}
+    /* Cards: 80% size (--cs, scaled toward the strip's corner), chunky score, round-win pips in the header and a
+       gold crown badge on the portrait of the player who won the last round. */
+    .pcard[data-ew=west]{transform-origin:left}.pcard[data-ew=east]{transform-origin:right}.pcard[data-ns=north][data-ew=west]{transform-origin:left top}
+     .pcard[data-ns=north][data-ew=east]{transform-origin:right top}.pcard[data-ns=south][data-ew=west]{transform-origin:left bottom}
+     .pcard[data-ns=south][data-ew=east]{transform-origin:right bottom}
+    .pcard .hcrown{display:none;position:absolute;left:calc(.2*var(--u));top:calc(-2.2*var(--u));width:calc(3.4*var(--u));rotate:-14deg;filter:drop-shadow(0 2px 0 #0006)}.pcard.crowned .hcrown{display:block}
+    .pcard .head .pips{gap:calc(.5*var(--u))}
+    /* Tall cards in the side gutters (--gw is the card's width): portrait on top, then the name and pips, a big
+       score, the status row and the ability, HP and fill bars. Same data and classes as the strip card. */
+    .pcard.tall{--cs:1;display:flex;flex-direction:column;align-items:stretch;gap:calc(var(--gw)*.028);padding:calc(var(--gw)*.055);
+     border-radius:calc(var(--gw)*.08);box-sizing:border-box;
+     box-shadow:0 calc(var(--gw)*.025) 0 color-mix(in srgb,var(--pc) 50%,#000),0 calc(var(--gw)*.05) calc(var(--gw)*.12) #0007}
+    .pcard.tall .portrait{align-self:center;width:min(60%,18vh);height:auto;aspect-ratio:48/49;margin:0;grid-row:auto}
+    .pcard.tall .head{gap:calc(var(--gw)*.03)}.pcard.tall .ptag{font-size:calc(var(--gw)*.07);padding:0 calc(var(--gw)*.025);border-radius:calc(var(--gw)*.025)}.pcard.tall .pname{font-size:calc(var(--gw)*.058)}
+    .pcard.tall .pips{gap:calc(var(--gw)*.025)}.pcard.tall .pip{width:calc(var(--gw)*.045);height:calc(var(--gw)*.045)}
+    .pcard.tall .mid{flex-wrap:wrap;margin:0;gap:calc(var(--gw)*.03)}.pcard.tall .score{flex-basis:100%;font-size:calc(var(--gw)*.16)}.pcard.tall .score small{font-size:calc(var(--gw)*.065)}
+    .pcard.tall .status{height:calc(var(--gw)*.1);font-size:calc(var(--gw)*.05);border-radius:calc(var(--gw)*.025)}.pcard.tall .status svg{width:calc(var(--gw)*.07);height:calc(var(--gw)*.07)}
+    .pcard.tall .chg{gap:calc(var(--gw)*.015)}.pcard.tall .chg i{width:calc(var(--gw)*.035);height:calc(var(--gw)*.075)}.pcard.tall .pready{width:calc(var(--gw)*.05);height:calc(var(--gw)*.05)}
+    .pcard.tall .stam{margin:0;height:calc(var(--gw)*.075);padding-left:calc(var(--gw)*.22)}.pcard.tall .stam::before{width:calc(var(--gw)*.22 - 4px);font-size:calc(var(--gw)*.036)}.pcard.tall .stam::after{inset:0 0 0 calc(var(--gw)*.22)}
+    .pcard.tall .hp{margin:0;height:calc(var(--gw)*.065)}.pcard.tall .hp::after{font-size:calc(var(--gw)*.042);left:calc(var(--gw)*.03)}
+    .pcard.tall .bar{margin:0;height:calc(var(--gw)*.04)}
+    .pcard.tall .hcrown{left:calc(var(--gw)*.06);top:calc(var(--gw)*.04);width:calc(var(--gw)*.2)}
+    .pcard.tall .ko,.pcard.tall .parry{font-size:calc(var(--gw)*.075);padding:calc(var(--gw)*.02) calc(var(--gw)*.035)}
+    .pcard .ptag{background:var(--ink);color:var(--pc);border-radius:calc(.6*var(--u));padding:calc(.1*var(--u)) calc(.6*var(--u));font-size:calc(1.35*var(--u))}.pcard .pname{font-size:calc(1.15*var(--u));text-transform:uppercase;opacity:.8}
+    .pips{margin-left:auto;display:flex;gap:calc(.6*var(--u));padding-right:2px}.pip{width:calc(1*var(--u));height:calc(1*var(--u));min-width:7px;min-height:7px;border:2px solid var(--ink);transform:rotate(45deg);border-radius:2px}.pip.won{background:var(--ink)}
+    .pcard .mid{display:flex;align-items:center;gap:calc(1*var(--u));margin:calc(.25*var(--u)) 0 calc(.3*var(--u))}
+    .pcard .score{font:900 calc(3.4*var(--u))/1 "Arial Black","Segoe UI Black",system-ui,sans-serif;font-variant-numeric:tabular-nums;
+     transform-origin:left center;min-width:2.2em;white-space:nowrap}.pcard .score small{font-size:calc(1.5*var(--u));opacity:.6;margin-left:calc(.3*var(--u))}
+     .pcard .score.bump{animation:bump .35s}
+    .pcard .status{flex:1;min-width:0;height:calc(2.8*var(--u));display:flex;align-items:center;gap:calc(.5*var(--u));font-weight:900;letter-spacing:.08em;font-size:calc(1.3*var(--u));border-radius:calc(.6*var(--u));padding:0 calc(.6*var(--u));white-space:nowrap;overflow:hidden}
+    .pcard .chg{display:flex;gap:calc(.35*var(--u));flex:none}.pcard .chg i{width:calc(.9*var(--u));height:calc(1.9*var(--u));min-width:6px;
+     border-radius:calc(.3*var(--u));box-shadow:inset 0 0 0 2px var(--ink);
+     background:linear-gradient(to top,color-mix(in srgb,var(--ink) 45%,transparent) calc(var(--f)*100%),transparent 0)}.pcard .chg i.on{background:var(--ink)}
+    .pcard .status svg{width:calc(2*var(--u));height:calc(2*var(--u));flex:none}
+    /* Parry-ready pip (fxParryReady, Block loadout): a gold diamond when a press would open a parry window. */
+    .pcard .pready{display:none;flex:none;width:calc(1.3*var(--u));height:calc(1.3*var(--u));min-width:8px;min-height:8px;rotate:45deg;border-radius:2px;box-shadow:inset 0 0 0 2px var(--ink);opacity:.35}.pcard.cueparry .pready{display:block}.pcard.parryready .pready{background:#ffd76a;opacity:1}
+    .pcard .bar{grid-column:1/-1;margin-top:calc(.9*var(--u));height:calc(1*var(--u));min-height:7px;border-radius:99px;background:rgba(15,19,24,.3);box-shadow:inset 0 0 0 1px rgba(15,19,24,.5);overflow:hidden}
+    .pcard .bar i{display:block;height:100%;width:calc(var(--p)*100%);background:#fff;opacity:.85}
+    .pcard.scoring{box-shadow:0 calc(.5*var(--u)) 0 color-mix(in srgb,var(--pc) 50%,#000),0 0 0 calc(.35*var(--u)) #fff,0 0 calc(3.5*var(--u)) var(--pc)}.pcard.scoring .bar i{opacity:1}
+    .pcard.contested .status{color:#fff;background:repeating-linear-gradient(45deg,var(--ink) 0 7px,#3a4654 7px 14px);background-size:28px 28px;animation:stripes .6s linear infinite}
+    .pcard.draining .score b{opacity:.55}.pcard.draining .bar i{opacity:.45}
+    .pcard.dead{filter:grayscale(.85) brightness(.6)}
+    /* Death feedback: the card shakes and flashes on a death, the stamina row becomes a respawn bar while dead, and the
+       card pops with a white flash on respawn. */
+    .pcard.hit{animation:cardShake .45s}
+    .pcard.back{animation:cardBack .5s}
+    .pcard.hit::after,.pcard.back::after{content:'';position:absolute;inset:0;border-radius:inherit;background:#fff;pointer-events:none;animation:cardFlash .45s forwards}
+    @keyframes cardShake{0%,100%{translate:0}15%{translate:-7px}30%{translate:7px}45%{translate:-5px}60%{translate:5px}75%{translate:-2px}}
+    @keyframes cardFlash{0%{opacity:.85}100%{opacity:0}}
+    @keyframes cardBack{0%{scale:calc(var(--cs)*1.07);box-shadow:0 0 0 calc(.4*var(--u)) #fff,0 0 calc(4*var(--u)) var(--pc)}100%{scale:var(--cs)}}
+    .pcard .stam.respawn{background:rgba(15,19,24,.3)}.pcard .stam.respawn i{background:#fff}
+    /* Kill credit lives on the cards: a tilted +KO stamp on the pusher's card (with a white outline while it shows).
+       The victim's cause caption shows in the arena as a comic burst. */
+    .pcard .ko{position:absolute;top:calc(-1.3*var(--u));right:calc(-1*var(--u));padding:calc(.45*var(--u)) calc(.8*var(--u));border-radius:calc(.6*var(--u));
+     background:var(--ink);color:var(--pc);font:900 calc(1.9*var(--u))/1 system-ui;letter-spacing:.04em;rotate:12deg;opacity:0;pointer-events:none;
+     box-shadow:0 calc(.3*var(--u)) calc(1*var(--u)) #000a}
+    .pcard .ko.show{animation:koStamp 1.2s forwards}
+    @keyframes koStamp{0%{opacity:0;scale:2.2}12%{opacity:1;scale:.88}20%{scale:1.06}26%{scale:1}75%{opacity:1}100%{opacity:0;scale:1}}
+    .pcard.kocredit{outline:calc(.3*var(--u)) solid #fff;outline-offset:2px}
+    /* Parry: a gold PARRY stamp on the parrier's card (left corner, so it never covers +KO) and a gold STUNNED status. */
+    .pcard .parry{position:absolute;top:calc(-1.3*var(--u));left:calc(-1*var(--u));padding:calc(.45*var(--u)) calc(.8*var(--u));border-radius:calc(.6*var(--u));
+     background:var(--ink);color:#ffd76a;font:900 calc(1.9*var(--u))/1 system-ui;letter-spacing:.04em;rotate:-10deg;opacity:0;pointer-events:none;
+     box-shadow:0 0 0 2px #ffd76a,0 calc(.3*var(--u)) calc(1*var(--u)) #000a}
+    .pcard .parry.show{animation:koStamp 1.2s forwards}
+    .pcard[data-ns=north] .parry{top:auto;bottom:calc(-1.3*var(--u));rotate:8deg}
+    /* The STUNNED chip's gold drains from the left as the stun runs out (--st: 1 just stunned, 0 free). */
+    .pcard.stunned .status{background:linear-gradient(90deg,rgba(255,215,106,.3) calc((1 - var(--st,1))*100%),#ffd76a 0);color:var(--ink)}
+    .pattern-list{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}.pattern-list .check small{color:var(--muted,#8b93a0)}.pattern-list.off{opacity:.38;pointer-events:none}
+    .rush-pip{position:absolute;top:calc(1.5*var(--u));left:calc(50% + 7.8*var(--u));height:calc(3.2*var(--u));padding:0 calc(1*var(--u));
+     border-radius:calc(1.6*var(--u));background:#ff4f5e;color:#fff;
+     font:900 calc(1.5*var(--u))/calc(3.2*var(--u)) "Arial Black","Segoe UI Black",system-ui,sans-serif;letter-spacing:.1em;
+     box-shadow:0 calc(.35*var(--u)) 0 #8a2530;display:none}
+    .rush-pip.warn{display:block;animation:pulse .5s infinite}.rush-pip.on{display:block}
+    .timer.urgent{background:var(--danger);color:#fff;box-shadow:0 calc(.45*var(--u)) 0 #8a2530;animation:pulse .5s infinite}
+    /* Strip cards face the road: north cards put the +KO stamp below; debug readouts open on the road side of the
+       card, over the plaza. */
+    .pcard[data-ns=north] .ko{top:auto;bottom:calc(-1.3*var(--u));rotate:-8deg}
+    .pcard .dbg{position:absolute;top:100%;left:0;margin:calc(.8*var(--u)) 0 0;max-width:none;z-index:1}.pcard[data-ew=east] .dbg{left:auto;right:0}
+    .pcard[data-ns=south] .dbg{top:auto;bottom:100%;margin:0 0 calc(.8*var(--u))}
+    /* Block stamina: a thin white bar that shows only below full, grey and cracked during a lockout. Its space is always
+       reserved so the card never changes height. */
+    .pcard .stam{position:relative;isolation:isolate;padding-left:calc(6.2*var(--u));height:calc(1.8*var(--u));min-height:14px;margin-top:calc(.4*var(--u));border-radius:99px;background:rgba(15,19,24,.45);box-shadow:inset 0 0 0 1px rgba(15,19,24,.6);overflow:hidden;opacity:1}
+    .pcard .stam::before{content:attr(data-label);position:absolute;z-index:1;left:2px;top:2px;bottom:2px;width:calc(6.2*var(--u) - 4px);display:flex;
+     align-items:center;justify-content:center;border-radius:99px;background:#0f1318;font:900 calc(.9*var(--u))/1 system-ui;letter-spacing:.08em;color:#fff}
+     .pcard .stam.respawn::before{content:'RESPAWN'}
+    .pcard .stam::after{content:'';position:absolute;inset:0 0 0 calc(6.2*var(--u));background:repeating-linear-gradient(90deg,transparent 0 calc(20% - 2px),rgba(15,19,24,.6) calc(20% - 2px) 20%)}
+    .pcard .stam.show{opacity:1}.pcard .stam i{display:block;height:100%;width:calc(var(--s)*100%);background:#fff}
+    .pcard .stam.locked{background:repeating-linear-gradient(120deg,#8a929b 0 7px,#4a525b 7px 9px)}
+    /* Cooldown guard: the bar becomes a ring that drains while held and fills grey through the cooldown. */
+    .pcard .stam .gring{display:none}.pcard .stam.ring{display:flex;align-items:center;background:transparent;box-shadow:none;overflow:visible}.pcard .stam.ring::after,.pcard .stam.ring i{display:none}
+    .pcard .stam.ring .gring{display:block;flex:none;margin-left:4px;width:calc(2.3*var(--u));height:calc(2.3*var(--u));min-width:17px;min-height:17px;border-radius:50%;background:conic-gradient(#fff calc(var(--s)*360deg),rgba(15,19,24,.5) 0);box-shadow:0 0 0 2px #0f1318}
+    .pcard .stam.ring.cooling .gring{background:conic-gradient(#8a929b calc(var(--s)*360deg),rgba(15,19,24,.5) 0)}
+    .pcard.blocking .status{background:#fff;color:var(--ink)}.pcard.broken .status{color:#4a525b}
+    /* Health: an ink bar on the card (red below 25%), with a white chunk that trails each hit before draining away. */
+    .pcard .hp{position:relative;height:calc(1.4*var(--u));min-height:11px;margin-top:calc(.4*var(--u));border-radius:99px;background:rgba(15,19,24,.6);box-shadow:inset 0 0 0 1px rgba(15,19,24,.7);overflow:hidden}
+    .pcard .hp::after{content:'\2665  HP ' attr(data-hp);position:absolute;left:calc(.6*var(--u));top:50%;translate:0 -50%;font:900 calc(1*var(--u))/1 system-ui;letter-spacing:.06em;color:#fff;text-shadow:0 1px 0 #000c,0 0 3px #000a;white-space:nowrap}
+    .pcard .hp b,.pcard .hp i{position:absolute;top:0;bottom:0;left:0;border-radius:99px}.pcard .hp b{width:calc(var(--hl,1)*100%);background:#fff}.pcard .hp i{width:calc(var(--h,1)*100%);background:var(--hc,#4fd17a)}
+    .pcard.lowhp .hp i{background:#e0283a;animation:pulse .6s ease-in-out infinite}.pcard.dead .hp i{width:0}
+    .pcard.held .status{background:var(--ink);color:#fff}.pcard.grabbing .status{background:#fff;color:var(--ink)}.pcard.tired .status{color:#4a525b;animation:pulse .3s 2}.pcard.lowhp .status{color:#8a1220}
+    /* A Phase player's card uses the same row for the phase meter, and the same chip colours for PHASE and EXHAUSTED. */
+    .pcard.phasing .status{background:#fff;color:var(--ink)}.pcard.exhausted .status{color:#4a525b}
+    .dbg{margin:calc(.8*var(--u)) 0 0;padding:calc(.5*var(--u)) calc(.7*var(--u));border-radius:calc(.6*var(--u));background:#0f1318e6;color:#cfe3f5;font:max(10px,calc(1.05*var(--u)))/1.35 ui-monospace,Consolas,monospace;white-space:pre;overflow:hidden;max-width:100%}
+    .brand-block{left:50%;translate:-50% 0;display:flex;flex-direction:column;align-items:center;gap:calc(.8*var(--u))}
+    .callout{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;text-align:center;opacity:0;transition:opacity .15s;--cc:#fff}
+    .callout.show{opacity:1}
+    .callout .sub{font:900 calc(var(--arena)*.034)/1.1 system-ui;letter-spacing:.14em;color:#fff;text-shadow:0 3px 0 var(--ink),0 0 18px #000a}
+    .callout .big{font:900 calc(var(--arena)*.085)/1 system-ui;letter-spacing:.04em;color:var(--cc);margin:8px 0;text-shadow:0 5px 0 var(--ink),3px 0 0 var(--ink),-3px 0 0 var(--ink),0 -3px 0 var(--ink),0 0 30px #000b;animation:pop .38s cubic-bezier(.2,1.5,.4,1)}
+    .callout .big.count{font-size:calc(var(--arena)*.2)}
+    .callout .note{font:800 calc(var(--arena)*.026)/1.2 system-ui;letter-spacing:.06em;color:#fff;text-shadow:0 2px 0 var(--ink),0 0 12px #000}
+    .overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;border-radius:10px;background:rgba(8,11,15,.62);backdrop-filter:blur(3px)}.overlay.show{display:flex}
+    .pause-panel{width:min(340px,82%);background:var(--bg2);border-radius:20px;padding:22px;box-shadow:0 20px 60px #000c,inset 0 0 0 1px var(--line2);display:flex;flex-direction:column;gap:8px;text-align:center}
+    .pause-panel h2{font:900 34px/1 system-ui;letter-spacing:.1em}.pause-panel p{margin-bottom:8px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;font-size:12px}
+    .taunt-pv{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:12px;background:#171a1f}.tpv-row{display:grid;
+     grid-template-columns:130px 1fr;gap:8px;align-items:start}.tpv-row b{font:800 13px system-ui;color:#c9d2de;padding-top:5px}.tpv-bub{display:inline-block;
+     margin:0 6px 6px 0;padding:4px 10px;border-radius:12px;background:#fff6dc;border:2px solid #2a1e33;color:#2a1e33;font:900 13px system-ui}
+     .tpv-bub i{font-style:normal;color:#e0306a}
+    .intro-ov{position:fixed;inset:0;z-index:28;display:none;align-items:center;justify-content:center;background:rgba(40,24,50,.42);backdrop-filter:blur(3px)}.intro-ov.open{display:flex}
+    .intro-card{max-width:min(620px,88vw);padding:28px 36px 24px;border-radius:26px;background:#fff6dc;border:5px solid #2a1e33;
+     box-shadow:8px 10px 0 rgba(42,30,51,.45);color:#2a1e33;font-family:system-ui,"Segoe UI",sans-serif;text-align:center;rotate:-1.5deg;
+     animation:introPop .35s cubic-bezier(.3,1.6,.5,1)}
+    .intro-card h2{margin:4px 0 12px;font:900 clamp(34px,5vw,56px) "Arial Black","Segoe UI Black",system-ui;color:#ff6fa6;-webkit-text-stroke:2px #2a1e33;letter-spacing:.02em}
+    .intro-card p{margin:8px 0;font:700 clamp(15px,1.7vw,19px)/1.4 system-ui;}.intro-card b{color:#7a4fd0}
+    .intro-eyebrow{font:900 13px system-ui;letter-spacing:.18em;text-transform:uppercase;color:#a07a4c}.intro-go{margin-top:16px;font:900 14px system-ui;letter-spacing:.14em;text-transform:uppercase;color:#8d8078;animation:introBlink 1.2s ease-in-out infinite}
+    @keyframes introPop{from{scale:.6;opacity:0}to{scale:1;opacity:1}}@keyframes introBlink{50%{opacity:.35}}
+    .audio-overlay{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(8,11,15,.6);backdrop-filter:blur(4px)}.audio-overlay.open{display:flex}
+    .audio-panel{width:min(420px,90vw)}.audio-rows{display:flex;flex-direction:column;gap:8px;width:100%}
+    .audio-rows .arow{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left}.arow .aval{display:flex;align-items:center;gap:8px}
+    .arow .aval i{font-style:normal;padding:0 7px;border-radius:6px;opacity:.75}.arow .aval i:hover{opacity:1;background:#0003}.arow .aval b{min-width:3.4em;text-align:center}
+    .arow .abar{width:70px;height:8px;border-radius:99px;background:#0005;overflow:hidden}.arow .abar u{display:block;height:100%;background:currentColor}
