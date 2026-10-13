@@ -44,4 +44,4 @@ X39.14 had nearly every high-friction feature on the list: a 2 s hold, a grab th
 - **Snap:** Smash 64's short fixed throw, untouchable during the windup, with a clash rule and immunity counted from landing.
 - **None:** objects only.
 
-It also adds a "guard-breaker only" option and turns bowling off by default. See the [X39.15 spec](../Specs/X39.15-grab-modes.md).
+It also adds a "guard-breaker only" option and turns bowling off by default. See the [X39.15 spec](../Specs/shipped/X39.15-grab-modes.md).

@@ -161,7 +161,7 @@ The grilling session (2026-10-11) took a narrower path than the options above. T
 - **O4:** the walk slow already existed (`pushChargeMoveScale` 0.6). The hold cap is `pushMaxHold`, off by default, firing or decaying to tap.
 - **Rejected for now:** O2, because the designer chose the body over another floor cue. O5, because charges are off under the default Animation limit. O6–O8, because there is nothing to carry in this build.
 
-See the [X39.16 spec](../Specs/X39.16-charge-pose.md).
+See the [X39.16 spec](../Specs/shipped/X39.16-charge-pose.md).
 
 ## Gaps
 

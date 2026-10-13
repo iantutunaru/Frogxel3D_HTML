@@ -1,7 +1,7 @@
 # Workflow overhaul (agreed 2026-10-13)
 
-**Status: stages 0 to 3 done (stage 3 still needs the user's manual play check of I40); next is stage 4.** Until stage 4 writes `HANDOFF.md`, this file is the handoff: a new chat
-for a stage reads this file, then only what the stage needs.
+**Status: stages 0 to 4 done (stage 3 still needs the user's manual play check of I40); next is stage 5.** `HANDOFF.md`
+is the handoff now; this file is the record of the overhaul's decisions and stages.
 
 ## Why
 
@@ -97,8 +97,8 @@ Each stage runs in its own fresh chat and logs a row in [token-baseline.md](toke
 | 1 | Split X39.17 into `src/`; `tools/build.mjs`; `.gitignore`; `package.json` | rebuilt X39.17 is byte-identical to `prototypes/39-experiment-17-bootcamp-lobby.html` | **done** 2026-10-13 |
 | 2 | ESLint on the bundle; `smoke.mjs`; `--dev` with `window.DBG`; `src/experiments.js` and `--exp`; `new-experiment.mjs`, `new-integration.mjs`; subagent model setting; language-server plugin if available | lint and smoke pass on the X39.17 rebuild | **done** 2026-10-13 |
 | 3 | Cleanup passes (decision 7), each its own commit with a smoke run; then write `prototypes/40-integration.html` once (`BUILD` I40 / 0.29.0) | I40 builds and smokes clean, and plays like X39.17 in a manual check | **done** 2026-10-13; manual check pending |
-| 4 | Docs: `AGENTS.md` rewrite (3D, src/build rules, experiment model, allowed dev tooling, never read `prototypes/*.html`), `HANDOFF.md`, `docs/INDEX.md`, Roadmap scope, register split and the I40/X39 rows, `domain.md` | a fresh chat can start from `HANDOFF.md` alone | next |
-| 5 | First real feature chat on the new workflow; log its cost | row in the baseline compared with $13.3/chat | |
+| 4 | Docs: `AGENTS.md` rewrite (3D, src/build rules, experiment model, allowed dev tooling, never read `prototypes/*.html`), `HANDOFF.md`, `docs/INDEX.md`, Roadmap scope, register split and the I40/X39 rows, `domain.md` | a fresh chat can start from `HANDOFF.md` alone | **done** 2026-10-13 |
+| 5 | First real feature chat on the new workflow; log its cost | row in the baseline compared with $13.3/chat | next |
 
 Scratch builds go to the git-ignored `prototypes/_dev/`; numbered builds are written once and never change. I40
 (`prototypes/40-integration.html`) is the first build cut from `src/`.
@@ -164,3 +164,13 @@ Scratch builds go to the git-ignored `prototypes/_dev/`; numbered builds are wri
   check their own). New dev dependency: `espree` (already installed under eslint). For stage 4: the X39.04–X39.17
   register rows still need "Adopted → I40" (X39.06 Rejected) by hand; `AGENTS.md` should list `coverage`,
   `same-code` and `reflow` with the other tools, and `docs/INDEX.md` should point at `docs/code-history.md`.
+- **Stage 4.** `AGENTS.md` is rewritten (3D view, `src/` and build rules, flags as experiments, dev tooling, verification
+  by `npm run check`) and drops the overhaul override. `HANDOFF.md` and `docs/INDEX.md` are new; `domain.md` points at
+  the GDD and Roadmap. The register went from 68 KB to 10 KB: I01–I38, every experiment X11.01–X39.17 and candidates
+  C1–C9 moved to `Game Brief/Build_Register_Archive.md`, beyond the decision's X11–X38, because the X39 line is settled
+  in I40. The live register keeps the rules, I39–I40, Planned (only C10) and an empty Experiments table (the recipe
+  scripts append to its header), plus a new **Archiving** rule. X39.01–X39.03 are also Adopted → I40, since X39.04
+  descends from them (decision 3 named X39.04 onward). The I40 note lists the baseline changes from GDD v0.3 and
+  the table playtests each X39 experiment still owes. X39 specs moved to `Specs/shipped/` (X39.06 `dropped`). The
+  Roadmap's scope, current position, open questions 6–8, next step and depth table describe I40. GDD v0.3 still says
+  2D (§1 View LOCKED for HTML, §17); a GDD v0.4 is left to the designers.

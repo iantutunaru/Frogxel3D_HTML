@@ -7,29 +7,23 @@ Where the HTML prototype stands on the way to **Prototype 1.0**, the build hande
 - **Evidence:** `Playtests/` holds the session logs.
 - **This document** says what must be proven next and how close each milestone is.
 
-**Current position (2026-10-07):** M1 Core Combat, in progress. The latest integration is I39 (v0.28.0), described by GDD v0.3. Seven experiments are open on top of it:
-- X39.01: combat focus (doubled health, per-vehicle damage, traffic waves, car-hit stagger with grace, instant resume)
-- X39.02: four traffic modes in one build (Classic, Steady, Waves, Random)
-- X39.03: rendering performance and Quality levels
-- X39.04: a fixed-camera 3D view (building; awaiting the pass 6 first look)
-- X39.05: Trash Talk (taunts, damaging parts, Smash shield, longer strikes, Election Day)
-- X39.06: X39.05 in 2D
-- X39.07: critter redesign in 3D. It was playtested on 2026-10-07 with outside players and scored 2.6, which fails the gate ([log](Playtests/2026-10-07.md)).
-
-Nine candidate experiments (C1–C9) from that playtest are drafts in `Build_Register.md` → Planned.
+**Current position (2026-10-13):** M1 Core Combat, in progress. The latest integration is I40 (v0.29.0): the whole
+X39 line (3D view, Trash Talk, critter redesign, candidates C1–C9, readability passes, grab modes, playtest logger,
+bootcamp lobby) promoted without its table playtests. No experiments are open. I40's baseline changes from GDD v0.3,
+and the table playtests each X39 experiment still owes, are in its note in `Build_Register.md`. The X39.07 playtest of
+2026-10-07 with outside players scored 2.6, which fails the gate ([log](Playtests/2026-10-07.md)); C1–C9 came from it.
 
 ## Purpose and scope
 
-The final game is built in Unity. The HTML prototype proves **rules, feel, depth, and balance** in a fixed 2D view, with 2–4 local players. When M6 closes, the prototype becomes v1.0.0 and is frozen as the reference build.
+The final game is built in Unity. The HTML prototype proves **rules, feel, depth, and balance** with 2–4 local players, seen through one fixed, shared 3D camera over a 2D simulation. The 3D view (adopted 2026-10-13) is there because playtests read better in it. When M6 closes, the prototype becomes v1.0.0 and is frozen as the reference build.
 
 Not proven here (see [Unity open questions](#unity-open-questions)):
-- 3D presentation and camera
-- art direction
+- the final camera and art direction
 - online play
 - bots
 - cosmetics and progression
 
-Experiments in these areas are allowed, but they never gate a milestone. I39's storybook town and cute-gore look is a PROTOTYPE DEFAULT that makes playtests read and feel like a finished game; it feeds the Unity art-direction question and is not itself proven here.
+Experiments in these areas never gate a milestone. Renderer and visual experiments are allowed only when they serve the readability of a rule or mechanic. The storybook town and cute-gore look is a PROTOTYPE DEFAULT that makes playtests read and feel like a finished game; it feeds the Unity art-direction question and is not itself proven here.
 
 ## Milestones
 
@@ -83,15 +77,15 @@ Tested in **King of the Hill** on the City avenue. M2 re-checks combat in every 
      - Grab felt useless.
      - Block and Phase felt unnecessary.
      - Push was the favourite verb, used as a dash to escape, cover distance and start fights.
-   - Tested by C6 (simple controls) and C5 (block vs cars).
-6. Health and damage scale: I39's 100 HP, or X39.01's doubled 200?
-7. Traffic pattern: steady, waves or random? (X39.02)
-8. Car hits: I39's fling, or X39.01's stagger with traffic grace?
+   - C6 (simple controls: Light and Heavy on one tap/hold button, Grab twice to throw) and C5 (shield vs cars) are in I40, untested at the table.
+6. Health and damage scale: I40's 200 HP with Heavy 50 (`damageTune` C3), or I39's 100 HP?
+7. Traffic pattern: I40's waves, or steady, random or I39's Classic (`trafficMode`)?
+8. Car hits: I40's stagger with traffic grace, or I39's fling (Classic)?
 9. Does melee pull fights off the zone?
 10. Side edges: Soft or Wall? (X38.11's A/B, `sideEdges`)
 11. **Readability at 4 players.**
     - Four players fighting in the centre are hard to read ("the centre is hell"; Readability scored 2 on 2026-10-07).
-    - Expected to be affected by C4 (median centre), C6 (simple controls), and C1 or C2 (stamina).
+    - Expected to be affected by C4 (median centre), C6 (simple controls), C1 or C2 (guard meter) and C8 (indicator language), all in I40.
 12. **Parrying against several attackers.**
     - A parry can't be timed against three Heavies at once (Skill expression scored 1–2 on 2026-10-07).
     - Expected to be affected by the same candidates as question 11, and by C3 (damage retune).
@@ -99,10 +93,11 @@ Tested in **King of the Hill** on the City avenue. M2 re-checks combat in every 
 **Evidence on health (2026-10-07).** The classic push-only mode, where one car touch kills, was too punishing for casual players and caused them to drop the game. This supports the 2026-10-06 "Health and melee: Keep" decision.
 
 **Next step.**
-- The designers pick which of C1–C9 to grill and build first (`Build_Register.md` → Planned).
-- Fix X39.07's crown seat (pass 2).
-- At each playtest, save the results JSON, and the settings JSON when it isn't on defaults.
-- Questions 6–8 (health scale, traffic pattern, car hits) are still waiting for X39.02 to be played. On 2026-10-07 only X39.07 was played.
+- Play I40 against X39.17 to confirm the source split changed nothing.
+- A table playtest of I40 that flips the X39 A/B settings between matches (the list is in the I40 note), saving the
+  playtest logger's session file. It answers questions 4–8, 11 and 12.
+- Grill and build C10 or a new experiment from that session.
+- A GDD v0.4 that absorbs I40's baseline changes.
 
 ### M2 Modes
 
@@ -148,12 +143,12 @@ Most of its depth comes from **short rounds multiplied by power-ups that stack**
 
 The HTML prototype has to prove the *depth*. Unity then builds the *volume*.
 
-| Axis | HTML Prototype 1.0 | Unity launch | Now (I39) |
+| Axis | HTML Prototype 1.0 | Unity launch | Now (I40) |
 | --- | --- | --- | --- |
-| Core verbs | ≤ 5 locked, each earning its button | Same | 5: Push (charged), Light, Heavy, Grab/Throw, Block+Parry or Phase |
+| Core verbs | ≤ 5 locked, each earning its button | Same | 5 buttons: Push/Dash, Light/Heavy (tap/hold), Grab (Snap throw), Block+Parry or Phase, Taunt |
 | Variation layer | ≥ 8 meaningful options with combination rules; ≥ 3 tested combinations | 12–16 | 2 loadouts |
 | Modes | ≥ 3 | 4+ | 1 (King of the Hill) |
-| Arenas | ≥ 4, each with a different hazard identity | 30+ | 1 (City avenue, storybook look) |
+| Arenas | ≥ 4, each with a different hazard identity | 30+ | 1 (City avenue, storybook look, 3D) |
 | Match setup | Win target, scoring rule, per-option toggles, teams, one handicap | Plus assists and map select | Win target, round time limit |
 
 The variation-layer row counts power-ups and loadouts together, because power-ups are unconfirmed (see M4).
@@ -181,8 +176,8 @@ These are recorded here and never gate an HTML milestone.
 
 | Question | Source |
 | --- | --- |
-| Camera: fixed top-down, slight isometric, or 3D follow? | GDD v0.1 §1 view; X36.I03, X36.I10, X38.04, X39.04 |
-| Art direction for frogs and avatars | X36.I05, X37.03, X38.07 (storybook cute-gore, in I39), X39.04 |
+| Camera: fixed top-down, slight isometric, or 3D follow? | GDD v0.1 §1 view; X36.I03, X36.I10, X38.04, X39.04 (fixed 3D camera, in I40) |
+| Art direction for frogs and avatars | X36.I05, X37.03, X38.07 (storybook cute-gore, in I39), X39.04 and X39.07 (in I40) |
 | Online play | Boomerang Fu was criticised for lacking it |
 | Bots | Out of scope for the HTML prototype |
 | Cosmetics and progression | Out of scope for the HTML prototype |
@@ -194,6 +189,7 @@ Earlier direction changes, newest first. Details are in `Build_Register.md`.
 
 | Build | Change |
 | --- | --- |
+| I40 (v0.29.0) | 2D view → fixed 3D camera; source split into `src/` with a build. The X39 line promoted untested at the table |
 | I39 (v0.28.0) | No-health shove game → health-and-melee brawl on the zone; storybook cute-gore look; out-of-bounds edges. GDD v0.3 |
 | I34 (v0.23.0) | Prize-runner → King of the Hill. Prize-running is parked as a future M2 mode |
 | I32 (v0.21.0) | Water and bollards era ends; open plaza with cars as the only hazard |
