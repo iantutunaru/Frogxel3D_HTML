@@ -1,8 +1,8 @@
 function layout(){let w=innerWidth,h=innerHeight,gut=w/h>=GUTTER_ASPECT,side=gut?clamp(w*.17,GUTTER_MIN,GUTTER_MAX):SIDE_GAP,scale=Math.max(320/W,Math.min((h-24)/H,(w-2*side)/W));arenaW=Math.floor(W*scale);arenaH=Math.floor(H*scale);arenaLeft=(w-arenaW)/2;arenaTop=(h-arenaH)/2;document.documentElement.style.setProperty('--arena',arenaH+'px');document.documentElement.style.setProperty('--arena-w',arenaW+'px');document.documentElement.style.setProperty('--ps',arenaH>=900?2:1);tallW=gut?Math.floor(Math.min(arenaLeft-2*TALL_PAD,TALL_MAX)):0;document.documentElement.style.setProperty('--gw',tallW+'px');sizeArena();layout3D();drawExt();positionCards()}
 // HUD strip: the arena's top and bottom bands behind the fences, in CSS pixels. Cards sit at the strip's ends on their
-// spawn's side (data-ns and data-ew turn their stamp, caption and debug readout toward the road and the centre), the clock
-// centred in the top strip. X38.09 drops the brand block (the build label moved to the pause menu); the debug readout
-// keeps the bottom strip.
+// spawn's side (data-ns and data-ew turn their stamp, caption and debug readout toward the road and the centre), the
+// clock centred in the top strip. The build label is on the pause menu, not here; the debug readout keeps the bottom
+// strip.
 function hudStrip(){if(cam)return Math.max(0,Math.min(project(W/2,0,H/2-fenceV(),true).y-arenaTop,arenaTop+arenaH-project(W/2,0,H/2+fenceV(),true).y));return Math.max(0,H/2-fenceV())*arenaH/H}
 const CARD_SCALE=.8;
 function positionCards(){let strip=hudStrip(),pad=GROUND_EDGE*arenaH/H+8,clock=$('#clockBlock'),brand=$('#brandBlock'),mid=(el,h)=>Math.max(4,(strip-h)/2)+'px';
@@ -21,13 +21,14 @@ function updateCountdownCallout(){if(phase!=='countdown'||paused||resumeTime>0)r
 function inMatchPlay(){return phase==='countdown'||phase==='play'||phase==='camp'}
 // updateFlow runs first so a round that ends in this step receives no further simulation.
 function simulate(dt){if(phase==='camp'){bootStep(dt);return}updateFlow(dt);if(!inMatchPlay())return;if(logLive())mlog.t+=dt;updateTraffic(dt);if(phase==='countdown'){countdownTaunts(dt);return}simTime+=dt;updatePlayers(dt);updateTutorials(dt);updateCarGrace(dt);checkTrafficHits();updateOutOfBounds(dt);updateThreats();updateZone(dt);updateRoundTime();logStep()}
-// Pause menu: any joined player opens it (Esc, or Start on their gamepad), and hiding the tab opens it too. Navigate with
-// the D-pad or left stick and A, the arrows or either keyboard's up and down and Enter, Space or a Push key, or the
-// mouse. B, Start or a keyboard's Ability resumes.
-// Resuming is instant by default (X39.01); resumeDelay above 0 runs that countdown first. Leaving the match needs a second press.
-// X38.09: PAUSED top left with the build label under it, over the blurred arena; pills on the right. The debug overlay
-// stays on F3. Quit Match goes to character select.
-// X39.17: in the lobby, Resume, Settings, Key Bindings, Audio, Drop Out (pick who) and Main Menu (a second press leaves).
+// Pause menu: any joined player opens it (Esc, or Start on their gamepad), and hiding the tab opens it too. Navigate
+// with the D-pad or left stick and A, the arrows or either keyboard's up and down and Enter, Space or a Push key, or
+// the mouse. B, Start or a keyboard's Ability resumes.
+// Resuming is instant by default; resumeDelay above 0 runs that countdown first. Leaving the match needs a second
+// press.
+// PAUSED top left with the build label under it, over the blurred arena; pills on the right. The debug overlay stays on
+// F3. Quit Match goes to character select.
+// In the lobby: Resume, Settings, Key Bindings, Audio, Drop Out (pick who) and Main Menu (a second press leaves).
 const MATCH_PAUSE=[{id:'resume',label:()=>'Resume'},{id:'restart',label:()=>'Restart Round'},{id:'audio',label:()=>'Audio'},{id:'session',label:()=>'Export Session'},{id:'lobby',label:()=>lobbyArmed?'Press again to quit':'Quit Match'}],
  BOOT_PAUSE=[{id:'resume',label:()=>'Resume'},{id:'settings',label:()=>'Settings'},{id:'binds',label:()=>'Key Bindings'},{id:'audio',label:()=>'Audio'},{id:'dropout',label:()=>'Drop Out'},{id:'menu',label:()=>lobbyArmed?'Press again to leave':'Main Menu'}];let bootPausedSlot=0;let PAUSE_ITEMS=MATCH_PAUSE;
 let pauseSel=0,lobbyArmed=false,stickPrev={};
@@ -54,20 +55,21 @@ function loop(now){let frame=clamp((now-last)/1000||0,0,MAX_FRAME);frameMs=frame
  let fxDt=0,steps=0,running=false;if(inMatchPlay()&&!updatePause(frame)&&!introStep()){running=true;if(gameScene.hitStop>0)gameScene.hitStop=Math.max(0,gameScene.hitStop-frame);else{stepAccumulator+=frame;fxDt=frame;while(stepAccumulator>=STEP&&inMatchPlay()&&gameScene.hitStop<=0){snapPrev();simulate(STEP);steps++;stepAccumulator-=STEP;consumeInputEdges()}}}
  renderAlpha=running&&inMatchPlay()&&perf.refreshMs<LERP_MAX_MS?clamp(stepAccumulator/STEP,0,1):1;if(running)perf.stepsAvg=perf.stepsAvg*.95+steps*.05;
  updateCountdownCallout();gameScene.shakeT=Math.max(0,gameScene.shakeT-frame);if(inMatchPlay())stepFx(gameScene,fxDt,players);else if(phase==='roundEnd')stepFx(gameScene,frame,players);if(zonePulse&&(zonePulse.t-=frame)<=0)zonePulse=null;
- // X39.03: the pause menu shows one frozen frame, so its blur isn't recomputed over a moving picture every frame.
+ // The pause menu shows one frozen frame, so its blur isn't recomputed over a moving picture every frame.
  if(!(paused&&pauseDrawn)){draw3D();drawExt()}pauseDrawn=paused;updateHUD()}
-// X39.03: one animation-frame driver for everything: the frame monitor, the portraits (drawn first, while the page
-// layout is still clean), the lobby and menu animation, then the match frame while a match runs (matchLive), then the
-// F2 overlay. It schedules itself first, so an error in one frame never stops the next.
+// One animation-frame driver for everything: the frame monitor, the portraits (drawn first, while the page layout is
+// still clean), the lobby and menu animation, then the match frame while a match runs (matchLive), then the F2 overlay.
+// It schedules itself first, so an error in one frame never stops the next.
 let matchLive=false,pauseDrawn=false;
 function frameTick(now){portraitRaf=requestAnimationFrame(frameTick);perfFrame(now);drawPortraits(now);lobbyTick(now);uiTick(now);if(matchLive)loop(now);perfHudTick(now)}
-// X39.03 performance monitor. Every animation frame, menus included, feeds a ring of frame intervals; the display's
-// refresh (refreshMs) is the 20th percentile of the last REFRESH_SPAN of them, re-measured every 30 frames, so it
-// follows the window to another screen within a few seconds. A frame is late when it takes over LATE_K refreshes.
-// Match frames outside the pause also feed the match's statistics (perfMatch, in the results JSON) and Auto quality's
+// Performance monitor. Every animation frame, menus included, feeds a ring of frame intervals; the display's refresh
+// (refreshMs) is the 20th percentile of the last REFRESH_SPAN of them, re-measured every 30 frames, so it follows the
+// window to another screen within a few seconds. A frame is late when it takes over LATE_K refreshes. Match frames
+// outside the pause also feed the match's statistics (perfMatch, in the results JSON) and Auto quality's
 // autoWindow-second windows. A window is judged against the refresh measured when it ends, and Auto drops only after
-// two bad windows in a row, so a one-off hitch or the moment the window moves to a slower screen never counts. Each match and round starts with a short grace period, so building
-// the street layer and sprites never counts against the machine.
+// two bad windows in a row, so a one-off hitch or the moment the window moves to a slower screen never counts. Each
+// match and round starts with a short grace period, so building the street layer and sprites never counts against the
+// machine.
 const PERF_RING=240,REFRESH_SPAN=90,PERF_BINS=400,LATE_K=1.5,LERP_MAX_MS=12.5;
 const perf={ring:new Float32Array(PERF_RING),n:0,i:0,last:0,refreshMs:1000/60,recheck:0,stepsAvg:0,win:{t:0,dts:[]},bad:0,hudAt:0};
 let perfMatch=null;

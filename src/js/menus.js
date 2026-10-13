@@ -6,8 +6,8 @@ function startMainMenu(){mm.t0=performance.now();mm.last=mm.t0;mm.gag={next:3+Ma
 function mmLook(id,hx,hy){let tg=lookTarget(),cur=mm.look[id]??=[0,0],want=[0,0];if(tg){let dx=tg.x-hx,dy=tg.y-hy,d=Math.hypot(dx,dy)||1,q=Math.min(1,d/160);want=[dx/d*q,dy/d*q]}cur[0]+=(want[0]-cur[0])*.12;cur[1]+=(want[1]-cur[1])*.12;return cur}
 // Sizes a canvas to its box × devicePixelRatio and returns its context in CSS pixels, cleared.
 function fitCanvas(c){let b=c.getBoundingClientRect(),d=renderDpr(),w=Math.max(1,Math.round(b.width*d)),h=Math.max(1,Math.round(b.height*d));if(c.width!==w||c.height!==h){c.width=w;c.height=h}let x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,b.width,b.height);return{x,w:b.width,h:b.height,b}}
-// X39.03: the menu's paper (cream, vignette, halftone corners) and, once the band has slid in, the band's shadowed
-// fill never change, so they are drawn once per canvas size and stamped every frame.
+// The menu's paper (cream, vignette, halftone corners) and, once the band has slid in, the band's shadowed fill never
+// change, so they are drawn once per canvas size and stamped every frame.
 let mmPaperC=null,mmPaperKey='';
 function mmPaper(c,w,h,u,band){let key=[c.width,c.height,w,h,!!band].join();if(key===mmPaperKey)return mmPaperC;mmPaperKey=key;mmPaperC??=document.createElement('canvas');mmPaperC.width=c.width;mmPaperC.height=c.height;
  let x=mmPaperC.getContext('2d');x.setTransform(c.width/w,0,0,c.height/h,0,0);
@@ -25,7 +25,7 @@ function drawMainMenu(now){let c=$('#mmCanvas'),{x,w,h,b}=fitCanvas(c),t=(now-mm
  let band=e>=1;x.drawImage(mmPaper(c,w,h,u,band&&(y=>{y.translate(C.x,C.y);y.rotate(MM_ANGLE);bandPath(y,top,bot);mmBandFill(y,u)})),0,0,w,h);
  x.save();x.translate(C.x,C.y);x.rotate(MM_ANGLE);bandPath(x,top,bot);
  if(!band){x.save();mmBandFill(x,u);x.restore()}
- // X39.04: in 3D the band is a window onto the live town (menuBand3D renders it on the world canvas behind).
+ // In 3D the band is a window onto the live town (menuBand3D renders it on the world canvas behind).
  x.save();x.globalCompositeOperation='destination-out';x.fillStyle='#000';x.globalAlpha=1;x.fill();x.restore();
  x.lineWidth=3*u;x.strokeStyle='rgba(255,255,255,.7)';x.stroke();x.restore();
  // The gag: a taxi along the band's road bonks a little critter standing on it, who flies off and drops back later.
@@ -67,7 +67,7 @@ function drawMenuLogo(x,cx,cy,fs,t){let k=clamp((t-.2)/.5,0,1);if(k<=0)return;le
  x.restore()}
 function tipsOpen(){return $('#tipsOverlay').classList.contains('open')}
 function toggleTips(open){let o=$('#tipsOverlay');if(!o)return;let want=open??!tipsOpen();if(want===tipsOpen())return;if(want)toggleControls(false);o.classList.toggle('open',want);if(want)drawTipIcons();beep(want?700:500,.05,'triangle',.03)}
-// X38.08 Controls overlay (character select: C, a pad's Y or the button): one row per action with a small animated
+// Controls overlay (character select: C, a pad's Y or the button): one row per action with a small animated
 // icon and its keys for Keyboard 1, Keyboard 2 and the gamepad, read from the current bindings. Columns of joined
 // devices are highlighted. Its button opens the Key Bindings page, which returns here.
 function controlsOpen(){return $('#controlsOverlay').classList.contains('open')}
@@ -98,8 +98,8 @@ function drawControlIcons(t){for(let c of $$('canvas.ctl-ico')){let x=c.getConte
   else if(ico==='taunt'){ground(PAL.land);let k=(t%1.6)/1.6;crit('cat',colors[1],38,100,20,{face:'annoyed'});if(k>.1){x.save();x.translate(70,40);drawSpeech(x,{t:(k-.1)*1.6,text:settings.tauntLevel>=2?'#@%!':'NYAH!'},colors[1],.75);x.restore()}}
   else if(ico==='pause'){ground('#efe7d8');x.fillStyle=PAL.ink;x.beginPath();x.roundRect(36,32,14,48,5);x.roundRect(62,32,14,48,5);x.fill()}
   x.restore()}}
-// X38.08 card critter: the in-game model, full body, front view. Idle glances around; ready cheers and bounces; an
-// empty slot is a grey silhouette that bobs.
+// Card critter: the in-game model, full body, front view. Idle glances around; ready cheers and bounces; an empty slot
+// is a grey silhouette that bobs.
 function drawCardCritter(c,t){let {x,w,h}=fitCanvas(c);if(w<4)return;let slot=+c.dataset.slot,sp=c.dataset.sp,st=c.dataset.state,r=Math.min(h*.3,w*.32),fy=h*.95-r*.25,col=colors[slot],bounce=st==='ready'?Math.abs(Math.sin(t*5.5))*r*.2:st==='sil'?Math.sin(t*1.8+slot)*r*.05:0;
  let cl=st==='idle'?[Math.sin(t*.6+slot)*.6,Math.sin(t*.9+slot*2)*.25]:[0,0];drawCritter3D(x,0,0,w,h,w/2,fy-bounce,r*.98,{sp,color:st==='sil'?'#b9b1a6':col,pose:st==='ready'?'knock':'idle',t:t+slot,seed:slot,look:cl,face:st==='ready'?'happy':null});
  if(st==='sil'){x.save();x.globalCompositeOperation='source-atop';x.fillStyle='rgba(200,191,178,.92)';x.fillRect(0,0,w,h);x.restore()}
@@ -109,7 +109,7 @@ function drawCardCritter(c,t){let {x,w,h}=fitCanvas(c);if(w<4)return;let slot=+c
 function drawStartCircle(t){let c=$('#startCanvas'),{x,w,h}=fitCanvas(c),on=!$('#startBtn').disabled;if(!on||w<4)return;let lvl=Math.max(.1+.02*Math.sin(t*2),holdK),amp=lvl>=1?0:h*.035;
  x.save();x.beginPath();x.arc(w/2,h/2,w/2,0,TAU);x.clip();for(let layer=0;layer<2;layer++){let y0=h*(1-lvl),ph=t*(layer?3:4.5)+layer*2;x.beginPath();x.moveTo(0,h);for(let px=0;px<=w;px+=3)x.lineTo(px,y0+Math.sin(px/w*TAU*1.4+ph)*amp*(layer?.7:1));x.lineTo(w,h);x.closePath();
   if(layer){let g=x.createLinearGradient(0,y0,0,h);g.addColorStop(0,'#86e89a');g.addColorStop(1,'#37b85a');x.fillStyle=g}else x.fillStyle='rgba(98,218,121,.4)';x.fill()}x.restore()}
-// X38.08 Key Bindings page, opened from the main menu or the Controls overlay and returning there. Rows are actions,
+// Key Bindings page, opened from the main menu or the Controls overlay and returning there. Rows are actions,
 // columns Keyboard 1 and 2 (rebindable) and the gamepad (fixed, except the Block and Phase buttons, R1 or R2). Arrows,
 // either keyboard's moves, the D-pad or a click select; Enter, Space, Push or A rebinds (then the next key binds; Esc
 // cancels). A key already used anywhere swaps with the edited one; reserved keys are refused. Holding Backspace (or
@@ -157,7 +157,7 @@ function drawTipIcons(){for(let c of $$('canvas.tip-ico')){let x=c.getContext('2
   else if(tip==='block'){ground(PAL.land);crit('rat',colors[0],56,94,17,{pose:'block'});x.lineWidth=4;x.strokeStyle='#fff';x.beginPath();x.arc(56,64,38,0,TAU);x.stroke();x.strokeStyle='#ffd76a';x.beginPath();x.arc(56,64,38,-2.4,-.7);x.stroke()}
   else if(tip==='phase'){ground(PAL.road);drawVehicle(x,{x:56,y:56,angle:-Math.PI/2,type:'car'},.62);x.globalAlpha=.55;crit('frog',colors[2],56,88,17);x.globalAlpha=1}
   x.restore()}}
-// X38.07 audio panel: opened from the main menu's Audio button or the pause menu's Audio item. Rows: Master, Music,
+// Audio panel: opened from the main menu's Audio button or the pause menu's Audio item. Rows: Master, Music,
 // Effects, Voices and Death dip (◀ ▶ or Left/Right step 10%), Mute all, Back. Up/Down select; Enter, Space or A
 // presses; Esc or B goes back to where it opened from. Values are the settings themselves.
 const AUDIO_ROWS=[{k:'masterVolume',label:'Master'},{k:'musicVolume',label:'Music'},{k:'sfxVolume',label:'Effects'},{k:'voiceVolume',label:'Voices'},{k:'musicDuck',label:'Death dip'},{id:'mute'},{id:'back'}];
@@ -194,6 +194,6 @@ function lobbyTick(now){
 function snapToControl(value,control){let min=+control.min,max=+control.max,step=+control.step||1,decimals=(control.step.split('.')[1]||'').length;return clamp(+(min+Math.round((value-min)/step)*step).toFixed(decimals),min,max)}
 // Keys this prototype does not use (such as Prototype 33's prize settings) are ignored and listed.
 function validateSettings(incoming){let next={...settings},adjusted=[],skipped=[],ignored=Object.keys(incoming).filter(k=>!(k in DEFAULTS));if(typeof incoming.trafficWaves==='boolean'&&!('trafficMode' in incoming)){ignored=ignored.filter(k=>k!=='trafficWaves');next.trafficMode=incoming.trafficWaves?'waves':'steady';adjusted.push(`trafficWaves ${incoming.trafficWaves}→trafficMode ${next.trafficMode}`)}
- // X39.09: an older file's Block meter values become the shared guard values; its Phase meter values are ignored.
+ // An older settings file's Block meter values become the shared guard values; its Phase meter values are ignored.
  for(let [o,n] of GUARD_IMPORT)if(o in incoming&&!(n in incoming)){ignored=ignored.filter(k=>k!==o);incoming={...incoming,[n]:incoming[o]};adjusted.push(`${o}→${n}`)}
  for(let [k,v] of Object.entries(DEFAULTS)){if(!(k in incoming))continue;let value=incoming[k];if(k==='guardRecharge'){if(GUARD_MODES.includes(value))next[k]=value;else skipped.push(k);continue}if(k==='damageTune'){if(DAMAGE_TUNES.includes(value))next[k]=value;else skipped.push(k);continue}if(k==='parryWhiffScope'){if(WHIFF_SCOPES.includes(value))next[k]=value;else skipped.push(k);continue}if(k==='hpCue'){if(HP_CUES.includes(value))next[k]=value;else skipped.push(k);continue}if(k==='guardCue'){if(GUARD_CUES.includes(value))next[k]=value;else skipped.push(k);continue}if(k==='hudStyle'||k==='indicatorVisibility'||k==='pushLimit'){if((k==='hudStyle'?HUD_STYLES:k==='pushLimit'?PUSH_LIMITS:INDICATOR_MODES).includes(value))next[k]=value;else skipped.push(k);continue}if(k==='trafficMode'){if(TRAFFIC_MODES.includes(value))next[k]=value;else skipped.push(k);continue}if(k==='grabMode'){if(GRAB_MODES.includes(value))next[k]=value;else skipped.push(k);continue}if(k==='pushMaxHoldAction'){if(MAX_HOLD_ACTIONS.includes(value))next[k]=value;else skipped.push(k);continue}if(k==='quality'){if(QUALITY_MODES.includes(value))next[k]=value;else skipped.push(k);continue}if(k==='attackMode'){if(ATTACK_MODES.includes(value))next[k]=value;else skipped.push(k);continue}if(k==='blockVsCars'){if(SHIELD_CAR_MODES.includes(value))next[k]=value;else skipped.push(k);continue}if(k==='wavePatterns'){let r=validatePatterns(value);if(!r)skipped.push(k);else{next[k]=r.list;if(r.dropped)adjusted.push(`wavePatterns: ${r.dropped} invalid entr${r.dropped===1?'y':'ies'} dropped`)}continue}if(typeof v==='boolean'){if(typeof value==='boolean')next[k]=value;else skipped.push(k);continue}if(typeof value!=='number'||!Number.isFinite(value)){skipped.push(k);continue}let snapped=snapToControl(value,$(`[data-setting="${k}"]`));if(snapped!==value)adjusted.push(`${k} ${value}→${snapped}`);next[k]=snapped}return{settings:next,adjusted,skipped,ignored}}

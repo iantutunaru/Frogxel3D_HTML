@@ -1,14 +1,14 @@
 function addRoutePoint(points,x,y){let last=points.at(-1),s=last?last.s+len(x-last.x,y-last.y):0;points.push({x,y,s})}
 // A straight lane through center, offset to the right of its travel direction, reaching half units either way: a truck
-// length past each tunnel mouth (X39.10 pass 4: TUNNEL_EXT past the arena's ends), so every vehicle starts and ends
-// hidden in a tunnel. X39.10 pass 15: since pass 11's ramps, that point is on the open ramp, so the route runs on pre
-// further at each end, deep in the bore (ROUTE_PRE: a truck's rear bumper BORE_HIDE inside the portal). Distances keep
-// their old origin: s runs from start (-pre) through 0 (the old start, where the release timing is still measured) and
-// total (the old end, which still spaces the releases) to end (total + pre), where a vehicle leaves.
+// length past each tunnel mouth (TUNNEL_EXT past the arena's ends), so every vehicle starts and ends hidden in a
+// tunnel. That point lies on the open ramp, so the route runs on pre further at each end, deep in the bore (ROUTE_PRE:
+// a truck's rear bumper BORE_HIDE inside the portal). s runs from start (-pre) through 0 (the lane start, where the
+// release timing is measured) and total (the lane end, which spaces the releases) to end (total + pre), where a vehicle
+// leaves.
 const BORE_HIDE=150,ROUTE_PRE=RAMP_LEN+BORE_HIDE-TRUCK_LENGTH/2;
 function buildRoute(approach,offset,center={x:W/2,y:H/2},half=W/2+TUNNEL_EXT+TRUCK_LENGTH,pre=0){let d=approachDirections[approach],right={x:-d.y,y:d.x},points=[],h=half+pre;for(let i=0;i<=120;i++){let dist=h-2*h*i/120;addRoutePoint(points,center.x-d.x*dist+right.x*offset,center.y-d.y*dist+right.y*offset)}for(let q of points)q.s-=pre;let end=points.at(-1).s;return{points,start:-pre,total:end-pre,end,pre}}
-// X39.03: the first point at or past s is found by binary search; routeInto writes x, y and angle into an existing
-// object, for the per-step traffic and threat look-ahead, without allocating.
+// The first point at or past s is found by binary search; routeInto writes x, y and angle into an existing object, for
+// the per-step traffic and threat look-ahead, without allocating.
 function routeIndex(points,s){let lo=1,hi=points.length-1;while(lo<hi){let mid=(lo+hi)>>1;if(points[mid].s>=s)hi=mid;else lo=mid+1}return lo}
 function routeInto(route,s,out){let points=route.points,a,b;if(s<=points[0].s){a=points[0];b=points[1];out.x=a.x;out.y=a.y}else if(s>=points.at(-1).s){a=points.at(-2);b=points.at(-1);out.x=b.x;out.y=b.y}else{let hi=routeIndex(points,s),t;a=points[hi-1];b=points[hi];t=(s-a.s)/(b.s-a.s||1);out.x=a.x+(b.x-a.x)*t;out.y=a.y+(b.y-a.y)*t}out.angle=Math.atan2(b.y-a.y,b.x-a.x);return out}
 function pointOnRoute(route,s){let points=route.points;if(s<=points[0].s)return{...points[0],angle:Math.atan2(points[1].y-points[0].y,points[1].x-points[0].x)};if(s>=points.at(-1).s){let a=points.at(-2),b=points.at(-1);return{...b,angle:Math.atan2(b.y-a.y,b.x-a.x)}}let hi=routeIndex(points,s),a=points[hi-1],b=points[hi],t=(s-a.s)/(b.s-a.s||1);return{x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,angle:Math.atan2(b.y-a.y,b.x-a.x)}}
@@ -20,12 +20,12 @@ const VEHICLES={car:{length:CAR_LENGTH,cause:'a taxi'},truck:{length:TRUCK_LENGT
 const PREVIEW_LANES=[{kind:MAIN_TRAFFIC,sport:false,idx:2,route:{total:1000}},{kind:MAIN_TRAFFIC,sport:true,idx:0,route:{total:1000}},{kind:MAIN_TRAFFIC,sport:false,idx:1,route:{total:1000}}];
 let trafficLanes=[],trafficClock=0,waves=null;
 function previewRand(i){let v=Math.sin(i*12.9898+78.233)*43758.5453;return v-Math.floor(v)}
-// X39.01: every vehicle type has its own speed (and damage, carDamageFor). Lanes keep their rules: the inner lane
-// (idx 0) is sport only, trucks keep to the outer slow lane (idx 2), and taxis take the middle or outer lane.
+// Every vehicle type has its own speed (and damage, carDamageFor). Lanes keep their rules: the inner lane (idx 0) is
+// sport only, trucks keep to the outer slow lane (idx 2), and taxis take the middle or outer lane.
 const TYPE_KEY={car:'taxi',truck:'truck',sport:'sport'},LANE_NAMES=['inner','middle','outer'];
 function typeSpeed(type){return settings[TYPE_KEY[type]+'Speed']}
-// X39.02 Classic (I39): every vehicle in a lane moves at that lane's speed, carSpeed, with the inner sport lanes at
-// sportCarSpeed times it. The other modes keep the per-type speeds.
+// Classic: every vehicle in a lane moves at that lane's speed, carSpeed, with the inner sport lanes at sportCarSpeed
+// times it. The other modes keep the per-type speeds.
 function speedIn(lane,type){return classicTraffic()?settings.carSpeed*(lane.sport?settings.sportCarSpeed:1):typeSpeed(type)}
 function laneSpeed(lane){return speedIn(lane,lane.sport?'sport':'car')}
 // A type's speed on the preview lanes: sports cars in the inner lane, the others in the outer one.
@@ -40,34 +40,35 @@ function earliestRelease(lane,type,extra=0){let l=lane.last;return l?l.at+minGap
 function nextCarInterval(lane,type,next,r=Math.random()){return Math.max(minGap(type,next,lane.route.total,0,lane),laneBaseInterval(lane)+(r*2-1)*settings.carSpawnJitter)}
 function makeCar(lane,progress,type){return{approach:lane.approach,lane,route:lane.route,progress,type,speed:speedIn(lane,type),length:VEHICLES[type].length,...pointOnRoute(lane.route,progress)}}
 function buildTrafficLanes(){if(bootOn)return bootTrafficLanes();return[0,1].flatMap(approach=>MAIN_LANES.map((offset,idx)=>({approach,idx,kind:MAIN_TRAFFIC,sport:idx===0,route:buildRoute(approach,offset,undefined,undefined,ROUTE_PRE),queue:[],last:null})))}
-// Each lane holds a queue of releases ({at, type, tag}) on the traffic clock; a vehicle passes its route's old start
-// (s 0), inside the tunnel, at its release time. X39.10 pass 15: it enters releaseLead earlier at the route's start, deep
-// in the bore, so the timing at the mouths is unchanged. Steady lanes (Classic and Steady) keep one release queued per lane at its jittered
-// interval; waves queue whole patterns. lane.last is the latest release, which spaces the next one.
+// Each lane holds a queue of releases ({at, type, tag}) on the traffic clock; a vehicle passes its route's lane start
+// (s 0), inside the tunnel, at its release time. It enters releaseLead earlier at the route's start, deep in the bore,
+// so its timing at the mouths is set by the release time. Steady lanes (Classic and Steady) keep one release queued per
+// lane at its jittered interval; waves queue whole patterns. lane.last is the latest release, which spaces the next
+// one.
 function releaseLead(lane,type){return(lane.route.pre||0)/speedIn(lane,type)}
 function queueRelease(lane,at,type,tag){lane.queue.push({at,type,tag});lane.last={at,type}}
 function queueSteady(lane){let type=rollVehicle(lane),at=lane.last?lane.last.at+nextCarInterval(lane,lane.last.type,type):trafficClock+Math.random()*laneBaseInterval(lane);queueRelease(lane,at,type,'steady')}
 // Waves start each round on an empty road. Steady traffic is warmed up until the slowest vehicle could cross.
 function seedTraffic(){cars=[];trafficClock=0;trafficLanes=buildTrafficLanes();waves=freshWaves();if(wavesOn()&&!bootOn)return;let total=Math.max(...trafficLanes.map(l=>l.route.end-l.route.start)),warm=Math.min(40,total/Math.min(...trafficLanes.flatMap(l=>['car','truck','sport'].map(t=>speedIn(l,t)))));for(let t=0;t<warm;t+=.05)updateTraffic(.05)}
-// X39.10 pass 15: past the old end (total) the release spacing no longer stops a faster vehicle catching a slower one,
-// so from the old start on each keeps CAR_GAP behind the one ahead in its lane (cars holds each lane's vehicles in
-// release order). The spacing makes that a no-op until a queue forms past the far mouth. In the bore before the old
-// start, a taxi released just ahead of a truck passes through it in the dark, its rear bumper inside the portal; holding
-// the truck back there would delay it at the mouth.
+// Past the lane end (total) the release spacing doesn't stop a faster vehicle catching a slower one, so from the lane
+// start on each keeps CAR_GAP behind the one ahead in its lane (cars holds each lane's vehicles in release order). The
+// spacing makes that a no-op until a queue forms past the far mouth. In the bore before the lane start, a taxi released
+// just ahead of a truck passes through it in the dark, its rear bumper inside the portal; holding the truck back there
+// would delay it at the mouth.
 function updateTraffic(dt){trafficClock+=dt;if(wavesOn()&&phase==='play')stepWaves(dt);
  for(let lane of trafficLanes)for(;;){if((!wavesOn()||bootOn)&&!lane.queue.length)queueSteady(lane);let q=lane.queue[0];if(!q||q.at-releaseLead(lane,q.type)>trafficClock)break;lane.queue.shift();let car=makeCar(lane,(trafficClock-q.at)*speedIn(lane,q.type),q.type);car.tag=q.tag;car.at=q.at;cars.push(car)}
  let keep=0,ahead=new Map();for(let car of cars){let s0=car.progress,a=ahead.get(car.lane);car.progress+=car.speed*dt;if(a&&car.progress>=0)car.progress=Math.max(s0,Math.min(car.progress,a.progress-(a.length+car.length)/2-CAR_GAP));ahead.set(car.lane,car);routeInto(car.route,car.progress,car);if(car.progress<=(car.route.end??car.route.total))cars[keep++]=car}cars.length=keep}
-// X39.01 waves. The round opens in a lull of firstRushDelay (counted from GO); the last rushWarnTime of every lull is the
+// Waves. The round opens in a lull of firstRushDelay (counted from GO); the last rushWarnTime of every lull is the
 // warning (horn, every tunnel mouth glowing, the RUSH pip). A rush draws patterns for rushDuration, each starting
 // rushPatternGap after the previous one's last release; then it clears until its last vehicle is out of its tunnel, and
 // lullDuration of quiet follows. lullTrickle releases single vehicles during lulls. Patterns escalate by rush: easy,
 // then easy and medium, then all three, then medium and hard, one step every escalateEvery rushes; overtime draws hard.
-// X39.02 Random mode keeps the cycle but draws every pattern, overtime included, evenly from all enabled patterns.
-// X39.10 pass 15: a vehicle enters its bore up to waveLead() before its release time, so the cycle (updateWaves) is
-// planned that far ahead on its own clock (w.clock), placing releases from its plan time and logging each change of
-// mode at that time (w.log). What the players get (wavePhase: the horn, the crossing lights, the RUSH pip, rush and lull
-// deaths, rushes played) reads the log at the traffic clock, so every rush is shown and arrives as before. A rush's
-// clearing ends at the plan time its last vehicle will be out of its tunnel (rushPending).
+// Random mode keeps the cycle but draws every pattern, overtime included, evenly from all enabled patterns. A vehicle
+// enters its bore up to waveLead() before its release time, so the cycle (updateWaves) is planned that far ahead on its
+// own clock (w.clock), placing releases from its plan time and logging each change of mode at that time (w.log). What
+// the players get (wavePhase: the horn, the crossing lights, the RUSH pip, rush and lull deaths, rushes played) reads
+// the log at the traffic clock, so every rush is shown, and arrives, on the traffic clock. A rush's clearing ends at
+// the plan time its last vehicle will be out of its tunnel (rushPending).
 const TIER_WEIGHTS=[[1,0,0],[.5,.5,0],[.15,.55,.3],[0,.4,.6]],TIER_TAGS=['E','E+M','E+M+H','M+H'],TRICKLE={id:'trickle',cars:[WV('any','any')]};
 function freshWaves(){return{mode:'lull',left:settings.firstRushDelay,rush:0,nextAt:0,rushes:0,patterns:{},clock:null,log:[],shown:''}}
 function tierStep(n){return Math.min(3,Math.floor((n-1)/Math.max(1,settings.escalateEvery)))}
@@ -104,11 +105,11 @@ function rushHorn(){beep(311,.3,'sawtooth',.05);beep(392,.42,'sawtooth',.05,.34)
 function carOverlaps(p,car){let dx=p.x-car.x,dy=p.y-car.y,ca=Math.cos(car.angle),sa=Math.sin(car.angle),along=dx*ca+dy*sa,across=-dx*sa+dy*ca;return Math.abs(along)<car.length/2+p.r*.75&&Math.abs(across)<CAR_WIDTH/2+p.r*.75}
 // A phaser passes through cars: each distinct car counts once per phase (phasedCars), and lastPhaseCars holds the cars
 // it was inside on its last phasing step. Turning solid inside one of those kills as usual, and counts as a phase-end death.
-// X38.06: a vehicle deals carDamageFor its type and lane instead of killing outright (carsLethal restores the kill).
+// A vehicle deals carDamageFor its type and lane instead of killing outright (carsLethal makes it kill).
 // Each vehicle hits a player once per life (hitCars); a survivor is thrown clear (carThrow).
-// X38.11 out of bounds (sideEdges Soft): a living player whose centre is past the dashed line, oobDepth in from either
-// end, dies after oobKillTime. Stepping back in resets the timer at once; a return with under CLOSE_CALL_TIME left counts
-// as a close call. It runs through spawn protection and phasing, and stops with the simulation (pause, round end). The
+// Out of bounds (sideEdges Soft): a living player whose centre is past the dashed line, oobDepth in from either end,
+// dies after oobKillTime. Stepping back in resets the timer at once; a return with under CLOSE_CALL_TIME left counts as
+// a close call. It runs through spawn protection and phasing, and stops with the simulation (pause, round end). The
 // pusher credited at any moment out there (deathCredit) keeps the ring-out, so the credit window may lapse while the
 // victim blinks. The blink speeds from OOB_BLINK_MIN to OOB_BLINK_MAX Hz with a tick on every blink.
 const CLOSE_CALL_TIME=1,OOB_BLINK_MIN=2,OOB_BLINK_MAX=10,OOB_DIGIT=72;
@@ -133,11 +134,11 @@ function updateThreats(){let lead=settings.carThreatLead;for(let p of players){p
   for(let n=Math.ceil(lead/.04),i=1;i<=n;i++){let t=lead*i/n;if(p.threat&&t>=p.threat.t)break;if(t<(p.carGraceT||0))continue;if(carOverlaps(p,threatProbe(car,car.progress+v*t))){p.threat={t,type:car.type};break}}}}}
 const THREAT_PROBE={x:0,y:0,angle:0,length:0};
 function threatProbe(car,s){routeInto(car.route,s,THREAT_PROBE);THREAT_PROBE.length=car.length;return THREAT_PROBE}
-// X39.08 (C5) shield vs cars (blockVsCars Destroy): a vehicle that meets a raised shield (Block held, parry window or
-// not) is destroyed for carCost stamina, double for a truck; trucks only with blockCarTrucks, otherwise they drive
-// through and hit. A shield that can't pay breaks, and that vehicle hits as usual; one that pays down to empty still
-// destroys it, then breaks. Parry no longer touches cars. All of a frame's shield hits resolve before its car hits, so a
-// vehicle destroyed on one frog can't hit another frog touching it on the same frame: the first blocker pays and gets the
+// C5 shield vs cars (blockVsCars Destroy): a vehicle that meets a raised shield (Block held, parry window or not) is
+// destroyed for carCost stamina, double for a truck; trucks only with blockCarTrucks, otherwise they drive through and
+// hit. A shield that can't pay breaks, and that vehicle hits as usual; one that pays down to empty still destroys it,
+// then breaks. Parry doesn't touch cars. All of a frame's shield hits resolve before its car hits, so a vehicle
+// destroyed on one frog can't hit another frog touching it on the same frame: the first blocker pays and gets the
 // credit, any other blocker touching it pays nothing, and each other solid frog touching it that survives counts as
 // saved. A blocker keeps walking, but a slide stops, so a knocked-back frog keeps no pusher credit for a later death.
 function carCost(car){return settings.blockCarCost*(car.type==='truck'?2:1)}

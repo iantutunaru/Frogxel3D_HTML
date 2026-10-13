@@ -18,27 +18,27 @@ function parryPush(q,a){logEv('parry',q,{q:a.id});q.block.parryHit=true;q.stunT=
  parryFeedback(gameScene,q,a)}
 function blockBroken(p){p.stats.blocksBroken++;p.gcDown='broken';p.blockBreakFx=BLOCK_BREAK_FX;beep(1650,.04,'square',.035);beep(980,.07,'sawtooth',.04,.02);beep(420,.14,'triangle',.04,.05)}
 // Hold-to-charge: strength rises from pushChargeMin to 1 over pushChargeTime along a log curve, front-loaded by
-// pushChargeCurve (k). With charging off every push is full strength. X39.16 steps (pushChargeSteps): pushChargeMin
-// until pushStepMidTime, pushStepMidStrength until pushChargeTime, then full. chargeStep is the step a hold has reached
-// (0 tap, 1 mid, 2 full) on those thresholds in either mode, so the step stats compare across modes; a mid step at or
-// past pushChargeTime is skipped.
+// pushChargeCurve (k). With charging off every push is full strength. Steps (pushChargeSteps): pushChargeMin until
+// pushStepMidTime, pushStepMidStrength until pushChargeTime, then full. chargeStep is the step a hold has reached (0
+// tap, 1 mid, 2 full) on those thresholds in either mode, so the step stats compare across modes; a mid step at or past
+// pushChargeTime is skipped.
 function chargeMidTime(){return Math.min(settings.pushStepMidTime,settings.pushChargeTime)}
 function chargeStep(t){return t>=settings.pushChargeTime?2:t>=chargeMidTime()?1:0}
 function chargeStrength(t){if(!settings.pushChargeEnabled)return 1;if(settings.pushChargeSteps){let lv=chargeStep(t);return lv===2?1:lv===1?Math.max(settings.pushChargeMin,settings.pushStepMidStrength):settings.pushChargeMin}let u=clamp(t/settings.pushChargeTime,0,1),k=settings.pushChargeCurve,m=settings.pushChargeMin;return m+(1-m)*Math.log1p(k*u)/Math.log1p(k)}
 const TAP_TIME=.1;
-// X39.16 charge pose: the body is the charge cue (the ring is off by default). chargePoseK is how far into the charge
-// pose a charger is, times chargePoseScale. Smooth: hold time over pushChargeTime, as X39.15. Steps: a fixed lean per
-// step (STEP_POSE), eased in over CHARGE_EASE, with a squash pulse over CHARGE_PULSE as the mid step lands.
-// chargeFlashK is the full-charge white body flash (fxChargeFlash), 1 → 0 over CHARGE_FLASH from reaching full; a
-// released charge waiting out the cooldown keeps its pose but doesn't flash.
+// Charge pose: the body is the charge cue (the ring is off by default). chargePoseK is how far into the charge pose a
+// charger is, times chargePoseScale. Smooth: hold time over pushChargeTime. Steps: a fixed lean per step (STEP_POSE),
+// eased in over CHARGE_EASE, with a squash pulse over CHARGE_PULSE as the mid step lands. chargeFlashK is the
+// full-charge white body flash (fxChargeFlash), 1 → 0 over CHARGE_FLASH from reaching full; a released charge waiting
+// out the cooldown keeps its pose but doesn't flash.
 const CHARGE_EASE=.08,CHARGE_PULSE=.16,CHARGE_FLASH=.2,STEP_POSE=[.3,.65,1];
 function chargePoseK(p){if(p.chargeT==null)return 0;let t=p.chargeT,k;
  if(!settings.pushChargeSteps)k=clamp(t/settings.pushChargeTime,0,1);
  else{let m=chargeMidTime(),T=settings.pushChargeTime,lv=chargeStep(t),at=lv===2?T:lv===1?m:0,from=lv===2?STEP_POSE[m<T?1:0]:lv===1?STEP_POSE[0]:0;k=from+(STEP_POSE[lv]-from)*clamp((t-at)/CHARGE_EASE,0,1);if(lv>=1&&m<T&&t-m<CHARGE_PULSE)k+=.35*Math.sin(Math.PI*(t-m)/CHARGE_PULSE)}
  return k*settings.chargePoseScale}
 function chargeFlashK(p){if(!settings.fxChargeFlash||!settings.pushChargeEnabled||p.chargeT==null||p.chargeReleased||p.chargeDecayed)return 0;let d=p.chargeT-settings.pushChargeTime;return d>=0&&d<CHARGE_FLASH?1-d/CHARGE_FLASH:0}
-// X39.16 max hold (pushMaxHold > 0): pushMaxHold s after reaching full, a held charge either fires itself (Fire) or
-// drops back to tap strength until released (Decay to tap). 0 keeps a full charge for as long as the button is held.
+// Max hold (pushMaxHold > 0): pushMaxHold s after reaching full, a held charge either fires itself (Fire) or drops back
+// to tap strength until released (Decay to tap). 0 keeps a full charge for as long as the button is held.
 const MAX_HOLD_ACTIONS=['fire','decay'];
 function maxHoldCheck(p){if(!(settings.pushMaxHold>0)||p.chargeDecayed||p.chargeT<settings.pushChargeTime+settings.pushMaxHold)return;
  if(settings.pushMaxHoldAction==='decay'){p.chargeT=0;p.chargeDecayed=true;p.chargeFull=false;p.chargeStepN=0;p.stats.maxHoldDecays++;logEv('maxHold',p,{act:'decay'});sweep(700,220,.18,'triangle',.025)}
@@ -64,9 +64,9 @@ function cancelCharge(p){p.chargeT=null;p.chargeReleased=false;p.pushQueued=fals
 const WHIFF_FX=.3,DENY_FX=.3;
 function parryMissFeedback(p){p.whiffFx=WHIFF_FX;beep(140,.09,'triangle',.04)}
 function parryReadyChime(){beep(1320,.07,'sine',.03);beep(1760,.09,'sine',.025,.06)}
-// X39.09 Cooldown: a soft chime when a player's guard is full again.
+// Cooldown: a soft chime when a player's guard is full again.
 function guardReadyChime(p){beep(880,.08,'sine',.03);beep(1175,.12,'sine',.026,.07);if(p)p.guardReadyFx=GUARD_READY_FX}
-// X39.10 (C8): the taunt reward is ready again: a bright three-note fanfare under the megaphone pop.
+// C8: the taunt reward is ready again: a bright three-note fanfare under the megaphone pop.
 function refreshChime(){beep(988,.06,'square',.02);beep(1319,.08,'square',.02,.07);beep(1976,.14,'sine',.022,.14)}
 function phaseSaved(p){p.stats.phaseSaves++;gameScene.fx.push({kind:'pop',p,color:'#fff',t:0,life:.35});beep(660,.06,'sine',.03)}
 function phaseDenied(p){p.stats.phaseDenied++;p.stats.crackedRaises++;p.phaseDenyFx=DENY_FX;if(guardCue14())noise(.09,.03,700,0,'lowpass');else beep(150,.05,'triangle',.02)}
@@ -74,8 +74,8 @@ function phaseEntered(p){if(p.chargeT!=null){cancelCharge(p);p.stats.chargesCanc
 // A manual exit is free; running dry is an Exhaustion.
 function phaseExited(p,forced){if(forced){p.stats.exhaustions++;p.gcDown='exhausted';phaseExhaustFeedback(gameScene,p)}else phaseExitFeedback(gameScene,p)}
 function pushPhased(q,a){q.stats.pushesPhased++;a.stats.pushesIntoPhase++;phaseRippleFeedback(gameScene,q)}
-// Charging cue: soft ticks rising in pitch with strength, then one bright ping on reaching full. X39.16 steps: no
-// ticks; a low thup as the mid step lands and the same ping at full. A decayed charge (max hold) is silent.
+// Charging cue: soft ticks rising in pitch with strength, then one bright ping on reaching full. Steps: no ticks; a low
+// thup as the mid step lands and the same ping at full. A decayed charge (max hold) is silent.
 function chargeCue(p,dt){if(p.chargeDecayed)return;if(settings.pushChargeSteps){let lv=chargeStep(p.chargeT);if(lv>(p.chargeStepN||0)){p.chargeStepN=lv;if(lv===2){p.chargeFull=true;beep(1320,.09,'sine',.035);beep(1760,.12,'sine',.025,.05)}else{beep(196,.08,'triangle',.045);noise(.05,.025,500,0,'lowpass')}}return}let s=chargeStrength(p.chargeT);if(s>=.999){if(!p.chargeFull){p.chargeFull=true;beep(1320,.09,'sine',.035);beep(1760,.12,'sine',.025,.05)}return}p.chargeTick-=dt;if(p.chargeTick<=0){p.chargeTick=.075;beep(300+600*s,.035,'triangle',.018)}}
 function stepCharges(p,dt){let max=settings.pushCharges;p.charges=Math.min(p.charges,max);if(p.charges>=max){p.chargeRefill=0;return}p.chargeRefill-=dt;if(p.chargeRefill<=0){p.charges++;p.chargeRefill=p.charges<max?settings.pushRecovery+p.chargeRefill:0}}
 // Steering turns a knockback toward the held direction by at most maxTurn radians, keeping its speed.
@@ -87,7 +87,7 @@ function steerKnockback(p,i,il,dt){let rate=settings.knockbackSteerRate*(p.throw
 // breaks any grapple. Death clears Phase and Exhausted; the meter is full again.
 function deathCredit(p){let list=p.knockActive&&p.pushedBy?p.pushedBy:p.lastHitBy&&simTime-p.lastHitT<=settings.killCreditTime+1e-9?p.lastHitBy:[];return list.filter(a=>a!==p)}
 function creditKind(p){return p.knockActive&&p.pushedBy?(p.knockKind||'push'):p.lastHitKind||'push'}
-// X38.07: how a death comes apart (spawnRemains) and which way it flies: a KO by the last damage taken (heavy, throw,
+// How a death comes apart (spawnRemains) and which way it flies: a KO by the last damage taken (heavy, throw,
 // otherwise light), a vehicle by type, or a phase that ended inside the vehicle. The direction is the vehicle's travel,
 // else the knockback if moving, else away from the attacker, else the victim's facing.
 function deathStyleFor(p,vehicle,car,credit,kind){let a=credit[0],kd=len(p.kx||0,p.ky||0);

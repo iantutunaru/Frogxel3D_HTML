@@ -1,12 +1,9 @@
 // ================================================================================================================
-// X39.04 3D view (renderMode '3d'). The simulation is untouched and stays on its 2D plane: game x is world x, game y is
-// world z (south, toward the camera) and world y is height. Everything here only reads game state; renderMode '2d', or
-// a WebGL2 failure, puts X39.03's drawing back. The core (matrices, unit shapes, mesh baking with inverted-hull
-// outlines, the shadow map and the camera fit) is X38.05's, from X38.04 and X36.I10. The look follows Happy Tree
-// Friends, read like Boomerang Fu: hard two-band cel shading, outlines in a darker shade of each part's own colour, soft
-// lilac shadows, no fog, and critters whose whole body is their slot colour. Floor cues and gore decals are X39.03's own
-// 2D drawing, redrawn each frame into a decal texture laid on the floor; upright cues are X39.03's 2D drawing pinned
-// over the view on #ov3d.
+// 3D view. The simulation stays on its 2D plane: game x is world x, game y is world z (south, toward the camera) and
+// world y is height. Everything here only reads game state. The look follows Happy Tree Friends, read like Boomerang
+// Fu: hard two-band cel shading, outlines in a darker shade of each part's own colour, soft lilac shadows, no fog, and
+// critters whose whole body is their slot colour. Floor cues and gore decals are 2D drawing, redrawn each frame into a
+// decal texture laid on the floor; upright cues are 2D drawing pinned over the view on #ov3d.
 const world=$('#world'),ov3d=$('#ov3d');let gl=null,R3=null,WG=null;
 function useGL(G){gl=G.gl;R3=G}
 const sub3=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],add3=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],cross3=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dot3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],nrm3=a=>{let l=Math.hypot(a[0],a[1],a[2])||1;return[a[0]/l,a[1]/l,a[2]/l]};
@@ -59,8 +56,8 @@ const SHAPE=(()=>{
  function star(n,ri){let g={p:[],n:[],i:[],grow:[1,2,1]},pts=[];for(let i=0;i<2*n;i++){let a=i/(2*n)*TAU-Math.PI/2,r=i%2?ri:1;pts.push([Math.cos(a)*r,Math.sin(a)*r])}
   let add=(a,b,c)=>{let nn=nrm3(cross3(sub3(b,a),sub3(c,a))),m=[(a[0]+b[0]+c[0])/3,(a[1]+b[1]+c[1])/3,(a[2]+b[2]+c[2])/3];if(dot3(nn,m)<0){[b,c]=[c,b];nn=nn.map(v=>-v)}let k=g.p.length/3;g.p.push(...a,...b,...c);g.n.push(...nn,...nn,...nn);g.i.push(k,k+1,k+2)};
   for(let i=0;i<pts.length;i++){let [ax,az]=pts[i],[bx,bz]=pts[(i+1)%pts.length];add([0,.5,0],[ax,.5,az],[bx,.5,bz]);add([0,-.5,0],[ax,-.5,az],[bx,-.5,bz]);add([ax,.5,az],[bx,.5,bz],[bx,-.5,bz]);add([ax,.5,az],[bx,-.5,bz],[ax,-.5,az])}return g}
- // Skin shapes (pass 5 fixes) carry texture coordinates: u runs round from the back (the seam) through the front (+x,
- // u = .5), v from the top down (the cone: from its base up).
+ // Skin shapes carry texture coordinates: u runs round from the back (the seam) through the front (+x, u = .5), v from
+ // the top down (the cone: from its base up).
  function skinSphere(S,R){let g={p:[],n:[],i:[],uv:[],grow:[1,1,1]};for(let i=0;i<=R;i++){let th=i/R*Math.PI;for(let j=0;j<=S;j++){let ph=(j/S-.5)*TAU,x=Math.sin(th)*Math.cos(ph),y=Math.cos(th),z=Math.sin(th)*Math.sin(ph);g.p.push(x,y,z);g.n.push(x,y,z);g.uv.push(j/S,i/R)}}for(let i=0;i<R;i++)for(let j=0;j<S;j++){let a=i*(S+1)+j,b=a+S+1,c=b+1,d=a+1;g.i.push(a,d,c,a,c,b)}return g}
  function skinCone(S,R){let g={p:[],n:[],i:[],uv:[],grow:[1,2,1]},k=1/Math.hypot(1,1);for(let i=0;i<=R;i++){let v=i/R,r=1-v;for(let j=0;j<=S;j++){let ph=(j/S-.5)*TAU,c=Math.cos(ph),s=Math.sin(ph);g.p.push(c*r,v-.5,s*r);g.n.push(c*k,k,s*k);g.uv.push(j/S,v)}}
   for(let i=0;i<R;i++)for(let j=0;j<S;j++){let a=i*(S+1)+j,b=a+S+1,c=b+1,d=a+1;g.i.push(a,c,d,a,b,c)}let b0=g.p.length/3;g.p.push(0,-.5,0);g.n.push(0,-1,0);g.uv.push(0,0);for(let j=0;j<=S;j++){let ph=(j/S-.5)*TAU;g.p.push(Math.cos(ph),-.5,Math.sin(ph));g.n.push(0,-1,0);g.uv.push(0,0)}for(let j=0;j<S;j++)g.i.push(b0,b0+j+1,b0+j+2);return g}
@@ -84,22 +81,21 @@ function quadMesh(x0,z0,x1,z1,y=0,uv=[x0,z0,x1,z1]){let g=geo();geoAdd(g,{p:[0,0
 
 // uWob shimmers a phasing ghost: its vertices sway sideways with height and time. The shadow lookup is pushed out along
 // the normal by uNOff (about two shadow texels, more as the surface turns from the sun), so lit faces never shadow
-// themselves (pass 5 fixes: the acne striping on roofs and walls). uPull moves a part toward the camera: a bruised eye's
-// outline hull, so its ring shows round the bulging eye instead of hiding inside the head.
+// themselves (no acne striping on roofs and walls). uPull moves a part toward the camera: a bruised eye's outline hull,
+// so its ring shows round the bulging eye instead of hiding inside the head.
 const MAIN_VS=`#version 300 es
 layout(location=0)in vec3 aPos;layout(location=1)in vec3 aNor;layout(location=2)in vec3 aCol;layout(location=3)in vec2 aUV;
 uniform mat4 uVP,uModel,uLightVP;uniform float uWob,uTime,uNOff,uPull;uniform vec3 uSun,uCam;out vec3 vNor,vWorld,vCol;out vec2 vUV;out vec4 vLight;
 void main(){vec4 w=uModel*vec4(aPos,1.);if(uWob>0.){w.x+=sin(w.y*.23+uTime*11.)*uWob;w.z+=cos(w.y*.19+uTime*8.)*uWob*.6;}if(uPull>0.)w.xyz+=normalize(uCam-w.xyz)*uPull;vNor=transpose(inverse(mat3(uModel)))*aNor;vWorld=w.xyz;vCol=aCol;vUV=aUV;
  vec3 n=normalize(vNor);float k=1.-clamp(dot(n,uSun),0.,1.);vLight=uLightVP*vec4(w.xyz+n*uNOff*(1.+2.*k),1.);gl_Position=uVP*w;}`;
 // Modes: 0 lit, 1 flat (outlines, eyes, teeth, silhouettes), 2 textured ground (lit, then the decal layer laid on top),
-// 3 fresnel glass, 4 skin (a critter part's painted markings, pass 5 fixes: two textures of signed distances, one role
-// per channel, A light, dark, pink, white and B ink, red, purple, fill, laid over the part's colour in a fixed order
-// with edges kept crisp at any size; uRole holds the eight role colours), 6 (pass 12) a lit texture with its own
-// alpha, for lettering laid over a surface, 7 (X39.10 pass 14 fix) the same unlit, like the floor decals, for the zone
-// ring draped over the kerbs. Lighting is hard two-band cel
-// shading: the sunny side takes uLit, the rest uShade (a cool lilac), and shadows blend softly between them. Inside the
-// bores past the portals (uTun: x0, x1, centre z, half-width; uTunH: roof height, darkest) everything fades
-// toward dark with depth, so the traffic comes out of the dark as it did in 2D.
+// 3 fresnel glass, 4 skin (a critter part's painted markings: two textures of signed distances, one role per channel, A
+// light, dark, pink, white and B ink, red, purple, fill, laid over the part's colour in a fixed order with edges kept
+// crisp at any size; uRole holds the eight role colours), 6 a lit texture with its own alpha, for lettering laid over a
+// surface, 7 the same unlit, like the floor decals, for the zone ring draped over the kerbs. Lighting is hard two-band
+// cel shading: the sunny side takes uLit, the rest uShade (a cool lilac), and shadows blend softly between them. Inside
+// the bores past the portals (uTun: x0, x1, centre z, half-width; uTunH: roof height, darkest) everything fades toward
+// dark with depth, so the traffic comes out of the dark.
 const MAIN_FS=`#version 300 es
 precision highp float;precision highp sampler2DShadow;
 in vec3 vNor,vWorld,vCol;in vec2 vUV;in vec4 vLight;
@@ -138,8 +134,8 @@ function uploadTex(t,src,mip){gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.
 // A size×size depth texture (compared on lookup) and its framebuffer: one shadow map.
 function depthTarget(size){let tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,size,size);for(let [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE],[gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL]])gl.texParameteri(gl.TEXTURE_2D,k,v);
  let fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,tex,0);gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);gl.bindFramebuffer(gl.FRAMEBUFFER,null);return{tex,fb}}
-// The current context's shadow maps of one size (pass 6): the frame's (dyn) and, once statics are drawn, the statics' own
-// (st), with the statics mesh and light it was drawn for.
+// The current context's shadow maps of one size: the frame's (dyn) and, once statics are drawn, the statics' own (st),
+// with the statics mesh and light it was drawn for.
 function shadowMaps(size){return R3.sms[size]??={dyn:depthTarget(size),st:null,stMesh:null,stLight:null}}
 // A context with its programs, unit shapes, a shadow map shadowSize square and a 1×1 white texture.
 function createGL(canvas,opts,shadowSize){let g=canvas.getContext('webgl2',opts);if(!g)return null;let G={gl:g,canvas,shadowSize};useGL(G);
@@ -159,9 +155,10 @@ function lightFor(x0,x1,z0,z1,h,sun=SUN,y0=0){let C=[(x0+x1)/2,0,(z0+z1)/2],lv=M
 // silhouette colour when hidden behind scenery (sil) and its phase shimmer (wob). ow is the outline width in the part's
 // own units.
 function P(list,sh,m,d,col,o={}){let ow=o.ow??INKW();PM(list,R3.meshes[SHAPE_KEY.get(sh)],null,M4.mul(m,M4.s(d[0],d[1],d[2])),ow>0?M4.mul(m,M4.s(d[0]+sh.grow[0]*ow,d[1]+sh.grow[1]*ow,d[2]+sh.grow[2]*ow)):null,col,o)}
-// An entry for any mesh (pass 5 fixes): its model matrix and, for an outline, its hull (meshO, or the mesh itself) drawn
-// through mo. o.skin ({a, b, roles}) paints the part's markings (mode 4). X39.10: o.tex lays a texture over the mesh's own
-// UVs (mode 2, no decal; with o.alpha, mode 6, see-through where the texture is); o.olv draws a baked hull in its own vertex colours (each part's darker shade).
+// An entry for any mesh: its model matrix and, for an outline, its hull (meshO, or the mesh itself) drawn through mo.
+// o.skin ({a, b, roles}) paints the part's markings (mode 4). o.tex lays a texture over the mesh's own UVs (mode 2, no
+// decal; with o.alpha, mode 6, see-through where the texture is); o.olv draws a baked hull in its own vertex colours
+// (each part's darker shade).
 function PM(list,mesh,meshO,m,mo,col,o={}){let c4=col.length===4?col:[col[0],col[1],col[2],1],skin=o.skin&&!o.mode?skinOf(o.skin):null;
  list.push({mesh,meshO,m,mo,col:c4,pass:o.pass||'o',cast:o.cast??true,sil:o.sil||null,mode:skin?4:o.tex?(o.alpha?6:2):o.mode??0,skin,tex:o.tex||null,olv:!!o.olv,ink:o.ink?[...o.ink,1]:[...olOf(c4),1],wob:o.wob||0,pull:o.pull||0})}
 
@@ -174,8 +171,8 @@ function dynMesh(g){let i=R3.dynI++%512,m=R3.dyn[i];
  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,m.bufs[4]);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,g.i instanceof Uint32Array?g.i:new Uint32Array(g.i),gl.DYNAMIC_DRAW);gl.bindVertexArray(null);m.count=g.i.length;return m}
 // A smooth tapered tube along a Catmull–Rom curve through pts with radius rs[i] at each, rounded at both ends; u runs
 // along it (0 at the base) and v round it. grow widens it for its outline hull.
-// Pass 6: the centreline is built once and shared by the tube and its outline hull: N+1 rings at even steps along the
-// curve, each with its radius, tangent and a parallel-transported frame.
+// The centreline is built once and shared by the tube and its outline hull: N+1 rings at even steps along the curve,
+// each with its radius, tangent and a parallel-transported frame.
 function tubeRings(pts,rs,N){let n=pts.length,P=i=>i<0?pts[0].map((v,k)=>2*v-pts[1][k]):i>=n?pts[n-1].map((v,k)=>2*v-pts[n-2][k]):pts[i],Rr=i=>rs[clamp(i,0,n-1)],
   cr=(a,b,c,d,t)=>.5*(2*b+(-a+c)*t+(2*a-5*b+4*c-d)*t*t+(-a+3*b-3*c+d)*t*t*t),rings=[];
  for(let k=0;k<=N;k++){let s=k/N*(n-1),i=Math.min(n-2,Math.floor(s)),t=s-i,a=P(i-1),b=P(i),c=P(i+1),d=P(i+2);rings.push({p:[cr(a[0],b[0],c[0],d[0],t),cr(a[1],b[1],c[1],d[1],t),cr(a[2],b[2],c[2],d[2],t)],r:Math.max(.001,cr(Rr(i-1),Rr(i),Rr(i+1),Rr(i+2),t))})}

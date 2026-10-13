@@ -1,4 +1,4 @@
-// Character avatars (X38.07 chibi critters): each player's picked animal (rat, cat, frog or penguin; the slot's own
+// Character avatars (chibi critters): each player's picked animal (rat, cat, frog or penguin; the slot's own
 // animal by default: Azure a rat, Ember a cat, Moss a frog, Violet a penguin) stands upright in the arena as a chibi:
 // a head about the size of the body, big white eyes, a button nose and a belly patch, flat fills outlined in a darker
 // shade of the player's own colour (pl.ol). Shapes are in units of the body radius r with the feet at the origin, y up
@@ -16,8 +16,8 @@ const AV_ARM={rat:{rx:.19,ry:.17,c:'b'},cat:{rx:.19,ry:.17,c:'b'},frog:{rx:.21,r
 const AV_ARMS=(()=>{let f={idle:[[-.66,-.72,1],[.66,-.72,1]],charge:[[-.5,-.48,1],[.5,-.48,1]],push:[[-.32,-.62,1],[.32,-.62,1]],block:[[-.34,-1.2,1],[.34,-1.2,1]],knock:[[-.78,-1.4,1],[.78,-1.4,1]],stun:[[-.68,-.58,1],[.68,-.58,1]]};
  return{front:f,back:{...f,push:[[-.55,-1.05,0],[.55,-1.05,0]],block:[[-.5,-1.3,0],[.5,-1.3,0]]},
   side:{idle:[[-.12,-.7,0],[.24,-.66,1]],charge:[[-.66,-.86,0],[-.52,-.76,1]],push:[[.7,-1,0],[.88,-.84,1]],block:[[.4,-1.35,0],[.58,-1.22,1]],knock:[[.15,-1.5,0],[-.45,-1.4,1]],stun:[[-.1,-.6,0],[.15,-.55,1]]}}})();
-// X38.06 combat poses: jab (light), windup and swing (heavy), reach (grab start-up), hold, held (lifted and flailing),
-// throw and flinch.
+// Combat poses: jab (light), windup and swing (heavy), reach (grab start-up), hold, held (lifted and flailing), throw
+// and flinch.
 Object.assign(AV_ARMS.front,{jab:[[-.62,-.8,1],[.22,-.95,1]],windup:[[-.8,-1.45,0],[.8,-1.45,0]],swing:[[-.28,-.62,1],[.28,-.62,1]],reach:[[-.42,-1,1],[.42,-1,1]],hold:[[-.36,-1.15,1],[.36,-1.15,1]],held:[[-.85,-1.55,1],[.85,-1.55,1]],throw:[[-.32,-.62,1],[.32,-.62,1]],flinch:[[-.75,-1,1],[.7,-1.15,1]]});
 Object.assign(AV_ARMS.back,{jab:[[-.62,-.8,1],[.3,-1.1,0]],windup:[[-.8,-1.45,1],[.8,-1.45,1]],swing:[[-.5,-1.05,0],[.5,-1.05,0]],reach:[[-.5,-1.1,0],[.5,-1.1,0]],hold:[[-.5,-1.2,0],[.5,-1.2,0]],held:[[-.85,-1.55,1],[.85,-1.55,1]],throw:[[-.55,-1.05,0],[.55,-1.05,0]],flinch:[[-.75,-1,1],[.7,-1.15,1]]});
 Object.assign(AV_ARMS.side,{jab:[[-.15,-.7,0],[.95,-1,1]],windup:[[-.6,-1.35,0],[-.42,-1.2,1]],swing:[[.82,-.82,0],[1,-.95,1]],reach:[[.72,-1.05,0],[.88,-1,1]],hold:[[.62,-1.2,0],[.78,-1.12,1]],held:[[.1,-1.6,0],[-.35,-1.5,1]],throw:[[.9,-1.2,0],[1,-1,1]],flinch:[[-.45,-1.15,0],[-.25,-1,1]]});
@@ -54,8 +54,8 @@ function avBuild(sp,v){let key=sp+v;if(avBuildCache[key])return avBuildCache[key
   if(F){part('tail');put(avL(tail,.15,'b'),...stripes(1))}if(S){part('tail');put(avL(tail.map(([x,y])=>[-x,y]),.15,'b'),...stripes(0))}
   legs();torso();part('head');
   if(S)put({...avP([[-.28,-2.04],[-.05,-2.56],[.26,-2.14]],'b'),ear:1},{...avP([[-.16,-2.08],[-.04,-2.4],[.14,-2.14]],'p',0),ear:1});
-  // X38.09: both base corners sit well inside the head, as the rat's ears do, so the head's outline crosses the ear
-  // at a clear angle; the old outer corner poked out beside the head and its edge ran tangent to it (a seam).
+  // Both base corners sit well inside the head, as the rat's ears do, so the head's outline crosses the ear at a clear
+  // angle; an outer corner would poke out beside the head with its edge running tangent to it (a seam).
   else two(m=>put({...avP([[m*.22,-2.0],[m*.6,-2.6],[m*.76,-1.7]],'b'),ear:m},...(B?[]:[{...avP([[m*.34,-2.02],[m*.58,-2.44],[m*.67,-1.98]],'p',0),ear:m}])));
   head(.84,.7);
   let fore=dx=>[avL([[dx,-2.22],[dx,-2.06]],.06,'d',0),avL([[dx-.15,-2.2],[dx-.12,-2.08]],.05,'d',0),avL([[dx+.15,-2.2],[dx+.12,-2.08]],.05,'d',0)];
@@ -123,7 +123,7 @@ function avDraw(x,o){if(sprite3D(x))return avDraw3D(x,o);let r=o.r,t=o.t,pl=avPa
  else if(pose==='flinch'){sx=1.05;sy=.92;lean=o.view==='side'?-.25:Math.sin(t*40)*.05}
  // Below 25% health (injury tier 3) the idle bob slows into a weary sway.
  if(o.dmg>=3&&(pose==='idle'||pose==='walk')){lean+=Math.sin(t*2.2)*.07;if(pose==='idle'){sy=1+Math.sin(t*1.3)*.035;sx=2-sy}}
- // X39.13: the droop by health lost, squashed down in 2D.
+ // The droop by health lost, squashed down in 2D.
  if(o.hurt&&(pose==='idle'||pose==='walk')){let h=o.hurt*settings.hurtDroop;sy*=1-.07*h;sx*=1+.035*h}
  let body=avBuild(o.sp,o.view).filter(p=>!hide?.has(p.g)).map(p=>p.ft==null||!w?p:o.view==='side'?{...p,x:p.x+p.ft*swing*.14}:{...p,y:p.y-Math.max(0,p.ft*swing)*.12}),behind=[],front=[];
  pos.forEach(([px,py,f],i)=>{let g=i?'armR':'armL';if(hide?.has(g))return;if(w){if(o.view==='side')px+=(i?1:-1)*swing*.12;else py+=(i?1:-1)*swing*.06}
@@ -131,7 +131,7 @@ function avDraw(x,o){if(sprite3D(x))return avDraw3D(x,o);let r=o.r,t=o.t,pl=avPa
  x.save();x.translate(dx*r,dy*r);if(o.spin){x.translate(0,-1.1*r);x.rotate(o.spin);x.translate(0,1.1*r)}x.rotate(lean*flip+(o.tilt||0));x.scale(sx*flip,sy);
  let st={dizzy:pose==='stun',face:o.face,view:o.view,look:o.look},headOn=!hide?.has('head');avLayer(x,behind,pl,r,st,t);avLayer(x,body,pl,r,st,t);
  if(headOn){if(o.dmg)drawInjuries(x,o.sp,o.view,o.dmg,r,t);avFaceMouth(x,o.sp,o.view,o.face,r);if(o.crown)drawWornCrown(x,o.sp,o.view,r)}if(front.length)avLayer(x,front,pl,r,st,t);x.restore()}
-// X38.09 crown: the previous round's winner wears it on the top of the head, between the ears, tilted a little.
+// Crown: the previous round's winner wears it on the top of the head, between the ears, tilted a little.
 const CROWN_SEAT={rat:-2.16,cat:-2.14,frog:-2.0,penguin:-2.16};
 function drawWornCrown(x,sp,view,r){let hx=view==='side'?.06:0;x.save();x.translate(hx*r,CROWN_SEAT[sp]*r);x.rotate(view==='side'?.18:-.1);drawCrown(x,r*.72);x.restore()}
 // A gold crown with its base centred on the origin, w wide: a band, three points with pearls and a ruby, ink outline.
@@ -141,11 +141,11 @@ function drawCrown(x,w){let h=w*.62,b=w/2;x.save();x.lineJoin='round';x.strokeSt
  x.beginPath();x.rect(-b,-h*.24,2*b,h*.3);x.fillStyle='#e8a417';x.fill();x.stroke();
  for(let [px,py] of [[-b*1.08,-h],[0,-h*1.12],[b*1.08,-h]]){x.beginPath();x.arc(px,py,w*.09,0,TAU);x.fillStyle='#fff3b0';x.fill();x.lineWidth=Math.max(1,w*.045);x.stroke()}
  x.beginPath();x.arc(0,-h*.45,w*.11,0,TAU);x.fillStyle='#ff5c7c';x.fill();x.lineWidth=Math.max(1,w*.045);x.stroke();x.restore()}
-// Injuries (fxDamageLook), drawn on the body in the avatar's own units (feet at 0, up negative). At the Full gore level:
-// tier 1 (below hpTier1, 90%) a nosebleed and scratches; tier 2 (below hpTier2, 60%) a torn, bleeding ear and a bruised
-// eye (X39.13: the body darkens with every lost point instead, avatarColor); tier 3 (below hpTier3, 30%) a bandage round the head with a red seep and one eye swollen shut. At the Cartoon and Off
-// gore levels the marks stay bloodless: scuffs and a plaster, a black eye and a torn ear, heavy-lidded eyes and sweat.
-// Portraits use the same marks.
+// Injuries (fxDamageLook), drawn on the body in the avatar's own units (feet at 0, up negative). At the Full gore
+// level: tier 1 (below hpTier1, 90%) a nosebleed and scratches; tier 2 (below hpTier2, 60%) a torn, bleeding ear and a
+// bruised eye (the body also darkens with every lost point, avatarColor); tier 3 (below hpTier3, 30%) a bandage round
+// the head with a red seep and one eye swollen shut. At the Cartoon and Off gore levels the marks stay bloodless:
+// scuffs and a plaster, a black eye and a torn ear, heavy-lidded eyes and sweat. Portraits use the same marks.
 const GORE_RED='#c8102e',GORE_DARK='#7a0a1e',GORE_PINK='#ff8fa8';
 function goreFull(){return settings.goreLevel>=2}
 function drawInjuries(x,sp,view,tier,r,t){if(!tier)return;let fc=AV_FACE[sp]||AV_FACE.rat,S=view==='side',B=view==='back',ink='#1a1418',full=goreFull(),U=v=>v*r;
@@ -176,18 +176,18 @@ function drawInjuries(x,sp,view,tier,r,t){if(!tier)return;let fc=AV_FACE[sp]||AV
    for(let i=0;i<2;i++){let u=(t*.9+i*.5)%1,sx=(i?-.7:.72)*r,sy=(-2+u*.5)*r;x.globalAlpha=1-u;x.fillStyle='#8fd3ff';x.strokeStyle=ink;x.lineWidth=U(.025);x.beginPath();x.moveTo(sx,sy-U(.1));x.quadraticCurveTo(sx+U(.07),sy,sx,sy+U(.05));x.quadraticCurveTo(sx-U(.07),sy,sx,sy-U(.1));x.fill();x.stroke()}}}
  x.restore()}
 function hexMix(a,b,k){let p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),A=p(a),B=p(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*k).toString(16).padStart(2,'0')).join('')}
-// X39.13: the injury tiers start below hpTier1, hpTier2 and hpTier3 (% of maxHealth); below hpTier3 is the danger zone
-// (lowHp). hurtK is the share of health lost, which darkens the body (hurtColor) and drives its droop (critter3D).
+// The injury tiers start below hpTier1, hpTier2 and hpTier3 (% of maxHealth); below hpTier3 is the danger zone (lowHp).
+// hurtK is the share of health lost, which darkens the body (hurtColor) and drives its droop (critter3D).
 function dmgTier(p){if(!settings.fxDamageLook||!p.alive||p.hp==null)return 0;return tierAt(hpFrac(p))}
 function tierAt(k){let [a,b,c]=[settings.hpTier1,settings.hpTier2,settings.hpTier3].map(v=>v/100).sort((m,n)=>n-m);return k<c?3:k<b?2:k<a?1:0}
 function hpFrac(p){return p.hp==null?1:clamp(p.hp/settings.maxHealth,0,1)}
 function hurtK(p){return settings.fxDamageLook&&p.alive?1-hpFrac(p):0}
-// X39.14 Exhausted: washed out, lighter and greyer, where injury darkens.
+// Exhausted: washed out, lighter and greyer, where injury darkens.
 function paleColor(c){return hexMix(hexMix(c,'#c9cdd2',.55),'#ffffff',.3)}
 function hurtColor(col,h){return hexMix(col,'#0f1318',Math.round(h*settings.hurtDarken/2)/50)}
-// The body colour: darkened toward ink by the share of health lost, up to hurtDarken at 0 HP (X39.13; quantised to 2%
-// steps), and during a damage flash mixed toward white, then red, by the hit's
-// weight (quantised so each player only ever uses a few palettes).
+// The body colour: darkened toward ink by the share of health lost, up to hurtDarken at 0 HP (quantised to 2% steps),
+// and during a damage flash mixed toward white, then red, by the hit's weight (quantised so each player only ever uses
+// a few palettes).
 function avatarColor(p){let base=hurtColor(p.color,hurtK(p));if(exhaustedLook(p))base=paleColor(base);let cf=chargeFlashK(p);if(cf>0)base=hexMix(base,'#ffffff',Math.round(cf*.8*10)/10);if(oobBlinkOn(p))return hexMix(base,'#ffffff',.7);if(!settings.fxDamageFlash||!(p.dmgFlashT>0))return base;let u=1-p.dmgFlashT/(p.dmgFlashDur||.2),k=.45+.55*(p.dmgFlashK||0),white=u<.4,amt=Math.round(k*(white?1:1-(u-.4)/.6)*10)/10;return hexMix(base,white?'#ffffff':'#ff3344',amt)}
 // The player's picked character; preview frogs without one use their colour's slot animal.
 function avSpecies(p){return p.sp||AV_SPECIES[Math.max(0,colors.indexOf(p.color))]}

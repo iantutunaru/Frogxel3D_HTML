@@ -1,10 +1,10 @@
 // ---------- Small views ----------
 // Portraits, the lobby's critter cards and the Key Bindings mascot are 3D critters rendered on one shared offscreen
-// WebGL context (UG) and copied into their own 2D canvases, so every frame, plate and overlay around them stays X39.03's
-// 2D drawing. smallRender draws a list into the top-left w×h of the offscreen canvas and returns that canvas.
+// WebGL context (UG) and copied into their own 2D canvases, so every frame, plate and overlay around them stays a 2D
+// drawing. smallRender draws a list into the top-left w×h of the offscreen canvas and returns that canvas.
 let UG=null;const SMALL_SUN=nrm3([.85,1,.5]);
 function smallRender(w,h,list,view){useGL(UG);let c=UG.canvas;if(c.width<w||c.height<h){c.width=Math.max(c.width,w);c.height=Math.max(c.height,h)}
- // Pass 5 fixes: clear a two-pixel border too, so a scaled copy never samples an older render beside this one.
+ // Clear a two-pixel border too, so a scaled copy never samples an older render beside this one.
  gl.enable(gl.SCISSOR_TEST);gl.scissor(0,Math.max(0,c.height-h-2),w+2,h+2);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
  renderScene({vp:view.vp,eye:view.eye,x:0,y:c.height-h,w,h,clear:[0,0,0,0]},{list,shadowOn:false,outlines:settings.outlines,sun:SMALL_SUN});useGL(WG);return c}
 // Draws one critter into the rectangle (X0, Y0, Wd, Ht) of a 2D context, its feet at (feetX, feetY) and k pixels per
@@ -15,31 +15,30 @@ function drawCritter3D(x,X0,Y0,Wd,Ht,feetX,feetY,k,o,pitch=.12){let m=x.getTrans
  let list=[],q=SMALL_R/k,cx=(X0+Wd/2-feetX)*q,cy=(feetY-(Y0+Ht/2))*q,eye=[1000*Math.cos(pitch),1000*Math.sin(pitch),0],v=M4.look(eye,[0,0,0],[0,1,0]),vp=M4.mul(M4.ortho(cx-Wd/2*q,cx+Wd/2*q,cy-Ht/2*q,cy+Ht/2*q,10,2600),v);
  useGL(UG);critter3D(list,{x:0,z:0,yaw:0,R:SMALL_R,...o});
  x.drawImage(smallRender(pw,ph,list,{vp,eye}),0,0,pw,ph,X0,Y0,Wd,Ht)}
-// Pass 5 fixes: a species' real top in figure units (ear tips, tuft) at the peak of the idle breath, outline included,
-// measured from its parts' vertices once per species and outline width; portraits frame on it.
+// A species' real top in figure units (ear tips, tuft) at the peak of the idle breath, outline included, measured from
+// its parts' vertices once per species and outline width; portraits frame on it.
 const crTopCache=new Map();
 function crTopReal(sp){let key=sp+':'+INKW(),v=crTopCache.get(key);if(v!=null)return v;if(!UG)return CR_TOP[sp]||CR.top;useGL(UG);let list=[],R=SMALL_R,top=0,shapeOf=new Map(Object.keys(SHAPE).map(k=>[R3.meshes[k],SHAPE[k]]));
  critter3D(list,{sp,color:'#888888',x:0,z:0,yaw:0,R,t:Math.PI/2/2.6,pose:'idle',seed:0});
  for(let e of list){let sh=shapeOf.get(e.mesh);if(sh)for(let m of [e.m,e.mo])if(m)for(let i=0;i<sh.p.length;i+=3){let y=m[1]*sh.p[i]+m[5]*sh.p[i+1]+m[9]*sh.p[i+2]+m[13];if(y>top)top=y}}
  R3.dynI=0;useGL(WG);v=top/R;crTopCache.set(key,v);return v}
-// A portrait bust in X39.03's frame, a little wider so the ears (and a crown) fit: the ears' tips .1 units under the
-// canvas top. Modes:
+// A portrait bust in the 2D portrait's frame, a little wider so the ears (and a crown) fit: the ears' tips .1 units
+// under the canvas top. Modes:
 // idle (breathing), blink, win (arms up, happy eyes), ko (× eyes, faded) and sil (a dark silhouette).
 function drawBust3D(x,W,H,o){let r=H/(PORTRAIT_SPAN+.35),top=crTopReal(o.sp),mode=o.mode,sil=mode==='sil',
   c={sp:o.sp,color:mode==='ko'?hexMix(o.color,'#8c8784',.5):o.color,pose:mode==='win'?'knock':'idle',t:o.t||0,seed:3,dmg:o.dmg,look:o.look,face:mode==='blink'?'blink':mode==='win'?'happy':mode==='ko'?'dead':null,solid:sil?[.094,.125,.165]:null,solidInk:[.024,.031,.043]};
  drawCritter3D(x,0,0,W,H,W/2,(.1+top)*r,r,c,.1)}
 
 // ---------- Settings previews ----------
-// X39.04: in 3D, every actor a settings preview draws is a 3D render on the offscreen context, in its place and at its
-// size: critters (avDraw, so every pose, view, face and flop carries over), vehicles (drawVehicle, seen from the arena
+// In 3D, every actor a settings preview draws is a 3D render on the offscreen context, in its place and at its size:
+// critters (avDraw, so every pose, view, face and flop carries over), vehicles (drawVehicle, seen from the arena
 // camera's angle) and fallen bodies and severed parts (drawPiece). The previews' own ground, telegraphs, rings, bubbles
-// and diagrams stay X39.03's 2D drawing, and the chart previews (charge timeline, force, phase meter, damage and the
-// minimaps) are untouched. sprite3D tells a 2D context that takes these 3D renders: a settings preview, or the main
-// menu's paper (pass 5).
+// and diagrams stay 2D drawing, as do the chart previews (charge timeline, force, phase meter, damage and the
+// minimaps). sprite3D tells a 2D context that takes these 3D renders: a settings preview, or the main menu's paper.
 function sprite3D(x){return!!x.canvas?.classList?.contains('preview')||x.canvas?.id==='mmCanvas'}
 // A critter as avDraw draws it: feet at the origin, r pixels per avatar unit, front, back or side view (flip turns the
-// side view), spin and tilt as a roll in the screen's plane. X39.12 fix: a rolled critter renders into a square round
-// its roll pivot (1.2 figure units up) that holds the upright box at any angle, so tumbling ears and feet aren't clipped.
+// side view), spin and tilt as a roll in the screen's plane. A rolled critter renders into a square round its roll
+// pivot (1.2 figure units up) that holds the upright box at any angle, so tumbling ears and feet aren't clipped.
 function avDraw3D(x,o){let r=o.r,yaw=o.view==='side'?(o.flip||1)*Math.PI/2:o.view==='back'?Math.PI:0,roll=(o.spin||0)+(o.tilt||0),R=SMALL_R,k=r*.98,
   [X0,Y0,Wd,Ht]=roll?[-3.25*r,-1.2*k-3.25*r,6.5*r,6.5*r]:[-1.9*r,-3.7*r,3.8*r,4.1*r];
  drawCritter3D(x,X0,Y0,Wd,Ht,0,0,k,{sp:o.sp,color:o.color,pose:o.pose,t:o.t,walk:o.walk,phase:o.phase,charge:o.charge,full:o.full,face:o.face,crown:o.crown,dmg:o.dmg,slump:o.slump,hurt:o.hurt,look:o.look,hide:o.hide,seed:o.seed,dazed:o.dazed,
@@ -79,13 +78,13 @@ function drawOutlinePreview(){let c=$('#outlinePreview');if(!c)return;let x=c.ge
  x.save();x.translate(c.width/2,c.height*.7);x.scale(k,k);groundSprite(x,-c.width/2/k,-c.height*.7/k,c.width/k,c.height/k,list,.96);x.restore()}
 
 // ---------- Main menu ----------
-// X39.04 pass 5: the menu is X39.03's own composition (drawMainMenu): paper, the torn band, the FROGXEL logo with a
-// "3D MADNESS" ribbon, sparkles and the same layout. Its critters and debris are 3D renders at X39.03's spots and sizes
-// (sprite3D), each critter shown once: the hero in front, one standing mid-distance, one tumbling, and the fourth as
-// the gag's victim. The band is a window onto the live 3D town on the world canvas behind: an orthographic camera,
-// rolled with the band and tilted 10° down, looks across the avenue at the north shopfronts and town hall, drifting
-// sideways, against X39.03's band sky. X39.03's gag state runs on: band position s maps to world x and the band's
-// cross axis v to height, so the taxi and its victim play on the north middle lane, in 3D.
+// The menu is a 2D composition (drawMainMenu): paper, the torn band, the FROGXEL logo with a "3D MADNESS" ribbon and
+// sparkles. Its critters and debris are 3D renders at the 2D drawing's spots and sizes (sprite3D), each critter shown
+// once: the hero in front, one standing mid-distance, one tumbling, and the fourth as the gag's victim. The band is a
+// window onto the live 3D town on the world canvas behind: an orthographic camera, rolled with the band and tilted 10°
+// down, looks across the avenue at the north shopfronts and town hall, drifting sideways, against the 2D band sky. The
+// gag state runs on: band position s maps to world x and the band's cross axis v to height, so the taxi and its victim
+// play on the north middle lane, in 3D.
 const MENU_SKY=rgb('#bfe6f3');
 function menuBand3D(t,w,h,C,laneV,u,pedS,pr,ped,car,pedI,e){if(!WG)return;useGL(WG);resizeWorld();ensureStatics();worldDecals(false);
  let k=w/1650,p=.17,laneZ=H/2-MAIN_LANES[1],xc=W/2+Math.sin(t*.05)*50,T=[xc,0,laneZ],f=[0,-Math.sin(p),-Math.cos(p)],eye=[xc,3400*Math.sin(p),laneZ+3400*Math.cos(p)],u0=[0,Math.cos(p),-Math.sin(p)],
@@ -96,7 +95,7 @@ function menuBand3D(t,w,h,C,laneV,u,pedS,pr,ped,car,pedI,e){if(!WG)return;useGL(
   else if(ped.state==='fly')critter3D(list,{sp:pi,color:pc,root:M4.ch(M4.t(X(ped.s),(laneV-ped.v)/k+R*1.2,laneZ),M4.rz(-ped.spin),M4.s(R),M4.t(0,-1.2,0)),R,pose:'knock',t,face:'horror'});
   if(car)car3D(list,{x:X(car.s),y:laneZ,angle:0,type:'car',length:CAR_LENGTH,menu:true})}
  renderScene({vp,eye,x:0,y:0,w:world.width,h:world.height,clear:[...MENU_SKY,1]},{grounds:groundsList(),statics:statics3D(),list,lightVP:R3.lightVP,...shadowArgs(),outlines:settings.outlines,tun:tunBox()})}
-// The menu's debris as 3D: a torn ear, an eyeball on its nerve and a tail, about 40 units across like X39.03's drawings.
+// The menu's debris as 3D: a torn ear, an eyeball on its nerve and a tail, about 40 units across like the 2D drawings.
 function drawDebris3D(x,d){let list=[],c=d.c?rgb(d.c):[1,1,1],Q=(sh,m,dd,cc,ow)=>P(list,sh,m,dd,cc,{pass:'r',ow:ow??INKW()}),T=(pts,rs,cc)=>{let tm=tubeCached(pts,rs,INKW());PM(list,tm[0],tm[1],IDENT,tm[1]?IDENT:null,cc,{pass:'r'})};useGL(UG);
  if(d.k==='eye'){Q(SHAPE.sphere,IDENT,[13,13,13],[1,1,1]);Q(SHAPE.ball,M4.t(11,2,0),[4,6,6],rgb('#1a1418'),0);T([[-10,0,0],[-18,-6,2],[-27,-9,5]],[3.2,2.9,2.6],rgb(GORE_PINK))}
  else if(d.k==='ear'){Q(SHAPE.sphere,IDENT,[5,20,17],c);Q(SHAPE.sphere,M4.t(3,1,0),[3,13,11],rgb('#ff9cba'),0);Q(SHAPE.sphere,M4.t(0,-19,0),[7,3,13],rgb(GORE_RED),0)}
@@ -105,9 +104,9 @@ function drawDebris3D(x,d){let list=[],c=d.c?rgb(d.c):[1,1,1],Q=(sh,m,dd,cc,ow)=
  if(pw>1&&pw<=2048)x.drawImage(smallRender(pw,ph,list,{vp,eye}),0,0,pw,ph,-40,-40,80,80)}
 
 // ---------- Camera outside play ----------
-// The camera may move once a round has ended (precedent X38.05); during play it is the fixed arena view. At a round's
-// end it leans a little toward the winner; on the match's last round it closes in on the winner and drifts slowly.
-// camK eases toward that blend and back to the arena view during the next countdown.
+// The camera may move once a round has ended; during play it is the fixed arena view. At a round's end it leans a
+// little toward the winner; on the match's last round it closes in on the winner and drifts slowly. camK eases toward
+// that blend and back to the arena view during the next countdown.
 let camK=0;
 function viewCam3D(dt){let w=roundWinner,won=!!w&&w.roundWins>=settings.roundWins,target=phase==='roundEnd'&&w?(won?1:.3):0;camK=phase==='play'||!w?0:camK+(target-camK)*Math.min(1,dt*(target>camK?1.4:2.4));if(camK<.002)return cam;
  let f=w.alive?w:spawnOf(w),hw=Math.max(150,crR(w)*3.8),close=fitCamera(cam.cw,cam.ch,cam.cw,cam.ch,{rect:[f.x-hw,f.y-hw*1.7,f.x+hw,f.y+hw*.45],pitch:30,margin:0}),e=camK*camK*(3-2*camK),mix=(a,b)=>a.map((v,i)=>v+(b[i]-v)*e),T=mix(cam.T,close.T);let eye=mix(cam.eye,close.eye);
@@ -117,13 +116,13 @@ function viewCam3D(dt){let w=roundWinner,won=!!w&&w.roundWins>=settings.roundWin
 // ---------- Upright overlay ----------
 // The upright 2D cues pinned over the 3D view on #ov3d: health bars, the out-of-bounds countdown, tutorial bubbles, the
 // car-threat "!", name tags, cartoon stars and damage numbers, debug labels and the round-end iris (comic bursts and
-// stamps moved into the scene in the pass 6 fixes: drawComics3D). X39.03's drawing runs unchanged in a frame whose origin is a projected world point and whose scale is that
-// point's pixels per world unit; the tags and badges keep a fixed pixel size.
+// stamps draw in the scene: drawComics3D). The 2D drawing runs in a frame whose origin is a projected world point and
+// whose scale is that point's pixels per world unit; the tags and badges keep a fixed pixel size.
 let ovD=1;
 function ovBegin(){let d=renderDpr(),w=Math.max(1,Math.round(innerWidth*d)),h=Math.max(1,Math.round(innerHeight*d));if(ov3d.width!==w||ov3d.height!==h){ov3d.width=w;ov3d.height=h}ovD=w/Math.max(1,innerWidth);let o=ov3d.getContext('2d');o.setTransform(1,0,0,1,0,0);o.clearRect(0,0,w,h);return o}
-// Pass 6 fixes: death bursts and stamps draw on their own canvas (same size as the overlay), laid into the 3D scene over
-// the floor and the town but under everything that moves (renderScene's comic pass), so critters, vehicles, remains,
-// effects and cues pass in front of them. Damage numbers and stars stay on the overlay.
+// Death bursts and stamps draw on their own canvas (same size as the overlay), laid into the 3D scene over the floor
+// and the town but under everything that moves (renderScene's comic pass), so critters, vehicles, remains, effects and
+// cues pass in front of them. Damage numbers and stars stay on the overlay.
 const comicCv=document.createElement('canvas');
 function drawComics3D(){let fx=gameScene.fx.filter(f=>f.kind==='stamp'||f.kind==='comic');if(!fx.length)return null;let d=renderDpr(),w=Math.max(1,Math.round(innerWidth*d)),h=Math.max(1,Math.round(innerHeight*d));
  if(comicCv.width!==w||comicCv.height!==h){comicCv.width=w;comicCv.height=h}ovD=w/Math.max(1,innerWidth);let o=comicCv.getContext('2d'),saved=ctx;ctx=o;o.setTransform(1,0,0,1,0,0);o.clearRect(0,0,w,h);
@@ -133,7 +132,7 @@ function drawComics3D(){let fx=gameScene.fx.filter(f=>f.kind==='stamp'||f.kind==
 function bbAt(o,wx,wy,wz,ax,ay){let s=project(wx,wy,wz),k=pxPerUnit(wx,wy,wz)*ovD;o.setTransform(k,0,0,k,s.x*ovD-k*ax,s.y*ovD-k*ay);return k}
 // A frame in CSS pixels whose origin is the projected world point.
 function pxAt(o,wx,wy,wz){let s=project(wx,wy,wz);o.setTransform(ovD,0,0,ovD,s.x*ovD,s.y*ovD)}
-// X39.14: moves whatever is drawn next up the screen by px CSS pixels (overhead cues stacking above the guard icon).
+// Moves whatever is drawn next up the screen by px CSS pixels (overhead cues stacking above the guard icon).
 function liftOv(o,px){if(!px)return;let m=o.getTransform();m.f-=px*ovD;o.setTransform(m)}
 // The guard icon's half-width and its gap above the head top, in CSS px at guardIconScale 1.
 const GUARD_ICON=10,GUARD_ICON_GAP=12;
@@ -146,20 +145,21 @@ function drawOverlay3D(t){let o=ovBegin(),saved=ctx,sc=gameScene;ctx=o;
   if(settings.debugOverlay)for(let p of players){if(!p.alive)continue;o.save();bbAt(o,p.x,0,p.y,p.x,p.y);let ph=p.phaseState,s=`C${p.charges} ${p.ability==='phase'?`P${Math.round(ph.meter*100)}${ph.on?' ON':''}${ph.lock>0?' X'+ph.lock.toFixed(1):''}`:`B${Math.round(p.block.stamina*100)}${p.block.lock>0?' L'+p.block.lock.toFixed(1):''}`}`;frogFrame(o,p);o.font='700 26px ui-monospace,Consolas,monospace';o.textAlign='center';o.textBaseline='top';o.lineWidth=5;o.strokeStyle=PAL.ink;o.fillStyle='#fff';o.strokeText(s,0,p.r*ZOOM*PLAYER_VISUAL_SCALE+16);o.fillText(s,0,p.r*ZOOM*PLAYER_VISUAL_SCALE+16);o.restore()}
   drawIris3D(o)}
  finally{ctx=saved}}
-// One player's upright cues: the health bar at the feet (X39.03's, in the avatar's own frame), then over the head the
-// out-of-bounds digit, the tutorial bubble, or else the name tag, with the grab ring and the car-threat badge beside it.
+// One player's upright cues: the health bar at the feet (the 2D one, in the avatar's own frame), then over the head the
+// out-of-bounds digit, the tutorial bubble, or else the name tag, with the grab ring and the car-threat badge beside
+// it.
 function overlayPlayer(o,p,t){if(!p.alive||p.room)return;let r=p.r*ZOOM,V=PLAYER_VISUAL_SCALE*settings.critterScale/ZOOM,top=Math.max(crTop(p),carryTop(p));
  o.save();bbAt(o,p.x,0,p.y,p.x,p.y);o.translate(p.x,p.y);o.scale(V,V);drawHealthBar(o,p,9,r*1.7);o.restore();
- // X39.14 guard icon over the head, above the stars; the digit, bubble, name tag and megaphone stack above it (lift).
+ // The guard icon over the head, above the stars; the digit, bubble, name tag and megaphone stack above it (lift).
  let gi=guardIconState(p),gs=GUARD_ICON*settings.guardIconScale,lift=gi?gs*2.5+4:0;
  if(gi){o.save();pxAt(o,p.x,top,p.y);o.translate(0,-GUARD_ICON_GAP-gs*1.35);drawGuardIcon(o,gi,gs);o.restore()}
  if(p.oobT>0){let left=Math.max(0,settings.oobKillTime-p.oobT),u=clamp(p.oobT/settings.oobKillTime,0,1),on=oobBlinkOn(p),n=String(Math.max(1,Math.ceil(left))),fs=Math.round(OOB_DIGIT*(1+.5*u));
   o.save();bbAt(o,p.x,top,p.y,p.x,p.y);liftOv(o,lift);frogFrame(o,p);let y=-fs*.5-8;o.font=`900 ${fs}px system-ui,sans-serif`;o.textAlign='center';o.textBaseline='middle';o.lineJoin='round';o.lineWidth=fs*.16;o.strokeStyle=PAL.ink;o.strokeText(n,0,y);o.fillStyle=on?'#fff':p.color;o.fillText(n,0,y);o.restore()}
  else if(p.tut){o.save();bbAt(o,p.x,top+6,p.y,p.x,p.y+(-2.45*r*PLAYER_VISUAL_SCALE-8)/ZOOM);liftOv(o,lift);drawTutorialBubble(p);o.restore()}
  else if(settings.nameTags&&!p.noTag){let tag=p.tag||p.name.split(' ')[0];o.save();pxAt(o,p.x,top,p.y);liftOv(o,lift);o.font='900 13px system-ui,sans-serif';let w=o.measureText(tag).width+12;o.translate(0,-13);o.fillStyle=PAL.ink;o.beginPath();o.roundRect(-w/2,-9,w,19,8);o.fill();o.fillStyle=p.color;o.beginPath();o.roundRect(-w/2+2,-7,w-4,15,6);o.fill();o.fillStyle='#fff';o.textAlign='center';o.textBaseline='middle';o.lineWidth=3;o.strokeStyle=PAL.ink;o.strokeText(tag,0,1);o.fillText(tag,0,1);o.restore()}
- // Grab rings (pass 5 fixes): X39.03's hitbox rings, upright beside the tag (the grabber's left, the victim's right). The grabber's white ring empties as its
- // hold runs out; the victim's ring in its colour fills with each mash press, rimmed gold while it can counter. X39.15
- // pass 1: none under Snap, which has no hold or mash (the throw arrow is its grab cue).
+ // Grab rings: the 2D hitbox rings, upright beside the tag (the grabber's left, the victim's right). The grabber's
+ // white ring empties as its hold runs out; the victim's ring in its colour fills with each mash press, rimmed gold
+ // while it can counter. None under Snap, which has no hold or mash (the throw arrow is its grab cue).
  if((p.holding||p.heldBy)&&!snapLocked(p)){let hold=!!p.holding,k=hold?clamp(p.holdT/settings.grabHoldTime,0,1):clamp((p.mash||0)/settings.grabBreakPresses,0,1),R=10;o.save();pxAt(o,p.x,top,p.y);o.translate(hold?-30:30,-26);o.lineCap='round';
   o.fillStyle=PAL.ink;o.beginPath();o.arc(0,0,R+6,0,TAU);o.fill();o.lineWidth=5;o.strokeStyle='rgba(255,255,255,.2)';o.beginPath();o.arc(0,0,R,0,TAU);o.stroke();
   o.strokeStyle=hold?'#fff':p.color;o.beginPath();o.arc(0,0,R,-Math.PI/2,-Math.PI/2+k*TAU);o.stroke();

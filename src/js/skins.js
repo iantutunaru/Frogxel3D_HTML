@@ -1,5 +1,5 @@
-// ---------- Skins (pass 5 fixes) ----------
-// Each critter part's markings are designed in its own texture space and placed where X39.03 draws them: belly,
+// ---------- Skins ----------
+// Each critter part's markings are designed in its own texture space and placed where the 2D avatar draws them: belly,
 // muzzle, cheeks, stripes, whisker dots, spots, the penguin's mask, the mouths and the injuries. A texture holds one
 // role per channel as a signed distance (.5 on the edge), so the shader keeps edges crisp at any size. A mark is centred
 // on the part's surface and drawn in avatar units (y down) through a projection about its own centre (gnomonic on
@@ -56,8 +56,8 @@ function skinBuild(key){let [k,sp,a3,a4,a5]=key.split(':');
    else if(face==='strain'){for(let m of [-1,1])mk(3,mx+m*.34,my-.1,.17,SDF.ell(mx+m*.34,my-.1,.15,.12));mk(0,mx,my,.14,SDF.line([...qcurve([mx-.1,my],[mx-.05,my-.04],[mx,my]),...qcurve([mx,my],[mx+.05,my+.04],[mx+.1,my]).slice(1)],.04))}
    else if(face==='annoyed')mk(0,mx,my,.16,SDF.line([[mx-.13,my+.02],[mx+.13,my-.01]],.045));
    else if(face==='dead')mk(0,mx,my,.17,SDF.line([[mx-.14,my],[mx+.14,my]],.04));
-   // X39.08 smug: a one-sided grin, its right corner hitched up, with a tooth (the fill, white for this face) under it;
-   // the mouse and cat show their own teeth instead, and the toad's grin is as wide as its mouth.
+   // Smug: a one-sided grin, its right corner hitched up, with a tooth (the fill, white for this face) under it; the
+   // mouse and cat show their own teeth instead, and the toad's grin is as wide as its mouth.
    else if(face==='smug'){let w=sp==='frog'?.38:.14,c=qcurve([mx-w,my-.01],[mx+w*.1,my+.07],[mx+w,my-.1]);if(sp==='frog')mk(3,mx+w*.62,my+.04,.08,SDF.ell(mx+w*.62,my+.035,.045,.05));mk(0,mx,my-.02,w+.08,SDF.line(c,sp==='frog'?.045:.035));mk(0,mx+w,my-.1,.06,SDF.line([[mx+w-.02,my-.13],[mx+w+.03,my-.08]],.03))}}
   else{let tier=+a3,full=a4==='1',[nx,ny]=fc.nose,[ex,ey]=fc.ear,pen=sp==='penguin';if(pen)ny=-1.22;
    if(tier&&full){mk(1,nx,ny+.05,.07,SDF.ell(nx,ny+.05,.05,.04));for(let [dx,l] of [[-.02,.22],[.04,.14]])mk(1,nx+dx,ny+.05+l/2,l/2+.05,SDF.line([[nx+dx,ny+.05],[nx+dx,ny+.05+l]],.05))}
@@ -84,9 +84,9 @@ function skinBuild(key){let [k,sp,a3,a4,a5]=key.split(':');
 // Builds are timed; a top-level build during match play (not the prewarm) counts in the results JSON.
 let skinDepth=0,skinWarming=false;
 function skinGet(key){let s=skinData.get(key);if(!s){let t0=performance.now();skinDepth++;try{s=skinBuild(key)}finally{skinDepth--}skinData.set(key,s);if(!skinDepth&&!skinWarming&&perf3dLive()){let m=perfMatch.v3;m.skinN++;m.skinMs+=performance.now()-t0}}return s}
-// Pass 6: every skin a match can show for the species in play (each face at every injury tier, at the current gore
-// level, and the ears, torso, tail, lid and bandage) is built in idle slices from the match start, so none is built in
-// the middle of play.
+// Every skin a match can show for the species in play (each face at every injury tier, at the current gore level, and
+// the ears, torso, tail, lid and bandage) is built in idle slices from the match start, so none is built in the middle
+// of play.
 function skinPrewarm(){let g=goreFull()?1:0,keys=['tail','lid','band',`bB:${g}`];for(let sp of new Set(players.map(p=>p.sp))){keys.push('hA:'+sp,'tA:'+sp,`tB:${sp}:${g}`);if(sp==='rat'||sp==='cat')keys.push('eA:'+sp,`eB:${sp}:${g}`);for(let f of ['n','horror','annoyed','strain','dead','smug'])for(let tier=0;tier<4;tier++)keys.push(`hB:${sp}:${f}:${tier}:${g}`)}
  keys=keys.filter(k=>!skinData.has(k));let step=()=>{let t0=performance.now();skinWarming=true;try{while(keys.length&&performance.now()-t0<6)skinGet(keys.shift())}finally{skinWarming=false}if(keys.length)setTimeout(step,20)};if(keys.length)setTimeout(step,0)}
 // Builds the always-seen skins' pixels in idle time after load, so a match's first frames don't pay for them.

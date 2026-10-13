@@ -1,15 +1,15 @@
-// X39.15 Snap clash: two live grabs that would take each other on the same step bounce both apart, and nobody is thrown.
-// The other grab counts as live if it goes live this step, whichever of the two the step processes first.
+// Snap clash: two live grabs that would take each other on the same step bounce both apart, and nobody is thrown. The
+// other grab counts as live if it goes live this step, whichever of the two the step processes first.
 function tryGrab(g){let {best,refused}=grabTarget(g);if(refused&&g.atk)g.atk.refused=refused;if(!best)return false;
  let qa=best.atk;if(grabSnapOn()&&qa&&qa.kind==='grab'&&!qa.done&&qa.t+STEP>=grabStartupTime()-1e-9&&grabTarget(best).best===g){grabClash(g,best);return true}
  g.atk=null;seize(g,best,true,true);return true}
-// X39.15 pass 1: a Snap connect stamps GRAB! in the grabber's colour over the victim and holds the frame SNAP_HITSTOP.
+// A Snap connect stamps GRAB! in the grabber's colour over the victim and holds the frame SNAP_HITSTOP.
 const SNAP_HITSTOP=.06;
 function snapConnectFeedback(g,v){gameScene.fx.push({kind:'stamp',x:v.x,y:v.y,text:'GRAB!',color:g.color,t:0,life:.6});gameScene.hitStop=Math.max(gameScene.hitStop||0,SNAP_HITSTOP)}
 function grabMissed(p,a){let q=a.refused;if(q&&q.alive&&!grabNone()){q.immuneFlash=.3;p.stats.grabRefused++;beep(150,.07,'triangle')}if(!grabNone())p.stats.grabMisses++;logEv('grabMiss',p,q?{refused:q.id}:undefined);grabMissFeedback(p)}
 function grabClash(a,b){let n=norm(b.x-a.x,b.y-a.y);for(let [p,s] of [[a,-1],[b,1]]){p.atk=null;p.stats.grabClashes++;p.kx=n.x*s*CLASH_KNOCK;p.ky=n.y*s*CLASH_KNOCK;p.knockActive=true;p.pushedBy=null;p.knockKind='break';p.thrown=false;p.slamCounted=false;p.grabImmuneT=Math.max(p.grabImmuneT,settings.grabImmunity)}
  logEv('grabClash',a,{q:b.id});gameScene.fx.push({kind:'stamp',x:(a.x+b.x)/2,y:(a.y+b.y)/2,text:'CLASH!',color:'#fff3c4',t:0,life:.8});beep(880,.05,'square',.04);beep(660,.08,'square',.035,.04);padRumble(a,90,.4,.4);padRumble(b,90,.4,.4)}
-// X39.15 Snap: both sides of a wind-up are untouchable by strikes, pushes, grabs, parts and bowling (cars still hit).
+// Snap: both sides of a wind-up are untouchable by strikes, pushes, grabs, parts and bowling (cars still hit).
 function snapLocked(p){return !!(p.holding?p.snapHold:p.heldBy&&p.heldBy.snapHold)}
 // counterable: the victim gets grabCounterWindow to flip the grab (a counter's own grab can't be countered).
 function seize(g,v,counterable,counted){dropCarry(v);if(v.stunT>0)g.stats.parryPunishes++;if(counted&&v.gcDown)g.stats.punishesLanded++;interruptAction(v);v.stunT=0;v.flinchT=0;v.vx=v.vy=v.kx=v.ky=0;v.knockActive=false;v.pushedBy=null;v.thrown=false;
@@ -19,7 +19,7 @@ function seize(g,v,counterable,counted){dropCarry(v);if(v.stunT>0)g.stats.parryP
  if(counted){g.stats.grabsLanded++;v.stats.timesGrabbed++}logEv('grab',g,{q:v.id,counter:!counted});if(snap)snapConnectFeedback(g,v);markHit(v,[g],'grab');placeVictim(g,v);grabFeedback(g,v)}
 // Ends a grapple with no knockback (a timeout drop, a death, a throw or a break applies its own). Both sides get
 // grabImmunity so the grab can't chain straight back.
-// X39.15 Snap: the victim's immunity is snapImmunity, counted again from landing (immuneOnLand).
+// Snap: the victim's immunity is snapImmunity, counted again from landing (immuneOnLand).
 function releaseGrab(g){let v=g.holding;if(!v)return;let snap=g.snapHold;g.holding=null;g.snapHold=false;g.grabDash=null;v.heldBy=null;g.holdT=0;v.mash=0;v.counterT=0;v.canCounter=false;v.grabImmuneT=snap?settings.snapImmunity:settings.grabImmunity;v.immuneOnLand=snap;g.grabImmuneT=Math.max(g.grabImmuneT,settings.grabImmunity)}
 function breakGrapple(p){let g=grapple(p);if(g)releaseGrab(g.g)}
 // The victim hangs in front of the grabber. When a wall or obstacle stops the victim, the grabber is held back by the
@@ -27,10 +27,10 @@ function breakGrapple(p){let g=grapple(p);if(g)releaseGrab(g.g)}
 function placeVictim(g,v){let d=g.r+v.r+2,tx=g.x+g.fx*d,ty=g.y+g.fy*d,r=playerWallRadius(v);moveBodyAgainstWalls(v,tx-v.x,ty-v.y,r,playerWallMargin(v));pushOutOfObstacles(v,r,BLOCK_WALK);
  let ex=v.x-tx,ey=v.y-ty;if(len(ex,ey)>.5){let gr=playerWallRadius(g);moveBodyAgainstWalls(g,ex,ey,gr,playerWallMargin(g));pushOutOfObstacles(g,gr,BLOCK_WALK)}
  v.vx=v.vy=v.kx=v.ky=0;v.fx=-g.fx;v.fy=-g.fy}
-// The grabber drags at grabDragScale and turns at HOLD_TURN. X39.08 (C6): Grab again throws. Push is a grab dash
-// (grabDashScale above 0) or, at 0, throws as in X39.07. The hold drops after grabHoldTime, dash or not.
-// X39.15 Snap: the grabber stands and swings the victim round toward the stick (fast enough to reach any direction
-// within the wind-up), then throws when it runs out.
+// The grabber drags at grabDragScale and turns at HOLD_TURN. C6: Grab again throws. Push is a grab dash (grabDashScale
+// above 0) or, at 0, throws too. The hold drops after grabHoldTime, dash or not. Snap: the grabber stands and swings
+// the victim round toward the stick (fast enough to reach any direction within the wind-up), then throws when it runs
+// out.
 function snapStep(g,i,il,dt){let v=g.holding,rate=Math.max(SNAP_TURN,Math.PI/Math.max(.05,settings.snapWindup));if(il>.1)turnFacing(g,i.x/il,i.y/il,rate*dt);g.vx=g.vy=0;moveWalkingPlayer(g,dt);placeVictim(g,v);
  g.holdT-=dt;if(g.holdT<=0)throwVictim(g)}
 function holdStep(g,i,il,dt){if(g.snapHold){snapStep(g,i,il,dt);return}let v=g.holding;if(il>.1)turnFacing(g,i.x/il,i.y/il,HOLD_TURN*dt);
@@ -38,17 +38,18 @@ function holdStep(g,i,il,dt){if(g.snapHold){snapStep(g,i,il,dt);return}let v=g.h
  if(i.push)startGrabDash(g);
  if(g.grabDash)moveGrabDash(g,dt);else{let sp=settings.moveSpeed*settings.grabDragScale;g.vx=i.x*sp;g.vy=i.y*sp;moveWalkingPlayer(g,dt)}placeVictim(g,v);
  g.holdT-=dt;if(g.holdT<=0){logEv('grabDrop',g,{q:v.id});releaseGrab(g);dropFeedback(g,v)}}
-// X39.08 grab dash: once per grab, for one Push charge, the grabber lunges along their facing at the Push lunge's speed
+// Grab dash: once per grab, for one Push charge, the grabber lunges along their facing at the Push lunge's speed
 // for grabDashScale of its duration, dragging the victim (who hangs in front, so a car in the way meets them first). No
 // charge-up and no damage; the grapple and its hold timer carry on.
 function startGrabDash(g){if(g.grabDash)return;if(g.grabDashUsed||g.charges<1){beep(120,.06,'triangle',.03);return}g.charges--;if(g.chargeRefill<=0)g.chargeRefill=settings.pushRecovery;g.grabDashUsed=true;
  g.grabDash={x:g.fx,y:g.fy,t:Math.max(.02,settings.pushLungeDuration*settings.grabDashScale)};g.stats.grabDashes++;g.pushFlash=.22;sweep(180,420,.12,'sawtooth',.03);noise(.1,.03,900,0,'bandpass')}
 function moveGrabDash(g,dt){let d=g.grabDash,step=Math.min(dt,d.t),speed=settings.pushLungeDistance/Math.max(.001,settings.pushLungeDuration),r=playerWallRadius(g),res=moveBodyAgainstWalls(g,d.x*speed*step,d.y*speed*step,r,playerWallMargin(g));pushOutOfObstacles(g,r,BLOCK_WALK);
  g.vx=g.vy=0;g.stats.distance+=len(res.movedX,res.movedY);d.t-=step;if(d.t<=1e-4)g.grabDash=null}
-// A throw: throwForce (X39.08 tune: the full push force) along the grabber's facing, plus throwDamage. It spends no push
-// charge, and the thrown player steers at throwSteerScale. The thrower is credited for anything the throw causes.
+// A throw: throwForce (the 'x39.08' damage tune: the full push force) along the grabber's facing, plus throwDamage. It
+// spends no push charge, and the thrown player steers at throwSteerScale. The thrower is credited for anything the
+// throw causes.
 function throwVictim(g){let v=g.holding,F=throwForceNow();releaseGrab(g);v.stats.timesThrown++;v.trail=[];v.trailColor=g.color;v.kx=g.fx*F;v.ky=g.fy*F;v.knockActive=true;v.pushedBy=[g];v.knockKind='throw';v.thrown=true;v.impactDone=false;v.slamCounted=false;g.stats.throws++;logEv('throw',g,{q:v.id});g.throwFxT=THROW_FX;markHit(v,[g],'throw');throwFeedback(g,v);applyDamage(v,throwDmg(),'throw',g)}
-// X39.09 (C3) throw impact: a thrown player still in flight who hits a wall, building, obstacle or car takes
+// C3 throw impact: a thrown player still in flight who hits a wall, building, obstacle or car takes
 // throwImpactDamage, once per throw, credited to the thrower (pumped buffs apply). With throwBowling a player they fly
 // into takes it too and is knocked on along the flight (a shield absorbs it like a push; a phaser is passed through).
 // The podium's kerb never blocks, so it is never an impact.
@@ -74,10 +75,9 @@ function breakFree(v){let g=v.heldBy;releaseGrab(g);v.stats.grabBreaks++;logEv('
 // an outsider who does it scores a rescue.
 function rescueFrom(target,by,dir){let gp=grapple(target);if(!gp)return;let other=target===gp.g?gp.v:gp.g;releaseGrab(gp.g);logEv('rescue',gp.v,{by:by.map(a=>a.id)});for(let a of by)if(a!==gp.g&&a!==gp.v)a.stats.thirdPartyRescues++;
  let n=norm(other.x-target.x,other.y-target.y);other.kx=n.x*RESCUE_KNOCK;other.ky=n.y*RESCUE_KNOCK;other.knockActive=true;other.pushedBy=null;other.knockKind='break';other.thrown=false;gameScene.fx.push({kind:'stamp',x:gp.v.x,y:gp.v.y,text:'FREE!',color:gp.v.color,t:0,life:.8})}
-// X39.01: each vehicle type deals its own flat damage (taxiDamage, truckDamage, sportDamage).
-// A survivor staggers: a short carHitThrow shove along the vehicle's travel, no input lock, and carHitGrace of traffic
-// grace (vehicles pass through; a rival's push, strike, grab or throw ends it, markHit). A vehicle hit breaks a grapple.
-// X39.02 Classic (I39): damage is carDamage × mass (taxi and sports car 1, truck 2) × speed ÷ carSpeed, and a survivor is
-// thrown at 45°, forward with the vehicle and toward the side of the lane they were on, at carHitForce per point of
-// damage, with no stagger and no grace.
+// Each vehicle type deals its own flat damage (taxiDamage, truckDamage, sportDamage). A survivor staggers: a short
+// carHitThrow shove along the vehicle's travel, no input lock, and carHitGrace of traffic grace (vehicles pass through;
+// a rival's push, strike, grab or throw ends it, markHit). A vehicle hit breaks a grapple. Classic: damage is carDamage
+// × mass (taxi and sports car 1, truck 2) × speed ÷ carSpeed, and a survivor is thrown at 45°, forward with the vehicle
+// and toward the side of the lane they were on, at carHitForce per point of damage, with no stagger and no grace.
 const VEHICLE_MASS={car:1,sport:1,truck:2};

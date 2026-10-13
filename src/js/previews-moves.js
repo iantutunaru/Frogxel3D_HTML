@@ -19,7 +19,7 @@ function drawObstaclePreview(){
  x.font='12px system-ui';Object.entries(OBSTACLE_CLASSES).forEach(([cls,c],i)=>{x.fillStyle=OBSTACLE_MAP_COLOR[cls];x.fillRect(192,48+i*22,14,14);x.fillStyle=settings[c.setting]?'#ddd':'#777';x.fillText(`${c.label}: ${settings[c.setting]?count(cls):'off'}`,214,59+i*22)});
  x.fillStyle='#8d99a7';x.fillText(`Spawn points: ${Math.round(SPAWN_R)}u radius, kept clear of furniture`,192,130);x.fillStyle=hiddenObstacles?'#ffb36b':'#8d99a7';x.fillText(hiddenObstacles?`${hiddenObstacles} pieces hidden by this layout.`:'Every enabled piece fits this layout.',192,150);x.fillStyle='#8d99a7';x.fillText(`Always standing, solid: ${obstacles.filter(o=>o.kind==='signal').length} crossing signals, ${obstacles.filter(o=>o.kind==='xsign').length} crossing signs, ${obstacles.filter(o=>o.kind==='flagpole').length} billboard poles`,192,170);
 }
-// X39.10 pass 10: each class's piece side-on at its real height, scaled so a critter would stand about 44 px tall.
+// Each class's piece side-on at its real height, scaled so a critter would stand about 44 px tall.
 const CLASS_PIECE={solid:'tree',low:'bench',hurdle:'flower bed'};
 function drawClassPiece(x,cls,mid,g){let k=44/90;x.strokeStyle='#2a1e33';x.lineWidth=1.2;let R=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(a,b,w,h);x.strokeRect(a,b,w,h)};
  if(cls==='solid'){R(FURN.trunk,mid-1.5,g-FURN.trunkTop*k,3,(FURN.trunkTop-FURN.planterH)*k);R(FURN.stone,mid-14*k,g-FURN.planterH*k,28*k,FURN.planterH*k);x.fillStyle=FURN.canopy[0];x.beginPath();x.arc(mid,g-124*k,27*k,0,TAU);x.fill();x.beginPath();x.arc(mid+21*k,g-110*k,17*k,0,TAU);x.arc(mid-20*k,g-112*k,17*k,0,TAU);x.fill()}
@@ -51,7 +51,7 @@ function drawChargePreview(){let c=$('#chargePreview'),x=c.getContext('2d'),T=se
  pts.forEach(([label,v],i)=>{let s=chargeStrength(v),y=44+i*22;x.fillStyle='#8d99a7';x.fillText(label,290,y);x.fillStyle='#eee';x.fillText(`${Math.round(s*100)}%`,340,y);x.fillText(`${Math.round(settings.pushLungeDistance*s)}u`,398,y);x.fillText(`${Math.round(pushDistanceFor(pushForceFor(0)*s))}u`,452,y)});
  x.fillStyle='#8d99a7';x.font='11px system-ui';x.fillText(on?st?`Steps: tap ${Math.round(settings.pushChargeMin*100)}% · mid ${Math.round(chargeStrength(m)*100)}% at ${m}s · full at ${T}s · walk ${Math.round(settings.pushChargeMoveScale*100)}% while charging`:`Tap ${Math.round(settings.pushChargeMin*100)}% · full at ${T}s · sharpness k ${settings.pushChargeCurve} · walk ${Math.round(settings.pushChargeMoveScale*100)}% while charging`:'Charging off: every push fires on press at full strength',8,148);
  x.fillText(`Lunge speed stays ${Math.round(settings.pushLungeDistance/settings.pushLungeDuration)}u/s; a weaker push lunges for less time.`,8,164)}
-// X39.16 charge pose preview: three hurt critters (so the HP ring shows) hold Push/Dash to tap, mid and full on a shared
+// Charge pose preview: three hurt critters (so the HP ring shows) hold Push/Dash to tap, mid and full on a shared
 // loop, then fire and rest, showing the charge pose, the step pulse and the full-charge flash at the current settings.
 let cpPv=null;
 function drawChargePosePreview(){let c=$('#chargePosePreview');if(!c)return;let x=c.getContext('2d'),T=settings.pushChargeTime,on=settings.pushChargeEnabled,m=chargeMidTime(),st=on&&settings.pushChargeSteps,
@@ -64,7 +64,7 @@ function drawChargePosePreview(){let c=$('#chargePosePreview');if(!c)return;let 
   pvAvatar(x,p,90+i*160,100,22);
   let s=chargeStrength(on?h:0);x.font='11px system-ui';x.fillStyle=PAL.ink;x.textAlign='center';x.fillText(`${label} · ${Math.round(s*100)}% · ${Math.round(settings.pushLungeDistance*s)}u`,90+i*160,154);x.textAlign='left'})}
 // Charge pips over five seconds of mashing taps: each ▼ is a push; bars show charges, the refilling one in grey.
-// X39.11: under Animation there are no charges, so the bar stays full and only the lunge and pushGap space the pushes.
+// Under Animation there are no charges, so the bar stays full and only the lunge and pushGap space the pushes.
 function drawChargeTimeline(){let x=$('#chargeTimeline').getContext('2d'),anim=!pushCharged(),max=anim?1:settings.pushCharges,dur=5,dt=.01,charges=max,refill=0,gap=0,lunge=0,fires=[],samples=[];
  for(let t=0;t<dur;t+=dt){if(charges<max){refill-=dt;if(refill<=0){charges++;refill=charges<max?settings.pushRecovery+refill:0}}gap=Math.max(0,gap-dt);lunge=Math.max(0,lunge-dt);if(charges>=1&&gap<=0&&lunge<=0){if(!anim){charges--;if(refill<=0)refill=settings.pushRecovery}gap=pushGap();lunge=settings.pushLungeDuration*chargeStrength(0);fires.push(t)}samples.push({t,c:charges,r:charges<max?1-refill/settings.pushRecovery:0})}
  let gx=8,gw=484,gy=16,gh=60,tx=v=>gx+v/dur*gw,bh=gh/max;x.clearRect(0,0,500,110);x.fillStyle='#13161a';x.fillRect(0,0,500,110);
@@ -78,8 +78,7 @@ function drawPushPreview(){let x=$('#pushPreview').getContext('2d'),rows=[['stan
 // in-game effects (front, side, side flipped, back), POSE_TIME each.
 const AV_POSES=['idle','walk','charge','push','block','phase','knock','stun','jab','windup','swing','reach','hold','held','throw','flinch'],AV_POSE_TIME=1.6,AV_COLOR_TIME=2;let avPv=null;
 function pvAvatar(x,p,px,py,R){x.save();x.translate(px,py);let k=R*ZOOM/(BASE_PLAYER_R*PLAYER_VISUAL_SCALE);x.scale(k,k);Object.assign(p,{x:0,y:0,r:BASE_PLAYER_R/ZOOM});drawPlayerAvatar(p,x);x.restore()}
-// X39.04 pass 5 fixes: the comic text size (comicScale) on a BONK! stamp, a death burst and a damage number, held at
-// their full size.
+// The comic text size (comicScale) on a BONK! stamp, a death burst and a damage number, held at their full size.
 function drawComicPreview(){let c=$('#comicPreview');if(!c)return;let x=c.getContext('2d'),Z=ZOOM,u=v=>v/Z,k=.45;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,500,190);x.fillStyle='#13161a';x.fillRect(0,0,500,190);x.fillStyle=PAL.land;x.fillRect(8,8,484,174);
  x.font='bold 12px system-ui';x.fillStyle=PAL.ink;x.fillText(`Comic text ${settings.comicScale.toFixed(2)}×: a stamp, a death burst, a damage number`,16,24);
  let fx=[{kind:'stamp',x:u(95),y:u(112)+PLAYER_R*3.1,text:'BONK!',color:'#ffd23f',seed:7,t:k*.7,life:.7},{kind:'comic',tier:'death',x:u(265),y:u(112),word:DEATH_COMIC.car[0],tag:DEATH_COMIC.car[1],fill:COMIC_FILL,ink:COMIC_WORD,seed:11,tilt:-.08,bounds:{w:u(500),h:u(190)},t:k*1.2,life:1.2},{kind:'num',x:u(430),y:u(112+k*44)+PLAYER_R*2.6,text:'24',big:true,t:k*.8,life:.8}];

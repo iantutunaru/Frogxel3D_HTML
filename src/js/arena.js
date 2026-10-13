@@ -1,13 +1,13 @@
 function placeSpawns(){let across=MAIN_ROAD_HALF+SPAWN_KERB;BASE_TRANSFORMS.forEach((f,i)=>{spawns[i]=f(W/2-SPAWN_ALONG,H/2-across)})}
 // Sets the frog's body, the visible arena and the arena canvas from worldZoom. The world is drawn through a ZOOM
-// transform; X39.03 sizes the canvas to its on-screen box (sizeArena). Returns whether the zoom changed, so the page
-// relays out.
+// transform; the canvas is sized to its on-screen box (sizeArena). Returns whether the zoom changed, so the page relays
+// out.
 // Player size then scales the body radius alone, with the camera fixed: the hitbox, car hits, wall and furniture
 // contact, the drawn frog and its bubbles and the spawn pads all follow it, while speeds, push and lunge stay in world units.
 function applyZoom(){let z=settings.worldZoom;W=Math.round(BASE_W/z);H=Math.round(BASE_H/z);PLAYER_R=BASE_PLAYER_R/z*settings.playerSize;SPAWN_R=2*PLAYER_R*PLAYER_VISUAL_SCALE;
  let changed=z!==ZOOM;ZOOM=z;sizeArena();return changed}
-// X39.03: the arena canvas renders at its on-screen size × renderDpr() instead of a fixed 2200×1800, so a 1080p screen
-// draws about a third of the pixels.
+// The arena canvas renders at its on-screen size × renderDpr() instead of a fixed 2200×1800, so a 1080p screen draws
+// about a third of the pixels.
 function sizeArena(){let k=Math.max(.05,arenaW*renderDpr()/W),cw=Math.max(1,Math.round(W*k)),ch=Math.max(1,Math.round(H*k));if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch}}
 // One metre is a car's width over 1.8 m; the frog's drawn diameter reads as a person that wide.
 function unitsPerMetre(){return CAR_WIDTH/1.8}
@@ -49,8 +49,8 @@ function placeRoad(){MEDIAN_HALF=settings.medianWidth/2;MAIN_LANES=BASE_LANES.ma
 // The median island is safe ground: no traffic runs on it, and its kerbs never block movement.
 function onMedian(p){return MEDIAN_HALF>0&&Math.abs(p.y-H/2)<=MEDIAN_HALF}
 const MAIN_TRAFFIC={speedKey:'taxiSpeed',intervalKey:'carSpawnInterval'};
-// Zebra centres along the avenue axis. X39.10 pass 8: one per carriageway, on the centre line (the town hall's portico
-// to the Mayor's Seal), in the kerb hedges' centre gap. Drawing only.
+// Zebra centres along the avenue axis: one per carriageway, on the centre line (the town hall's portico to the Mayor's
+// Seal), in the kerb hedges' centre gap. Drawing only.
 const CROSSWALKS=[0];
 // Traffic keeps right: eastbound lanes lie below the centre line, westbound above.
 const approachDirections=[{x:1,y:0},{x:-1,y:0}];
@@ -64,8 +64,8 @@ const OBSTACLE_CLASSES={solid:{bit:SOLID,setting:'solidObstacles',label:'Solid'}
 // outward from the avenue's kerb (anchor 'avenue'). Each piece is a capsule from (u0,d) to (u1,d1) of radius r,
 // reflected into all four quarters. Furniture is sized against the cars (1 m ≈ 23u) and stands between the kerb and the
 // plaza fence (FENCE_D).
-// X39.10 pass 10: one authored layout (no density setting), one kind per class, every piece clear of the spawn rings at
-// the default zoom and inside |u| 445, where no billboard covers the plaza from the camera. Two pockets per quarter:
+// One authored layout (no density setting), one kind per class, every piece clear of the spawn rings at the default
+// zoom and inside |u| 445, where no billboard covers the plaza from the camera. Two pockets per quarter:
 // - Inner, between the centre crossing and the spawn: one tree, a slam anchor beside the zone's approach, with walking
 //   room to the crossing piece and to the building row. The zebra and the centre line stay open.
 // - Outer, between the spawn and the open end: a kerb flower bed (the map's only kerb guard) and a bench backed against
@@ -77,9 +77,8 @@ const OBSTACLE_LAYOUT=[
  {kind:'bed',cls:'hurdle',anchor:'avenue',d:28,u0:370,u1:438,r:9},
  {kind:'bench',cls:'low',anchor:'avenue',d:145,u0:390,u1:430,r:11}
 ];
-// Flat ground detail: drain covers and fallen leaves, placed like the furniture (d from the kerb). Drawing only; nothing
-// collides with it. Each entry is reflected into all four quarters. (X39.10 pass 13: pass 10's flagstone band is gone;
-// the plazas are flagstones now.)
+// Flat ground detail: drain covers and fallen leaves, placed like the furniture (d from the kerb). Drawing only;
+// nothing collides with it. Each entry is reflected into all four quarters.
 const GROUND_DECOR=[{kind:'drain',u:250,d:40},{kind:'leaves',u:100,d:115,spread:36},{kind:'drain',u:585,d:70},{kind:'leaves',u:540,d:104,spread:40}];
 let obstacles=[],hiddenObstacles=0;
 function roadPoint(u,v){return{x:W/2+u,y:H/2+v}}
@@ -87,30 +86,29 @@ function obstacleV(piece,d=piece.d){return piece.anchor==='avenue'?-(MAIN_ROAD_H
 // A piece is hidden when the current layout would put it on a road, within a body's width of a spawn point, or past a
 // wall. Back-wall clutter may stand close to the wall, too close for a frog to slip behind it. The zone lies on the
 // avenue, so the road test covers it.
-// X38.11: nothing stands in the apron past the out-of-bounds line either.
+// Nothing stands in the apron past the out-of-bounds line either.
 function obstacleWallClearance(){return Math.max(GROUND_EDGE,settings.oobDepth)+2}
 function padClearance(){return 2*PLAYER_R*PLAYER_VISUAL_SCALE+4}
 function capsuleSamples(ob){let n=Math.max(1,Math.ceil(len(ob.bx-ob.ax,ob.by-ob.ay)/8)),out=[];for(let i=0;i<=n;i++)out.push({x:ob.ax+(ob.bx-ob.ax)*i/n,y:ob.ay+(ob.by-ob.ay)*i/n});return out}
 function obstacleFits(ob){let v=Math.abs(ob.v),m=obstacleWallClearance()+ob.r;if(v<MAIN_ROAD_HALF+ob.r+4)return false;for(let d of [ob.ay,ob.by])if(Math.abs(d-H/2)+ob.r>fenceV()-2)return false;
  for(let p of capsuleSamples(ob)){if(p.x<m||p.x>W-m)return false}
  return spawns.every(s=>segmentDistance(s.x,s.y,ob.ax,ob.ay,ob.bx,ob.by)>=ob.r+SPAWN_R+padClearance())}
-// X39.10 pass 2 street props, always present and solid whatever the furniture settings (pass 4: the podium's lecterns
-// and flags are gone):
-// - X39.10 pass 8: at the crossing on each outer kerb, SIGNAL_KERB out from the road's edge and SIGNAL_OFF along from the
-//   zebra's centre, a pedestrian signal (signal) on the side its carriageway's traffic comes from (westbound above the
-//   centre line, so east of the crossing; eastbound below, west of it) and a crossing sign (xsign) on the other, so each
-//   spawn quarter gets one. Both are SIGNAL_R solid; cs points from the piece toward the zebra.
-// - The north camps' columns (flagpole, role 'camp'), pulled in from the ends when the layout is too narrow for them: the
-//   north plaza's outer pair, each serving one spawn corner (corner, as baseSlot: 0 NW, 1 NE), carry the billboard poles
-//   on concrete footings (a bare flagpole on the footing when no board stands there). X39.10 pass 9: the score flagpoles
-//   are gone; their spots have trees again (OBSTACLE_LAYOUT).
-// X39.10 pass 8: a Hong Kong-style kerbside pole in the billboards' slate, about four critters tall (CROSS_TOP). At its
-// top, side by side: on a bracket toward the zebra, a pedestrian head faces the camera behind a cream backplate, two
-// lenses (a red standing figure over a green walking one, PED_GAP apart) under shallow visors; on the far side
-// (CAR_X out), a vehicle head faces its traffic along the road, never lit. The crossing sign's plate is lower, its top
-// about three critters up. A mustard push-button box at hand height on the zebra side. The pedestrian head and the crossing sign's plate lean back SIGNAL_LEAN about their bottom
-// edges so they read from the high camera. Everything above FADE_H is a piece's upper part: on the south kerb it is
-// drawn each frame and fades to FADE_MIN while a car or critter is behind it on screen (street3D).
+// Street props, always present and solid whatever the furniture settings:
+// - At the crossing on each outer kerb, SIGNAL_KERB out from the road's edge and SIGNAL_OFF along from the zebra's
+//   centre, a pedestrian signal (signal) on the side its carriageway's traffic comes from (westbound above the centre
+//   line, so east of the crossing; eastbound below, west of it) and a crossing sign (xsign) on the other, so each spawn
+//   quarter gets one. Both are SIGNAL_R solid; cs points from the piece toward the zebra.
+// - The north camps' columns (flagpole, role 'camp'), pulled in from the ends when the layout is too narrow for them:
+//   the north plaza's outer pair, each serving one spawn corner (corner, as baseSlot: 0 NW, 1 NE), carry the billboard
+//   poles on concrete footings (a bare flagpole on the footing when no board stands there).
+// A Hong Kong-style kerbside pole in the billboards' slate, about four critters tall (CROSS_TOP). At its top, side by
+// side: on a bracket toward the zebra, a pedestrian head faces the camera behind a cream backplate, two lenses (a red
+// standing figure over a green walking one, PED_GAP apart) under shallow visors; on the far side (CAR_X out), a vehicle
+// head faces its traffic along the road, never lit. The crossing sign's plate is lower, its top about three critters
+// up. A mustard push-button box at hand height on the zebra side. The pedestrian head and the crossing sign's plate
+// lean back SIGNAL_LEAN about their bottom edges so they read from the high camera. Everything above FADE_H is a
+// piece's upper part: on the south kerb it is drawn each frame and fades to FADE_MIN while a car or critter is behind
+// it on screen (street3D).
 const SIGNAL={pole:'#5b6878',head:'#5b6878',plate:'#f3e6c8',visor:'#3e4757',foot:'#cfc6b6',lens:'#2b2733',button:'#e3b23c'},
  SIGNAL_LAMPS=['#ff3344','#ffb020','#5fe08a'],PED_LAMPS=['#ff3344','#5fe08a'],SIGNAL_OFF=70,SIGNAL_KERB=14,SIGNAL_R=7,SIGNAL_LEAN=.6,CROSS_TOP=235,
  PED_HEAD=[47,75,26],PED_X=30,PED_Y=203,PED_GAP=32.5,PED_LENS_R=14.3,PED_FIG=1.3,CAR_HEAD=[23,86,34],CAR_X=18,CAR_Y=192,XSIGN_W=39,XSIGN_Y=154,
@@ -144,26 +142,26 @@ function streetProps(){let out=[],m=obstacleWallClearance(),fit=(x,r)=>clamp(x,m
  for(let c of CROSSWALKS)for(let s of [-1,1])for(let [kind,k] of [['signal',-s],['xsign',s]]){let x=fit(W/2+c+k*SIGNAL_OFF,SIGNAL_R),v=MAIN_ROAD_HALF+SIGNAL_KERB;
   out.push({kind,cls:'solid',bit:SOLID,r:SIGNAL_R,v:s*v,ax:x,ay:H/2+s*v,bx:x,by:H/2+s*v,fixed:true,cs:Math.sign(W/2+c-x)||-k})}
  for(let f of CAMP_SPOTS){let x=fit(W/2+f.u,12),y=H/2-(MAIN_ROAD_HALF+f.d);out.push({kind:'flagpole',cls:'solid',bit:SOLID,r:12,v:y-H/2,ax:x,ay:y,bx:x,by:y,fixed:true,role:f.role,corner:f.corner})}return out}
-// Heights kept from the old score flagpoles (X39.10 pass 2), which still place the north camps (campPlan): flagLow keeps
-// a catwalk over the tallest critter's head, and flagPoleTop is the bare pole's two storeys under the X39.09 cards.
+// Heights that place the north camps (campPlan): flagLow keeps a catwalk over the tallest critter's head, and
+// flagPoleTop is the bare pole's top, two storeys under the player cards.
 function flagColH(){return Math.round(2.75*PLAYER_R*PLAYER_VISUAL_SCALE)}
 function flagLow(){return Math.max(flagColH()+8,3.2*PLAYER_R*PLAYER_VISUAL_SCALE*settings.critterScale+10)}
 function flagPoleTop(){return Math.max(2*FACADE_U*buildingUnit(),flagColH()+170)}
 function placeObstacles(){obstacles=streetProps();hiddenObstacles=0;for(let piece of OBSTACLE_LAYOUT){let cls=OBSTACLE_CLASSES[piece.cls];if(!settings[cls.setting])continue;let v0=obstacleV(piece),v1=obstacleV(piece,piece.d1??piece.d),u1=piece.u1??piece.u0,onAxis=piece.u0===0&&u1===0;
  for(let su of onAxis?[1]:[1,-1])for(let sv of piece.south?[-1]:[1,-1]){let a=roadPoint(piece.u0*su,v0*sv),b=roadPoint(u1*su,v1*sv),ob={kind:piece.kind,cls:piece.cls,bit:cls.bit,r:piece.r,v:Math.min(Math.abs(v0),Math.abs(v1))*sv,ax:a.x,ay:a.y,bx:b.x,by:b.y};if(obstacleFits(ob))obstacles.push(ob);else hiddenObstacles++}}}
-// Each plaza ends at a building row FENCE_D out from the kerb (X38.11: the fence's line, drawBuildings): a permanent
-// boundary for walking, knockback and lunges, whatever the furniture settings. The strip behind it is rooftops under the HUD.
+// Each plaza ends at a building row FENCE_D out from the kerb (the fence's line, drawBuildings): a permanent boundary
+// for walking, knockback and lunges, whatever the furniture settings. The strip behind it is rooftops under the HUD.
 const FENCE_D=190;
-// X39.10 pass 4: the tunnel mouths stand TUNNEL_EXT past the old arena ends (x 0 and W), just inside the sides of a 16:9
-// window at the default camera, and the avenue, its median and both plazas run on to them. The strip between is out
-// of bounds (the dashed line stays oobDepth in from x 0 and W). Behind the north building line the town hall's
-// gardens run on to GARDEN_EXT, past the window's top corners, where the side decks begin (2D since pass 11). Fixed world units.
+// The tunnel mouths stand TUNNEL_EXT past the arena ends (x 0 and W), just inside the sides of a 16:9 window at the
+// default camera, and the avenue, its median and both plazas run on to them. The strip between is out of bounds (the
+// dashed line stays oobDepth in from x 0 and W). Behind the north building line the town hall's gardens run on to
+// GARDEN_EXT, past the window's top corners, where the side decks begin (2D only). Fixed world units.
 const TUNNEL_EXT=180,GARDEN_EXT=560;
-// X39.10 pass 11: the underpass. The raised side decks are gone and the town around the arena is at street level. Past
-// each mouth line (the top of the ramp, where the traffic timing is still measured) the avenue eases down DECK_H over
-// RAMP_LEN (about 1:3 on average) between cream-stone retaining walls RAMP_WALL thick, into a twin-bore portal. The
-// town hall's grounds, the south row and the side pavements are laid out GROUNDS_EXT past each arena end, and the
-// grounds run back to GROUNDS_BACK behind the north building line. Fixed world units.
+// The underpass. The town around the arena is at street level. Past each mouth line (the top of the ramp, where the
+// traffic timing is still measured) the avenue eases down DECK_H over RAMP_LEN (about 1:3 on average) between
+// cream-stone retaining walls RAMP_WALL thick, into a twin-bore portal. The town hall's grounds, the south row and the
+// side pavements are laid out GROUNDS_EXT past each arena end, and the grounds run back to GROUNDS_BACK behind the
+// north building line. Fixed world units.
 const RAMP_LEN=380,RAMP_WALL=12,GROUNDS_EXT=1050,GROUNDS_BACK=-480;
 // Distance past the nearer mouth line (0 inside them), the road's height there and its slope dy/dx.
 function pastMouth(x){return x<-TUNNEL_EXT?-TUNNEL_EXT-x:x>W+TUNNEL_EXT?x-W-TUNNEL_EXT:0}

@@ -1,7 +1,7 @@
-// X38.11 side edges, between the building rows. The apron past each out-of-bounds line (oobDepth in from each end) is
-// dimmed. Soft: a dashed white-over-plum line on the ground marks it. Wall: a raised kerb wall stands on the line,
-// its face toward the arena, casting a shadow to the right; across the avenue it is a low striped road barrier the
-// traffic runs over, so vehicles still come out of the tunnels.
+// Side edges, between the building rows. The apron past each out-of-bounds line (oobDepth in from each end) is dimmed.
+// Soft: a dashed white-over-plum line on the ground marks it. Wall: a raised kerb wall stands on the line, its face
+// toward the arena, casting a shadow to the right; across the avenue it is a low striped road barrier the traffic runs
+// over, so vehicles still come out of the tunnels.
 function drawSideEdges(x){let v=fenceV(),y0=H/2-v,y1=H/2+v,d=settings.oobDepth,soft=settings.sideEdges>0,road=MAIN_ROAD_HALF,e=TUNNEL_EXT+10;x.save();
  x.fillStyle=soft?APRON_DIM:OUTSIDE_DIM;x.fillRect(-e,y0,d+e,y1-y0);x.fillRect(W-d,y0,d+e,y1-y0);
  if(soft){x.lineCap='round';x.setLineDash([18,14]);for(let gx of [d,W-d])for(let [lw,c] of [[9,'rgba(42,30,51,.45)'],[4.5,'rgba(255,255,255,.95)']]){x.lineWidth=lw;x.strokeStyle=c;x.beginPath();x.moveTo(gx,y0+10);x.lineTo(gx,y1-6);x.stroke()}x.setLineDash([])}
@@ -10,9 +10,9 @@ function drawSideEdges(x){let v=fenceV(),y0=H/2-v,y1=H/2+v,d=settings.oobDepth,s
   for(let [a,b] of [[y0,H/2-road],[H/2+road,y1]]){x.fillStyle='#e2c493';x.fillRect(wx,a,SIDE_WALL,b-a);x.fillStyle='rgba(255,255,255,.5)';x.fillRect(wx,a,SIDE_WALL,3);x.fillRect(side<0?wx:wx+SIDE_WALL-3,a,3,b-a);x.fillStyle='#b38a55';x.fillRect(side<0?face-5:face,a,5,b-a);x.fillStyle='rgba(60,40,30,.35)';for(let y=a+26;y<b;y+=26)x.fillRect(wx,y,SIDE_WALL,2)}
   for(let y=H/2-road,k=0;y<H/2+road;y+=20,k++){x.fillStyle=k%2?'#fff3e0':'#e9ad2c';x.fillRect(wx+3,y,SIDE_WALL-6,Math.min(20,H/2+road-y))}}
  x.restore()}
-// X39.10 pass 13: world-anchored noise. Every pattern keys on its cell's coordinates in the road's frame (origin at the
-// arena centre), never on draw order or a layer's extent, so each layer that paints the same ground paints the same
-// marks at the same density and the layers meet without a seam.
+// World-anchored noise. Every pattern keys on its cell's coordinates in the road's frame (origin at the arena centre),
+// never on draw order or a layer's extent, so each layer that paints the same ground paints the same marks at the same
+// density and the layers meet without a seam.
 function cellRand(i,j,k){let h=(i*374761393+j*668265263+k*1013904223)|0;h=Math.imul(h^h>>>13,1274126177);h^=h>>>16;return(h>>>0)/4294967296}
 function shadeCol(hex,k){let c=rgb(hex).map(v=>v*255),f=v=>Math.round(Math.max(0,Math.min(255,k>0?v+(255-v)*k:v*(1+k))));return`rgb(${f(c[0])},${f(c[1])},${f(c[2])})`}
 // Soft round blotches, one per C-unit cell, light or dark.
@@ -31,17 +31,17 @@ function drawKerbStrip(x,u0,u1,v,w,face){x.fillStyle=GROUND.kerb;x.fillRect(u0,v
 // (C sets the clump cell, coarser on the far low-resolution lawn).
 function drawLawn(x,u0,v0,u1,v1,C=46){x.save();x.beginPath();x.rect(u0,v0,u1-u0,v1-v0);x.clip();x.fillStyle=GROUND.lawn;x.fillRect(u0,v0,u1-u0,v1-v0);x.fillStyle='rgba(255,255,240,.07)';for(let b=Math.floor(v0/72)*72;b<v1;b+=72)x.fillRect(u0,b,u1-u0,36);
  blotches(x,u0,v0,u1,v1,C,C*.4,C*.87,'rgba(255,255,230,.07)','rgba(60,110,50,.07)',.45,40);x.restore()}
-// Grass: the lawn, in world units (X39.10 pass 13: the plazas are paved now; this shows on the far lawn, the town hall's
-// grounds, over the tunnels and on the 2D decks).
+// Grass: the lawn, in world units (the plazas are paved; this shows on the far lawn, the town hall's grounds, over the
+// tunnels and on the 2D decks).
 function drawGround(x,R={x0:0,y0:0,x1:W,y1:H},C){x.save();x.translate(W/2,H/2);drawLawn(x,R.x0-W/2,R.y0-H/2,R.x1-W/2,R.y1-H/2,C);x.restore()}
 // A pavement of 42u square slabs runs along both edges of every road, joints anchored on the arena centre, with a
 // kerb stone at the road edge.
 const SIDEWALK=42;
 function drawSidewalks(x,road,R=ROAD_REACH){x.save();x.translate(road.x,road.y);x.rotate(ROAD_ANGLE);for(let side of [-1,1]){let a=side*road.half,b=side*(road.half+SIDEWALK);
  paveStones(x,-R,R,Math.min(a,b),Math.max(a,b),{course:SIDEWALK,len:SIDEWALK,tone:GROUND.pave,bond:0,a0:Math.min(a,b),seed:3});drawKerbStrip(x,-R,R,side<0?a-7:a,7,side<0?1:-1)}x.restore()}
-// X39.10 pass 13: past each pavement the plaza is paved: a darker header course, then flagstones in running bond, two
-// courses to the building line (each about two critters deep, so no joint lands at critter scale), running on out to
-// far. The first course on each side starts unshifted, so beds on the grid mirror across the avenue.
+// Past each pavement the plaza is paved: a darker header course, then flagstones in running bond, two courses to the
+// building line (each about two critters deep, so no joint lands at critter scale), running on out to far. The first
+// course on each side starts unshifted, so beds on the grid mirror across the avenue.
 const PLAZA_HEADER=10;
 function plazaCourse(){return Math.max(40,(FENCE_D-SIDEWALK-PLAZA_HEADER)/2)}
 function drawPlazas(x,road,R=ROAD_REACH,far=H){let c=plazaCourse(),L=Math.round(c*1.5),k=road.half+SIDEWALK;x.save();x.translate(road.x,road.y);x.rotate(ROAD_ANGLE);for(let side of [-1,1]){let h0=side<0?-k-PLAZA_HEADER:k;
@@ -52,15 +52,15 @@ function drawPlazas(x,road,R=ROAD_REACH,far=H){let c=plazaCourse(),L=Math.round(
 const ROAD_ANGLE=0,ROAD_REACH=1400;
 function roadStrips(){let mainDividers=[];for(let i=1;i<MAIN_LANES.length;i++){let d=(MAIN_LANES[i-1]+MAIN_LANES[i])/2;mainDividers.push(-d,d)}return[{x:W/2,y:H/2,half:MAIN_ROAD_HALF,dividers:mainDividers,crossings:CROSSWALKS,main:true}]}
 function roadPath(x,road){x.save();x.translate(road.x,road.y);x.rotate(ROAD_ANGLE);x.rect(-ROAD_REACH,-road.half,2*ROAD_REACH,2*road.half);x.restore()}
-// Minimap for settings previews: roads, the building rows, the side aprons and their line (dashed when soft), the
-// spawn points and the zone. X39.10 pass 4: out to the tunnel mouths (dark bars), the median grass past the podium.
+// Minimap for settings previews: roads, the building rows, the side aprons and their line (dashed when soft), the spawn
+// points and the zone, out to the tunnel mouths (dark bars), the median grass past the podium.
 function drawMiniMap(x){let E=TUNNEL_EXT,X0=-E,WW=W+2*E;x.beginPath();x.rect(X0,0,WW,H);x.clip();x.fillStyle=PAL.land;x.fillRect(X0,0,WW,H);x.fillStyle=PAL.road;for(let road of roadStrips()){x.beginPath();roadPath(x,road);x.fill()}if(MEDIAN_HALF){x.fillStyle=PODIUM.grass;x.fillRect(X0,H/2-MEDIAN_HALF,WW,2*MEDIAN_HALF);x.fillStyle=GROUND.flag;x.fillRect(0,H/2-MEDIAN_HALF,W,2*MEDIAN_HALF)}let fv=fenceV(),d=settings.oobDepth;x.fillStyle='#8a7aa6';x.fillRect(X0,0,WW,H/2-fv);x.fillRect(X0,H/2+fv,WW,H/2-fv);x.fillStyle='rgba(60,45,80,.35)';x.fillRect(X0,H/2-fv,d+E,2*fv);x.fillRect(W-d,H/2-fv,d+E,2*fv);x.fillStyle='#2a2030';for(let gx of [X0,W+E-30*W/BASE_W])x.fillRect(gx,H/2-MAIN_ROAD_HALF,30*W/BASE_W,2*MAIN_ROAD_HALF);x.strokeStyle=settings.sideEdges?'#fff':'#e2c493';x.lineWidth=(settings.sideEdges?10:22)*W/BASE_W;x.setLineDash(settings.sideEdges?[40,30]:[]);x.beginPath();for(let gx of [d,W-d]){x.moveTo(gx,H/2-fv);x.lineTo(gx,H/2+fv)}x.stroke();x.setLineDash([]);let mw=W/BASE_W;x.strokeStyle='#8f8a7e';x.lineWidth=24*mw;for(let s of spawns){x.beginPath();x.arc(s.x,s.y,SPAWN_R,0,TAU);x.stroke()}x.strokeStyle='#fff';x.lineWidth=20*mw;x.beginPath();x.arc(W/2,H/2,settings.zoneRadius,0,TAU);x.stroke()}
 // Obstacles on a minimap, coloured by class and drawn thick enough to read at preview scale.
 function drawMiniObstacles(x){x.lineCap='round';for(let ob of obstacles){x.strokeStyle=OBSTACLE_MAP_COLOR[ob.cls];x.lineWidth=Math.max(26*W/BASE_W,ob.r*2+14*W/BASE_W);x.beginPath();x.moveTo(ob.ax,ob.ay);x.lineTo(ob.bx+.01,ob.by);x.stroke()}}
 // A dash is centred on each road's centre point, so both halves of a road match. Asphalt
 // grain, worn paint, manholes and kerb drains are laid out symmetrically in the road's own frame.
-// X39.10 pass 13: the asphalt is soft slate with broad blotches and a quiet grain, both on world cells (120u and 24u),
-// so the grounds layer's stretch down each ramp matches the floor's. The markings are cream-white.
+// The asphalt is soft slate with broad blotches and a quiet grain, both on world cells (120u and 24u), so the grounds
+// layer's stretch down each ramp matches the floor's. The markings are cream-white.
 function drawRoad(x,road,R=ROAD_REACH){x.save();x.translate(road.x,road.y);x.rotate(ROAD_ANGLE);let hf=road.half;x.fillStyle=PAL.road;x.fillRect(-R,-hf,2*R,2*hf);
  x.save();x.beginPath();x.rect(-R,-hf,2*R,2*hf);x.clip();blotches(x,-R,-hf,R,hf,120,70,150,GROUND.roadLight,GROUND.roadDark,.5,10);
  for(let S=24,i=Math.floor(-R/S);i<=Math.ceil(R/S);i++)for(let j=Math.floor(-hf/S);j<=Math.ceil(hf/S);j++)for(let k=0;k<2;k++){x.fillStyle=cellRand(i,j,20+k)<.5?GROUND.grainLight:GROUND.grainDark;x.fillRect((i+cellRand(i,j,22+k))*S,(j+cellRand(i,j,24+k))*S,3,3)}x.restore();
@@ -71,21 +71,21 @@ function drawRoad(x,road,R=ROAD_REACH){x.save();x.translate(road.x,road.y);x.rot
  for(let a of [200,650,1050])for(let sa of [-1,1])for(let sc of [-1,1]){x.fillStyle=PAL.manhole;x.fillRect(a*sa-14,sc*(hf-17)-5,28,10);x.fillStyle='rgba(255,250,240,.1)';for(let s=-10;s<=10;s+=5)x.fillRect(a*sa+s-1,sc*(hf-17)-4,2,8)}
  if(mh)drawMedian(x,mh,R);
  x.restore()}
-// X39.09 (C4) the Mayor's podium, in the road's frame, between the arena's ends (±W/2). X39.10 pass 14: a civic stone
-// island instead of pass 4's stage boards and carpet. A border course and flagstones lie between plain stone kerb
-// footprints (the 3D kerbs stand on them), with the navy and cream stripes only on the two end caps. Round the Seal is
-// the dais (pass 14 fix 2: flat, painted in the island's own stone): a circle of curved stones in the border course's
-// tone, jointed like it (daisR), set DAIS_GAP inside the zone's edge so the zone ring always shows, with the Seal inlaid
-// inside it (sealR). A short navy runner leads in on the axis from each side, laid across the border to the Seal's rim. Past the caps (X39.10 pass 4) the median is a lawn island in a plain kerb on to the tunnel
+// The Mayor's podium (C4), in the road's frame, between the arena's ends (±W/2): a civic stone island. A border course
+// and flagstones lie between plain stone kerb footprints (the 3D kerbs stand on them), with the navy and cream stripes
+// only on the two end caps. Round the Seal is the dais (flat, painted in the island's own stone): a circle of curved
+// stones in the border course's tone, jointed like it (daisR), set DAIS_GAP inside the zone's edge so the zone ring
+// always shows, with the Seal inlaid inside it (sealR). A short navy runner leads in on the axis from each side, laid
+// across the border to the Seal's rim. Past the caps the median is a lawn island in a plain kerb on to the tunnel
 // mouth. Everything stays drawing only; physics is flat.
 const PODIUM={carpet:'#8e2c43',cream:'#f3e6c8',navy:'#2f3d6b',grass:GROUND.lawn,kerb:GROUND.kerb};
 const PODIUM_KERB_W=10,PODIUM_KERB_H=8,PODIUM_BORDER=12,DAIS_W=12,DAIS_GAP=8;
-// The dais border's outer radius follows the zone, capped at the island's inner edge; the Seal fills the ring's inside. With no
-// median the Seal lies on the road at the zone's size, as before.
+// The dais border's outer radius follows the zone, capped at the island's inner edge; the Seal fills the ring's inside.
+// With no median the Seal lies on the road at the zone's size.
 function daisR(){return Math.max(DAIS_W+14,Math.min(settings.zoneRadius,MEDIAN_HALF-PODIUM_KERB_W)-DAIS_GAP)}
 function sealR(){return MEDIAN_HALF?daisR()-DAIS_W:settings.zoneRadius}
 function drawMedian(x,mh,R){let L=Math.min(R,W/2),G=Math.min(R,W/2+TUNNEL_EXT),K=PODIUM_KERB_W,inner=mh-K,bd=PODIUM_BORDER;x.fillStyle=`rgba(${GROUND.markRGB},.8)`;for(let side of [-1,1])x.fillRect(-G,side*(mh+7)-1.5,2*G,3);
- // X39.10 pass 13: the grass ends are the shared lawn with two flush flower beds each.
+ // The grass ends are the shared lawn with two flush flower beds each.
  if(G>L)for(let s of [-1,1]){let a0=s<0?-G:L,gl=G-L;drawLawn(x,a0,-mh,a0+gl,mh);
   if(gl>=150&&inner>=70)for(let i=0;i<2;i++)drawBed(x,(s<0?-G:L)+30+i*80,-inner+22+i*(inner*2-88),60,44,'flowers',i+(s>0?5:0));
   drawKerbStrip(x,a0,a0+gl,-mh,K,1);drawKerbStrip(x,a0,a0+gl,mh-K,K,-1)}
@@ -107,18 +107,18 @@ function daisBlocks(Rd){return Math.max(12,Math.round(TAU*(Rd-DAIS_W/2)/22))}
 const KERB_HOP=12;
 function kerbHop(d,h){if(d>=KERB_HOP)return 0;let k=d<=0?1:1-d/KERB_HOP;return h*(.5-.5*Math.cos(k*Math.PI))}
 function kerbLift(x,y){if(bootOn)return bootLift(x,y);if(!MEDIAN_HALF||x<-TUNNEL_EXT||x>W+TUNNEL_EXT)return 0;let K=PODIUM_KERB_W,dy=Math.abs(y-H/2),d=Math.abs(dy-(MEDIAN_HALF-K/2))-K/2;
-  // X39.10 pass 4: the grass island's kerbs run on to the mouths, and a kerb caps each end of the podium.
+  // The grass island's kerbs run on to the mouths, and a kerb caps each end of the podium.
   if(dy<MEDIAN_HALF)d=Math.min(d,Math.min(Math.abs(x-K/2),Math.abs(x-W+K/2))-K/2);
   return kerbHop(d,PODIUM_KERB_H)}
 // Sport lanes carry a warm tint and chevrons pointing the way the traffic runs.
-// X39.10 pass 13: the tint and chevrons run the whole reach, so they carry on past the mouth lines down the ramps.
+// The tint and chevrons run the whole reach, so they carry on past the mouth lines down the ramps.
 function drawSportMarkings(x,R=ROAD_REACH){x.save();x.translate(W/2,H/2);x.rotate(ROAD_ANGLE);let c=MAIN_LANES[0],A=Math.floor(R/160)*160;for(let side of [-1,1]){let dir=side;x.fillStyle=PAL.sportTint;x.fillRect(-R,side*c-LANE_WIDTH/2,2*R,LANE_WIDTH);x.strokeStyle=GROUND.chevron;x.lineWidth=5;x.lineJoin='round';x.lineCap='round';for(let a=-A;a<=A;a+=160)for(let o of [0,22]){let tip=a+dir*(o+12);x.beginPath();x.moveTo(tip-dir*16,side*c-16);x.lineTo(tip,side*c);x.lineTo(tip-dir*16,side*c+16);x.stroke()}}x.restore()}
 // Crosswalks are faint zebra marks laid out symmetrically either side of each road's centre line, broken by the median
 // island like a pedestrian refuge. Visual only; cars never stop for them.
 const ZEBRA_PITCH=27,ZEBRA_STRIPE=13,ZEBRA_LENGTH=122,ZEBRA_EDGE=14;
 function zebraStripeCentres(road){let out=[];let start=road.main&&MEDIAN_HALF?MEDIAN_HALF+ZEBRA_EDGE:0;for(let a=start+ZEBRA_PITCH/2;a+ZEBRA_STRIPE/2<=road.half-ZEBRA_EDGE;a+=ZEBRA_PITCH)out.push(-a,a);return out}
 function drawPedestrianCrossings(x,road){x.save();x.translate(road.x,road.y);x.rotate(ROAD_ANGLE);x.fillStyle=PAL.zebra;let stripes=zebraStripeCentres(road);for(let along of road.crossings)for(let a of stripes)x.fillRect(along-ZEBRA_LENGTH/2,a-ZEBRA_STRIPE/2,ZEBRA_LENGTH,ZEBRA_STRIPE);x.restore()}
-// Route distance where a lane comes out of its tunnel mouth (X39.10 pass 4: TUNNEL_EXT past the arena's end).
+// Route distance where a lane comes out of its tunnel mouth (TUNNEL_EXT past the arena's end).
 function tunnelExit(route){for(let s=0;s<route.total;s+=4){let q=pointOnRoute(route,s);if(q.x>=-TUNNEL_EXT&&q.y>=0&&q.x<=W+TUNNEL_EXT&&q.y<=H)return s}return 0}
 // Seconds until the next vehicle in a lane shows its nose at the tunnel mouth, counting the one still to be released,
 // and that vehicle's type.
@@ -128,15 +128,15 @@ function nextEmerging(lane){lane.exitS??=tunnelExit(lane.route);let q=lane.queue
 // colour, over the tunnel's darkness.
 const TELEGRAPH_RGB={car:'255,210,63',truck:'255,138,30',sport:'255,255,255',rush:'255,79,94'};
 function drawLaneTelegraph(x,pose,k,scale=1,type='car'){let rgb=TELEGRAPH_RGB[type]||TELEGRAPH_RGB.car;x.save();x.translate(pose.x,pose.y);x.rotate(pose.angle);x.scale(scale,scale);let g=x.createLinearGradient(0,0,190,0);g.addColorStop(0,`rgba(${rgb},${.6*k})`);g.addColorStop(1,`rgba(${rgb},0)`);x.fillStyle=g;x.fillRect(-160,-CAR_WIDTH/2-8,350,CAR_WIDTH+16);x.strokeStyle=`rgba(${rgb},${.9*k})`;x.lineWidth=5;x.lineCap='round';x.lineJoin='round';for(let a of [26,58]){x.beginPath();x.moveTo(a,-11);x.lineTo(a+12,0);x.lineTo(a,11);x.stroke()}x.restore()}
-// X39.01: during a rush warning every tunnel mouth pulses red under the per-vehicle glows.
+// During a rush warning every tunnel mouth pulses red under the per-vehicle glows.
 function drawCarTelegraphs(x=ctx){if(wavePhase()==='warn'){let k=.55+.45*Math.sin(performance.now()*.001*TAU*3);for(let lane of trafficLanes)drawLaneTelegraph(x,telegraphPose(lane),k,1,'rush')}for(let lane of trafficLanes){let {t,type}=nextEmerging(lane);if(t<0||t>settings.carTelegraphLead)continue;drawLaneTelegraph(x,telegraphPose(lane),1-t/settings.carTelegraphLead,1,type)}}
-// X39.10 pass 4: a lane's glow starts at its tunnel mouth, or, when a tuned camera leaves the mouth off screen, at the
-// window's edge, so the warning always shows. Its timing stays the mouth's (nextEmerging). Cached per camera.
+// A lane's glow starts at its tunnel mouth, or, when a tuned camera leaves the mouth off screen, at the window's edge,
+// so the warning always shows. Its timing stays the mouth's (nextEmerging). Cached per camera.
 function telegraphPose(lane){lane.exitS??=tunnelExit(lane.route);let q=pointOnRoute(lane.route,lane.exitS);if(!cam)return q;
  let west=q.x<W/2;if(lane.glowCam!==cam){lane.glowCam=cam;lane.glowX=screenEdgeX(q.y,west)}if(west?lane.glowX>q.x:lane.glowX<q.x)q.x=lane.glowX;return q}
 // The ground x on depth z that the steady camera shows 2 px inside the window's west or east edge.
 function screenEdgeX(z,west){let lo=west?-GARDEN_EXT-2000:W/2,hi=west?W/2:W+GARDEN_EXT+2000,sx=west?2:cam.cw-2;for(let i=0;i<40;i++){let m=(lo+hi)/2;if(project(m,0,z,true).x<sx)lo=m;else hi=m}return(lo+hi)/2}
-// X38.07: the ice-cream truck's roof sign, a cone lying along the trailer with two scoops and a cherry.
+// The ice-cream truck's roof sign, a cone lying along the trailer with two scoops and a cherry.
 function drawConeSign(x,cx,cy){x.save();x.translate(cx,cy);x.lineWidth=2;x.strokeStyle=PAL.ink;x.fillStyle='#e8b979';x.beginPath();x.moveTo(-26,0);x.lineTo(4,-9);x.lineTo(4,9);x.closePath();x.fill();x.stroke();
  x.strokeStyle='rgba(120,70,30,.5)';x.lineWidth=1.2;x.beginPath();for(let a=-18;a<4;a+=7){x.moveTo(a,-6);x.lineTo(a+5,6)}x.stroke();x.lineWidth=2;x.strokeStyle=PAL.ink;
  for(let [sx,c] of [[9,'#a3efd0'],[19,'#ff9fc4']]){x.fillStyle=c;x.beginPath();x.arc(sx,0,9,0,TAU);x.fill();x.stroke()}x.fillStyle='#e8344e';x.beginPath();x.arc(28,-1,3.5,0,TAU);x.fill();x.stroke();

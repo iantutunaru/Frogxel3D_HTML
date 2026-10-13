@@ -1,5 +1,5 @@
-// South row (X39.10 pass 7, replacing pass 5's low closed boxes): a storybook roofscape of the same shops and houses,
-// seen from above. The camera looks north, so only the roofs and the south (camera-facing) faces show.
+// South row: a storybook roofscape of the same shops and houses, seen from above. The camera looks north, so only the
+// roofs and the south (camera-facing) faces show.
 // - Height: the eave on the building line stays under .7 u (cornice, gutter and flat-roof parapets at .64 u at most), so
 //   nothing covers a critter pushed against the south fence. A part set back d u behind the line may rise about
 //   .7 + 2.15·d u before it reaches the plaza on screen (measured at the default pitch from 1280×720 to 2560×1080); the
@@ -15,7 +15,7 @@
 //   frames on the camera-facing slopes; on the flat roofs a hatch. Chimney pots, window boxes, skylights, planters, the
 //   parasol (each flat roof's terrace, away from the billboard pole) and smoke are extras (X), dropped on Low.
 //   Everything is dimmed a little toward the roof shade (sDim), as outside play.
-// Collision is unchanged: the row stands behind the old building line, as before.
+// Collision is the building line's: the row stands behind it.
 const LOW_D=4.6,SOUTH={eave:.44,cor:.56,gut:.6,ridgeD:2.3,rise:1.45,step:.4,course:.24,flat:.5,par:.64,front:.85,back:3},
  SOUTH_ROOFS=[{c:'#d9876a'},{c:'#9d938f'},{c:HCOL.roof,fish:true}],SOUTH_SEQ=[0,1,0,2,0,1,0,1,0,2],
  SCOL={concrete:'#d6cdc0',lead:'#b8aeb3',gutter:'#efe4cf',pot:'#b5654a',hatch:'#a99f9a',pole:'#7a6a60',cap:'#b9a99a'};
@@ -35,9 +35,9 @@ function tileFace(g,BL,BR,TL,TR,col,fish,u){let mid=(a,b)=>a.map((v,i)=>(v+b[i])
   for(let j=0;j<=nc;j++){let c=(j+off)/nc;if(c-hw>=1||c+hw<=0)continue;let pts=[[S(c-hw),t1,1],[S(c+hw),t1,1]];
    for(let q=0;q<=6;q++){let a=q/6*Math.PI;pts.push([S(c+hw*Math.cos(a)),tm-rt*Math.sin(a),.96-.24*Math.sin(a)])}
    let C=P(S(c),(t1+tm)/2,l);for(let q=0;q<pts.length;q++){let A=pts[q],Z=pts[(q+1)%pts.length];triN(g,C,P(A[0],A[1],l),P(Z[0],Z[1],l),n,col,1,A[2],Z[2])}}}}
-// The south row's buildings from west to east, any over 4 u wide (the middle one) split in two. Shared by southRow3D and
-// the south camps' ridge mounts (ridgeMount), so both see the same houses. X39.10 pass 11: the row runs on past the
-// mouth lines to the grounds' ends (GROUNDS_EXT).
+// The south row's buildings from west to east, any over 4 u wide (the middle one) split in two. Shared by southRow3D
+// and the south camps' ridge mounts (ridgeMount), so both see the same houses. The row runs on past the mouth lines to
+// the grounds' ends (GROUNDS_EXT).
 function southBuildings(r=rows3D()){let E=GROUNDS_EXT,u=r.u,out=[];for(let b of buildingRow(u,-E,W+E,1).sort((a,c)=>a.x-c.x)){let x0=Math.max(-E,b.x),w=Math.min(W+E,b.x+b.w)-x0;if(w<=.4*u)continue;
   if(w>4*u)out.push({...b,x:x0,w:w/2,i:b.i+500},{...b,x:x0+w/2,w:w/2,i:b.i+700});else out.push({...b,x:x0,w})}return out}
 // The south row from list (southBuildings); spots are [planned x, pole x] for each south camp standing on the row: the
@@ -45,8 +45,9 @@ function southBuildings(r=rows3D()){let E=GROUNDS_EXT,u=r.u,out=[];for(let b of 
 // Returns the chimney tops that smoke (smoke3D).
 function southRow3D(S,X,r,list,spots){let {u,yB}=r,{B,box,g}=S,D=LOW_D*u,e=SOUTH.eave*u,zr=yB+SOUTH.ridgeD*u,z1=yB+D,chims=[],q=0,
   trim=sDim(BLD.trim),glass=sDim(PAL.glass),dark=c=>mixc(c,rgb('#2a1e33'),.28),inset=.6;
- // X39.10 pass 11: the forms and the roof materials count from the first house past the west mouth line, as pass 7 laid
- // them out, eastward and then westward over the row's new west end, so the houses between the mouths keep theirs.
+ // The forms and the roof materials count from the first house past the west mouth line, eastward and then westward
+ // over the row's west end, so the houses between the mouths keep the same forms and materials however far the row runs
+ // on.
  let n=list.length,inB=(b,x)=>x>=b.x&&x<b.x+b.w,k0=Math.max(0,list.findIndex(b=>b.x+b.w/2>=-TUNNEL_EXT)),mod=(a,m)=>(a%m+m)%m,
   order=[...list.keys()].slice(k0).concat([...list.keys()].slice(0,k0).reverse());
  for(let k of order){if(k===k0)q=0;else if(k===k0-1)q=SOUTH_SEQ.length*50-1;let b=list[k],kk=k-k0,sp=spots.find(([f])=>inB(b,f));b.pole=sp?sp[1]:null;b.house=!sp&&spots.some(([f,p])=>p!==f&&inB(b,p));
@@ -91,7 +92,7 @@ function southRow3D(S,X,r,list,spots){let {u,yB}=r,{B,box,g}=S,D=LOW_D*u,e=SOUTH
     X.B(SHAPE.rbox,M4.t(px,top+.08*u,pz),[.6*u,.16*u,.22*u],sDim(HCOL.soil),.4);X.B(SHAPE.rbox,M4.t(px,top+.2*u,pz),[.56*u,.12*u,.18*u],sDim(HCOL.hedge),.4);
     for(let f=0;f<3;f++)X.B(SHAPE.ball,M4.t(px+(f-1)*.17*u,top+.28*u,pz),[.06*u,.05*u,.06*u],sDim(PAL.flowers[(q+f+b.i)%PAL.flowers.length]),.3)}}}
  // Where two gabled roofs meet: a thin party parapet in the darker roof shade, or, where one ridge stands taller, its
- // gable wall rising over the lower roof (pass 5's join fix, so the meeting end walls never flicker).
+ // gable wall rising over the lower roof, so the meeting end walls never flicker.
  for(let k=1;k<n;k++){let a=list[k-1],b=list[k];if(!a.rise||!b.rise||Math.abs(a.x1-b.x)>1)continue;let t=a.rise>=b.rise?a:b,same=Math.abs(a.rise-b.rise)<1;
   B(SHAPE.gable,M4.ch(M4.t(a.x1,e+(t.rise+4)/2-2,yB+D/2),M4.ry(Math.PI/2)),[D+3,t.rise+4,5],same?dark(t.col):t.wall,.6)}
  // One cream cornice and gutter along the whole street, on the building line.
@@ -100,25 +101,25 @@ function southRow3D(S,X,r,list,spots){let {u,yB}=r,{B,box,g}=S,D=LOW_D*u,e=SOUTH
  // Smoke from up to two chimneys well clear of the billboards.
  let smoke=[];for(let c of chims.filter(c=>!spots.some(s=>s.some(x=>Math.abs(x-c[0])<3*u))).sort((a,c)=>c[4]-a[4]))if(smoke.length<2&&smoke.every(s=>Math.abs(s[0]-c[0])>5*u))smoke.push(c);
  return smoke}
-// X38.10's side decks (2D only since X39.10 pass 11): a paved block either side of the avenue past each arena end, laid
-// out by drawDecks with these beds. TUN's tile colours line the 3D bores (underpass3D) for their first TUN_DEPTH; past
-// that the tunnel's fade has them dark.
+// The side decks (2D only): a paved block either side of the avenue past each arena end, laid out by drawDecks with
+// these beds. TUN's tile colours line the 3D bores (underpass3D) for their first TUN_DEPTH; past that the tunnel's fade
+// has them dark.
 const DECK_Z0=-1100,TUN_DEPTH=260;
 const TUN={concrete:'#ddd0ba',band:'#b9a688',tile:'#efe7d8',joint:'#d3c6af',teal:'#6aa3a6',rail:'#5aa66b',silver:'#b9cdb4',soil:'#9a7660'};
 // Each bore's span across the avenue (two with a median, one without), and the roof bed bands (distances behind the
 // face).
 function boreSpans(){let road=MAIN_ROAD_HALF,mh=MEDIAN_HALF;return mh>0?[[H/2-road,H/2-mh],[H/2+mh,H/2+road]]:[[H/2-road,H/2+road]]}
-// X39.10 pass 11: the underpass, in the hall's cream stone and dimmed with the rest of the town past the mouth lines.
+// The underpass, in the hall's cream stone and dimmed with the rest of the town past the mouth lines.
 // - The cutting: from each mouth line to the portal (RAMP_LEN) a retaining wall RAMP_WALL thick along each edge of the
 //   road, its top level with the pavement under a coping and a stone balustrade, pilasters and a string course on its
 //   face, a darker plinth following the ramp at its foot. With a median, a kerbed grass island runs down the middle.
-// - The portal: a headwall with a cornice at ground level, a balustraded parapet over it carrying pass 5's bunting, and
-//   over each bore a raised stone panel with the town crest (a gold star on slate-teal in a cream border), facing the
-//   arena. Pass 5's navy and cream clearance bars, tiled bores and centre pier stay, the pier in plain stone with a
-//   projecting nose, banded at its foot and head. The road's slab and walls run on DECK_LEN into the dark.
+// - The portal: a headwall with a cornice at ground level, a balustraded parapet over it carrying bunting, and over
+//   each bore a raised stone panel with the town crest (a gold star on slate-teal in a cream border), facing the arena.
+//   Navy and cream clearance bars, tiled bores and a centre pier in plain stone with a projecting nose, banded at its
+//   foot and head. The road's slab and walls run on DECK_LEN into the dark.
 // - The gates: at the mouth line, a balustrade across each pavement between a pier at the cutting's corner (carrying a
-//   no-pedestrians sign to the arena), a middle pier and the fence's gate pier or a pier against the south row, so
-//   the stop there shows.
+//   no-pedestrians sign to the arena), a middle pier and the fence's gate pier or a pier against the south row, so the
+//   stop there shows.
 const UP={wall:'#eadcc2',band:'#d8c8ab',cope:'#f3e7cf',bal:'#efe3ca',grass:GROUND.lawn,sign:'#d8433f',signInk:'#2a2433'};
 // A stone balustrade from (xa, za) to (xb, zb), along x or z, standing on y0: a plinth, a moulded handrail, posts
 // about every 70u and vase balusters (extras, X).
@@ -144,7 +145,7 @@ function underpass3D(B0,box0,X0,r){let E=TUNNEL_EXT,L=RAMP_LEN,far=DECK_LEN-E,RW
   balustrade3D(B,X,F(L+6),c0-RW-2,F(L+6),c1+RW+2,0);
   for(let [za,zb] of boreSpans()){let zc=(za+zb)/2,pw=Math.min(26,(zb-za)/2-6);at(L+1,L+12,0,48,zc-pw,zc+pw,UP.wall,.7);at(L-1,L+14,48,53,zc-pw-3,zc+pw+3,UP.cope,.6);
    at(L,L+1,8,42,zc-14,zc+14,UP.cope,.4);B(SHAPE.rbox,M4.t(F(L-.6),25,zc),[1.6,30,22],HCOL.roof,.4);B(SHAPE.star,M4.ch(M4.t(F(L-1.6),27,zc),M4.rz(Math.PI/2)),[7,1,7],HCOL.gold,0);B(SHAPE.ball,M4.t(F(L),45,zc),[3.4,3.4,3.4],HCOL.gold,.4);
-   // Pass 5's clearance bars, striped navy and cream under the headwall's front edge, and the bore's tiled walls.
+   // The clearance bars, striped navy and cream under the headwall's front edge, and the bore's tiled walls.
    let k=Math.max(2,Math.round((zb-za)/26));for(let i=0;i<k;i++)at(L-6,L+3,roof-10,roof,za+(zb-za)*i/k,za+(zb-za)*(i+1)/k,i%2?PODIUM.cream:PODIUM.navy,.4);
    for(let [w0,w1] of [[za,za+2],[zb-2,zb]]){let o0=w0===za?w0:w0-.4,o1=w0===za?w1+.4:w1;at(L,L+TUN_DEPTH,bot+2,roof,w0,w1,TUN.tile,0);at(L,L+TUN_DEPTH,bot+24,bot+33,o0,o1,TUN.teal,0);
     for(let d=24;d<TUN_DEPTH;d+=24)at(L+d-.6,L+d+.6,bot+2,roof,o0,o1,TUN.joint,0);for(let y of [.55,.8])at(L,L+TUN_DEPTH,bot+2+(roof-bot)*y-.5,bot+2+(roof-bot)*y+.5,o0,o1,TUN.joint,0)}}
@@ -161,28 +162,27 @@ function underpass3D(B0,box0,X0,r){let E=TUNNEL_EXT,L=RAMP_LEN,far=DECK_LEN-E,RW
   let u=r.u,yT=r.yT,nz=c0-RW/2-3,sz=c1+RW/2+3,nm=(yT+nz)/2,sm=(sz+r.yB-9)/2;
   pier(9,nz,true);pier(9,nm);balustrade3D(B,X,F(9),nm+9,F(9),nz-9,0);balustrade3D(B,X,F(9),yT+.24*u,F(9),nm-9,0);
   pier(9,sz,true);pier(9,sm);pier(9,r.yB-9);balustrade3D(B,X,F(9),sz+9,F(9),sm-9,0);balustrade3D(B,X,F(9),sm+9,F(9),r.yB-18,0);
-  // The fence's gate pier on the building line, taller, with a gold ball (pass 3's end pier), not dimmed.
+  // The fence's gate pier on the building line, taller, with a gold ball (like the hall fence's end pier), not dimmed.
   let x=F(9);box0(x-.24*u,0,yT-.24*u,x+.24*u,1.62*u,yT+.2*u,FLAG_BRICK,.6);box0(x-.3*u,1.62*u,yT-.3*u,x+.3*u,1.74*u,yT+.26*u,HCOL.stone,.6);box0(x-.2*u,1.74*u,yT-.2*u,x+.2*u,1.8*u,yT+.16*u,HCOL.stone,.5);B0(SHAPE.ball,M4.t(x,1.98*u,yT-.02*u),[.18*u,.18*u,.18*u],HCOL.gold,.6)}}
-// X39.09 (C4) the Mayor's podium: an 8u kerb along both edges, mouth to mouth (X39.10 pass 4: between the arena's ends,
-// with a striped kerb across each end, then round the grass island on to the mouth). X39.10 pass 11: the centre pier
-// between the bores is underpass3D's (pass 5's VOTE! poster is removed). X39.10 pass 14: the side kerbs are plain stone
-// in 60u blocks, jointed like the floor's kerbs; the navy and cream stripes stay on the end caps only. (Pass 14 fix 2:
-// the dais is flat, drawn by drawMedian alone.)
+// The Mayor's podium (C4): an 8u kerb along both edges between the arena's ends, with a striped kerb across each end,
+// then round the grass island on to the mouth. The centre pier between the bores is underpass3D's. The side kerbs are
+// plain stone in 60u blocks, jointed like the floor's kerbs; the navy and cream stripes stay on the end caps only. The
+// dais is flat, drawn by drawMedian alone.
 function podium3D(B,box){let mh=MEDIAN_HALF,K=PODIUM_KERB_W,seg=60,E=TUNNEL_EXT;
  for(let s of [-1,1]){let z0=s<0?H/2-mh:H/2+mh-K,z1=z0+K;for(let x=W/2-Math.ceil((W/2+E)/seg)*seg;x<W+E;x+=seg){let a=Math.max(-E,x),b=Math.min(W+E,x+seg);if(b>a)box(a,0,z0,b,PODIUM_KERB_H,z1,PODIUM.kerb,.4)}}
  for(let ex of [0,W-K]){let n=Math.max(2,Math.round((2*mh-2*K)/20));for(let k=0;k<n;k++){let a=H/2-mh+K+(2*mh-2*K)*k/n;box(ex,0,a,ex+K,PODIUM_KERB_H+.4,a+(2*mh-2*K)/n,k%2?PODIUM.cream:PODIUM.navy,.4)}}
 }
-// Wall-mode side edges (sideEdges 0): X38.11's raised kerb wall on the out-of-bounds line, and the low striped road
-// barrier across the avenue that the traffic runs over.
+// Wall-mode side edges (sideEdges 0): a raised kerb wall on the out-of-bounds line, and the low striped road barrier
+// across the avenue that the traffic runs over.
 function kerbWalls3D(box,r){let d=settings.oobDepth,road=MAIN_ROAD_HALF;for(let side of [-1,1]){let wx0=side<0?d-SIDE_WALL:W-d,wx1=wx0+SIDE_WALL;
  box(wx0,0,r.yT,wx1,26,H/2-road,'#e2c493',.8);box(wx0,0,H/2+road,wx1,26,r.yB,'#e2c493',.8);
  for(let y=H/2-road,k=0;y<H/2+road;y+=20,k++)box(wx0+3,0,y,wx1-3,9,Math.min(y+20,H/2+road),k%2?'#fff3e0':'#e9ad2c',0)}}
-// Street furniture at its class's height (solid tall, low waist-high, hurdle ankle-high), chunky and rounded, on the
-// 2D capsules' own footprints. Colours are X39.03's.
-// X39.10 pass 10: the furniture palette and heights. Hurdle: an ankle-high box-hedge bed in terracotta brick edging (the
-// roofscape's brick), under bedH + about 8. Low wall: a waist-high park bench, cream slats on the town hall's
-// slate-teal cast iron, on a paved pad. Solid: a lollipop tree, pink on the west half and yellow on the east, on a
-// knee-high cream-stone planter with the hall's coping, its canopy clear of the tallest critter's head.
+// Street furniture at its class's height (solid tall, low waist-high, hurdle ankle-high), chunky and rounded, on the 2D
+// capsules' own footprints. Colours are the 2D drawing's.
+// The furniture palette and heights. Hurdle: an ankle-high box-hedge bed in terracotta brick edging (the roofscape's
+// brick), under bedH + about 8. Low wall: a waist-high park bench, cream slats on the town hall's slate-teal cast iron,
+// on a paved pad. Solid: a lollipop tree, pink on the west half and yellow on the east, on a knee-high cream-stone
+// planter with the hall's coping, its canopy clear of the tallest critter's head.
 const FURN={stone:HCOL.stone,stoneDark:'#d9ccb4',coping:HCOL.pil,soil:HCOL.soil,box:HCOL.hedge,trunk:'#8c6a9e',brick:FLAG_BRICK,pad:'#d8ccb6',iron:HCOL.rail,slat:'#f3e6c8',
  planterH:22,trunkTop:104,bedH:6,seatH:16,backH:31,canopy:['#ff7fb0','#ffc93a']};
 // The tree's canopy in its foot's frame, as [shape, matrix, size, colour, outline]: a main crown, two lower side
@@ -194,14 +194,14 @@ function furniture3D(B,ob){let L=len(ob.bx-ob.ax,ob.by-ob.ay),ang=L>.01?Math.ata
   Q=(sh,x,y,z,d,col,k=1,rot)=>B(sh,rot?M4.ch(M,M4.t(x,y,z),rot):M4.mul(M,M4.t(x,y,z)),d,col,k),Lr=L+2*r,back=Math.sign(ob.ay-H/2)*(Math.sign(Math.cos(ang))||1);
  switch(ob.kind){
   case'lamp':Q(SHAPE.cyl,0,4,0,[r+3,8,r+3],PAL.lamp);Q(SHAPE.cyl,0,62,0,[r*.55,116,r*.55],PAL.lamp,.8);Q(SHAPE.sphere,0,124,0,[r*2,r*2,r*2],PAL.lampHead,.8);Q(SHAPE.cone,0,135,0,[r*1.7,9,r*1.7],PAL.lamp,.8);break;
-  // X39.10 pass 8: a pedestrian signal or crossing sign (see SIGNAL, crossParts). A south piece's upper part is drawn
-  // each frame instead, so it can fade (street3D).
+  // A pedestrian signal or crossing sign (see SIGNAL, crossParts). A south piece's upper part is drawn each frame
+  // instead, so it can fade (street3D).
   case'signal':case'xsign':for(let [sh,m,d,col,k,up] of crossParts(ob))if(!(up&&ob.v>0))B(sh,M4.mul(M,m),d,col,k);break;
-  // X39.10 pass 6: a north camp column is a low concrete footing (CAMP_FOOT_H) under the billboard's metal pole, or a
-  // bare flagpole where no board stands (drawn each frame, poles3D). Pass 9: the score flagpoles are gone.
+  // A north camp column is a low concrete footing (CAMP_FOOT_H) under the billboard's metal pole, or a bare flagpole
+  // where no board stands (drawn each frame, poles3D).
   case'flagpole':Q(SHAPE.cyl,0,CAMP_FOOT_H/2,0,[r+7,CAMP_FOOT_H,r+7],CAMP_FOOT,.6);break;
-  // X39.10 pass 10: each class has one height band and a base drawn exactly on its collision capsule (FURN). The tree's
-  // canopy is drawn each frame so it can fade (treeCanopy, street3D).
+  // Each class has one height band and a base drawn exactly on its collision capsule (FURN). The tree's canopy is drawn
+  // each frame so it can fade (treeCanopy, street3D).
   case'tree':{let ph=FURN.planterH;Q(SHAPE.cyl,0,2.5,0,[r,5,r],FURN.stoneDark,.8);Q(SHAPE.cyl,0,(ph-4)/2+2,0,[r-1.6,ph-4,r-1.6],FURN.stone,.8);Q(SHAPE.cyl,0,ph-2,0,[r,4,r],FURN.coping,.8);
    Q(SHAPE.cyl,0,ph+.3,0,[r-3,1,r-3],FURN.soil,0);for(let i=0;i<5;i++){let a=i*TAU/5+seed*3;Q(SHAPE.ball,Math.cos(a)*(r-6),ph+2,Math.sin(a)*(r-6),[3.2,2.6,3.2],i%2?PAL.flowers[i%PAL.flowers.length]:FURN.box,.4)}
    Q(SHAPE.frustum,0,(ph+FURN.trunkTop)/2,0,[4,FURN.trunkTop-ph,4],FURN.trunk,.8);for(let s of [-1,1])Q(SHAPE.frustum,s*6,FURN.trunkTop-14,0,[1.8,22,1.8],FURN.trunk,.5,M4.rz(-s*.6));break}
@@ -224,10 +224,10 @@ function furniture3D(B,ob){let L=len(ob.bx-ob.ax,ob.by-ob.ay),ang=L>.01?Math.ata
   case'bikerack':{let n=Math.max(2,Math.round(L/22)+1);for(let i=0;i<n;i++){let a=-L/2+L*i/(n-1);Q(SHAPE.cyl,a,9,0,[1.6,18,r],PAL.rack,.4)}break}
   default:Q(SHAPE.rbox,0,10,0,[Lr,20,2*r],PAL.kiosk)}}
 // The town past the play area: lollipop trees and soft lilac hills behind the north row, trees beyond the portals and
-// low bushes past the south row (nothing tall near the camera). X39.10 pass 11: behind the town hall's grounds a belt
-// of trees across their whole width: a front row of smaller trees between the shrubs (hallGrounds3D), their crowns
-// along the window's top edge, and two rows of full-size trees behind; the old deck trees stand at street level past
-// the portals, clear of the cuttings; the bushes run the south row's length.
+// low bushes past the south row (nothing tall near the camera). Behind the town hall's grounds a belt of trees across
+// their whole width: a front row of smaller trees between the shrubs (hallGrounds3D), their crowns along the window's
+// top edge, and two rows of full-size trees behind; more trees stand at street level past the portals, clear of the
+// cuttings; the bushes run the south row's length.
 function backdrop3D(B,box,r){let tree=(x,z,s,i,y=0)=>{let hh=(110+previewRand(i)*70)*s,c=['#ff7fb0','#c58cf0','#ffa1c9','#a07ff0','#ff9fb8'][i%5];B(SHAPE.frustum,M4.t(x,y+hh*.45,z),[6*s,hh*.9,6*s],'#8c6a9e',.8);B(SHAPE.sphere,M4.t(x,y+hh,z),[(38+previewRand(i+3)*16)*s,(32+previewRand(i+4)*12)*s,(38+previewRand(i+3)*16)*s],c,.8)},HX=2400,G=GROUNDS_EXT,gp=gardenPlan();
  for(let i=0,u=r.u,x=-G+1.225*u;x<W+G-10;i++,x+=1.25*u){let z=gp.PZ0-.8*u-previewRand(i+3)*.3*u,h=previewRand(i+7),c=['#ff7fb0','#c58cf0','#ffa1c9','#a07ff0','#ff9fb8'][i%5],cy=(1.2+h*.2)*u,cr=(.5+h*.1)*u;
   B(SHAPE.frustum,M4.t(x,cy*.4,z),[.1*u,cy*.8,.1*u],'#8c6a9e',.8);B(SHAPE.sphere,M4.t(x,cy,z),[cr,cr*.85,cr],c,.8)}

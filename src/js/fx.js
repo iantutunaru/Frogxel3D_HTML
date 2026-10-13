@@ -62,7 +62,7 @@ function parryFeedback(scene,q,a){let R=q.r*PLAYER_VISUAL_SCALE;q.parryFx=PARRY_
 // A car parry: the push-parry ting and gold burst plus a crunch, a white flash and the vehicle breaking into panels in
 // its own colours that fly on along its lane. Shake, hit-stop and rumble run a step above a push parry, a truck most.
 const CAR_PARRY_FX={car:{shake:1.3,shakeTime:.24,panels:10,rumble:.85,colors:['car','car','carGlass','tyre','taxiSign']},sport:{shake:1.5,shakeTime:.24,panels:10,rumble:.9,colors:['sport','sport','sportStripe','carGlass','tyre']},truck:{shake:2.2,shakeTime:.36,panels:18,rumble:1,colors:['truckBox','truckBox','truckCab','truckFairing','tyre']}};
-// X39.08: the old car parry's destruction, now the shield's: a white ring and the shield's hit ripple instead of gold.
+// A car destroyed by a shield: a white ring and the shield's hit ripple (not the parry's gold).
 function shieldCarFeedback(scene,p,car){let v=CAR_PARRY_FX[car.type]||CAR_PARRY_FX.car,R=p.r*PLAYER_VISUAL_SCALE,ca=Math.cos(car.angle),sa=Math.sin(car.angle),speed=car.speed;p.blockHitFx=BLOCK_HIT_FX;scene.fx.push({kind:'stamp',x:p.x,y:p.y,text:'BONK!',color:'#fff3c4',t:0,life:.8});
  if(scene.sound){if(settings.fxAudio){beep(2350,.16,'triangle',.05);beep(3520,.22,'sine',.03,.01);noise(.32,.09,700,0,'lowpass');noise(.14,.05,3200,.02,'bandpass');sweep(car.type==='truck'?160:240,50,.3,'sawtooth',.03,.01)}else beep(2000,.1,'triangle',.05)}
  scene.hitStop=Math.max(scene.hitStop,settings.hitStopMs/1000*1.4);
@@ -114,11 +114,11 @@ function drawRespawnOverlay(x,p){if(p.alive)return;let s=spawnOf(p),warn=Math.mi
 function drawProtectBubble(x,p){let t=performance.now()*.001,R=p.r+11+Math.sin(t*5)*1.5,g=x.createRadialGradient(0,0,R*.4,0,0,R),a=t*2.4;g.addColorStop(0,p.color+'00');g.addColorStop(.75,p.color+'30');g.addColorStop(1,p.color+'70');x.save();x.fillStyle=g;x.beginPath();x.arc(0,0,R,0,TAU);x.fill();x.strokeStyle=p.color;x.lineWidth=2.5;x.stroke();x.strokeStyle='rgba(255,255,255,.85)';x.lineWidth=3;x.lineCap='round';x.beginPath();x.arc(0,0,R-2,a,a+.9);x.stroke();x.beginPath();x.arc(0,0,R-2,a+Math.PI,a+Math.PI+.4);x.stroke();x.restore()}
 // Decals and resting remains lie on the ground under the traffic (over is drawn between them: the zone ring);
 // everything else is drawn over the players.
-// X38.09: comic bursts lie on top of that ground layer but under the vehicles, players, flying parts and telegraphs.
+// Comic bursts lie on top of that ground layer but under the vehicles, players, flying parts and telegraphs.
 function drawFxUnder(x,scene,list,over){drawDecals(x,scene);over?.();drawRemains(x,scene,false);drawBursts(x,scene)}
-// X38.09 bursts: one neutral cream style for every burst (never a player's colour), at about 57% of X38.08's size.
+// Bursts: one neutral cream style for every burst (never a player's colour).
 const COMIC_R_DEATH=42,COMIC_R_SMALL=26,COMIC_FILL='#fff6dc',COMIC_WORD='#ffd23f';
-// X39.04 pass 5 fixes: comicScale sizes every burst and stamp (and the damage numbers in drawFxOver), in both renderers.
+// comicScale sizes every burst and stamp (and the damage numbers in drawFxOver), in both renderers.
 function drawBursts(x,scene){let cs=settings.comicScale;for(let f of scene.fx){if(f.kind!=='stamp'&&f.kind!=='comic')continue;let k=f.t/f.life;x.save();
   if(f.kind==='stamp'){frogFrame(x,f);x.translate(0,-PLAYER_R*ZOOM*3.1);x.scale(cs,cs);f.seed??=Math.random()*99;drawComic(x,{word:f.text,fill:COMIC_FILL,ink:COMIC_WORD,seed:f.seed,tilt:-.1},COMIC_R_SMALL,k)}
   else{let bw=f.bounds?.w??W,bh=f.bounds?.h??H,mx=COMIC_R_DEATH*1.7*cs/ZOOM,cx=clamp(f.x,mx,bw-mx),cy=clamp(f.y,COMIC_R_DEATH*1.6*cs/ZOOM,bh-COMIC_R_DEATH*1.8*cs/ZOOM);frogFrame(x,{x:cx,y:cy});x.scale(cs,cs);drawComic(x,f,COMIC_R_DEATH,k)}

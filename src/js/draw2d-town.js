@@ -1,11 +1,11 @@
 // Height reads from the shadow: Solids cast long shadows, Low walls short ones, Hurdles barely any.
 const OBSTACLE_MAP_COLOR={solid:'#2a2e33',low:'#a4773f',hurdle:'#5f9a4a'};
-// X38.10: vehicles come out of the tunnels under the side decks (drawTunnelMouths). The zone lies on the asphalt under
+// Vehicles come out of the tunnels under the side decks (drawTunnelMouths). The zone lies on the asphalt under
 // traffic like road paint; ownership and progress live in the HUD. A vehicle kill shakes the view briefly.
 const SHAKE_PX=4,ZONE_PULSE_TIME=.45;
-// X39.03 interpolation. Above ~80 Hz the 120 Hz simulation can't land a step on every frame, so players and cars draw
-// blended between their last two steps (renderAlpha, from the step accumulator). At 60 Hz and below renderAlpha stays
-// 1 and they draw at the latest step, as in X39.02. A jump past LERP_SNAP (a respawn) draws without blending.
+// Interpolation. Above ~80 Hz the 120 Hz simulation can't land a step on every frame, so players and cars draw blended
+// between their last two steps (renderAlpha, from the step accumulator). At 60 Hz and below renderAlpha stays 1 and
+// they draw at the latest step. A jump past LERP_SNAP (a respawn) draws without blending.
 let renderAlpha=1;const LERP_SNAP=60,lerpP=[],lerpC=[];
 function snapPrev(){for(let p of players){p.ix=p.x;p.iy=p.y}for(let c of cars){c.ix=c.x;c.iy=c.y;c.ia=c.angle}}
 function lerpBegin(){lerpP.length=lerpC.length=0;let a=renderAlpha;if(!(a<1))return;
@@ -21,10 +21,9 @@ function drawZoneFloor(){let R=settings.zoneRadius,owner=zoneOwner();drawSeal(ct
  if(zonePulse){ctx.globalAlpha=.4*clamp(zonePulse.t/ZONE_PULSE_TIME,0,1);ctx.fillStyle=zonePulse.color;ctx.fill();ctx.globalAlpha=1}
  ctx.lineWidth=6;ctx.strokeStyle='rgba(236,230,214,.5)';ctx.setLineDash([34,14]);ctx.stroke();ctx.setLineDash([]);
  if(zoneCount>1){ctx.clip();let t=performance.now()*.001,a=.07+.04*Math.sin(t*4);ctx.translate(W/2,H/2);ctx.rotate(Math.PI/4);for(let s=-R-60+(t*20)%60;s<R;s+=60){ctx.fillStyle=`rgba(255,255,255,${a})`;ctx.fillRect(s,-R,30,2*R)}}ctx.restore()}
-// X38.07: a crisp ring over the floor decals, so zone ownership reads from the ring and tint, never from blood: cream
-// when neutral, the holder's colour when held.
-// X39.10 (C8): with the On-critter HUD a contested Seal (RECOUNT!) turns its ring into dashes in the contesting players'
-// colours, rotating, under a flickering white rim.
+// A crisp ring over the floor decals, so zone ownership reads from the ring and tint, never from blood: cream when
+// neutral, the holder's colour when held. C8: with the On-critter HUD a contested Seal (RECOUNT!) turns its ring into
+// dashes in the contesting players' colours, rotating, under a flickering white rim.
 function drawZoneRing(){let R=settings.zoneRadius,owner=zoneOwner();ctx.save();ctx.beginPath();ctx.arc(W/2,H/2,R,0,TAU);ctx.lineWidth=7;ctx.strokeStyle='rgba(26,20,24,.55)';ctx.stroke();
  if(critterHud()&&zoneCount>1){let cs=players.filter(inZone).map(p=>p.color),n=Math.max(2,cs.length),seg=22,now=performance.now();ctx.lineWidth=5;ctx.setLineDash([seg,seg*(n-1)]);cs.forEach((c,i)=>{ctx.lineDashOffset=-now*.04+i*seg;ctx.strokeStyle=c;ctx.stroke()});ctx.setLineDash([]);
   ctx.globalAlpha=.3+.3*Math.sin(now*.03);ctx.lineWidth=2.5;ctx.strokeStyle='#fff';ctx.beginPath();ctx.arc(W/2,H/2,R+6,0,TAU);ctx.stroke()}
@@ -38,8 +37,8 @@ function drawSpawnPad(x,s,p,label){x.save();frogFrame(x,s);x.beginPath();x.arc(0
  x.save();frogFrame(x,s);x.textAlign='center';x.textBaseline='middle';x.font='900 26px system-ui,sans-serif';x.lineWidth=5;x.strokeStyle=PAL.ink;x.strokeText(label,0,0);x.fillStyle=p.alive?'#fff':p.color;x.fillText(label,0,0);x.restore()}
 // Ground outside play is dimmed (OUTSIDE_DIM, APRON_DIM).
 const OUTSIDE_DIM='rgba(60,45,80,.3)',APRON_DIM='rgba(60,45,80,.2)';
-// X39.10 pass 13: a flush planted bed on the paving grid (pass 4's oval stickers are gone): a stone edge in the header
-// tone around soil with soft clumps and a few flowers, or a grass plot in the lawn. Flat, so it reads as ground.
+// A flush planted bed on the paving grid: a stone edge in the header tone around soil with soft clumps and a few
+// flowers, or a grass plot in the lawn. Flat, so it reads as ground.
 function drawBed(x,u,v,w,h,kind,seed){x.fillStyle=GROUND.header;x.fillRect(u,v,w,h);x.fillStyle=GROUND.litEdge;x.fillRect(u,v+h-1.5,w,1.5);x.fillStyle=GROUND.seam;x.fillRect(u+w-1.2,v,1.2,h);
  if(kind==='grass'){drawLawn(x,u+5,v+5,u+w-5,v+h-5);return}x.fillStyle=GROUND.soil;x.fillRect(u+5,v+5,w-10,h-10);
  for(let i=0,n=Math.round(w*h/160);i<n;i++){let a=u+8+cellRand(i,seed,51)*(w-16),b=v+8+cellRand(i,seed,52)*(h-16),r=5+cellRand(i,seed,53)*4;x.fillStyle=cellRand(i,seed,54)<.5?GROUND.bed:shadeCol(GROUND.bed,-.12);x.beginPath();x.arc(a,b,r,0,TAU);x.fill()}
@@ -64,7 +63,7 @@ const SIDE_WALL=24,FACADE_U=1.9,DOOR_H_U=1.5,ROOF_MIN=30,HALL_U=6.4;
 const BLD={walls:['#ffd9e6','#fff0c8','#dceeff','#ebe0ff','#ffe2cc','#d9f4e3'],doors:['#8f63b5','#4fa8e0','#e05f92','#3f9d92','#d9902a'],trim:'#fffaf0',plinth:'#cdb9a6',hall:'#fff3e0',hallTrim:'#ead8bb',roofShade:'#5b4d73',chimney:'#c98a6e'};
 function buildingUnit(){let dw=1.5*2*PLAYER_R*PLAYER_VISUAL_SCALE,strip=H/2-fenceV();return Math.max(16,Math.min(dw,(strip-ROOF_MIN)/FACADE_U))}
 // One row's buildings from the arena centre outward until past x0..x1: the hall-wide middle one first, then shops.
-// X39.10 pass 2: the north row is one building, the town hall, from x0 to x1.
+// The north row is one building, the town hall, from x0 to x1.
 function buildingRow(u,x0,x1,row){if(row===0){let a=Math.min(x0,W/2-HALL_U*u/2),b=Math.max(x1,W/2+HALL_U*u/2);return[{x:a,w:b-a,i:0,hall:true}]}let out=[{x:W/2-HALL_U*u/2,w:HALL_U*u,i:0,hall:false}];
  for(let side of [-1,1]){let edge=W/2+side*HALL_U*u/2;for(let i=1;side<0?edge>x0:edge<x1;i++){let w=u*(2.5+Math.floor(previewRand(i*7.7+side*3.3+row*11)*3)*.5);out.push({x:side<0?edge-w:edge,w,i:i*side+row*50,hall:false});edge+=side*w}}
  return out}

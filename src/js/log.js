@@ -128,15 +128,14 @@ function flowInput(m){if(statsOpen){if(m.back||m.stats||m.act)toggleStats(false)
 // they hold. The zone is otherwise neutral white. Vehicles carry a danger code outside the player hues: lemon taxis,
 // peach ice-cream trucks (long), mint sports cars with pink stripes (fastest).
 // City street detail stays inside those rules: pale paving and sidewalks, dark asphalt, muted building roofs.
-// X38.07 storybook town: the same layout repainted in mid-tone storybook colours. Grass-green plazas, sand pavement,
-// a deep violet road with white lanes, candy roofs and furniture, and candy vehicles: a lemon taxi, a peach ice-cream truck and a mint sports
-// car with a pink stripe. The road stays the darkest surface, so lightness still carries the rules; the lane
-// telegraphs keep their colours (TELEGRAPH_RGB).
-// X39.10 pass 13: one ground palette for every floor layer. A soft slate road (still the darkest surface, so it still
-// reads as the one that kills), cream-white markings, one stone family shared with the hall and the cutting (pavement
-// slabs, plaza flagstones, header and border courses, kerbs), two greens (lawn, bed), soil and gravel. The plazas are
-// paving now, so PAL.land, the safe ground in every preview, is the flagstone. Gameplay colours (the slots, prize gold,
-// telegraph red) never appear in the floor, and its detail stays within a few percent of lightness.
+// Storybook town: the layout in mid-tone storybook colours, with candy roofs and furniture and candy vehicles: a lemon
+// taxi, a peach ice-cream truck and a mint sports car with a pink stripe. The lane telegraphs keep their colours
+// (TELEGRAPH_RGB).
+// One ground palette for every floor layer. A soft slate road (the darkest surface, so it still reads as the one that
+// kills), cream-white markings, one stone family shared with the hall and the cutting (pavement slabs, plaza
+// flagstones, header and border courses, kerbs), two greens (lawn, bed), soil and gravel. The plazas are paving, so
+// PAL.land, the safe ground in every preview, is the flagstone. Gameplay colours (the slots, prize gold, telegraph red)
+// never appear in the floor, and its detail stays within a few percent of lightness.
 const GROUND={road:'#6b6580',roadLight:'rgba(255,250,240,.035)',roadDark:'rgba(30,22,45,.05)',grainLight:'rgba(255,250,240,.035)',grainDark:'rgba(20,14,30,.06)',
  mark:'#f4eedf',markRGB:'244,238,223',sportTint:'rgba(232,140,180,.13)',chevron:'rgba(244,238,223,.28)',zebra:'rgba(244,238,223,.72)',manhole:'#5a546c',
  pave:'#ece2cf',flag:'#e4d7c0',header:'#d3c2a5',joint:'#d6c8ad',seam:'rgba(110,88,60,.16)',kerb:'#ddd0b8',kerbLit:'#efe6d4',kerbFace:'#b9a98c',warm:'#e9d8bf',

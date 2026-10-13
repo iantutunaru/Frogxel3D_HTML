@@ -7,16 +7,16 @@ function toast(s,ms=1700){let e=$('#toast');e.textContent=s;e.classList.add('sho
 function keycaps(list,pad){return list.map(k=>`<i class="key${k.length>1?' wide':''}${pad&&['A','B','X','Y'].includes(k)?' round':''}">${k}</i>`).join('')}
 // A joined entry's glyphs for one action: Push, Ability, Light (the tutorial toggle) or Move.
 function entryGlyph(j,what){if(j.type==='pad')return what==='push'?['A']:what==='ability'?abilityGlyph(j):what==='light'?['X']:what==='grab'?['LB']:what==='move'?PAD_GLYPHS.move:['?'];return keysets[j.keyset].glyphs[what]}
-// Lobby. A joined entry is {type, keyset|pad, slot, ability, sp, ready, tut}. Colour, name and spawn stay with the slot; the
-// character (sp) is the player's pick, starting on the slot's own animal. On a joined card: ◀▶ (A/D, ←/→, D-pad or a
-// stick flick) changes character, ▲▼ (W/S, ↑/↓, D-pad) switches loadout, Light or X switches the tutorial (X38.08),
+// Lobby. A joined entry is {type, keyset|pad, slot, ability, sp, ready, tut}. Colour, name and spawn stay with the
+// slot; the character (sp) is the player's pick, starting on the slot's own animal. On a joined card: ◀▶ (A/D, ←/→,
+// D-pad or a stick flick) changes character, ▲▼ (W/S, ↑/↓, D-pad) switches loadout, Light or X switches the tutorial,
 // Push or A toggles ready, and Ability or B unreadies, then leaves. Ready locks both picks; a ready player's Light or X
-// cycles the shared traffic mode instead (X39.02). With 2+ players joined and all ready, holding Start, Enter or the
-// Start button for startHoldTime starts the match; releasing resets the bar, and any join, leave or unready during the
-// hold refuses it until the hold is released.
+// cycles the shared traffic mode instead. With 2+ players joined and all ready, holding Start, Enter or the Start
+// button for startHoldTime starts the match; releasing resets the bar, and any join, leave or unready during the hold
+// refuses it until the hold is released.
 function freeSlot(){return [0,1,2,3].find(i=>!joined.some(x=>x.slot===i))}
 function newEntry(entry){let slot=freeSlot();return{...entry,slot,ability:'block',sp:AV_SPECIES[slot],ready:false,tut:false}}
-// X38.08 card prompt: one line with the player's own keys for what Push and their ability do right now.
+// Card prompt: one line with the player's own keys for what Push and their ability do right now.
 function cardPrompt(j){let pad=j.type==='pad',ab=ABILITIES[j.ability].label,push=keycaps(entryGlyph(j,'push'),pad),abil=keycaps(entryGlyph(j,'ability'),pad);
  return j.ready?`<span class="pp">${abil}<span><b>${ab}</b> to unready</span></span><em>·</em><span class="pp">${keycaps(entryGlyph(j,'light'),pad)}<span><b>Light</b> traffic</span></span><em>·</em><span class="pp">${keycaps(entryGlyph(j,'grab'),pad)}<span><b>Grab</b> mode</span></span>`:`<span class="pp">${push}<span><b>Push/Dash</b> to ready</span></span><em>·</em><span class="pp">${abil}<span><b>${ab}</b> to leave</span></span>`}
 function joinPrompt(){let ks=[0,1].filter(i=>!joined.some(x=>x.type==='keyboard'&&x.keyset===i)).map(i=>keysets[i].glyphs.push[0]);return `<span class="pp">${keycaps(ks)}<i class="key round">A</i><span><b>Push/Dash</b> to join</span></span>`}
@@ -29,8 +29,8 @@ function renderJoin(){let now=performance.now(),grid=$('#joinGrid');for(let i=0;
  if(joinCardHTML[i]===html&&grid.children[i])continue;joinCardHTML[i]=html;let t=document.createElement('template');t.innerHTML=html;if(grid.children[i])grid.children[i].replaceWith(t.content.firstElementChild);else grid.append(t.content.firstElementChild)}updateStartButton();renderTrafficChip();if(controlsOpen())renderControls()}
 // Why the match cannot start yet ('' when it can).
 function lobbyBlocker(){if(joined.length<2)return 'Need 2+ players';let wait=joined.filter(j=>!j.ready).sort((a,b)=>a.slot-b.slot).map(j=>names[j.slot].split(' ')[1]);return wait.length?`Waiting: ${wait.join(', ')} not ready`:''}
-// X38.08 start circle: greyed out with the reason until everyone is ready; then it shows the player count and fills
-// from the bottom while held (drawStartCircle).
+// Start circle: greyed out with the reason until everyone is ready; then it shows the player count and fills from the
+// bottom while held (drawStartCircle).
 function updateStartButton(){let b=$('#startBtn'),why=lobbyBlocker(),hold=settings.startHoldTime>0;b.disabled=!!why;$('#startBig').textContent=why?'WAIT':hold?'HOLD':'START';$('#startSmall').textContent=why?why.replace(/ not ready$/,''):`${joined.length} players`;$('#startPrompt').innerHTML=`${hold?'Hold':'Press'} <i class="key wide">Enter</i> or <i class="key wide">Start</i>`;$('#startPrompt').classList.toggle('pulse',!why)}
 function joinKeyboard(set){if(joined.length>=4||joined.some(x=>x.type==='keyboard'&&x.keyset===set))return;joined.push(newEntry({type:'keyboard',keyset:set}));joinBlip(true);lobbyChanged()}
 function joinPad(pad){if(joined.length>=4||joined.some(x=>x.type==='pad'&&x.pad===pad))return;joined.push(newEntry({type:'pad',pad}));joinBlip(true);lobbyChanged()}
@@ -38,19 +38,19 @@ function toggleReady(j){if(!joined.includes(j))return;j.ready=!j.ready;if(j.read
 // Ability or B: a ready player unreadies first; a second press leaves.
 function backOut(j){if(!joined.includes(j))return;if(j.ready){toggleReady(j);return}joined=joined.filter(x=>x!==j);joinBlip(false);lobbyChanged()}
 function lockedBeep(){beep(220,.05,'square',.03)}
-// X38.08: Light or X switches the player's tutorial bubbles; locked while ready, like the other picks. Once ready it
-// cycles the traffic mode (X39.02).
+// Light or X switches the player's tutorial bubbles; locked while ready, like the other picks. Once ready it cycles the
+// traffic mode.
 function toggleTutorial(j){if(!joined.includes(j))return;if(j.ready){cycleTraffic();return}j.tut=!j.tut;renderJoin();beep(j.tut?740:520,.06,'triangle',.045);beep(j.tut?990:390,.07,'triangle',.04,.05)}
 function stepCharacter(j,d){if(!joined.includes(j))return;if(j.ready){lockedBeep();return}j.sp=AV_SPECIES[(AV_SPECIES.indexOf(j.sp)+d+AV_SPECIES.length)%AV_SPECIES.length];j.spT=performance.now();renderJoin();beep(d>0?640:540,.05,'triangle',.04);beep(d>0?820:700,.06,'triangle',.035,.04)}
 // Switches a joined player's loadout between Block and Phase. Loadouts last until the player leaves or the page reloads.
 function flipLoadout(j){if(!joined.includes(j))return;if(j.ready){lockedBeep();return}j.ability=j.ability==='phase'?'block':'phase';j.flipT=performance.now();renderJoin();beep(j.ability==='phase'?700:460,.06,'triangle',.045);beep(j.ability==='phase'?930:610,.07,'triangle',.04,.05)}
-// X39.02: cycles the shared traffic mode, Classic → Steady → Waves → Random. It writes settings.trafficMode, the value the
+// Cycles the shared traffic mode, Classic → Steady → Waves → Random. It writes settings.trafficMode, the value the
 // Settings screen shows, and like any lobby change it refuses a hold under way. The chip also takes a click once
 // someone is ready.
 const TRAFFIC_RULES={classic:'Taxis, ice-cream trucks and sports cars stream down every lane · sport lanes are fastest · a hit throws you',steady:'Taxis, ice-cream trucks and sports cars stream down every lane · trucks hit hardest',waves:'Taxis, ice-cream trucks and sports cars come in rushes · trucks hit hardest · a horn and red tunnels warn',random:'Taxis, ice-cream trucks and sports cars come in rushes of any pattern · trucks hit hardest · a horn and red tunnels warn'};
 let trafficFlip=false;
 function cycleTraffic(){settings.trafficMode=TRAFFIC_MODES[(TRAFFIC_MODES.indexOf(settings.trafficMode)+1)%TRAFFIC_MODES.length];trafficFlip=true;let i=TRAFFIC_MODES.indexOf(settings.trafficMode);beep(520+i*110,.06,'triangle',.045);beep(700+i*130,.08,'triangle',.04,.05);lobbyChanged()}
-// X39.15: a ready player's Grab cycles the shared grab mode, Snap → Current → None, the value the Settings screen shows.
+// A ready player's Grab cycles the shared grab mode, Snap → Current → None, the value the Settings screen shows.
 let grabFlip=false;
 function cycleGrabMode(){settings.grabMode=GRAB_MODES[(GRAB_MODES.indexOf(settings.grabMode)+1)%GRAB_MODES.length];grabFlip=true;let i=GRAB_MODES.indexOf(settings.grabMode);beep(460+i*120,.06,'square',.035);beep(620+i*140,.08,'triangle',.04,.05);lobbyChanged()}
 function renderGrabChip(){let b=$('#grabChip');if(!b)return;let armed=joined.some(j=>j.ready);b.classList.toggle('armed',armed);$('#grabName').textContent=grabLabel().toUpperCase()+(settings.grabGuardOnly&&!grabNone()?' · GUARD':'');$('#grabDesc').textContent=GRAB_INFO[settings.grabMode].desc;$('#grabHint').innerHTML=armed?'<b>Grab</b> when ready to switch':'Ready up, then <b>Grab</b> to switch';if(grabFlip){grabFlip=false;b.classList.remove('flip');void b.offsetWidth;b.classList.add('flip')}}
@@ -60,7 +60,7 @@ function lobbyChanged(){renderJoin();if(startHold.on)refuseStart(lobbyBlocker()|
 function lobbyKey(set,code){let k=keysets[set],j=joined.find(x=>x.type==='keyboard'&&x.keyset===set);
  if(!j){if(code===k.push||k.keys.includes(code))joinKeyboard(set);return}
  if(code===k.push)toggleReady(j);else if(code===k.ability)backOut(j);else if(code===k.move.left)stepCharacter(j,-1);else if(code===k.move.right)stepCharacter(j,1);else if(code===k.move.up||code===k.move.down)flipLoadout(j);else if(code===k.grab){if(j.ready)cycleGrabMode();else lockedBeep()}else if(code===k.light)toggleTutorial(j)}
-// X38.08 main menu, after Boomerang Fu's title screen in the town's own style: cream paper; a tilted, torn-edged painted
+// Main menu, after Boomerang Fu's title screen in the town's own style: cream paper; a tilted, torn-edged painted
 // band of the pastel town that slides in, its houses and road drifting for a slight parallax; the chunky FROGXEL logo
 // with the build's ribbon (BUILD.name); a random hero critter breaking the band's lower edge; the other three tumbling
 // around it; spinning slapstick debris and drifting sparkles. Every MM_GAG_MIN–MM_GAG_MAX seconds a taxi crosses the

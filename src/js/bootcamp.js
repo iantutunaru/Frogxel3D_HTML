@@ -1,9 +1,9 @@
 // ================================================================================================================
-// X39.17 Bootcamp lobby (candidate C9). Main menu → Bootcamp → match: instead of character select, a playable army camp
+// Bootcamp lobby (candidate C9). Main menu → Bootcamp → match: instead of character select, a playable army camp
 // in a forest clearing, in the match's own camera, where candidates join, warm up along a numbered course and gather on
 // the parade ground to start. bootOn while it runs (phase 'camp'); the layout (placeLayout), the floor and the 3D
 // statics branch on it. Lobby deaths count for nothing.
-// Blockout v5: every building, station and tree in grey at its footprint, with collision; colour only where it marks
+// Blockout: every building, station and tree in grey at its footprint, with collision; colour only where it marks
 // function. The clearing uses all the ground the fixed camera shows: it runs BOOT_N past the match's north building
 // line and BOOT_S past its south one (bootSpan), with a meadow ring between the sand camp and a thin, set-back tree line.
 // The plan is in sheet units: u across from x 0, v down from the match's north building line (yT), on the agreed
@@ -65,7 +65,7 @@ function bootObstacles(){let O=[],B0=BOOT,R=(k,r,c)=>O.push(bootRectCap(k,r,c));
  for(let [n,u,v] of B0.steps)O.push(bootCap('sign',[u,v],null,5));
  obstacles=O;hiddenObstacles=0}
 function bootLayout(){placeRoad();let changed=applyZoom();SPAWN_R=BOOT_PAD_R;bootWalls();BOOT.pads.forEach((q,i)=>{spawns[i]=bootP(q[0],q[1])});bootObstacles();if(changed)layout()}
-// No road traffic in the lobby: the railcart (pass 2) is the vehicle lesson.
+// No road traffic in the lobby: the railcart is the vehicle lesson.
 function bootTrafficLanes(){return[]}
 function bootTunBox(){return[-1e6,1e6,0,0]}
 // The Hill's visual rise: flat on top (BOOT.hill.top), easing down to the ground at its rim. Drawing only.

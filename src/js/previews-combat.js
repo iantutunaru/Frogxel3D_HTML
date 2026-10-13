@@ -1,5 +1,5 @@
-// X38.06 Combat previews. Each one is scripted from the loop time, so it always shows the current settings. Frogs stand
-// in world units at a fixed preview scale, drawn exactly as in the arena (drawPlayer, with its combat cues).
+// Combat previews. Each one is scripted from the loop time, so it always shows the current settings. Frogs stand in
+// world units at a fixed preview scale, drawn exactly as in the arena (drawPlayer, with its combat cues).
 function hitsToKO(dmg){return dmg>0?Math.ceil(settings.maxHealth/dmg-1e-9):Infinity}
 function pvCombatFrog(slot,x,y,fx){let p=pvFrog(slot,x,y);p.fx=fx;p.fy=0;p.sp=AV_SPECIES[slot];return p}
 // Knockback distance travelled t seconds after a hit of speed v (friction KNOCKBACK_FRICTION), and the speed left.
@@ -28,8 +28,8 @@ function drawStrikePreview(){let c=$('#strikePreview');if(!c)return;let x=c.getC
  [`Light ${L.damage} hp · ${settings.lightArc}° · reach ${L.reach}u · ${hitsToKO(L.damage)} to KO · walk ${Math.round(settings.lightMoveScale*100)}%`,`Heavy ${Hv.damage} hp · ${settings.heavyArc}° · reach ${Hv.reach}u + ${settings.heavyStep}u step · ${hitsToKO(Hv.damage)} to KO · turn ${settings.heavyTurnRate}°/s`,attackCostsOn()?`Stamina: light ${Math.round(settings.staminaLightCost*100)}% · heavy ${Math.round(settings.staminaHeavyCost*100)}% · grab ${Math.round(settings.staminaGrabCost*100)}% of the Block or Phase meter`:'Shared stamina off: attacks are free'].forEach((v,i)=>x.fillText(v,8,222+i*15))}
 // Grapple preview, following grabMode. Current: grab, drag and throw; grab and mash free; grab and counter.
 function drawGrapplePreview(){let c=$('#grapplePreview');if(!c)return;let x=c.getContext('2d');if(grabSnapOn())drawSnapPreview(x);else if(grabNone())drawNoGrabPreview(x);else drawCurrentGrapplePreview(x)}
-// X39.15 Snap: a grab (into a raised Block) swings the victim round to the aim and throws, with the arrow and trail;
-// two grabs clash; under Guard-breaker only, a grab at an unguarded critter flashes them immune and misses.
+// Snap: a grab (into a raised Block) swings the victim round to the aim and throws, with the arrow and trail; two grabs
+// clash; under Guard-breaker only, a grab at an unguarded critter flashes them immune and misses.
 function drawSnapPreview(x){let now=performance.now()*.001,G=settings.snapStartup,A=settings.snapActive,W=settings.snapWindup,guardOnly=settings.grabGuardOnly,
   segs=[{n:'throw',dur:G+W+1.5},{n:'clash',dur:G+1.3},...(guardOnly?[{n:'refuse',dur:G+A+settings.grabMissRecovery+1}]:[])],total=segs.reduce((a,g)=>a+g.dur,0),lt=now%total,si=0;while(lt>segs[si].dur){lt-=segs[si].dur;si++}let sc=segs[si].n,t=lt-.2,s=.8;
  x.clearRect(0,0,500,210);x.fillStyle='#13161a';x.fillRect(0,0,500,210);pvGround(x,8,140);
@@ -49,7 +49,7 @@ function drawSnapPreview(x){let now=performance.now()*.001,G=settings.snapStartu
  if(stamp){x.translate(stampAt.x,stampAt.y-PLAYER_R*3);x.font='900 24px system-ui';x.textAlign='center';x.lineJoin='round';x.lineWidth=6;x.strokeStyle=PAL.ink;x.strokeText(stamp,0,0);x.fillStyle=stampColor;x.fillText(stamp,0,0)}x.restore();
  x.textAlign='left';x.font='bold 12px system-ui';x.fillStyle=PAL.ink;x.fillText(label,16,26);
  x.fillStyle='#ddd';x.font='12px system-ui';[`Snap · ${G}s start-up, live ${A}s · reach ${settings.grabReach}u · miss ${settings.grabMissRecovery}s · ${guardOnly?'only on guarding, Broken, Exhausted or stunned':'ignores Block'}`,`Wind-up ${W}s · ${settings.snapCounter?`counter ${settings.grabCounterWindow}s`:'no mash or counter'} · immune ${settings.snapImmunity}s after landing (thrower ${settings.grabImmunity}s)`,throwImpactOn()?`Impact: walls, buildings, obstacles, cars${settings.throwBowling?' and players (both take it)':''} · once per throw`:damageC3()?'Throw impact off':'Damage tune X39.08: throws at the Push force, no impact'].forEach((v,i)=>x.fillText(v,8,170+i*16))}
-// X39.15 None: Grab picks up the crown and throws it; a grab at a critter does nothing and costs no recovery.
+// None: Grab picks up the crown and throws it; a grab at a critter does nothing and costs no recovery.
 function drawNoGrabPreview(x){let now=performance.now()*.001,G=settings.grabStartup,segs=[{n:'crown',dur:G+1.9},{n:'pass',dur:G+1}],total=segs.reduce((a,g)=>a+g.dur,0),lt=now%total,si=0;while(lt>segs[si].dur){lt-=segs[si].dur;si++}let sc=segs[si].n,t=lt-.2,s=.8;
  x.clearRect(0,0,500,210);x.fillStyle='#13161a';x.fillRect(0,0,500,210);pvGround(x,8,140);
  let a=pvCombatFrog(2,90,130,1),v=pvCombatFrog(3,90+2*PLAYER_R+settings.grabReach*.6,130,-1),label='',crown=null;
@@ -81,8 +81,8 @@ function drawDamagePreview(){let c=$('#damagePreview');if(!c)return;let x=c.getC
  x.font='11px system-ui';x.textAlign='center';levels.forEach((lv,i)=>{x.fillStyle=PAL.ink;x.fillText(settings.fxDamageLook?names[i]:`${Math.round(lv*100)}%`,8+(70+i*135)*s,128)});x.textAlign='left';
  x.fillStyle='#ddd';x.font='12px system-ui';let car=type=>hitsToKO(carDamageFor(type,previewSpeed(type)));
  [`Hit of ${pvDamage}: flash ${settings.fxDamageFlash?dur.toFixed(2)+'s':'off'} · hit-stop ${Math.round(settings.hitStopMs*(.4+.9*k))}ms · look ${settings.fxDamageLook?'on':'off'} · bars ${settings.fxHealthBars?'on':'off'}`,`Hits to KO from full: light ${hitsToKO(settings.lightDamage)} · heavy ${hitsToKO(heavyDmg())} · throw ${hitsToKO(throwDmg())} · taxi ${settings.carsLethal?1:car('car')} · truck ${settings.carsLethal?1:car('truck')} · sport ${settings.carsLethal?1:car('sport')}`,settings.healthRegen?`Regenerates ${settings.healthRegen} hp/s after ${settings.healthRegenDelay}s without damage`:'No regeneration: health returns on respawn and each round'].forEach((v,i)=>x.fillText(v,8,152+i*17))}
-// Car damage table: each vehicle's speed and damage against the health pool, hits to KO, and the stagger (Classic: the
-// I39 formula and throw distance).
+// Car damage table: each vehicle's speed and damage against the health pool, hits to KO, and the stagger (Classic: its
+// damage formula and throw distance).
 function drawCarDamagePreview(){let c=$('#carDamagePreview');if(!c)return;let x=c.getContext('2d'),max=settings.maxHealth,bw=160;x.clearRect(0,0,500,150);x.fillStyle='#13161a';x.fillRect(0,0,500,150);
  x.font='bold 12px system-ui';x.fillStyle='#eee';let classic=classicTraffic();x.fillText(settings.carsLethal?'Vehicles are lethal on contact (car damage ignored)':classic?`Classic: damage = ${settings.carDamage} × weight × speed ÷ ${settings.carSpeed}u/s · bar = ${max} hp · no grace`:`Flat damage per vehicle · bar = ${max} hp · stagger ${settings.carHitThrow}u along the car · ${settings.carHitGrace}s grace`,8,17);
  [['car','Taxi'],['truck','Truck'],['sport','Sports car']].forEach(([type,name],i)=>{let y=34+i*36,dmg=carDamageFor(type,previewSpeed(type)),sc=30/VEHICLES.truck.length;
@@ -90,7 +90,7 @@ function drawCarDamagePreview(){let c=$('#carDamagePreview');if(!c)return;let x=
   x.fillStyle='#ccd';x.font='12px system-ui';x.fillText(name,70,y+16);x.fillStyle='#2a323c';x.fillRect(150,y+4,bw,16);
   let k=settings.carsLethal?1:clamp(dmg/max,0,1);x.fillStyle=settings.carsLethal||dmg>=max?'#ff4f5e':type==='truck'?'#ff8a1e':type==='sport'?'#fbfaf6':'#ffd23f';x.fillRect(150,y+4,bw*k,16);x.strokeStyle='#8d99a7';x.strokeRect(150.5,y+4.5,bw,16);
   x.fillStyle='#eee';x.font='11px system-ui';x.fillText(settings.carsLethal?'KO':`${Math.round(dmg)} hp · ${dmg>=max?'KO from full':hitsToKO(dmg)+' hits'} · ${classic?`thrown ~${Math.round(settings.carHitForce*dmg/KNOCKBACK_FRICTION)}u`:`${Math.round(previewSpeed(type))}u/s`}`,318,y+16)})}
-// X39.01 wave preview: a WP_SPAN timeline of lulls (amber warning tails), rushes (labelled with the tiers they draw) and
+// Wave preview: a WP_SPAN timeline of lulls (amber warning tails), rushes (labelled with the tiers they draw) and
 // their clearing, with a playhead; a six-lane road playing each enabled pattern in turn out of its tunnels (eastbound
 // below the centre line); and the pattern list, the one on the road highlighted.
 const WP_SPAN=60,WP_ROAD=1100,WP_CLEAR_EST=1.5;let wpCache=null;
@@ -118,7 +118,7 @@ function drawWavePreview(){let c=$('#wavePreview');if(!c)return;c.hidden=!wavesO
  x.fillStyle='#0b0d10';x.fillRect(L,RY+3*LP+3,30,3*LP+1);x.fillRect(L+Wd-30,RY,30,3*LP+1);
  x.fillStyle='#eee';x.font='bold 12px system-ui';x.fillText(shown<0?'No pattern enabled: rushes stay empty':`On the road: ${pats[shown].name} (${TIER_NAMES[pats[shown].tier]})`,8,RY+6*LP+22);
  x.font='11px system-ui';pats.forEach((p,i)=>{let col=i%2,row=Math.floor(i/2),yy=RY+6*LP+42+row*15;if(yy>306)return;x.fillStyle=i===shown?'#ffd23f':p.on?'#ccd':'#5d636c';x.fillText(`${p.on?'■':'□'} ${p.name} · ${TIER_NAMES[p.tier][0]} · ${p.cars.length} veh · ${wpCache.plans[i].end.toFixed(1)}s`,8+col*246,yy)})}
- // X39.03: only the open category's previews are drawn each frame; the rest catch up when their tab opens.
+ // Only the open category's previews are drawn each frame; the rest catch up when their tab opens.
  const PREVIEW_DRAWS=[['indicatorPreview',drawIndicatorPreview],['guardCuePreview',drawGuardCuePreview],['hallPreview',drawHallPreview],['boundsPreview',drawBoundsPreview],['oobPreview',drawOobPreview],['strikePreview',drawStrikePreview],['grapplePreview',drawGrapplePreview],['damagePreview',drawDamagePreview],['carDamagePreview',drawCarDamagePreview],['avatarPreview',drawAvatarPreview],['comicPreview',drawComicPreview],['pushPreview',drawPushPreview],['chargePosePreview',drawChargePosePreview],['chargePreview',drawChargePreview],['chargeTimeline',drawChargeTimeline],['blockPreview',drawBlockPreview],['shieldCarPreview',drawShieldCarPreview],['tapHoldPreview',drawTapHoldPreview],['phaseMeterPreview',drawPhaseMeterPreview],['phaseCrossPreview',drawPhaseCrossPreview],['deathPreview',drawDeathPreview],['slapPreview',drawSlapPreview],['cameraPreview',drawCameraPreview],['outlinePreview',drawOutlinePreview]];
  function pvOn(id){return!!document.getElementById(id)?.closest('.cat.active')}
  function drawPreviews(){for(let [id,f] of PREVIEW_DRAWS)if(pvOn(id))f();let c=$('#movePreview'),x=c.getContext('2d');if(terrainActive('ice')&&pvOn('movePreview')){x.clearRect(0,0,c.width,c.height);x.fillStyle='#171a1f';x.fillRect(0,0,c.width,c.height);x.fillStyle='#367b91';x.fillRect(250,0,250,84);x.fillStyle='#65717b';for(let i=0;i<500;i+=25)x.fillRect(i,40,15,3);let ice=Math.min(195,settings.moveSpeed/(settings.iceFriction*1.6)),turn=Math.min(34,settings.moveSpeed/settings.acceleration*90);x.strokeStyle='#f5d06f';x.lineWidth=5;x.beginPath();x.moveTo(22,25);x.lineTo(112,25);x.moveTo(112,25);x.lineTo(112,52);x.stroke();x.beginPath();x.moveTo(272,25);x.bezierCurveTo(272+ice*.45,25,272+ice-turn,74,272+ice,74);x.stroke();x.fillStyle='#eee';x.font='12px sans-serif';x.fillText('normal: instant turn / stop',12,75);x.fillText('slip: wide turn / long stop',260,75)}
@@ -133,7 +133,7 @@ function drawWavePreview(){let c=$('#wavePreview');if(!c)return;c.hidden=!wavesO
  x.fillStyle='#eee';x.font='12px sans-serif';
  let avenue=PREVIEW_LANES[0],sport=PREVIEW_LANES[1],line=(label,lane,extra)=>`${label}: every ${laneBaseInterval(lane).toFixed(2)}s ±${settings.carSpawnJitter.toFixed(2)}s at ${Math.round(laneSpeed(lane))}u/s${extra}`;
  x.fillText(line('Outer and middle lanes',avenue,classicTraffic()?` · ${settings.truckChance}% trucks, either lane`:` · ${settings.truckChance}% trucks in the outer lane at ${settings.truckSpeed}u/s`),8,124);x.fillText(line('Sport lanes (inner)',sport,' · sport cars only'),8,142);x.fillText(`${classicTraffic()?'Classic (I39)':'Steady'} · each way: 2 avenue lanes and 1 sport lane`,8,160);x.fillText(`Every lane: tunnel exit warning ${settings.carTelegraphLead.toFixed(1)}s, glowing in the coming vehicle's colour`,8,178)}cancelAnimationFrame(previewRaf);previewRaf=requestAnimationFrame(()=>{$('#settings').classList.contains('active')&&drawPreviews()})}
-// X38.11 Bounds previews. The map: the arena minimap with the out-of-bounds line, and the numbers that follow from it.
+// Bounds previews. The map: the arena minimap with the out-of-bounds line, and the numbers that follow from it.
 function drawBoundsPreview(){let c=$('#boundsPreview');if(!c)return;let x=c.getContext('2d'),d=settings.oobDepth,u=buildingUnit();
  x.clearRect(0,0,500,200);x.fillStyle='#171a1f';x.fillRect(0,0,500,200);x.save();miniMapFrame(x);drawMiniMap(x);x.restore();
  x.font='bold 13px system-ui';x.fillStyle='#eee';x.fillText(settings.sideEdges?`Soft ends · dashed line ${d}u in`:`Wall ends · kerb wall ${d}u in`,186,30);x.font='12px system-ui';x.fillStyle='#8d99a7';

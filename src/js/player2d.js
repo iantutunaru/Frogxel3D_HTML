@@ -57,16 +57,17 @@ function drawPlayerAvatar(p,x=ctx){if(!p.alive)return;let sq=p.landT>0?landSquas
  if(p.carGraceT>0&&Math.floor(t*12)%2===0)drawProtectBubble(x,{color:p.color,r:r*1.25});
  if(p.block.blocking)drawBlockBubble(x,r,p.block.stamina,Math.max(p.blockHitFx/BLOCK_HIT_FX,(p.parryFx||0)/PARRY_FX),inParryWindow(p.block)||p.parryFx>0);if(p.blockBreakFx>0)drawBlockShards(x,r,p.blockBreakFx/BLOCK_BREAK_FX);
  if(p.stunT>0){x.translate(0,(AV_TOP+AV_FOOT)*r-mid+r+4);drawStun(x,r)}x.restore()}
-// X38.07 charge wind-up: dust kicked up behind the planted feet (opposite the facing), and steam puffs rising over
-// the head once the charge is full. Drawn in the player's scaled frame.
+// Charge wind-up: dust kicked up behind the planted feet (opposite the facing), and steam puffs rising over the head
+// once the charge is full. Drawn in the player's scaled frame.
 function drawChargeDust(x,p,r,t){let full=p.chargeT!=null&&chargeStrength(p.chargeT)>=.999;x.save();
  for(let i=0;i<3;i++){let u=(t*2.2+i/3)%1,d=r*(.55+u*.9);x.globalAlpha=(1-u)*.8;x.fillStyle='#efe2c4';x.strokeStyle='rgba(120,95,60,.35)';x.lineWidth=1.5;x.beginPath();x.arc(-p.fx*d+(i-1)*r*.18,AV_FOOT*r-p.fy*d*.5-u*r*.25,r*(.1+.14*u),0,TAU);x.fill();x.stroke()}
  if(full)for(let i=0;i<2;i++){let u=(t*1.6+i/2)%1;x.globalAlpha=(1-u)*.85;x.fillStyle='#ffffff';x.beginPath();x.arc((i?.35:-.3)*r+Math.sin(t*6+i)*r*.08,(AV_TOP+AV_FOOT-.1-u*.7)*r,r*(.12+.12*u),0,TAU);x.fill()}
  x.restore()}
 // Cues around the hitbox, drawn by both player styles: the charge ring (fxChargeRing) fills with hold time in the
-// charger's colour; a Block player's parry-ready notch (a gold diamond just past the facing arrow's tip; X39.10 pass 2: both under the X39.09 cards only) or, while broken, a grey arc refilling to
-// the end of the lockout (fxParryReady); a grey rim flash on a missed tap (fxParryWhiff); a grey meter ring on a refused
-// phase press; and the threat ring with "!" in the oncoming vehicle's telegraph colour (fxCarThreat).
+// charger's colour; a Block player's parry-ready notch (a gold diamond just past the facing arrow's tip; both under the
+// cards HUD only) or, while broken, a grey arc refilling to the end of the lockout (fxParryReady); a grey rim flash on
+// a missed tap (fxParryWhiff); a grey meter ring on a refused phase press; and the threat ring with "!" in the oncoming
+// vehicle's telegraph colour (fxCarThreat).
 function drawParryNotch(x,R,a){x.save();x.rotate(a);x.translate(R,0);x.rotate(Math.PI/4);x.fillStyle=PARRY_GOLD;x.strokeStyle=PAL.ink;x.lineWidth=2;x.fillRect(-4.5,-4.5,9,9);x.strokeRect(-4.5,-4.5,9,9);x.restore()}
 function drawDefenceCues(x,r,p){let b=p.block;x.save();x.lineCap='round';
  if(settings.fxChargeRing&&settings.pushChargeEnabled&&p.chargeT!=null){let u=clamp(p.chargeT/settings.pushChargeTime,0,1),R=r+13,full=u>=1,flash=full&&Math.sin(performance.now()*.03)>0;x.lineWidth=7;x.strokeStyle='rgba(15,19,24,.45)';x.beginPath();x.arc(0,0,R,0,TAU);x.stroke();x.lineWidth=full?5:4;x.strokeStyle=flash?'#fff':p.color;x.beginPath();x.arc(0,0,R,-Math.PI/2,-Math.PI/2+u*TAU);x.stroke()}
@@ -76,8 +77,8 @@ function drawDefenceCues(x,r,p){let b=p.block;x.save();x.lineCap='round';
  if(settings.fxCarThreat&&p.threat){let k=clamp(1-p.threat.t/settings.carThreatLead,0,1),rgb=TELEGRAPH_RGB[p.threat.type]||TELEGRAPH_RGB.car,R=r+19+3*Math.sin(performance.now()*.02),bx=R*.72,by=-R*.72;x.lineWidth=7;x.strokeStyle='rgba(15,19,24,.5)';x.beginPath();x.arc(0,0,R,0,TAU);x.stroke();x.lineWidth=3+2*k;x.strokeStyle=`rgba(${rgb},${.45+.55*k})`;x.stroke();if(!floor3D){x.font='900 18px system-ui';x.textAlign='center';x.textBaseline='middle';x.lineWidth=4;x.strokeStyle=PAL.ink;x.strokeText('!',bx,by);x.fillStyle=`rgb(${rgb})`;x.fillText('!',bx,by)}}
  x.restore()}
 function drawPlayer(p,x=ctx){drawPlayerAvatar(p,x)}
-// X38.11 out-of-bounds cue, in the frog's pixel frame: a ring in the player's colour that blinks with the body
-// (oobBlinkOn) and the seconds left, 3-2-1, over the head, growing as time runs out.
+// Out-of-bounds cue, in the frog's pixel frame: a ring in the player's colour that blinks with the body (oobBlinkOn)
+// and the seconds left, 3-2-1, over the head, growing as time runs out.
 function drawOobCue(x,p){if(!p.alive||!(p.oobT>0))return;let r=p.r*ZOOM*PLAYER_VISUAL_SCALE,left=Math.max(0,settings.oobKillTime-p.oobT),u=clamp(p.oobT/settings.oobKillTime,0,1),on=oobBlinkOn(p),n=String(Math.max(1,Math.ceil(left)));
  x.save();frogFrame(x,p);x.lineWidth=14;x.strokeStyle='rgba(15,19,24,.45)';x.beginPath();x.arc(0,0,r*1.15+10,0,TAU);x.stroke();x.lineWidth=on?10:7;x.strokeStyle=on?'#fff':p.color;x.stroke();
  let fs=Math.round(OOB_DIGIT*(1+.5*u)),y=(AV_TOP+AV_FOOT)*r-fs*.5-8;x.font=`900 ${fs}px system-ui,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.lineWidth=fs*.16;x.strokeStyle=PAL.ink;x.strokeText(n,0,y);x.fillStyle=on?'#fff':p.color;x.fillText(n,0,y);x.restore()}
@@ -85,10 +86,10 @@ function drawOobCue(x,p){if(!p.alive||!(p.oobT>0))return;let r=p.r*ZOOM*PLAYER_V
 // W turns world units into this frame). Heavy wind-up: the swing's wedge outlined in the player's colour and an orange
 // ring closing onto the body, flashing white at the end. Active swing: a white arc trail (wider and orange-edged for a
 // heavy) that fades through recovery. Grab start-up: two hands reaching. A grabber carries a white ring of hold time
-// left (X39.15 pass 1: not under Snap, where the throw arrow counts down); a held victim a ring in their colour that fills with each mash press, rimmed gold
-// while a counter is open (Snap: only the gold rim, when snapCounter is on). A
-// refused attack flashes the meter ring grey (tired); in the danger zone (lowHp) the hitbox pulses red, or under the
-// X39.13 floor HP ring the ring itself does.
+// left (not under Snap, where the throw arrow counts down); a held victim a ring in their colour that fills with each
+// mash press, rimmed gold while a counter is open (Snap: only the gold rim, when snapCounter is on). A refused attack
+// flashes the meter ring grey (tired); in the danger zone (lowHp) the hitbox pulses red, or under the floor HP ring the
+// ring itself does.
 function drawCombatCues(x,r,p){let a=p.atk,face=Math.atan2(p.fy,p.fx),W=ZOOM/PLAYER_VISUAL_SCALE,t=performance.now()*.001;x.save();x.lineCap='round';
  if(a&&a.kind!=='grab'){let c=strikeCfg(a.kind),st=attackStage(a),R=(p.r*2+c.reach)*W,half=c.arc/2,heavy=a.kind==='heavy';x.rotate(face);
   if(st==='startup'&&heavy){let u=clamp(a.t/Math.max(.001,c.startup),0,1),r0=r*1.6;x.beginPath();x.arc(0,0,R,-half,half);x.arc(0,0,r0,half,-half,true);x.closePath();x.globalAlpha=.06+.14*u;x.fillStyle=p.color;x.fill();x.globalAlpha=.25+.45*u;x.setLineDash([6,8]);x.lineWidth=2.5;x.strokeStyle=PAL.ink;x.stroke();x.setLineDash([]);
@@ -105,7 +106,7 @@ function drawCombatCues(x,r,p){let a=p.atk,face=Math.atan2(p.fy,p.fx),W=ZOOM/PLA
  if(p.tiredFx>0){x.globalAlpha=p.tiredFx/TIRED_FX;x.lineWidth=6;x.strokeStyle=PHASE_GREY;x.beginPath();x.arc(0,0,r+7,0,TAU);x.stroke();x.globalAlpha=1}
  if(hpRingOn())drawHpRing(x,r,p,t);else if(lowHp(p)){x.globalAlpha=.35+.35*Math.sin(t*8);x.lineWidth=4;x.strokeStyle='#ff3344';x.beginPath();x.arc(0,0,r+3,0,TAU);x.stroke();x.globalAlpha=1}
  x.restore()}
-// X39.13 floor HP ring (hpCue Floor HP ring, On-critter HUD), only below full: outside the guard arc (r+7), at r+14,
+// Floor HP ring (hpCue Floor HP ring, On-critter HUD), only below full: outside the guard arc (r+7), at r+14,
 // because the critter's body covers most of its floor disc from the camera. What's left is a slot-colour arc ending at
 // the bottom (the side nearest the camera); the lost share opens clockwise from the bottom over a dark track, each hit's
 // bite white at first (hpLag) and then shrinking away. In the danger zone it turns red and pulses.
@@ -116,14 +117,14 @@ function drawHpRing(x,r,p,t){if(p.hp==null||!p.alive||p.hp>=settings.maxHealth-1
  if(k>0){let low=lowHp(p);x.lineWidth=5.5;if(low)x.globalAlpha*=.6+.4*Math.sin(t*8);x.strokeStyle=low?'#ff3344':p.color;x.beginPath();x.arc(0,0,R,a,top+TAU);x.stroke()}
  x.restore()}
 function hpBarOn(){return critterHud()?settings.hpCue==='bar':settings.fxHealthBars}
-// Health bar (fxHealthBars under the X39.09 cards, hpCue Health bar On-critter: hpBarOn), only below full: green, yellow
-// below half, red in the danger zone (X39.13: below hpTier3), with a white chunk that trails each hit (hpLag).
+// Health bar (fxHealthBars under the cards HUD, hpCue Health bar On-critter: hpBarOn), only below full: green, yellow
+// below half, red in the danger zone (below hpTier3), with a white chunk that trails each hit (hpLag).
 function drawHealthBar(x,p,y,w){if(!hpBarOn()||p.hp==null||!p.alive||p.hp>=settings.maxHealth-1e-6)return;let k=clamp(p.hp/settings.maxHealth,0,1),lag=clamp((p.hpLag??p.hp)/settings.maxHealth,0,1),h=6;x.save();x.fillStyle='rgba(15,19,24,.8)';x.beginPath();x.roundRect(-w/2-2,y-2,w+4,h+4,4);x.fill();x.fillStyle='#fff';x.fillRect(-w/2,y,w*lag,h);x.fillStyle=lowHp(p)?'#ff3344':k<.5?'#ffc23d':'#5fe08a';x.fillRect(-w/2,y,w*k,h);x.restore()}
 // A phaser's body opacity: faint, flickering fainter in the last phaseWarnTime of meter.
 function ghostAlpha(ph){return ph?.on?(phaseWarning(ph)&&Math.floor(performance.now()/70)%2?.12:.45):1}
 // A thin arc around the hitbox shows the phase meter whenever it is not full: white while phasing, faint while
 // refilling, grey while Exhausted. A Block player's meter stays full, so it never shows.
-// X39.10 (C8) guard arc, for Block and Phase alike (On-critter HUD): the meter round the hitbox, shown while it isn't
+// C8 guard arc, for Block and Phase alike (On-critter HUD): the meter round the hitbox, shown while it isn't
 // full or is held, locked or cooling (indicatorVisibility always: all the time). White while held or refilling; grey,
 // filling, through a break lockout or a Cooldown-mode cooldown; then a gold ring flashes out as the guard is ready.
 const GUARD_READY_FX=.6;
@@ -146,7 +147,7 @@ function drawChargeAim(p){if(!p.alive||p.chargeT==null||!(settings.fxLungeAim||s
 // Parry stun: three stars circling over the frog. The time left shows on the HUD card's STUNNED chip.
 function drawStun(x,r){let t=performance.now()*.001;x.save();
  for(let i=0;i<3;i++){let a=t*5+i*TAU/3,sx=Math.cos(a)*r*.95,sy=-r-10+Math.sin(a)*r*.32,sz=Math.sin(a)>0?7:5;x.save();x.translate(sx,sy);x.rotate(t*4);x.fillStyle=PARRY_GOLD;x.strokeStyle=PAL.ink;x.lineWidth=1.8;x.lineJoin='round';x.beginPath();for(let j=0;j<10;j++){let rr=j%2?sz*.45:sz,aa=j*Math.PI/5-Math.PI/2;x.lineTo(Math.cos(aa)*rr,Math.sin(aa)*rr)}x.closePath();x.fill();x.stroke();x.restore()}x.restore()}
-// X38.07 remains. Presentation only: no piece, drop or decal ever feeds back into the simulation. A scene keeps its
+// Remains. Presentation only: no piece, drop or decal ever feeds back into the simulation. A scene keeps its
 // remains (ragdolls, halves, severed parts, eyeballs, guts), its blood drops in flight and its floor decals (pools,
 // splats, smears, footprints). Pieces live in world units on the ground plane (x, y) with a fake height z for arcs and
 // bounces, spin a and friction; a ragdoll's limbs flop on damped springs (flop). Remains are desaturated with × eyes

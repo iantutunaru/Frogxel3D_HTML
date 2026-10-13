@@ -4,24 +4,24 @@ function freshStats(){return{taunts:0,tauntsPunished:0,partHits:0,partDamage:0,c
  lightAttacks:0,lightHits:0,heavyAttacks:0,heavyHits:0,strikesBlocked:0,strikesParried:0,damageDealt:0,damageTaken:0,damageTakenStrikes:0,damageTakenCars:0,damageTakenThrows:0,combatKOs:0,combatDeaths:0,carHitsSurvived:0,grabAttempts:0,grabsLanded:0,throws:0,throwKills:0,timesGrabbed:0,grabBreaks:0,counters:0,timesCountered:0,timeHeld:0,thirdPartyRescues:0,staminaRefusals:0,flinches:0,lightTaps:0,heavyHolds:0,grabDashes:0,grabMisses:0,grabRefused:0,grabClashes:0,timesThrown:0,timeHeldOrThrown:0,tauntRewards:0,tauntRewardsCut:0,tauntsCancelled:0,tauntStaminaGained:0,buffDamage:0,damagePrevented:0,timePumped:0,
  oobDeaths:0,ringOuts:0,timeOutOfBounds:0,closeCalls:0,rushDeaths:0,lullDeaths:0,graceSaves:0,graceCancelsCaused:0,graceCancelsSuffered:0,
  throwImpacts:0,wallImpacts:0,carImpacts:0,bowlingHits:0,impactDamage:0,impactsTaken:0,guardCooldowns:0,timeGuarding:0}}
-// Per-life combat state. knockActive marks a knockback in progress; pushedBy names who caused it; deathCredit names
-// who caused the last death. stunT is the time left in a parry stun. Melee (X38.06): atk is the strike or grab in
-// progress, flinchT a hit's flinch, holding/heldBy link a grapple, lastHitBy/lastHitT/lastHitKind the last attacker for
-// kill credit, knockKind what caused the current knockback ('push', 'strike', 'throw', 'car' or 'break'), thrown marks a
-// throw's slide, hitCars the vehicles that already hit this life, and lastDamageT the sim time of the last damage.
+// Per-life combat state. knockActive marks a knockback in progress; pushedBy names who caused it; deathCredit names who
+// caused the last death. stunT is the time left in a parry stun. Melee: atk is the strike or grab in progress, flinchT
+// a hit's flinch, holding/heldBy link a grapple, lastHitBy/lastHitT/lastHitKind the last attacker for kill credit,
+// knockKind what caused the current knockback ('push', 'strike', 'throw', 'car' or 'break'), thrown marks a throw's
+// slide, hitCars the vehicles that already hit this life, and lastDamageT the sim time of the last damage.
 const COMBAT_RESET={gcDown:null,gcRecover:false,gcNeed:false,gcReadyFx:0,gcFullFx:0,pushQueued:false,guardReadyFx:0,refreshFx:0,guardLocked:false,atk:null,taunt:null,tauntCut:-1,tapT:null,tapHeld:0,pumpT:0,grabDash:null,grabDashUsed:false,flinchT:0,holding:null,heldBy:null,snapHold:false,immuneOnLand:false,trail:null,trailColor:null,holdT:0,mash:0,counterT:0,canCounter:false,grabImmuneT:0,lastHitBy:null,lastHitT:-99,lastHitKind:'',knockKind:'',thrown:false,impactDone:false,hitCars:null,lastDamageT:-99,tiredFx:0,throwFxT:0,spinFx:0,mashFx:0,vx:0,vy:0,kx:0,ky:0,pushedBy:null,knockActive:false,deathCredit:null,pushLunge:null,slamCounted:false,stunT:0,chargeT:null,chargeReleased:false,chargeTick:0,chargeFull:false,whiffFx:0,phaseDenyFx:0,parryRearm:false,threat:null,oobT:0,oobPhase:0,oobCredit:null};
 // Push charges: full on every round start and respawn; refill one at a time, pushRecovery seconds each.
 function freshCharges(){return{charges:settings.pushCharges,chargeRefill:0}}
 function makePlayer(j,i){return{id:i,slot:j.slot,baseSlot:j.slot,name:names[j.slot],color:colors[j.slot],sp:j.sp,input:j,ability:j.ability,x:0,y:0,fx:0,fy:1,r:PLAYER_R,alive:true,respawn:0,protected:true,pushT:0,pushFlash:0,...freshCharges(),score:0,fill:0,fillState:'idle',roundWins:0,stats:freshStats(),hp:settings.maxHealth,hpLag:settings.maxHealth,dmgFlashT:0,dmgFlashK:0,...COMBAT_RESET}}
 function assignRoundBases(){let count=players.length,positions=count===2?(round%2?[0,2]:[1,3]):count===3?[0,2,1,3].filter(v=>v!==(round-1)%4):[0,2,1,3];players.forEach((p,i)=>p.baseSlot=positions[i])}
 function faceCenter(p){let s=spawnOf(p),n=norm(W/2-s.x,H/2-s.y);p.fx=n.x;p.fy=n.y}
-// X39.10 (C8): each camp draws its own slogan for the match.
+// C8: each camp draws its own slogan for the match.
 function campSlogans(){let pool=[...CAMP_SLOGANS.keys()];for(let p of players)p.slogan=pool.splice(Math.floor(Math.random()*pool.length),1)[0]??0}
 function startMatch(){let why=lobbyBlocker();if(why){toast(why);return}pressed.clear();players=joined.slice().sort((a,b)=>a.slot-b.slot).map(makePlayer);campSlogans();round=1;roundData=[];roundRestarts=0;crownId=null;matchAwards=null;perfStartMatch();logMatchStart();startRound();if(settings.introCard)openIntro()}
-// X39.05 intro card: before a match started from character select, one storybook card frames the zone as the Mayor's
-// Seal. The match waits (the countdown doesn't run) until any button or a click after INTRO_LOCK.
+// Intro card: before a match started from character select, one storybook card frames the zone as the Mayor's Seal. The
+// match waits (the countdown doesn't run) until any button or a click after INTRO_LOCK.
 const INTRO_LOCK=.5;let introOpen=false,introAt=0;
-// X39.09 (C4): with the podium on, the objective texts (intro card, How to play tip, tutorial goal) describe it.
+// C4: with the podium on, the objective texts (intro card, How to play tip, tutorial goal) describe it.
 function podiumOn(){return settings.medianWidth>0}
 function renderObjectiveText(){let on=podiumOn();
  $('#introLead').innerHTML=on?"Puddleton picks its mayor the old-fashioned way: whoever stands <b>alone</b> on the <b>Mayor's Seal</b>, up on the podium, the longest takes office, and the crown.":"Puddleton picks its mayor the old-fashioned way: whoever stands <b>alone</b> on the painted <b>Mayor's Seal</b> the longest takes office, and the crown.";
@@ -35,12 +35,12 @@ function startRound(){roundDeaths={};assignRoundBases();placeLayout();for(let p 
 // Light, Heavy and Grab are edges; mash counts any button edge (Push, Light, Heavy, Grab or the ability) for breaking free.
 function inputFor(p){if(p.npc)return NPC_IN;let i=inputRaw(p);return bootOn&&p.stageSafe?bootInput(p,i):i}
 function inputRaw(p){let x=0,y=0,push=false,pushHeld=false,held=false,light=false,lightHeld=false,heavy=false,grab=false,abilityEdge=false,taunt=-1;if(p.input.type==='keyboard'){let k=keysets[p.input.keyset],m=k.move;x=(keys.has(m.right)?1:0)-(keys.has(m.left)?1:0);y=(keys.has(m.down)?1:0)-(keys.has(m.up)?1:0);push=pressed.has(k.push);pushHeld=keys.has(k.push);held=keys.has(k.ability);light=pressed.has(k.light);lightHeld=keys.has(k.light);heavy=pressed.has(k.heavy);grab=pressed.has(k.grab);abilityEdge=pressed.has(k.ability);if(k.taunt&&pressed.has(k.taunt))taunt=Math.floor(Math.random()*4)}else{let g=navigator.getGamepads?.()[p.input.pad];if(g){x=Math.abs(g.axes[0]||0)>.18?g.axes[0]:0;y=Math.abs(g.axes[1]||0)>.18?g.axes[1]:0;let b=padEdges[p.input.pad]||[];push=!!b[0];pushHeld=!!g.buttons[0]?.pressed;held=padAbilityHeld(p,g);light=!!b[PAD_X];lightHeld=!!g.buttons[PAD_X]?.pressed;heavy=!!b[PAD_Y];grab=!!(b[PAD_B]||b[PAD_L1]);abilityEdge=!!(b[PAD_R1]||b[PAD_R2]);for(let d=0;d<4;d++)if(b[PAD_UP+d])taunt=d}}let l=len(x,y);if(l>1){x/=l;y/=l}let mash=push||light||heavy||grab||abilityEdge,m=settings.attackMode;if(m==='heavy'){heavy=light;light=false;lightHeld=false}else if(m==='tap')heavy=false;return{x,y,push,pushHeld,light,lightHeld,heavy,grab,abilityEdge,mash,block:p.ability==='block'&&held,phase:p.ability==='phase'&&held,taunt}}
-// X38.08 tutorial: a player who switched it on at their card gets one small speech bubble at a time over their head in
-// the first round of each match, from GO: Move, Push, their ability, a strike or grab, then the goal. A step clears on
-// its button or after TUT_STEP_TIME; the goal shows for TUT_GOAL_TIME or until they step into the zone. Steps wait while
+// Tutorial: a player who switched it on at their card gets one small speech bubble at a time over their head in the
+// first round of each match, from GO: Move, Push, their ability, a strike or grab, then the goal. A step clears on its
+// button or after TUT_STEP_TIME; the goal shows for TUT_GOAL_TIME or until they step into the zone. Steps wait while
 // the player is dead. Presentation only.
 const TUT_STEPS=['move','push','ability','fight','goal'],TUT_STEP_TIME=8,TUT_GOAL_TIME=4,TUT_SCALE=1.35;
-// X39.08: a taunt step before the goal while a taunt reward is on.
+// A taunt step before the goal while a taunt reward is on.
 function tutSteps(){return settings.tauntLevel>0&&tauntRewardsOn()?['move','push','ability','fight','taunt','goal']:TUT_STEPS}
 function startTutorial(p){p.tut=round===1&&settings.tutorialBubbles?{i:0,t:0,steps:tutSteps()}:null}
 function tutStepDone(p,step,inp){if(step==='move')return Math.hypot(inp.x,inp.y)>.3;if(step==='push')return inp.push||inp.pushHeld;if(step==='ability')return inp.block||inp.phase;if(step==='fight')return inp.light||inp.heavy||inp.grab;if(step==='taunt')return inp.taunt>=0;return Math.hypot(p.x-W/2,p.y-H/2)<settings.zoneRadius}
@@ -78,12 +78,12 @@ function knockbackSpeed(p){return len(p.kx,p.ky)}
 function isKnockedBack(p){return knockbackSpeed(p)>settings.knockbackStopSpeed}
 function settleKnockback(p){if(knockbackSpeed(p)<=settings.knockbackStopSpeed){p.kx=0;p.ky=0;return true}return false}
 function playerWallRadius(p){return p.r*PLAYER_VISUAL_SCALE}
-// X38.11 side edges: the hard stop at each end is sideStop() in from the arena edge. Soft (sideEdges 1): the deck
-// coping at the very edge, so a player can walk or be shoved past the dashed out-of-bounds line into the apron. Wall:
-// a raised kerb on that same line. Contact keeps the hitbox (p.r) inside the stop, as X38.10's invisible walls did.
+// Side edges: the hard stop at each end is sideStop() in from the arena edge. Soft (sideEdges 1): the deck coping at
+// the very edge, so a player can walk or be shoved past the dashed out-of-bounds line into the apron. Wall: a raised
+// kerb on that same line. Contact keeps the hitbox (p.r) inside the stop.
 function sideStop(){return settings.sideEdges?0:settings.oobDepth}
 function playerWallMargin(p){return sideStop()+p.r-playerWallRadius(p)}
-// X39.10 pass 4: Soft ends reach the tunnel mouths, TUNNEL_EXT past the arena's ends; Wall ends keep their kerb.
+// Soft ends reach the tunnel mouths, TUNNEL_EXT past the arena's ends; Wall ends keep their kerb.
 function sideReach(){return settings.sideEdges?TUNNEL_EXT:0}
 // Recover objects that another collision has already placed inside a wall.
 function pushOutOfWalls(o,r,margin=15){let originalX=o.x,originalY=o.y,moved=false;o.x=clamp(o.x,margin+r-sideReach(),W-margin-r+sideReach());o.y=clamp(o.y,yLimits()[0]+margin+r,yLimits()[1]-margin-r);moved=Math.abs(o.x-originalX)>.001||Math.abs(o.y-originalY)>.001;for(let pass=0;pass<8;pass++){let overlap=walls.find(w=>pointRect(o.x,o.y,r,w));if(!overlap)break;let exits=[{axis:'x',value:overlap.x-r-COLLISION_EPS,distance:o.x-(overlap.x-r)},{axis:'x',value:overlap.x+overlap.w+r+COLLISION_EPS,distance:overlap.x+overlap.w+r-o.x},{axis:'y',value:overlap.y-r-COLLISION_EPS,distance:o.y-(overlap.y-r)},{axis:'y',value:overlap.y+overlap.h+r+COLLISION_EPS,distance:overlap.y+overlap.h+r-o.y}].sort((a,b)=>a.distance-b.distance);let exit=exits[0];o[exit.axis]=exit.value;moved=true;o.x=clamp(o.x,margin+r-sideReach(),W-margin-r+sideReach());o.y=clamp(o.y,yLimits()[0]+margin+r,yLimits()[1]-margin-r)}return moved}

@@ -1,8 +1,8 @@
 // ---------- Floor decals ----------
-// X39.10 pass 14 fix: in 3D the zone ring is a band of geometry lying on the ground, climbing the island's kerbs where it
-// crosses them, so the kerbs never hide it and it stays on the zone's true edge. drawZoneRing paints it each frame into
-// its own small texture (every state: neutral, held, the RECOUNT! dashes and rim) and the band shows it unlit, like the
-// floor decals, in the transparent pass, so critters, cars and shadows still cover it. The tint and Seal stay on the floor.
+// In 3D the zone ring is a band of geometry lying on the ground, climbing the island's kerbs where it crosses them, so
+// the kerbs never hide it and it stays on the zone's true edge. drawZoneRing paints it each frame into its own small
+// texture (every state: neutral, held, the RECOUNT! dashes and rim) and the band shows it unlit, like the floor decals,
+// in the transparent pass, so critters, cars and shadows still cover it. The tint and Seal stay on the floor.
 const RING_S=1.5,RING_IN=4.5,RING_OUT=8.5,RING_LIFT=.35;
 function ringSpan(){return settings.zoneRadius+RING_OUT+4}
 function paintZoneRing3D(){let S=ringSpan(),n=Math.ceil(2*S*RING_S),c=R3.ringCanvas??=document.createElement('canvas');if(c.width!==n)c.width=c.height=n;let x=c.getContext('2d'),saved=ctx;ctx=x;
@@ -16,7 +16,7 @@ function zoneRingGeo(){let R=settings.zoneRadius,S=ringSpan(),g=geo(),na=Math.ma
  for(let i=0;i<na;i++)for(let j=0;j<nr;j++){let a=i*(nr+1)+j,b=a+nr+1;g.i.push(a,a+1,b+1,a,b+1,b)}return g}
 function zoneRing3D(list){if(!R3.ringLive||!R3.ringTex)return;let key=[settings.zoneRadius,MEDIAN_HALF,W,H].join();if(R3.ringKey!==key){freeMesh(R3.ringMesh);R3.ringMesh=upload(zoneRingGeo());R3.ringKey=key}
  PM(list,R3.ringMesh,null,IDENT,null,[1,1,1,1],{pass:'t',tex:R3.ringTex,alpha:true,cast:false});list[list.length-1].mode=7}
-// Drawn each frame with X39.03's own 2D code, in world units, into the decal texture: the zone, blood, ground rings, the
+// Drawn each frame with the 2D drawing code, in world units, into the decal texture: the zone, blood, ground rings, the
 // lane telegraphs, spawn pads and each player's disc and rings, without the car-threat "!" (floor3D), which stands over
 // the head instead. Critters, cars, remains and airborne pieces shadow from the shadow map, or (Low, or shadows off) as
 // soft lilac blobs: critters and airborne or standing remains as ellipses, cars as their footprints.
@@ -30,11 +30,11 @@ function worldDecals(live){R3.ringLive=live;if(!live&&R3.decalClear)return;R3.de
   if(noShadow)for(let car of cars)if(carOnArena(car)){let L=VEHICLES[car.type].length;x.save();x.translate(car.x,car.y);x.rotate(car.angle);x.fillStyle='rgba(45,25,75,.22)';x.beginPath();x.roundRect(-L/2,-CAR_WIDTH/2,L,CAR_WIDTH,CAR_WIDTH/2);x.fill();x.restore()}
   drawCarTelegraphs(x);for(let i=0;i<4;i++)drawSpawn(i);for(let p of players)drawChargeAim(p);for(let p of players)drawPlayerGround(x,p);drawThrowCues(x)}
  finally{ctx=saved;floor3D=false}uploadTex(R3.decalTex,c)}
-// X39.15 throw cues on the floor, in world units. Trail (fxThrowTrail): a thrown critter's last TRAIL_LIFE s of flight
-// as a streak in the thrower's colour, thinning and fading toward its tail. Arrow (fxThrowArrow): while a grabber winds
-// up (Snap) or holds (Current), an arrow in their colour runs out along the throw from beyond the victim's rim (the body
-// hides rim cues, so it starts 12 u past it). In Snap a white core fills toward the head over the wind-up, and the arrow
-// flashes white just before the throw.
+// Throw cues on the floor, in world units. Trail (fxThrowTrail): a thrown critter's last TRAIL_LIFE s of flight as a
+// streak in the thrower's colour, thinning and fading toward its tail. Arrow (fxThrowArrow): while a grabber winds up
+// (Snap) or holds (Current), an arrow in their colour runs out along the throw from beyond the victim's rim (the body
+// hides rim cues, so it starts 12 u past it). In Snap a white core fills toward the head over the wind-up, and the
+// arrow flashes white just before the throw.
 const THROW_ARROW_LEN=70,THROW_ARROW_HEAD=16;
 function drawThrowCues(x){if(settings.fxThrowTrail)for(let p of players)if(p.alive)drawThrowTrail(x,p,p.trail,simTime);
  if(settings.fxThrowArrow)for(let g of players)if(g.alive&&g.holding)drawThrowArrow(x,g,g.holding,simTime)}
@@ -48,9 +48,9 @@ function drawThrowArrow(x,g,v,now){let r0=crR(v)+12,L=THROW_ARROW_LEN,hw=THROW_A
  x.strokeStyle=col;x.lineWidth=9;shaft();x.stroke();x.fillStyle=col;head();x.fill();
  if(snap&&!flash&&u>0){x.strokeStyle='#fff';x.lineWidth=3.5;x.beginPath();x.moveTo(r0,0);x.lineTo(r0+(e-r0)*u,0);x.stroke()}
  x.restore()}
-// A player's floor cues, from X39.03's drawPlayerAvatar: a filled disc in the slot colour (Boomerang Fu's player glow),
-// the hitbox ring (dashed while phasing), knockback and protection rings, the facing arrow with the charge arrow (X39.10 pass 2: under the X39.09 cards only), the
-// phase arc, the defence and combat cues, the out-of-bounds ring and the immunity flash.
+// A player's floor cues, from drawPlayerAvatar: a filled disc in the slot colour (Boomerang Fu's player glow), the
+// hitbox ring (dashed while phasing), knockback and protection rings, the facing arrow with the charge arrow (under the
+// cards HUD only), the phase arc, the defence and combat cues, the out-of-bounds ring and the immunity flash.
 function drawPlayerGround(x,p){if(!p.alive||p.room)return;let r=p.r*ZOOM,face=Math.atan2(p.fy,p.fx),ph=p.phaseState,ghost=!!ph?.on,alpha=ghostAlpha(ph);
  x.save();x.translate(p.x,p.y);x.scale(1/ZOOM,1/ZOOM);x.scale(PLAYER_VISUAL_SCALE,PLAYER_VISUAL_SCALE);
  x.globalAlpha=ghost?.3:.5;x.fillStyle=p.color;x.beginPath();x.arc(0,0,r,0,TAU);x.fill();x.globalAlpha=1;
@@ -69,8 +69,8 @@ function setCommon(u,view,shadowOn,sc){gl.uniformMatrix4fv(u.uVP,false,view.vp);
  let L=sc.lightVP;gl.uniform1f(u.uNOff,L?1.6*2/(Math.hypot(L[0],L[4],L[8])*(sc.shadowSize||R3.shadowSize)):0)}
 // Binds a skin entry's two textures and role colours (mode 4).
 function useSkin(u,s){gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,s.a);gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,s.b);gl.activeTexture(gl.TEXTURE0);gl.uniform3fv(u['uRole[0]'],s.roles)}
-// Pass 6: uniforms and the vertex array are set only when they change from the previous draw (R3.uc, reset by
-// renderScene), and the scene's draws and triangles are counted (R3.st).
+// Uniforms and the vertex array are set only when they change from the previous draw (R3.uc, reset by renderScene), and
+// the scene's draws and triangles are counted (R3.st).
 function drawMesh(u,mesh,m,col,mode,vc=1,wob=0,pull=0){let c=R3.uc;gl.uniformMatrix4fv(u.uModel,false,m);
  if(c.r!==col[0]||c.g!==col[1]||c.b!==col[2]||c.a!==col[3]){gl.uniform4fv(u.uColor,col);c.r=col[0];c.g=col[1];c.b=col[2];c.a=col[3]}
  if(c.mode!==mode){gl.uniform1i(u.uMode,mode);c.mode=mode}if(c.vc!==vc){gl.uniform1f(u.uVcol,vc);c.vc=vc}if(c.wob!==wob){gl.uniform1f(u.uWob,wob);c.wob=wob}if(c.pull!==pull){gl.uniform1f(u.uPull,pull);c.pull=pull}
@@ -83,8 +83,8 @@ function renderScene(view,sc){let list=sc.list||[],statics=sc.statics||[],shadow
  let size=sc.shadowSize||R3.shadowSize,S=shadowMaps(size),depthTex=S.dyn.tex,st=R3.st={draws:0,tris:0};sc.shadowSize=size;
  if(shadowOn){let {p,u}=R3.shadow,st0=statics[0]?.[0]||null;gl.viewport(0,0,size,size);gl.disable(gl.SCISSOR_TEST);gl.useProgram(p);gl.uniformMatrix4fv(u.uLightVP,false,sc.lightVP);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.5,3);
   let sd=(mesh,m)=>{gl.uniformMatrix4fv(u.uModel,false,m);gl.bindVertexArray(mesh.vao);gl.drawElements(gl.TRIANGLES,mesh.count,gl.UNSIGNED_INT,0);st.draws++;st.tris+=mesh.count/3};
-  // Pass 6: the statics' depth is drawn once into their own map (again only when the statics or the light change), then
-  // copied into the frame's map before the moving casters. Low (shadowStatic) samples the statics' map alone.
+  // The statics' depth is drawn once into their own map (again only when the statics or the light change), then copied
+  // into the frame's map before the moving casters. Low (shadowStatic) samples the statics' map alone.
   if(st0&&(S.stMesh!==st0||S.stN!==statics.length||S.stLight!==sc.lightVP)){S.stN=statics.length;S.st??=depthTarget(size);gl.bindFramebuffer(gl.FRAMEBUFFER,S.st.fb);gl.clear(gl.DEPTH_BUFFER_BIT);for(let [m] of statics)sd(m,IDENT);S.stMesh=st0;S.stLight=sc.lightVP}
   if(st0&&sc.shadowStatic)depthTex=S.st.tex;
   else{gl.bindFramebuffer(gl.FRAMEBUFFER,S.dyn.fb);if(st0){gl.bindFramebuffer(gl.READ_FRAMEBUFFER,S.st.fb);gl.blitFramebuffer(0,0,size,size,0,0,size,size,gl.DEPTH_BUFFER_BIT,gl.NEAREST)}else gl.clear(gl.DEPTH_BUFFER_BIT);for(let e of list)if(e.cast&&e.pass!=='t')sd(e.mesh,e.m)}
@@ -95,8 +95,8 @@ function renderScene(view,sc){let list=sc.list||[],statics=sc.statics||[],shadow
  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,R3.white);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,R3.white);
  let outline=e=>{if(e.mo)drawMesh(u,e.meshO||e.mesh,e.mo,e.olv?WHITE4:e.ink,1,e.olv?1:0,e.wob,e.pull)},body=e=>{if(e.skin&&e.mode===4)useSkin(u,e.skin);if(e.tex){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,e.tex);gl.uniform1f(u.uDecalOn,0)}drawMesh(u,e.mesh,e.m,e.col,e.mode,1,e.wob)};
  for(let [m,h] of statics){drawMesh(u,m,IDENT,WHITE4,0);if(outlines&&h){gl.cullFace(gl.FRONT);drawMesh(u,h,IDENT,WHITE4,1,1);gl.cullFace(gl.BACK)}}
- // Pass 6 fixes: the comic layer (sc.comicTex, a screen-sized canvas) over the floor and the town, writing no depth, so
- // everything drawn after it (all that moves) passes in front.
+ // The comic layer (sc.comicTex, a screen-sized canvas) over the floor and the town, writing no depth, so everything
+ // drawn after it (all that moves) passes in front.
  if(sc.comicTex){let q=R3.quad;gl.useProgram(q.p);gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,sc.comicTex);gl.uniform1i(q.u.uTex,5);gl.disable(gl.DEPTH_TEST);gl.depthMask(false);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
   gl.bindVertexArray(null);gl.drawArrays(gl.TRIANGLES,0,3);R3.st.draws++;gl.disable(gl.BLEND);gl.depthMask(true);gl.enable(gl.DEPTH_TEST);gl.activeTexture(gl.TEXTURE0);gl.useProgram(p);R3.uc.vao=null}
  let opaque=[],chars=[],trans=[],ghosts=[];for(let e of list)(e.pass==='r'?chars:e.pass==='t'?trans:e.pass==='g'?ghosts:opaque).push(e);
@@ -109,16 +109,16 @@ function renderScene(view,sc){let list=sc.list||[],statics=sc.statics||[],shadow
  // Phase ghosts: a depth-only pass first, so only each ghost's front surface draws, see-through as one shape.
  if(ghosts.length){gl.colorMask(false,false,false,false);for(let e of ghosts)drawMesh(u,e.mesh,e.m,e.col,e.mode,1,e.wob);gl.colorMask(true,true,true,true);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);for(let e of ghosts)body(e);gl.depthMask(true);gl.disable(gl.BLEND)}
  gl.enable(gl.BLEND);gl.depthMask(false);gl.disable(gl.CULL_FACE);for(let e of trans){if(e.tex){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,e.tex)}drawMesh(u,e.mesh,e.m,e.col,e.mode,1,e.wob)}gl.bindTexture(gl.TEXTURE_2D,R3.white);gl.depthMask(true);gl.enable(gl.CULL_FACE);gl.disable(gl.BLEND);gl.disable(gl.SCISSOR_TEST);gl.bindVertexArray(null);R3.dynI=0}
-// The town's static meshes: X39.10 pass 3's hall extras (window boxes, flowers, topiary) only above Low.
+// The town's static meshes: the hall extras (window boxes, flowers, topiary) only above Low.
 function statics3D(){return R3.extras&&!lowQuality()?[R3.statics,R3.extras]:[R3.statics]}
 function groundsList(){return[{mesh:R3.outer,tex:R3.outerTex},{mesh:R3.ground,tex:R3.floorTex,decal:R3.decalTex},{mesh:R3.apron,tex:R3.apronTex},...R3.grounds].filter(g=>g.mesh)}
-// X39.10 pass 11: the tunnels' fade starts at the portals, below the bores' roof (uTunH).
+// The tunnels' fade starts at the portals, below the bores' roof (uTunH).
 function tunBox(){if(bootOn)return bootTunBox();return[-TUNNEL_EXT-RAMP_LEN,W+TUNNEL_EXT+RAMP_LEN,H/2,MAIN_ROAD_HALF+2]}
 const SKY3=gDim(GROUND.lawn);
 // The arena's 3D list: vehicles, each live critter with its cues (and any dropping in), the remains and the effects;
-// X39.10: with the On-critter HUD, the civic props.
+// with the On-critter HUD, the civic props.
 function collect3D(t,dt){let list=[],sc=gameScene;zoneRing3D(list);for(let car of cars)if(!car.cart)car3D(list,car);for(let p of players){if(p.room)continue;if(p.alive){playerCritter(list,p,t,dt);cues3D(list,p,t)}else dropIn3D(list,p,t)}remains3D(list,sc,t);fx3D(list,sc.fx);street3D(list,t);smoke3D(list,t);if(bootOn){boot3D(list);bootLive3D(list,t)}else if(critterHud()&&players.length)civic3D(list,t,dt);return list}
-// X39.10 pass 7: soft puffs drifting up from one or two of the south row's chimneys (R3.smoke: x, y, z, u), an extra.
+// Soft puffs drifting up from one or two of the south row's chimneys (R3.smoke: x, y, z, u), an extra.
 function smoke3D(list,t){if(lowQuality()||!R3.smoke)return;let T={pass:'t',ow:0,cast:false,mode:1};
  for(let [j,[x,y,z,u]] of R3.smoke.entries())for(let i=0;i<4;i++){let k=(t*.16+i/4+j*.37)%1,r=(.1+.2*k)*u;
   P(list,SHAPE.ball,M4.t(x+.5*u*k*k+Math.sin(t*1.3+i)*.04*u,y+1.2*u*k,z-.1*u*k),[r,r*.85,r],[.97,.95,.93,.26*Math.sin(Math.PI*k)],T)}}
@@ -132,7 +132,7 @@ function draw3D(){let now=performance.now(),dt=Math.min(.1,(now-(last3D||now))/1
   renderScene({vp,eye,x:0,y:0,w:world.width,h:world.height,clear:[...SKY3,1]},{grounds:groundsList(),statics:statics3D(),list,lightVP:R3.lightVP,...shadowArgs(),outlines:settings.outlines,tun:tunBox(),tunH:bootOn?[96,.12]:null,comicTex});
   gpuEnd();let c3=performance.now();drawOverlay3D(t);placeClock3D();perf3dFrame(now,c0,c1,c2,c3,performance.now())}
  finally{lerpEnd()}}
-// X39.04 pass 6: the game view's frame costs, for the F2 overlay and the results JSON (view3d). Main-thread time runs
+// The game view's frame costs, for the F2 overlay and the results JSON (view3d). Main-thread time runs
 // from draw3D's start to its end, split into the floor decals (drawn and uploaded), the draw list, submitting the scene
 // and the pinned overlay. GPU time is the scene's, from EXT_disjoint_timer_query_webgl2 where Chrome exposes it (one
 // query a frame, read a few frames later without waiting; null without the extension, never estimated). The match
@@ -157,10 +157,10 @@ function perf3dHud(){let n=P3.n,s=0,w=0,g=0,f=v=>v.toFixed(2),sp=P3.split,sh=sha
  return`3d cpu ${n?f(s/n):'-'} ms (worst ${f(w)}) · decals ${f(sp[0])} · list ${f(sp[1])} · submit ${f(sp[2])} · overlay ${f(sp[3])}
 3d gpu ${P3.gn?f(g/P3.gn)+' ms':gpuExt()?'-':'n/a (no timer)'} · draws ${P3.draws} · tris ${Math.round(P3.tris/1000)}k · shadow ${sh.mode}${sh.size?' '+sh.size:''}
 world ${world.width}×${world.height} · overlay ${ov3d.width}×${ov3d.height} · skins built in match ${perfMatch?.v3?.skinN??0}`}
-// Behind the menus: the empty town from the arena camera (pass 3 brings it to life).
+// Behind the menus: the empty town from the arena camera.
 function drawBackdrop3D(){if(!WG)return;useGL(WG);resizeWorld();if(!cam)layout3D();ensureStatics();cam.vpLive=null;worldDecals(false);
  renderScene({vp:cam.vp,eye:cam.eye,x:0,y:0,w:world.width,h:world.height,clear:[...SKY3,1]},{grounds:groundsList(),statics:statics3D(),list:poles3D([],false),lightVP:R3.lightVP,...shadowArgs(),outlines:settings.outlines,tun:tunBox()})}
-// X39.08: 3D only. Without WebGL2 the arena says so instead of drawing.
+// 3D only. Without WebGL2 the arena says so instead of drawing.
 
 // ---------- Camera and layout ----------
 // The camera looks at a rectangle's centre from the south at pitch below the horizon. Its distance is the largest that

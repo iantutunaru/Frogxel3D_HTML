@@ -1,15 +1,15 @@
-// X39.10 (C8) Indicators previews. Four looping panels of critter cues: health (X39.13: a critter taking a hit a second,
-// its body darkening and drooping, the injury tiers and the HP cue), the guard arc through a hold, a refill, a hold to breaking and its lockout or cooldown with the
-// ready flash (in the guard mode's own times), the taunt-refreshed megaphone, and the Seal's ring owned and contested.
-// The town hall panel (X39.10 pass 2): the long hall with its clock, the north billboards and (pass 9) the plaza trees
-// in front where the score flags stood. Under the X39.09 cards: dimmed, the billboard columns bare and no clock.
+// C8 Indicators previews. Four looping panels of critter cues: health (a critter taking a hit a second, its body
+// darkening and drooping, the injury tiers and the HP cue), the guard arc through a hold, a refill, a hold to breaking
+// and its lockout or cooldown with the ready flash (in the guard mode's own times), the taunt megaphone, and the Seal's
+// ring owned and contested. The town hall panel: the long hall with its clock, the north billboards and the plaza trees
+// in front. Under the cards HUD: dimmed, the billboard columns bare and no clock.
 function guardPvState(t){let D=Math.max(.1,settings.guardDuration),R=Math.max(.1,settings.guardRegenTime),C=guardCool(),CD=Math.max(.1,settings.guardCooldown),BT=Math.max(.1,settings.guardBreakTime),h=Math.min(1.4,D*.9),s1=1-h/D,
   segs=[{d:h,f:u=>({s:1-u*h/D,held:1})},C?{d:CD,f:u=>({s:0,cool:CD*(1-u)})}:{d:(1-s1)*R,f:u=>({s:s1+(1-s1)*u})},{d:.8,f:()=>({s:1}),flash:C},{d:D,f:u=>({s:1-u,held:1})},C?{d:CD,f:u=>({s:0,cool:CD*(1-u)})}:{d:BT,f:u=>({s:0,lock:BT*(1-u)})},C?{d:.9,f:()=>({s:1}),flash:1}:{d:R,f:u=>({s:u}),flash:1},{d:.7,f:()=>({s:1})}],total=segs.reduce((a,g)=>a+g.d,0);
  let u=t%total;for(let g of segs){if(u<g.d||g===segs.at(-1)){let st=g.f(clamp(u/g.d,0,1));st.fx=g.flash?Math.max(0,GUARD_READY_FX-u):0;return st}u-=g.d}}
-// X39.14 Guard cues preview: two lanes looping a guard emptying into a lockout and back, at the current timings. Block:
-// held and cracked, Broken (dazed under pale stars, a grey cracked icon), usable but cracked, Ready as the crack heals,
-// then Full. Phase: phasing to dry, Exhausted (pale, sweat, wisps, a grey ghost filling), Ready, Full. A timeline under
-// each marks the break, Ready and Full, with the playhead.
+// Guard cues preview: two lanes looping a guard emptying into a lockout and back, at the current timings. Block: held
+// and cracked, Broken (dazed under pale stars, a grey cracked icon), usable but cracked, Ready as the crack heals, then
+// Full. Phase: phasing to dry, Exhausted (pale, sweat, wisps, a grey ghost filling), Ready, Full. A timeline under each
+// marks the break, Ready and Full, with the playhead.
 function guardCueTimeline(phaser){let C=guardCool(),BT=Math.max(.1,C?settings.guardCooldown:settings.guardBreakTime),R=Math.max(.1,settings.guardRegenTime),D=guardRegenDelay(),pre=phaser?1:1.1;
  if(phaser){let me=settings.phaseMinEnter,m=t=>C?(t<BT?0:1):clamp(Math.max(0,t-D)/R,0,1),ready=C?BT:Math.max(BT,D+me*R),full=C?BT:D+R;return{pre,BT,ready,full,end:full+1.4,m}}
  let cr=crackLine(),ready=C?BT:BT+cr*R,full=C?BT:BT+R;return{pre,BT,ready,full,end:full+1.4,m:t=>C?(t<BT?0:1):clamp((t-BT)/R,0,1)}}
@@ -61,15 +61,15 @@ function drawIndicatorPreview(){let c=$('#indicatorPreview');if(!c)return;let x=
  x.fillStyle=on?'#8d99a7':'#ff8b8b';x.font='11px system-ui';x.fillText(on?`HP: ${HP_CUE_INFO[settings.hpCue]} · Guard: ${GUARD_CUE_INFO[settings.guardCue]}, ${settings.indicatorVisibility==='always'?'always shown':'while not full'} · ${GUARD_INFO[settings.guardRecharge]} guard`:'X39.09 cards: these cues are off (the health bar is back)',8,236)}
 function drawHallPreview(){let c=$('#hallPreview');if(!c)return;let x=c.getContext('2d'),T=performance.now()*.001,on=critterHud(),ink=PAL.ink;
  x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.clearRect(0,0,500,250);x.fillStyle='#cfe3f0';x.fillRect(0,0,500,250);if(!on)x.globalAlpha=.3;
- // X39.10 pass 3: the five-part hall in elevation: garden fences, pavilions, link wings, and the centre block's portico
- // under the clock tower (the frog crest under the X39.09 cards).
+ // The five-part hall in elevation: garden fences, pavilions, link wings, and the centre block's portico under the
+ // clock tower (the frog crest under the cards HUD).
  let hy=72,cx=250,gy=158,sy=100,teal='#6aa3a6',wall='#fff3e0',trim='#fffaf0',pil='#f1e1c3',glass='#9fc4e8',brick='#c9704f',
   arch=(ax,ay,w,h,col)=>{x.fillStyle=col;x.fillRect(ax-w/2,ay-h,w,h);x.beginPath();x.arc(ax,ay-h,w/2,Math.PI,0);x.fill()},
   sq=(mx,y,w,h)=>{x.fillStyle=trim;x.fillRect(mx-w/2-2,y-2,w+4,h+4);x.fillStyle=glass;x.fillRect(mx-w/2,y,w,h);x.fillStyle=trim;x.fillRect(mx-.75,y,1.5,h);x.fillStyle=brick;x.fillRect(mx-w/2,y+h+2,w,3)},
   hip=(x0,x1,y0,y1,inset)=>{x.fillStyle=teal;x.beginPath();x.moveTo(x0,y0);x.lineTo(x0+inset,y1);x.lineTo(x1-inset,y1);x.lineTo(x1,y0);x.closePath();x.fill()};
- // X39.10 pass 4: the hall drawn smaller (HS) so the gardens show their new length: the fence runs from each pavilion
- // to a taller end pier on the tunnel mouth's line, the deck stands in front past it, and the lawn runs on behind with
- // a back hedge, a flower bed, the topiary by the pavilion and (On-critter HUD) the north campaign billboard.
+ // The hall drawn smaller (HS) so the gardens show their full length: the fence runs from each pavilion to a taller end
+ // pier on the tunnel mouth's line, the deck stands in front past it, and the lawn runs on behind with a back hedge, a
+ // flower bed, the topiary by the pavilion and (On-critter HUD) the north campaign billboard.
  let HS=.7,e=clamp(settings.oobDepth,0,W/2),kp=HS*440/Math.max(1,W-2*e),dh=Math.max(10,DECK_H*kp);
  x.fillStyle='#bfb4a6';x.fillRect(0,gy,500,4);x.fillStyle='#efd8aa';x.fillRect(0,gy+4,500,210-gy-4);
  for(let s of [-1,1]){let p0=cx+s*220*HS,end=p0-s*(e+TUNNEL_EXT)*kp,edge=s<0?0:500,lx=Math.min(edge,p0),lw=Math.abs(p0-edge);
@@ -95,8 +95,8 @@ function drawHallPreview(){let c=$('#hallPreview');if(!c)return;let x=c.getConte
  if(!on){x.fillStyle='#e0a92e';x.beginPath();x.arc(cx,64,25,0,TAU);x.fill();x.fillStyle='#fffaf0';x.beginPath();x.arc(cx,64,21,0,TAU);x.fill();x.fillStyle='#6cc46a';x.beginPath();x.ellipse(cx,68,12,9,0,0,TAU);x.fill();
   for(let s of [-1,1]){x.fillStyle='#6cc46a';x.beginPath();x.arc(cx+s*6,58,5,0,TAU);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(cx+s*6,58,3,0,TAU);x.fill();x.fillStyle=ink;x.beginPath();x.arc(cx+s*6,58,1.4,0,TAU);x.fill()}}
  x.fillStyle=brick;x.fillRect(30,gy-5,cx-66,5);x.fillRect(cx+36,gy-5,184,5);
- // X39.10 pass 6: the outer columns carry the north camps' billboards on their monopoles (bare flagpoles under the X39.09
- // cards). Pass 9: the inner spots have trees again, in both modes; the south pair is drawn after.
+ // The outer columns carry the north camps' billboards on their monopoles (bare flagpoles under the cards HUD). The
+ // inner spots have trees, in both modes; the south pair is drawn after.
  let xs=[60,196,304,440],base=196,top=20,
   bare=(px,t0,b0)=>{x.fillStyle='#e9e2d4';x.fillRect(px-1.5,t0,3,b0-t0);x.fillStyle='#ffcf3f';x.beginPath();x.arc(px,t0-1,3.5,0,TAU);x.fill()},
   tree=(px,b0,k)=>{x.fillStyle='#b98a63';x.fillRect(px-9*k,b0-5*k,18*k,5*k);x.fillStyle='#8c6a9e';x.fillRect(px-2.5*k,b0-36*k,5*k,32*k);
@@ -107,7 +107,7 @@ function drawHallPreview(){let c=$('#hallPreview');if(!c)return;let x=c.getConte
   x.fillStyle=FLAG_BRICK;x.fillRect(bc-bw/2,fb,bw,sk);x.fillStyle=CAMP_SLAT;for(let q=1;q<12;q++)x.fillRect(bc-bw/2+bw*q/12,fb+1,1,sk-2);x.fillStyle=CAMP_SLATE;x.fillRect(bc-bw*.52,fb+sk,bw*1.04,4);
   for(let q=0;q<16;q++){x.fillStyle=q%2?'#fff6e0':colors[slot];let bx=bc-bw*.52+bw*1.04*(q+.5)/16;x.beginPath();x.moveTo(bx-3,fb+sk+4);x.lineTo(bx+3,fb+sk+4);x.lineTo(bx,fb+sk+9);x.closePath();x.fill()}
   x.fillStyle=CAMP_SLATE;x.fillRect(bc-bw/2-3,fb-bh-3,bw+6,bh+6);let fc=hallPvFace(slot,side<0),k=bw/1024,r=fc.pct;x.drawImage(fc,bc-bw/2,fb-bh,bw,bh);
-  // Pass 9: the vote % ticking in its box beside the P tag, and the win lamps: one lit at the default two.
+  // The vote % ticking in its box beside the P tag, and the win lamps: one lit at the default two.
   if(r){x.save();x.translate(bc-bw/2+r.x*k,fb-bh+r.y*k);drawCampPct(x,r.w*k,r.h*k,colors[slot],Math.floor(50+45*Math.sin(T*.4+slot)),0,false,r.al);x.restore()}
   let NL=Math.max(1,settings.roundWins);for(let q=0;q<NL;q++){let lx=bc+bw*.83*((q+.5)/NL-.5),ly=fb+sk-1,lit=q<1;x.fillStyle=CAMP_SLATE;x.beginPath();x.arc(lx,ly,4.5,0,TAU);x.fill();
    if(lit){x.fillStyle=colors[slot]+'55';x.beginPath();x.arc(lx,ly,6.5,0,TAU);x.fill()}x.fillStyle=lit?colors[slot]:CAMP_DARK;x.beginPath();x.arc(lx,ly,3,0,TAU);x.fill()}}
@@ -116,7 +116,7 @@ function drawHallPreview(){let c=$('#hallPreview');if(!c)return;let x=c.getConte
   x.fillStyle=ink;for(let k=0;k<12;k++){let a=k/12*TAU;x.save();x.translate(cx+Math.sin(a)*R*.82,cy-Math.cos(a)*R*.82);x.rotate(a);x.fillRect(-1,-3,2,k%3?4:7);x.restore()}
   x.lineCap='round';for(let [a,L,w] of [[el/720*TAU,.56,4],[el/60*TAU,.84,2.5]]){x.lineWidth=w;x.strokeStyle=ink;x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+Math.sin(a)*R*L,cy-Math.cos(a)*R*L);x.stroke()}x.lineCap='butt'}
  x.restore();
- // The south plaza's central pair of trees in front (pass 9: the score flags' poles are gone).
+ // The south plaza's central pair of trees in front.
  x.fillStyle='#7d6f9c';x.fillRect(0,186,500,6);x.fillStyle='#d8ccb6';x.fillRect(0,192,500,2);x.fillStyle='#97cd88';x.fillRect(0,194,500,20);
  for(let px of [cx-46,cx+46])tree(px,212,.42);
  x.fillStyle='#4d6b52';x.font='9px system-ui';x.fillText('south plaza',6,209);
@@ -150,9 +150,10 @@ function drawBlockPreview(){
 // is open: raising Block while the bumper is inside it parries. A vehicle that cannot be parried (trucks with
 // carParryTrucks off, or every vehicle with car parry off) runs the frog over instead.
 const CAR_PARRY_PV=['car','sport','truck'];
-// X39.08: a blocking frog stands in the lane, shield raised, while a taxi, a sports car and a truck come at it in turn.
-// With Destroy each one the shield can pay for is smashed (its panels fly on, the bubble shrinks by the cost); one it
-// can't pay for breaks the shield and hits, and one it can't take (a truck with blockCarTrucks off, or None) runs the frog over.
+// A blocking frog stands in the lane, shield raised, while a taxi, a sports car and a truck come at it in turn. With
+// Destroy each one the shield can pay for is smashed (its panels fly on, the bubble shrinks by the cost); one it can't
+// pay for breaks the shield and hits, and one it can't take (a truck with blockCarTrucks off, or None) runs the frog
+// over.
 function drawShieldCarPreview(){
  let x=$('#shieldCarPreview').getContext('2d'),s=.8,top=14,lh=LANE_WIDTH*s,ly=top+lh/2,fxp=420,on=shieldsCars(),
   speedOf=previewSpeed,stops=type=>on&&(type!=='truck'||settings.blockCarTrucks),contact=fxp-PLAYER_R*.75*s,
@@ -181,7 +182,7 @@ function drawShieldCarPreview(){
   "A shield that can't pay breaks, and the vehicle hits · a phaser pays the same per car",
   'Parry counters pushes, strikes and parts only: it never touches a car'].forEach((l,i)=>x.fillText(l,8,128+i*18))
 }
-// X39.08 tap/hold timeline (Tap/Hold): a tap's release fires Light; a hold past heavyHoldTime starts Heavy, whose wind-up
+// Tap/hold timeline (Tap/Hold): a tap's release fires Light; a hold past heavyHoldTime starts Heavy, whose wind-up
 // already counts the held time.
 function drawTapHoldPreview(){let c=$('#tapHoldPreview');if(!c)return;let x=c.getContext('2d'),m=settings.attackMode,L=strikeCfg('light'),Hv=strikeCfg('heavy'),hold=settings.heavyHoldTime,T=Math.max(.7,Hv.startup+Hv.active+.1),px=v=>70+v/T*410;
  x.clearRect(0,0,500,150);x.fillStyle='#13161a';x.fillRect(0,0,500,150);x.font='bold 12px system-ui';
@@ -193,15 +194,16 @@ function drawTapHoldPreview(){let c=$('#tapHoldPreview');if(!c)return;let x=c.ge
  bar(78,0,hold,'#9ecbff','held');bar(78,hold,Hv.startup,'#ffb35c','wind-up');bar(78,Hv.startup,Hv.startup+Hv.active,'#ff6a3d','HEAVY');
  x.setLineDash([5,4]);x.strokeStyle='#fff';x.beginPath();x.moveTo(px(hold),20);x.lineTo(px(hold),110);x.stroke();x.setLineDash([]);x.fillStyle='#fff';x.font='11px system-ui';x.fillText(`${hold}s: release before → Light · still held → Heavy`,Math.min(px(hold)+6,300),16);
  x.fillStyle='#bbb';x.fillText('Blue: button down. The hold is part of Heavy\'s wind-up, so Heavy is no slower than a Heavy press.',12,143)}
-// Phase meter runs from 1 (full) to 0. X39.09: it is the guard meter, with the guard's values and recharge mode.
-// Phase is held: while it is on the meter drains over guardDuration ÷ phaseDrainScale and never refills. Going solid
-// refills it over guardRegenTime from empty (X39.08 mode: after a guardRegenDelay wait); in Cooldown mode a phase longer
-// than the parry window starts the cooldown instead. Releasing is instant and free. Running dry forces the player solid
-// and Exhausted for guardBreakTime (Cooldown mode: the cooldown): Phase cannot be re-entered, though the meter refills as usual. Entering needs only a meter above 0 and no lockout; canEnter carries the
-// player's own blocks (their push lunge, a knockback). Only a fresh press enters: every press, entered or blocked, sets
-// needsRelease, so holding through a forced exit, a block or a respawn never starts a phase by itself. A fresh state
-// starts with needsRelease too, so a button held into a round or a respawn must be pressed again. The game and the
-// settings preview both step this state.
+// Phase meter runs from 1 (full) to 0. It is the guard meter, with the guard's values and recharge mode. Phase is held:
+// while it is on the meter drains over guardDuration ÷ phaseDrainScale and never refills. Going solid refills it over
+// guardRegenTime from empty ('x39.08' mode: after a guardRegenDelay wait); in Cooldown mode a phase longer than the
+// parry window starts the cooldown instead. Releasing is instant and free. Running dry forces the player solid and
+// Exhausted for guardBreakTime (Cooldown mode: the cooldown): Phase cannot be re-entered, though the meter refills as
+// usual. Entering needs only a meter above 0 and no lockout; canEnter carries the player's own blocks (their push
+// lunge, a knockback). Only a fresh press enters: every press, entered or blocked, sets needsRelease, so holding
+// through a forced exit, a block or a respawn never starts a phase by itself. A fresh state starts with needsRelease
+// too, so a button held into a round or a respawn must be pressed again. The game and the settings preview both step
+// this state.
 const PHASE_GREY='#8a929b';
 function freshPhase(){return{meter:1,on:false,lock:0,wait:0,cool:0,upT:0,cools:0,needsRelease:true,kept:false}}
 function phaseRunTime(){return settings.guardDuration/Math.max(.01,settings.phaseDrainScale)}

@@ -137,7 +137,7 @@ function bootWorld3D(B,box){let T=M4.t,P0=(u,v)=>bootP(u,v),smoke=[],md=(i,n)=>(
  // ---- 4 The Hill: a grassy flat-topped mound with flowers round its foot and the Puddleton flag. ----
  {let h=BOOT.hill,c=P0(h.u,h.v),R=bootU(h.R);B(SHAPE.frustum,T(c.x,BOOT_HILL_H/2,c.y),[R,BOOT_HILL_H,R],'#a9d18a',.5);for(let k=0;k<18;k++){let a=k*TAU/18+.2;B(SHAPE.ball,T(c.x+Math.cos(a)*(R+4),3,c.y+Math.sin(a)*(R+4)),[3.4,3.4,3.4],PAL.flowers[k%4],.3)}
   let f=P0(...h.flag);B(SHAPE.cyl,T(f.x,80,f.y),[2.6,160,2.6],'#f3efe8',.4);B(SHAPE.ball,T(f.x,162,f.y),[4.4,4.4,4.4],BA.gold,.3);B(SHAPE.box,T(f.x+22,142,f.y),[42,28,1.6],BA.navy,.3);B(SHAPE.star,M4.ch(T(f.x+22,142,f.y+1.2),M4.rx(Math.PI/2)),[8,1,8],BA.gold,0)}
- // ---- 5 Railcart: two steel rails on the sleepers, striped buffer stops; the cart (static until pass 2). ----
+ // ---- 5 Railcart: two steel rails on the sleepers, striped buffer stops; the cart moves, so boot3D draws it. ----
  {let r=BOOT.rail,a=P0(r.u0,r.v),b=P0(r.u1,r.v);for(let d of [-18,18])box(a.x,1,a.y+d-2,b.x,6,a.y+d+2,BA.metal,.3);
   for(let [p,s] of [[a,1],[b,-1]]){for(let k=0;k<4;k++)box(p.x-s*12,0,p.y-30+k*15,p.x+s*4,30,p.y-15+k*15,k%2?BA.cream:BA.red,.5);for(let d of [-18,18])B(SHAPE.cyl,M4.ch(T(p.x+s*8,20,p.y+d),M4.rz(Math.PI/2)),[7,8,7],'#3a3a4a',.4)}
 }
@@ -181,7 +181,7 @@ function boot3D(list){let T=M4.t,P0=(u,v)=>bootP(u,v),t=performance.now()*.001,w
  for(let [key,txt,u,v,y,w,yaw,col] of [['room','CHANGING ROOM',86,560,120,96,0,'#b05a8a'],['armory','ARMORY',82,790,86,74,0,BOOT_COL.navy],['hq','COMMAND HQ',92,930,104,72,0,BOOT_COL.navy],['mess','MESS',555,74,104,90,0,BOOT_COL.navy],['vip','VIP',220,1015,94,34,0,'#b05a8a']]){let p=P0(u,v);
   bootQuad(list,bootSignTex('s'+key,w*5,Math.round(w*5*.32),(x,W2,H2)=>paintBoard(x,W2,H2,[[H2*.6,txt,col]],{bg:'#fff6e2',edge:'#e0a92e'})),M4.ch(T(p.x,y,p.y),M4.ry(yaw),M4.rx(-.3)),w,w*.32)}
  {let p=P0(...BOOT.room.sign);bootQuad(list,bootSignTex('species',300,90,(x,w,h)=>paintBoard(x,w,h,[[44,'◀ SPECIES ▶']],{bg:'#fff6e2',edge:'#b05a8a'})),M4.ch(T(p.x,8,p.y),M4.rx(-.45)),62,19)}
- // The Command chalkboard: CONTROLS in chalk (pass 2 writes your device's controls here).
+ // The Command chalkboard: CONTROLS in chalk.
  {let c=P0(...BOOT.command.board);bootQuad(list,bootSignTex('chalk',360,250,(x,w,h)=>{x.fillStyle='#3f5a4c';x.fillRect(0,0,w,h);x.strokeStyle='#8a6a4a';x.lineWidth=16;x.strokeRect(8,8,w-16,h-16);x.fillStyle='rgba(255,255,255,.85)';x.font='700 40px "Comic Sans MS","Segoe Print",cursive';x.textAlign='center';x.fillText('CONTROLS',w/2,74);x.font='600 24px "Comic Sans MS","Segoe Print",cursive';x.textAlign='left';for(let [i,l] of ['Move · Push/Dash','Attack · Grab','Block / Phase · Taunt'].entries())x.fillText('• '+l,40,124+i*36)}),M4.mul(bootBoardF('chalk'),T(0,-16,.4)),46,32)}
  // The noticeboard: ORDERS OF THE DAY and the election, the intro card's own words.
  {let p=P0(...BOOT.parade.notices),pod=podiumOn();bootQuad(list,bootSignTex('notice'+pod,600,460,(x,w,h)=>{x.fillStyle='#d9b27a';x.fillRect(0,0,w,h);x.fillStyle='rgba(120,80,40,.12)';for(let i=0;i<300;i++)x.fillRect(previewRand(i)*w,previewRand(i+3)*h,3,3);
@@ -207,7 +207,7 @@ function boot3D(list){let T=M4.t,P0=(u,v)=>bootP(u,v),t=performance.now()*.001,w
  // The campfire's flames, flickering.
  {let p=P0(...BOOT.campfire);for(let k=0;k<3;k++){let a=k*TAU/3+t*.7,f=.8+.25*Math.sin(t*9+k*2.1)+.12*Math.sin(t*23+k),x=p.x+Math.cos(a)*4,z=p.y+Math.sin(a)*4;P(list,SHAPE.cone,T(x,10+9*f,z),[7,18*f,7],k?[1,.55,.2]:[1,.82,.3],{mode:1,cast:false,ow:0});P(list,SHAPE.cone,T(x,9+6*f,z),[3.6,11*f,3.6],[1,.95,.6],{mode:1,cast:false,ow:0})}}}
 
-// ---------- Bootcamp pass 2: what the camp does ----------
+// ---------- Bootcamp: what the camp does ----------
 // Use = the Heavy input (pad Y, keyboard T or ;), free because Heavy is a hold on the attack button. In range of
 // something usable a device-specific prompt shows over it: the Armory door swaps Block and Phase, the Command door
 // opens your controls on a chalkboard over the tent, each lever flips its rule, and an instructor gives the next tip.

@@ -1,7 +1,7 @@
 // Normal ground maps input straight to velocity. Only the marked slip area uses momentum. A knocked-back player can
 // only steer the slide (steerKnockback); facing and Push wait until it ends.
-// Block can be raised at any time. X39.08 (C5): a blocker walks at blockMoveScale (0 plants them, as X39.07), with no
-// steering a slide or Push; facing follows input. Raising it brakes a slide (blockSlideFriction) and a push lunge, whose push is cancelled.
+// Block can be raised at any time. C5: a blocker walks at blockMoveScale (0 plants them), with no steering a slide or
+// Push; facing follows input. Raising it brakes a slide (blockSlideFriction) and a push lunge, whose push is cancelled.
 // Phase is held. It cannot be entered during the player's own push lunge (a missed lunge stays punishable), while
 // stunned, or, unless phaseDuringKnockback, while knocked back; those presses are dropped and need a fresh press. A
 // phaser moves at phaseMoveScale of top speed and cannot press Push or charge. Each player only ever holds one of the two.
@@ -15,11 +15,11 @@ function updatePlayers(dt){
   settleKnockback(p);let i=inputFor(p);if(p.taunt&&tauntCancelPress(i))cancelTaunt(p);let knocked=isKnockedBack(p),il=len(i.x,i.y),max=settings.moveSpeed,busy=!!(p.atk||p.holding||p.heldBy||p.flinchT>0||p.taunt),guard=stepBlock(p.block,i.block&&!busy,dt,p.stunT>0),blocking=p.block.blocking,ph=p.phaseState,
    ev=stepPhase(ph,i.phase&&!busy,dt,!busy&&!p.pushLunge&&p.stunT<=0&&(!knocked||settings.phaseDuringKnockback),settings.phaseSafeExit&&ph.on&&cars.some(car=>carOverlaps(p,car)));
   if(ev.entered)phaseEntered(p);if(ev.saved)phaseSaved(p);if(ev.denied)phaseDenied(p);if(ev.exited||ev.exhausted)phaseExited(p,ev.exhausted);if(ph.on)p.stats.timePhasing+=dt;
-  // X39.09: cooldowns counted, a chime when a guard cools back to full, and seconds spent holding it.
+  // Cooldowns counted, a chime when a guard cools back to full, and seconds spent holding it.
   for(let g of [p.block,ph])if(g.cools){p.stats.guardCooldowns+=g.cools;g.cools=0}if((p.ability==='phase'?ev.ready:guard.ready)&&p.alive&&!guardCue14())guardReadyChime(p);if(blocking||ph.on)p.stats.timeGuarding+=dt;
-  // X39.10 (C8): a break lockout ending flashes the guard arc gold too (Block's parry chime, when on, covers the sound).
+  // C8: a break lockout ending flashes the guard arc gold too (Block's parry chime, when on, covers the sound).
   {let gl=guardState(p).lock>0;if(p.guardLocked&&!gl&&critterHud()&&!guardCue14()){p.guardReadyFx=GUARD_READY_FX;if(!(p.ability==='block'&&settings.fxParryReady))guardReadyChime(p)}p.guardLocked=gl}
-  // X39.10 (C8): the taunt reward's cooldown running out pops a megaphone over the head.
+  // C8: the taunt reward's cooldown running out pops a megaphone over the head.
   if(critterHud()&&tauntRewardsOn()&&p.tauntReadyT>0&&!p.tauntRefreshed&&simTime>=p.tauntReadyT){p.tauntRefreshed=true;p.refreshFx=REFRESH_FX;refreshChime()}
   if(guard.started){beep(560,.06,'sine',.035);if(p.pushLunge)p.pushLunge.cancelled=true;if(p.block.stamina+raiseCost()<crackLine()-1e-9)p.stats.crackedRaises++}
   if(guard.broke)blockBroken(p);if(guard.whiff)p.stats.parryWhiffs++;if(guard.spent)p.stats.whiffMeterSpent+=guard.spent;if(guard.opened)p.stats.parryAttempts++;if(guard.missed&&settings.fxParryWhiff)parryMissFeedback(p);
@@ -35,8 +35,8 @@ function updatePlayers(dt){
   if(p.flinchT>0){p.vx=0;p.vy=0;moveWalkingPlayer(p,dt);continue}
   if(p.holding){holdStep(p,i,il,dt);continue}
   if(p.atk){attackStep(p,i,il,dt);continue}
-  // X39.05 taunts, X39.08: the taunter walks (tauntMoveSlow); a hit, grab, push or car ends it early (interruptAction),
-  // and the player's own Push, attack, Grab or ability cancels it (above).
+  // Taunts: the taunter walks (tauntMoveSlow); a hit, grab, push or car ends it early (interruptAction), and the
+  // player's own Push, attack, Grab or ability cancels it (above).
   if(p.taunt){tauntStep(p,dt,i);continue}
   if(i.taunt>=0&&settings.tauntLevel>0){if(canTaunt(p,blocking,ph)){startTaunt(p,i.taunt);tauntStep(p,0);continue}beep(150,.05,'triangle',.02)}
   if(p.carry&&(i.light||i.heavy||i.grab)){if(blocking||ph.on)beep(150,.05,'triangle',.02);else throwPart(p)}

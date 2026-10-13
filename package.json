@@ -10,10 +10,13 @@
     "check": "node tools/build.mjs && node tools/lint.mjs && node tools/smoke.mjs",
     "new-experiment": "node tools/new-experiment.mjs",
     "new-integration": "node tools/new-integration.mjs",
-    "usage": "node tools/usage.mjs"
+    "usage": "node tools/usage.mjs",
+    "same-code": "node tools/same-code.mjs",
+    "coverage": "node tools/coverage.mjs"
   },
   "devDependencies": {
     "eslint": "^9.39.5",
+    "espree": "^10.4.0",
     "globals": "^17.13.0",
     "puppeteer-core": "^25.13.0"
   }

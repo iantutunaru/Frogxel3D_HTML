@@ -2,17 +2,18 @@ function die(p,cause,vehicle,car){if(!p.alive)return;p.carGraceT=0;{let wp=waveP
  if(ko){p.stats.combatDeaths++;for(let a of credit)a.stats.combatKOs++}else if(oob){p.stats.oobDeaths++;for(let a of credit)a.stats.ringOuts++}else for(let a of credit)a.stats.trafficKillsCaused++;
  if(kind==='throw')for(let a of credit)a.stats.throwKills++;
  p.hp=0;Object.assign(p,COMBAT_RESET,{deathCredit:credit,alive:false,respawn:bootOn?(p.npc==='dummy'?2:BOOT_RESPAWN):settings.respawnDelay,phaseState:freshPhase()});p.lastPhaseCars.clear();p.block.blocking=false;p.block.parryT=0;p.block.parryOnly=false;p.stats.deaths++;p.deathVariant=null;deathFeedback(gameScene,p,vehicle,car?car.angle:Math.atan2(p.fy,p.fx),credit,kind);if(p.deathStyle==='heavy'&&p.deathVariant==='head')for(let a of credit)a.stats.headsOff++;logEv('death',p,{cause:vehicle,by:credit.map(a=>a.id),kind,style:p.deathStyle});deathReactions(p)}
-// X38.07: living players within reactionRadius of a death pull a horror face for REACT_TIME (cosmetic only).
+// Living players within reactionRadius of a death pull a horror face for REACT_TIME (cosmetic only).
 const REACT_TIME=.8,ANNOY_TIME=.4;
 function deathReactions(p){if(!settings.reactions)return;for(let q of players)if(q!==p&&q.alive&&len(q.x-p.x,q.y-p.y)<=settings.reactionRadius)q.horrorT=REACT_TIME}
 function respawn(p){let s=spawnOf(p);Object.assign(p,COMBAT_RESET,freshCharges(),{hp:settings.maxHealth,hpLag:settings.maxHealth,x:s.x,y:s.y,alive:true,protected:true,respawn:0,block:freshBlock(),phaseState:freshPhase(),pushT:0});faceCenter(p)}
-// Melee and health (X38.06). Every player has hp out of maxHealth; 0 is a death like any other (die, vehicle 'ko').
-// Light and Heavy strikes run start-up, active and recovery phases (strikeCfg reads their settings). In the active phase
-// every valid player inside the arc (arc degrees wide, reach past both bodies) is hit once: Block absorbs it for stamina,
-// an open parry window stuns the attacker as for a push, and anything else takes damage, knockback along the strike's
-// facing and a flinch that cancels their charge, strike or grab start-up. Phasers and spawn-protected players are out of
-// reach; a knocked-back target is immune and flashes, as for a push. No combos: hits never chain into each other.
-// X39.09 (C3) damage tune: C3 uses the sliders; X39.08 restores Heavy 100, throws of 20 at the Push force, no impact.
+// Melee and health. Every player has hp out of maxHealth; 0 is a death like any other (die, vehicle 'ko'). Light and
+// Heavy strikes run start-up, active and recovery phases (strikeCfg reads their settings). In the active phase every
+// valid player inside the arc (arc degrees wide, reach past both bodies) is hit once: Block absorbs it for stamina, an
+// open parry window stuns the attacker as for a push, and anything else takes damage, knockback along the strike's
+// facing and a flinch that cancels their charge, strike or grab start-up. Phasers and spawn-protected players are out
+// of reach; a knocked-back target is immune and flashes, as for a push. No combos: hits never chain into each other.
+// C3 damage tune (damageTune): 'c3' uses the sliders; 'x39.08' sets Heavy 100, throws of 20 at the Push force, no
+// impact.
 const DAMAGE_TUNES=['c3','x39.08'],X8_DAMAGE={heavy:100,throw:20};
 function damageC3(){return settings.damageTune!=='x39.08'}
 function heavyDmg(){return damageC3()?settings.heavyDamage:X8_DAMAGE.heavy}
@@ -20,10 +21,10 @@ function throwDmg(){return damageC3()?settings.throwDamage:X8_DAMAGE.throw}
 function throwForceNow(){return damageC3()?settings.throwForce:settings.pushForce}
 function throwImpactOn(){return damageC3()&&settings.throwImpactDamage>0}
 function strikeCfg(kind){let k=kind==='heavy'?'heavy':'light';return{damage:k==='heavy'?heavyDmg():settings.lightDamage,startup:settings[k+'Startup'],active:settings[k+'Active'],recovery:settings[k+'Recovery'],arc:settings[k+'Arc']*Math.PI/180,reach:settings[k+'Reach'],knock:settings[k+'Knockback'],flinch:settings[k+'Flinch'],blockCost:settings[k==='heavy'?'blockHeavyCost':'blockLightCost']}}
-// A grab has a start-up, then either holds (and ends) or misses into grabMissRecovery. X39.15 Snap: an active window
+// A grab has a start-up, then either holds (and ends) or misses into grabMissRecovery. Snap: an active window
 // (snapActive) follows the start-up, catching anyone who steps in. None: a miss costs no recovery.
 function grabActiveTime(){return grabSnapOn()?settings.snapActive:0}
-// X39.15 pass 1: Snap has its own, longer start-up (snapStartup), so a quick hit can stop it; Current and None keep grabStartup.
+// Snap has its own, longer start-up (snapStartup), so a quick hit can stop it; Current and None keep grabStartup.
 function grabStartupTime(){return grabSnapOn()?settings.snapStartup:settings.grabStartup}
 function grabMissTime(){return grabNone()?0:settings.grabMissRecovery}
 function attackTotal(a){if(a.kind==='grab')return grabStartupTime()+grabActiveTime()+(a.missed?grabMissTime():0);let c=strikeCfg(a.kind);return c.startup+c.active+c.recovery}
@@ -36,16 +37,17 @@ function regenHealth(p,dt){if(settings.healthRegen>0&&p.hp<settings.maxHealth&&s
 function lowHp(p){return p.alive&&p.hp>0&&p.hp<settings.maxHealth*settings.hpTier3/100}
 function grapple(p){return p.holding?{g:p,v:p.holding}:p.heldBy?{g:p.heldBy,v:p}:null}
 function markHit(q,by,kind){q.lastHitBy=by;q.lastHitT=simTime;q.lastHitKind=kind;if(q.tauntCut===simTime){q.tauntCut=-1;tauntPunished(q,by.filter(a=>a&&a!==q))}if(q.carGraceT>0){let rivals=by.filter(a=>a&&a!==q);if(rivals.length){q.carGraceT=0;q.stats.graceCancelsSuffered++;for(let a of rivals)a.stats.graceCancelsCaused++}}}
-// Shared stamina (sharedStamina, X39.08 guard mode only): attacks spend the Block stamina or the Phase meter. A move the
-// meter cannot pay for is refused with a "tired" cue. A spend never breaks a block or exhausts a phase; it restarts the
-// meter's refill delay. In Continuous and Cooldown attacks are free.
+// Shared stamina (sharedStamina, 'x39.08' guard mode only): attacks spend the Block stamina or the Phase meter. A move
+// the meter cannot pay for is refused with a "tired" cue. A spend never breaks a block or exhausts a phase; it restarts
+// the meter's refill delay. In Continuous and Cooldown attacks are free.
 function staminaMeter(p){return p.ability==='phase'?p.phaseState.meter:p.block.stamina}
 function guardState(p){return p.ability==='phase'?p.phaseState:p.block}
-// X39.14 guard cues. gcDown marks Broken (a block break) or Exhausted (a phase run dry) for as long as the lockout, or a
-// Cooldown-mode cooldown, lasts; it drives the looks (guardCue X39.14) and punishesLanded (either cue). Ready comes once
-// after any lockout or cooldown: for Block when the crack heals (stamina reaches blockHitCost, so the guard can take a
-// push), for Phase once it can enter (phaseMinEnter). Full comes when the meter is full again after the icon was up
-// (gcNeed). Both log an event; under X39.14 Ready pops gold with the guard chime and Full sparkles with a soft tick.
+// Guard cues. gcDown marks Broken (a block break) or Exhausted (a phase run dry) for as long as the lockout, or a
+// Cooldown-mode cooldown, lasts; it drives the looks (the 'x39.14' guard cue) and punishesLanded (either cue). Ready
+// comes once after any lockout or cooldown: for Block when the crack heals (stamina reaches blockHitCost, so the guard
+// can take a push), for Phase once it can enter (phaseMinEnter). Full comes when the meter is full again after the icon
+// was up (gcNeed). Both log an event; under the 'x39.14' cue Ready pops gold with the guard chime and Full sparkles
+// with a soft tick.
 const GC_READY_FX=.6,GC_FULL_FX=.8,GC_FADE=.4;
 function guardCue14(){return critterHud()&&settings.guardCue==='x39.14'}
 function guardMeter(p){let g=guardState(p);return p.ability==='phase'?g.meter:g.stamina}
@@ -85,9 +87,9 @@ function spendStamina(p,cost){if(!attackCostsOn()||cost<=0)return true;if(stamin
 function interruptAction(q){if(q.chargeT!=null)cancelCharge(q);q.atk=null;q.tapT=null;if(q.pushLunge)q.pushLunge=null;if(q.taunt){if(tauntRewardsOn()&&simTime>=q.tauntReadyT)q.stats.tauntRewardsCut++;q.taunt=null;q.tauntCut=simTime}}
 function turnFacing(p,tx,ty,maxTurn){let cur=Math.atan2(p.fy,p.fx),d=Math.atan2(ty,tx)-cur;d=Math.atan2(Math.sin(d),Math.cos(d));let a=cur+clamp(d,-maxTurn,maxTurn);p.fx=Math.cos(a);p.fy=Math.sin(a)}
 // Pressing an attack cancels a push charge for free and faces the pressed direction. Spawn-protected players can't.
-// X39.08 Tap/Hold: a Light press starts a pending tap (tapT) while the player walks on. Releasing before heavyHoldTime
-// fires Light; reaching it starts Heavy, with the held time (tapHeld) already spent on its wind-up. Grab wins over a
-// pending tap. In heavy and split modes the input already names the strike.
+// Tap/Hold: a Light press starts a pending tap (tapT) while the player walks on. Releasing before heavyHoldTime fires
+// Light; reaching it starts Heavy, with the held time (tapHeld) already spent on its wind-up. Grab wins over a pending
+// tap. In heavy and split modes the input already names the strike.
 function attackPress(p,i,dt){if(i.grab){p.tapT=null;return 'grab'}if(settings.attackMode!=='tap')return i.heavy?'heavy':i.light?'light':null;
  if(p.tapT==null){if(!i.light)return null;if(!i.lightHeld)return 'light';p.tapT=0;return null}
  p.tapT+=dt;if(!i.lightHeld){p.tapT=null;return 'light'}if(p.tapT>=settings.heavyHoldTime-1e-9){p.tapHeld=p.tapT;p.tapT=null;return 'heavy'}return null}
@@ -97,7 +99,7 @@ function startAttack(p,i,il,kind){if(p.protected){beep(150,.05,'triangle',.02);r
  p.atk={kind,t:0,hit:new Set(),missed:false,done:false,swung:false};p.stats[kind==='grab'?'grabAttempts':kind+'Attacks']++;logEv('attack',p,{k:kind});attackStartFeedback(p,kind);return true}
 // Light: walk at lightMoveScale with the facing locked. Heavy: rooted, turning at heavyTurnRate through the wind-up;
 // the facing locks when the swing goes active and the swing steps heavyStep forward. Grab: rooted; it resolves at the
-// end of its start-up (X39.15 Snap: through its active window too; None: parts only).
+// end of its start-up (Snap: through its active window too; None: parts only).
 function attackStep(p,i,il,dt){let a=p.atk;a.t+=dt;let stage=attackStage(a);
  if(a.kind==='grab'){p.vx=0;p.vy=0;if(stage!=='startup'&&!a.done){if(!a.tried){a.tried=true;if(!grabNone()&&tryGrab(p)||tryPickPart(p))return}else if(stage==='active'&&tryGrab(p))return;
   if(stage!=='active'){a.done=true;a.missed=true;grabMissed(p,a)}}}
@@ -127,7 +129,7 @@ function landStrike(a,q,kind,c){let dir={x:a.fx,y:a.fy};rescueFrom(q,[a],dir);if
  markHit(q,[a],'strike');strikeHitFeedback(a,q,kind);applyDamage(q,c.damage,kind,a)}
 // Damage from any source. kind: 'light', 'heavy', 'throw', 'car' or 'slam'. Spawn protection blocks it. Reaching 0
 // dies: a car kill keeps its vehicle's death, everything else is a KO.
-// X39.08 pumped: the attacker's tauntDamageBuff adds to everything they deal, and the victim's tauntDefenceBuff takes its
+// Pumped: the attacker's tauntDamageBuff adds to everything they deal, and the victim's tauntDefenceBuff takes its
 // share off everything they take, cars and slams included.
 function applyDamage(p,amount,kind,by,car){if(!p.alive||p.protected||amount<=0)return;
  if(by&&by!==p&&by.pumpT>0&&settings.tauntDamageBuff>0){let extra=amount*settings.tauntDamageBuff;by.stats.buffDamage+=extra;amount+=extra}
@@ -138,8 +140,8 @@ function applyDamage(p,amount,kind,by,car){if(!p.alive||p.protected||amount<=0)r
 // Grapple. A grab takes the nearest valid player in reach and in front: alive, solid, unprotected, not knocked back,
 // not already in a grapple, and past their grab immunity. It ignores Block and parry windows, and ends a stun.
 function grabbable(q){return q.alive&&!isPhasing(q)&&!q.protected&&!isKnockedBack(q)&&!q.holding&&!q.heldBy&&q.grabImmuneT<=0}
-// X39.15 Guard-breaker only (grabGuardOnly): a grab connects only on a critter who is blocking, Broken or Exhausted
-// (gcDown) or parry-stunned. The nearest valid critter in reach is the target; the nearest one refused for not guarding
-// is remembered so a miss can flash them immune.
+// Guard-breaker only (grabGuardOnly): a grab connects only on a critter who is blocking, Broken or Exhausted (gcDown)
+// or parry-stunned. The nearest valid critter in reach is the target; the nearest one refused for not guarding is
+// remembered so a miss can flash them immune.
 function guardBreakable(q){return q.block.blocking||!!q.gcDown||q.stunT>0}
 function grabTarget(g){let best=null,bd=Infinity,refused=null,rd=Infinity;for(let q of players){if(q===g||!grabbable(q)||!inArc(g,q,GRAB_ARC,settings.grabReach))continue;let d=len(q.x-g.x,q.y-g.y);if(settings.grabGuardOnly&&!guardBreakable(q)){if(d<rd){rd=d;refused=q}continue}if(d<bd){bd=d;best=q}}return{best,refused}}

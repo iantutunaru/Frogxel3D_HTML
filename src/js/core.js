@@ -1,16 +1,17 @@
- // World zoom: the frog keeps Prototype 36's on-screen size while the world grows around it. Internally the world keeps
- // its units (lanes, cars, speeds and distances are unchanged) and the frog's body shrinks to 1/ZOOM, while the arena
- // shows only the middle 1/ZOOM of Prototype 36's 2200×1800 and is drawn ZOOM× larger. applyZoom sets these per layout.
+ // World zoom: the frog keeps a fixed on-screen size while the world grows around it. Internally the world keeps its
+ // units (lanes, cars, speeds and distances are unchanged) and the frog's body shrinks to 1/ZOOM, while the arena shows
+ // only the middle 1/ZOOM of the 2200×1800 base world and is drawn ZOOM× larger. applyZoom sets these per layout.
  const BASE_W=2200,BASE_H=1800,BASE_PLAYER_R=17;let ZOOM=1,W=BASE_W,H=BASE_H,PLAYER_R=BASE_PLAYER_R;
  const TAU=Math.PI*2,KNOCKBACK_FRICTION=8,PLAYER_VISUAL_SCALE=1.2,COLLISION_EPS=.01,WALL_SLIDE_EPS=.01,GROUND_EDGE=20;
 const colors=['#49a9ff','#ff5c6c','#62da79','#b57bff'];
 const names=['P1 Azure','P2 Ember','P3 Moss','P4 Violet'];
-// X38.08 key bindings: two keyboard schemes, every action rebindable on the Key Bindings page. keyBinds holds the codes;
+// Key bindings: two keyboard schemes, every action rebindable on the Key Bindings page. keyBinds holds the codes;
 // applyBinds rebuilds keysets (the shape every reader uses: move, push, ability, light, heavy, grab, keys, glyphs, label)
 // from it. Bindings travel in the settings JSON as keyBindings and reset with the defaults and on every reload.
 const KEY_ACTIONS=['up','down','left','right','push','ability','light','heavy','grab','taunt'];
 const DEFAULT_BINDS=Object.freeze([Object.freeze({up:'KeyW',down:'KeyS',left:'KeyA',right:'KeyD',push:'KeyF',ability:'KeyH',light:'KeyG',heavy:'KeyT',grab:'KeyR',taunt:'KeyY'}),Object.freeze({up:'ArrowUp',down:'ArrowDown',left:'ArrowLeft',right:'ArrowRight',push:'Slash',ability:'Comma',light:'Period',heavy:'Semicolon',grab:'KeyL',taunt:'KeyK'})]);
-// Menu and system keys never bind: Esc, Enter, Tab, F2, F3, the F7–F9 log markers (X39.12), the music volume keys and the OS keys.
+// Menu and system keys never bind: Esc, Enter, Tab, F2, F3, the F7–F9 log markers, the music volume keys and the OS
+// keys.
 const RESERVED_KEYS=new Set(['Escape','Enter','NumpadEnter','Tab','F2','F3','F7','F8','F9','Minus','Equal','NumpadSubtract','NumpadAdd','MetaLeft','MetaRight','ContextMenu']);
 const KEY_GLYPH={Slash:'/',Comma:',',Period:'.',Semicolon:';',Quote:"'",BracketLeft:'[',BracketRight:']',Backslash:'\\',IntlBackslash:'\\',Backquote:'`',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Space:'Space',Backspace:'Backspace',ShiftLeft:'L-Shift',ShiftRight:'R-Shift',ControlLeft:'L-Ctrl',ControlRight:'R-Ctrl',AltLeft:'L-Alt',AltRight:'R-Alt',CapsLock:'Caps',Delete:'Del',Insert:'Ins',PageUp:'PgUp',PageDown:'PgDn',NumpadDecimal:'Num .',NumpadMultiply:'Num *',NumpadDivide:'Num /'};
 function keyGlyph(code){return KEY_GLYPH[code]??code.replace(/^Key|^Digit/,'').replace(/^Numpad(\d)$/,'Num $1')}
@@ -36,27 +37,27 @@ const PAD_X=2,PAD_Y=3,PAD_B=1,PAD_L1=4;
 const PAD_GLYPHS={move:['L-Stick'],push:['A'],fight:['X','Y','B']},PAD_R1=5,PAD_R2=7,PAD_UP=12,PAD_DOWN=13,PAD_LEFT=14,PAD_RIGHT=15,PAD_TRIGGER_ON=.5,PAD_TRIGGER_OFF=.4;
 // Ability loadouts: each player holds one, picked on the join card. Block is Block & Parry, Phase is Hold Phase.
 const ABILITIES={block:{label:'Block',setting:'blockPadButton'},phase:{label:'Phase',setting:'phasePadButton'}};
-// X39.08 C6 attack buttons: tap (Light and Heavy on the Light input, pad X: a tap is Light, a hold past heavyHoldTime is
-// Heavy), heavy (the Light input always swings Heavy; Light is gone) or split (X39.07: Light and Heavy on their own
-// buttons). Outside split the Heavy key and pad Y do nothing in a match. C5 shield vs cars: destroy or none (X39.07).
+// C6 attack buttons: tap (Light and Heavy on the Light input, pad X: a tap is Light, a hold past heavyHoldTime is
+// Heavy), heavy (the Light input always swings Heavy; there is no Light) or split (Light and Heavy on their own
+// buttons). Outside split the Heavy key and pad Y do nothing in a match. C5 shield vs cars: destroy or none.
 const ATTACK_MODES=['tap','heavy','split'],SHIELD_CAR_MODES=['destroy','none'],ATTACK_INFO={tap:'Tap/Hold',heavy:'Heavy only',split:'Split'};
 function shieldsCars(){return settings.blockVsCars==='destroy'}
 function tauntRewardsOn(){return settings.tauntStamina>0||settings.tauntDamageBuff>0||settings.tauntDefenceBuff>0}
-// X39.10 (C8): hudStyle critter puts every state on the critters and in the arena (no cards); cards restores X39.09.
+// C8: hudStyle critter puts every state on the critters and in the arena (no cards); cards keeps the player cards.
 // indicatorVisibility always keeps the guard arc up. pushLimit animation drops Push charges: a push waits only for the
-// last lunge and pushMinGap; charges restores X39.09.
-// X39.11 (anti-spam): under Animation a push also waits pushCooldown from firing (0 restores X39.10). parryWhiffScope
-// all charges parryWhiffCost for a missed tap in every guard mode; x39.08 restores X39.10 (X39.08 mode only).
+// last lunge and pushMinGap; charges keeps them.
+// Anti-spam: under Animation a push also waits pushCooldown from firing (0 turns it off). parryWhiffScope all charges
+// parryWhiffCost for a missed tap in every guard mode; x39.08 charges it only in the 'x39.08' guard mode.
 const HUD_STYLES=['critter','cards'],HUD_INFO={critter:'On-critter',cards:'X39.09 cards'},INDICATOR_MODES=['contextual','always'],HP_CUES=['body','ring','bar'],HP_CUE_INFO={body:'Body only',ring:'Floor HP ring',bar:'Health bar'},PUSH_LIMITS=['animation','charges'],PUSH_LIMIT_INFO={animation:'Animation',charges:'Charges'};
-// X39.13: how the On-critter HUD shows health besides the body (hpCue).
-// X39.14: how the On-critter HUD shows the guard (guardCue). X39.13 restores its floor guard arc, ready flash and parry chime.
+// How the On-critter HUD shows health besides the body (hpCue).
+// How the On-critter HUD shows the guard (guardCue). 'x39.13' uses the floor guard arc, ready flash and parry chime.
 const GUARD_CUES=['x39.14','x39.13'],GUARD_CUE_INFO={'x39.14':'X39.14 icon','x39.13':'X39.13 arc'},GUARD_CUE_DESC={'x39.14':"An icon over the head shows the meter while it isn't full: a shield (Block) or a ghost (Phase), grey while it can't be used, white while it can, cracked while a Block couldn't take a push. Broken critters look dazed under pale stars; Exhausted ones go pale, sweat and leak wisps. Ready pops gold with a chime once a lockout is over (Block: once the crack heals); Full sparkles with a soft tick.",'x39.13':"X39.13's guard: the floor arc round the feet, its gold flash and chime when a lockout ends, and Block's parry-ready chime. No icon or Broken/Exhausted looks."};
 const HP_CUE_DESC={body:'C8 as X39.10 had it: the body alone shows health (darkening, droop and the injury tiers), with a red ring pulsing round the feet in the danger zone.',ring:"A ring round the critter's floor disc, outside the guard arc, only once hurt: what's left in the slot colour, draining clockwise from the side nearest the camera, each hit's bite flashing white, red and pulsing in the danger zone.",bar:"X39.09's health bar under the critter, only once hurt: green, yellow below half, red in the danger zone."};
 const HUD_DESC={critter:"C8: no cards. HP shows on the critter's body (darkening, droop and injury tiers) and by the HP cue, the guard by the Guard cue (an icon over the head, or X39.13's floor arc), and a megaphone pops when a taunt reward is ready again. Each player's campaign billboard shows their vote % and a lamp per round needed, lit in their colour for each round won; the town hall's clock keeps time, and the crossing lights' red figure warns of rushes.",cards:'X39.09: the player cards, the clock block and the health bar under the critter.'},
  PUSH_LIMIT_DESC={animation:'X39.10: no charges. A new Push/Dash starts once the last lunge ends and the cooldown (X39.11) and minimum gap have passed. A release during the cooldown fires as soon as it ends.',charges:'X39.09: each Push/Dash spends a charge; charges refill one at a time.'};
 function critterHud(){return settings.hudStyle==='critter'}
 function pushCharged(){return settings.pushLimit==='charges'}
-// The wait after firing before the next push: Charges keeps X39.09's pushMinGap; Animation adds pushCooldown.
+// The wait after firing before the next push: Charges uses pushMinGap alone; Animation adds pushCooldown.
 function pushGap(){return pushCharged()?settings.pushMinGap:Math.max(settings.pushMinGap,settings.pushCooldown)}
 const WHIFF_SCOPES=['all','x39.08'],WHIFF_SCOPE_DESC={all:'X39.11: a missed parry tap costs stamina in every guard mode, so mashing Block empties the guard by about the 5th or 6th tap. Raising stays free outside X39.08.',"x39.08":'X39.10: a missed tap costs stamina only in X39.08 guard mode; in Continuous and Cooldown mashing is free apart from the hold drain.'};
 function grabRuleText(){let g=settings.grabGuardOnly?' a guarding, Broken or stunned critter':'';return grabSnapOn()?`grab${g} to throw them at once: aim with the stick${settings.snapCounter?' · grabbed? Grab at once to counter':''}`:grabNone()?'no grabbing critters':`grab${g}, again to throw${settings.grabDashScale>0?' · Push/Dash with them':''} · mash to break free`}
@@ -68,20 +69,20 @@ function abilityGlyph(j){return j.type==='pad'?[padAbilityButton(j.ability)===PA
 // Spawn index (top-left, top-right, bottom-right, bottom-left) to the HUD layer that holds that player's card.
 const SIDE_FOR_BASE=['#sideL','#sideR','#sideR','#sideL'];
  // Build stamp: shown in the title, the join pill and the HUD tag, and written into settings and results JSON.
-// X39.01 wave patterns. Each vehicle names its lane (inner: sport only; middle: taxis; outer, the slow lane: taxis and
-// trucks; or any), its side (0: the carriageway drawn for the pattern, 1: the other one), its type (car is a taxi;
-// truck, sport or any) and its beat (patternBeat units after the pattern starts). Vehicles sharing a lane queue
-// waveCarGap apart, tail to nose. Tier 1 is easy, 2 medium, 3 hard. Edited through the settings JSON (wavePatterns).
+// Wave patterns. Each vehicle names its lane (inner: sport only; middle: taxis; outer, the slow lane: taxis and trucks;
+// or any), its side (0: the carriageway drawn for the pattern, 1: the other one), its type (car is a taxi; truck, sport
+// or any) and its beat (patternBeat units after the pattern starts). Vehicles sharing a lane queue waveCarGap apart,
+// tail to nose. Tier 1 is easy, 2 medium, 3 hard. Edited through the settings JSON (wavePatterns).
 function freezeDeep(o){for(let v of Object.values(o))if(v&&typeof v==='object')freezeDeep(v);return Object.freeze(o)}
 const WV=(lane,type,beat=0,side=0)=>({lane,type,beat,side});
-// X39.02 traffic modes. One shared trafficMode picks how the road fills: classic (I39's steady lanes, lane speeds, weight ×
-// speed damage and the 45° throw), steady (X39.01's steady lanes with its per-type cars, stagger and grace), waves
-// (X39.01's escalating rushes) or random (the same wave cycle, every pattern drawn evenly from all enabled ones).
+// Traffic modes. One shared trafficMode picks how the road fills: classic (steady lanes, lane speeds, weight × speed
+// damage and the 45° throw), steady (steady lanes with per-type cars, stagger and grace), waves (escalating rushes) or
+// random (the same wave cycle, every pattern drawn evenly from all enabled ones).
 const TRAFFIC_MODES=['classic','steady','waves','random'];
 const TRAFFIC_INFO={classic:{label:'Classic',desc:'I39 traffic: fast lanes, trucks anywhere, big throws'},steady:{label:'Steady',desc:'Steady lanes, X39 cars and stagger'},waves:{label:'Waves',desc:'Rushes and lulls that get harder'},random:{label:'Random',desc:'Rushes and lulls, any pattern'}};
-// X39.15 grab modes. One shared grabMode picks what Grab does to a player: current (X39.14's grapple: hold, drag, mash
-// out, Grab again to throw), snap (a grab that connects winds up for snapWindup, aimed with the stick, then throws by
-// itself; both are untouchable meanwhile) or none (Grab only picks up and throws parts and the crown).
+// Grab modes. One shared grabMode picks what Grab does to a player: current (the grapple: hold, drag, mash out, Grab
+// again to throw), snap (a grab that connects winds up for snapWindup, aimed with the stick, then throws by itself;
+// both are untouchable meanwhile) or none (Grab only picks up and throws parts and the crown).
 const GRAB_MODES=['snap','current','none'];
 const GRAB_INFO={current:{label:'Current',desc:'X39.14 grapple: hold, drag, mash out, Grab again to throw'},snap:{label:'Snap',desc:'Grab throws at once: aim with the stick'},none:{label:'None',desc:'No grabbing critters: Grab picks up parts and the crown'}};
 function grabSnapOn(){return settings.grabMode==='snap'}
@@ -128,19 +129,19 @@ let simTime=0,settings={...DEFAULTS},joined=[],players=[],cars=[],keys=new Set()
 let zonePulse=null,shownCount=0,frameMs=0;
 // Fixed simulation step; frames longer than MAX_FRAME (stalls) drop the excess.
 const STEP=1/120,MAX_FRAME=.1;let stepAccumulator=0,paused=false,resumeTime=0;
-// X39.03 quality: a rendering layer over the designer settings, never written into them. High draws as X39.02. Low
-// renders the arena, backdrop and UI canvases at 1× pixel density (less when the window is bigger than 1080p), drops
-// the block bubble's glow and halves particles, drops, decals and remains at runtime. Auto starts every match on High
-// and drops to Low for the rest of that match when more than autoLatePct% of frames miss the display's refresh in two
-// autoWindow-second windows in a row (see perfFrame); frames are judged against the measured refresh, so a 30 Hz
+// Quality: a rendering layer over the designer settings, never written into them. High draws everything at full detail.
+// Low renders the arena, backdrop and UI canvases at 1× pixel density (less when the window is bigger than 1080p),
+// drops the block bubble's glow and halves particles, drops, decals and remains at runtime. Auto starts every match on
+// High and drops to Low for the rest of that match when more than autoLatePct% of frames miss the display's refresh in
+// two autoWindow-second windows in a row (see perfFrame); frames are judged against the measured refresh, so a 30 Hz
 // screen alone never counts as slow.
 const QUALITY_MODES=['auto','high','low'],DPR_CAP_HIGH=2,LOW_MAX_PIXELS=1920*1080;let autoLow=false,appliedQuality='high';
 function lowQuality(){return settings.quality==='low'||settings.quality==='auto'&&autoLow}
 function qualityName(){return lowQuality()?'low':'high'}
 function renderDpr(){let d=devicePixelRatio||1;if(!lowQuality())return Math.min(d,DPR_CAP_HIGH);return Math.min(1,d,Math.sqrt(LOW_MAX_PIXELS/Math.max(1,innerWidth*innerHeight)))}
-// X39.04 pass 6: the 3D view's pixel density. High caps the view at HIGH3D_MAX_PIXELS (about 2560×1440), so a hi-DPI or
-// very large window never renders more than that; Low renders at X39.03's Low density times lowRenderScale, upscaled.
-// The pinned overlay (#ov3d) keeps renderDpr(), so its text stays sharp.
+// The 3D view's pixel density. High caps the view at HIGH3D_MAX_PIXELS (about 2560×1440), so a hi-DPI or very large
+// window never renders more than that; Low renders at renderDpr()'s Low density times lowRenderScale, upscaled. The
+// pinned overlay (#ov3d) keeps renderDpr(), so its text stays sharp.
 const HIGH3D_MAX_PIXELS=2560*1440,SHADOW_LOW=1024;
 function worldDpr(){let d=devicePixelRatio||1;if(!lowQuality())return Math.min(d,DPR_CAP_HIGH,Math.sqrt(HIGH3D_MAX_PIXELS/Math.max(1,innerWidth*innerHeight)));return renderDpr()*settings.lowRenderScale}
 // The world canvas's shadows by quality. High: a SHADOW_SIZE map whose static part is drawn once and copied in each frame
@@ -155,9 +156,9 @@ function dropCap(){return lowQuality()?DROP_CAP/2:DROP_CAP}
 // Re-lays out the canvases when the effective quality changes (a setting, or Auto dropping or resetting).
 function applyQuality(){syncArenaContext();if(qualityName()===appliedQuality)return;appliedQuality=qualityName();layout()}
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];let arenaLowLatency=false,canvas=$('#arena'),ctx=arenaContext(canvas);
-// X39.03 low-latency canvas (lowLatencyCanvas, experimental): asks Chrome for a desynchronized arena context, which can
-// show frames sooner at the risk of tearing. The hint only applies when a context is created, so a change swaps in a
-// fresh canvas element. desyncActive reports whether Chrome granted it.
+// Low-latency canvas (lowLatencyCanvas, experimental): asks Chrome for a desynchronized arena context, which can show
+// frames sooner at the risk of tearing. The hint only applies when a context is created, so a change swaps in a fresh
+// canvas element. desyncActive reports whether Chrome granted it.
 function arenaContext(c){arenaLowLatency=!!settings.lowLatencyCanvas;return c.getContext('2d',arenaLowLatency?{desynchronized:true}:{})}
 function syncArenaContext(){if(!!settings.lowLatencyCanvas===arenaLowLatency)return;let fresh=canvas.cloneNode(false);canvas.replaceWith(fresh);canvas=fresh;ctx=arenaContext(canvas);sizeArena()}
 function desyncActive(){return!!ctx.getContextAttributes?.().desynchronized}

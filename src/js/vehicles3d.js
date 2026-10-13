@@ -1,8 +1,8 @@
 // ---------- Vehicles ----------
-// X39.10 pass 12: storybook die-cast toys, from three reference vehicles, front +x: the lemon taxi as a Checker Marathon,
-// the ice-cream truck as a Mister Froggee step-van (cream over an orange band) and the sports car as a toy GT40 (mint,
-// coral stripe, white roundels). Lengths and hitboxes are X39.03's; bodies stay inside them, and only wheels, mirrors,
-// bumper guards and the van's loudspeaker stand up to about 3 u proud. The van stays under the bores' clearance bars.
+// Storybook die-cast toys, from three reference vehicles, front +x: the lemon taxi as a Checker Marathon, the ice-cream
+// truck as a Mister Froggee step-van (cream over an orange band) and the sports car as a toy GT40 (mint, coral stripe,
+// white roundels). Lengths and hitboxes are the simulation's; bodies stay inside them, and only wheels, mirrors, bumper
+// guards and the van's loudspeaker stand up to about 3 u proud. The van stays under the bores' clearance bars.
 // Each body panel is a loft (VEH_LOOK): rounded sections swept along x with real wheel arches, its livery painted in
 // four views (each side, top, front and back) and baked into a texture over the loft's own UVs (loftBake); bumpers,
 // lamps, grilles and roof props are the shared shapes. Every vehicle sits on a soft contact shadow, its hubs turn with

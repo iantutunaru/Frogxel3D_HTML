@@ -11,7 +11,7 @@ function pvStep(dt){let s=pv.state,sc=pv.scene,v=s.victim,a=s.pusher;sc.sound=pv
  else if(s.phase==='dead'){v.respawn-=dt;if(v.respawn<=0){Object.assign(v,{x:PV_SPAWN.x,y:PV_SPAWN.y,alive:true,protected:true,respawn:0,fx:1,fy:0});s.phase='walk';s.after=0}}
  else{s.after+=dt;if(s.after>.5&&v.x<PV_SPAWN.x+170)v.x+=settings.moveSpeed*.7*dt;if(v.protected&&len(v.x-PV_SPAWN.x,v.y-PV_SPAWN.y)>SPAWN_R)v.protected=false;if(s.after>2.6)pvReset()}
  stepFx(sc,dt,[v,a])}
-// X38.07 Slapstick preview: one button per death cause plays that death on a strip of pastel street with the current
+// Slapstick preview: one button per death cause plays that death on a strip of pastel street with the current
 // gore level and physics. Vehicle causes drive along the lane into the victim (Phase: the victim is phasing and it runs
 // out inside the car); the KOs are a P2 jab, heavy swing or throw on the pavement. It loops once the remains settle.
 const SP_W=720,SP_H=400,SP_KERB=170,SP_LANE=250;
@@ -58,14 +58,14 @@ const ICONS={skull:'<svg viewBox="0 0 24 24"><path d="M12 2a9 9 0 0 0-9 9c0 3 1.
  heart:'<svg viewBox="0 0 24 24"><path d="M12 21s-8-5.3-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.7-8 11-8 11z" fill="currentColor"/></svg>',
  tired:'<svg viewBox="0 0 24 24"><rect x="2" y="7" width="17" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2.2"/><rect x="20" y="10" width="2.5" height="4" rx="1" fill="currentColor"/><path d="M7 15l3-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>'};
 let hudEls=new Map(),hudLast={},debugNext=0;
-// X38.09: the crown badge (HUD cards, round tally, awards).
+// The crown badge (HUD cards, round tally, awards).
 const CROWN_SVG='<svg viewBox="0 0 40 32" aria-hidden="true"><path d="M5 26 3 8l9 7 8-12 8 12 9-7-2 18z" fill="#ffcf3f" stroke="#2a1e33" stroke-width="2.6" stroke-linejoin="round"/><path d="M5 26h30v4H5z" fill="#e8a417" stroke="#2a1e33" stroke-width="2.6" stroke-linejoin="round"/><circle cx="20" cy="18" r="3" fill="#ff5c7c" stroke="#2a1e33" stroke-width="1.6"/><circle cx="3" cy="8" r="2.4" fill="#fff3b0"/><circle cx="20" cy="3" r="2.4" fill="#fff3b0"/><circle cx="37" cy="8" r="2.4" fill="#fff3b0"/></svg>';
 function put(cache,key,value,apply){if(cache[key]===value)return;cache[key]=value;apply(value)}
 function buildHUD(){for(let el of $$('.pcard'))el.remove();hudEls.clear();hudLast={};for(let p of players){if(p.npc)continue;let [tag,name]=p.name.split(' '),el=document.createElement('div');el.className='pcard';el.style.setProperty('--pc',p.color);el.innerHTML=`${portraitHTML(p.slot,'idle',p.sp,'sign')}<div class="head"><span class="ptag">${tag}</span><span class="pname">${name}</span>${pipsHTML(p.roundWins)}</div><i class="hcrown">${CROWN_SVG}</i><div class="mid"><div class="score"><b>0.0</b><small>/ ${settings.zoneFillTime}</small></div><div class="status"></div><i class="pready"></i><i class="pump" title="Pumped"><svg viewBox="0 0 20 20"><path d="M10.4 2.2c.6 3.4 4.6 4.6 4.6 9.3a5 5 0 0 1-10 0c0-2.6 1.6-3.7 2-5.6 1 .8 1.3 1.9 1.6 3 1.6-1.6 2.2-4 1.8-6.7z" fill="#ff7a00" stroke="#8a3200" stroke-width="1.2" stroke-linejoin="round"/><path d="M10 11.2c1 1.3 2.4 2 2.4 3.6a2.4 2.4 0 0 1-4.8 0c0-1.3.9-1.8 1.4-2.8.4.5.6.9.6 1.4.5-.7.6-1.4.4-2.2z" fill="#ffd23f"/></svg></i><div class="chg"></div></div><div class="stam" data-label="${p.ability==='phase'?'PHASE':'BLOCK'}"><i></i><b class="gring"></b></div><div class="hp"><b></b><i></i></div><div class="bar"><i></i></div><pre class="dbg" hidden></pre><div class="ko">+KO</div><div class="parry">PARRY</div>`;$(SIDE_FOR_BASE[p.baseSlot]).append(el);hudEls.set(p.id,{card:el,score:el.querySelector('.score'),fill:el.querySelector('.score b'),status:el.querySelector('.status'),chg:el.querySelector('.chg'),stam:el.querySelector('.stam'),dbg:el.querySelector('.dbg'),hp:el.querySelector('.hp'),ko:el.querySelector('.ko'),parry:el.querySelector('.parry'),face:el.querySelector('.portrait'),last:{}})}$('#roundLabel').textContent=`ROUND ${round}`;$('#roundSub').textContent=`FIRST TO ${settings.roundWins}`;positionCards()}
 // One status icon, only when it matters; filling shows as the card's glow instead. A stun outranks the ability states
-// (Block and Broken, or Phase and Exhausted), which outrank the zone states.
-// X38.06 adds HELD (above a stun), GRABBING (below it) and TIRED (a refused attack). X38.07 moves LOW HP into the HP
-// bar's label ("HP 4 · LOW!"), where the bar already turns red and pulses.
+// (Block and Broken, or Phase and Exhausted), which outrank the zone states. HELD sits above a stun, GRABBING below it,
+// and TIRED marks a refused attack. LOW HP lives in the HP bar's label ("HP 4 · LOW!"), where the bar already turns red
+// and pulses.
 function cardStatus(p){if(!p.alive)return ICONS.skull+p.respawn.toFixed(1);if(p.heldBy)return ICONS.hand+'HELD';if(p.stunT>0)return ICONS.star+'STUNNED';if(p.holding)return ICONS.hand+'GRABBING';if(isPhasing(p))return ICONS.ghost+'PHASE';if(guardCooling(p.phaseState))return ICONS.ghostOff+'COOLDOWN';if(p.phaseState.lock>0)return ICONS.ghostOff+'EXHAUSTED';if(p.block.blocking)return ICONS.shield+'BLOCK';if(guardCooling(p.block))return ICONS.shieldBroken+'COOLDOWN';if(p.block.lock>0)return ICONS.shieldBroken+'BROKEN';if(p.tiredFx>0)return ICONS.tired+'TIRED';if(inZone(p)&&zoneCount>1)return 'CONTESTED';if(p.fillState==='drain')return ICONS.drain+'DRAIN';return ''}
 // Push charges on the card: one pip per charge, filled when ready; the refilling pip fills up from the bottom.
 function chargePipsHTML(p){let out='',max=settings.pushCharges,refill=p.charges<max?1-clamp(p.chargeRefill/settings.pushRecovery,0,1):0;for(let i=0;i<max;i++){let f=i<p.charges?1:i===p.charges?Math.round(refill*10)/10:0;out+=`<i style="--f:${f}"${f>=1?' class="on"':''}></i>`}return out}
@@ -104,8 +104,8 @@ function updateHUD(){let now=performance.now(),debug=settings.debugOverlay,debug
  put(hudLast,'debug',debug,v=>{$('#debugGlobal').hidden=!v;document.body.classList.toggle('debug',v);positionCards()});
  if(debugDue){let soon=Infinity,lit=0;for(let lane of trafficLanes){let e=nextEmergence(lane);if(e>=0){soon=Math.min(soon,e);if(e<=settings.carTelegraphLead)lit++}}let king=players.find(p=>p.id===zoneKingId);
   $('#debugGlobal').textContent=`DEBUG · F3\nframe ${frameMs.toFixed(1)}ms  step 1/120s\n${phase} ${phaseTime.toFixed(1)}s${overtime?' OT':''}  restarts ${roundRestarts}\nzone ${zoneCount} inside  king ${king?king.name.split(' ')[0]:'-'}\ncars ${cars.length}  lanes lit ${lit}\nnext vehicle ${soon===Infinity?'-':soon.toFixed(2)+'s'}  warn ${settings.carTelegraphLead}s`}}
-// Layout: the arena is the largest W:H rectangle that fits the window with a SIDE_GAP margin.
-// X38.10: on windows wider than GUTTER_ASPECT the layout keeps a gutter either side of the arena (17% of the width,
-// GUTTER_MIN–GUTTER_MAX px), shrinking the arena if it must, and the player cards stand there as tall cards. Narrower
-// windows keep X38.09's horizontal cards in the plaza strips.
+// Layout: the arena is the largest W:H rectangle that fits the window with a SIDE_GAP margin. On windows wider than
+// GUTTER_ASPECT the layout keeps a gutter either side of the arena (17% of the width, GUTTER_MIN–GUTTER_MAX px),
+// shrinking the arena if it must, and the player cards stand there as tall cards. Narrower windows keep horizontal
+// cards in the plaza strips.
 const SIDE_GAP=16,GUTTER_ASPECT=1.4,GUTTER_MIN=200,GUTTER_MAX=320,TALL_MAX=340,TALL_PAD=12;let arenaW=866,arenaH=680,arenaLeft=0,arenaTop=0,tallW=0;

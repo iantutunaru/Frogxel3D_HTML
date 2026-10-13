@@ -88,7 +88,7 @@ function stepRemains(scene,dt,list){let bx=boundsOf(list[0]||{}),fr=settings.gro
   if(!grounded){pc.vz-=GORE_GRAV*dt;pc.z+=pc.vz*dt;if(pc.z<=0){pc.z=0;pc.armed=false;if(pc.vz<-90){pc.vz=-pc.vz*bo;pc.va*=.6;if(pc.flop)for(let g of RM_FLOPS)pc.flop[g].w+=rand(-9,9);if(pc.kind==='gut'){gutLand(scene,pc);continue}if(pc.full&&pc.bleed>0)addDecal(scene,{kind:'splat',x:pc.x,y:pc.y,r:pc.r*.35,blob:blob(9),a:rand(0,TAU)})}else pc.vz=0}}
   let d=Math.exp(-(pc.z>0?.4:fr)*dt);pc.vx*=d;pc.vy*=d;pc.x+=pc.vx*dt;pc.y+=pc.vy*dt;pc.va*=Math.exp(-(pc.z>0?.3:fr*1.5)*dt);pc.a+=pc.va*dt;
   if(pc.x<0||pc.x>bx.w){pc.x=clamp(pc.x,0,bx.w);pc.vx*=-.5}if(pc.y<0||pc.y>bx.h){pc.y=clamp(pc.y,0,bx.h);pc.vy*=-.5}
-  // X39.04: in 3D the building fronts are walls too, so remains bounce off them and settle on the play side.
+  // In 3D the building fronts are walls too, so remains bounce off them and settle on the play side.
   if(scene===gameScene){let fv=fenceV()-pc.r*.35;if(Math.abs(pc.y-H/2)>fv){pc.y=H/2+Math.sign(pc.y-H/2)*fv;pc.vy*=-.5}}
   if(pc.z<=0&&pc.kind==='body'){let tgt=Math.round((pc.a-Math.PI/2)/Math.PI)*Math.PI+Math.PI/2;pc.a+=(tgt-pc.a)*Math.min(1,dt*6)}
   if(pc.flop)for(let g of RM_FLOPS){let f=pc.flop[g];f.w+=(-70*f.a-5*f.w)*dt;f.a+=f.w*dt}
@@ -120,12 +120,12 @@ function drawRemains(x,scene,air){for(let pc of scene.remains){let up=pc.z>2||pc
   if(air&&!pc.held){x.save();x.fillStyle='rgba(20,24,28,.18)';x.beginPath();x.ellipse(pc.x,pc.y,pc.r*.7/(1+pc.z/220),pc.r*.28/(1+pc.z/220),0,0,TAU);x.fill();x.restore()}
  x.save();x.translate(pc.x,pc.y-pc.z);x.rotate(pc.a);drawPiece(x,pc);x.restore()}
  if(air)for(let d of scene.drops){x.fillStyle=GORE_RED;x.beginPath();x.arc(d.x,d.y-d.z,d.r,0,TAU);x.fill()}}
-// X38.07 part interaction (cosmetic only). Walking into remains kicks them, an active strike punts them once, and a
-// vehicle flings them along its lane. Grab picks up the nearest head, torso, limb or eyeball in reach when no
-// player is grabbable (a player always wins); it shows in the paw and never slows the carrier. Grab again or either
-// strike throws it along the facing; any damage or being grabbed drops it. A thrown part that reaches another player
-// is a bonk: a thunk, the part bounces off and the victim scowls for ANNOY_TIME. No damage, flinch, knockback or
-// interruption. Held parts don't age. X39.04 (partPickRefresh, on by default): picking one up restarts its lifetime.
+// Part interaction (cosmetic only). Walking into remains kicks them, an active strike punts them once, and a vehicle
+// flings them along its lane. Grab picks up the nearest head, torso, limb or eyeball in reach when no player is
+// grabbable (a player always wins); it shows in the paw and never slows the carrier. Grab again or either strike throws
+// it along the facing; any damage or being grabbed drops it. A thrown part that reaches another player is a bonk: a
+// thunk, the part bounces off and the victim scowls for ANNOY_TIME. No damage, flinch, knockback or interruption. Held
+// parts don't age. With partPickRefresh (on by default), picking one up restarts its lifetime.
 const PICK_KINDS=new Set(['part','eye','crown']),BONK_TIME=.9,KICK_GAP=.15;
 function kickable(pc){return!pc.held&&!(pc.stand>0)&&pc.kind!=='gut'}
 function tryPickPart(p){let best=null,bd=Infinity,reach=p.r+settings.grabReach;for(let pc of gameScene.remains){if(!PICK_KINDS.has(pc.kind)||!pc.pick||pc.held||pc.z>p.r*1.5)continue;let dx=pc.x-p.x,dy=pc.y-p.y,d=len(dx,dy);if(d-pc.r*.5>reach+p.r)continue;if(d>p.r&&(dx*p.fx+dy*p.fy)/d<.2)continue;if(d<bd){bd=d;best=pc}}
@@ -146,7 +146,7 @@ function stepInteraction(scene,dt){if(scene!==gameScene)return;let R=PLAYER_VISU
   if(pc.z<pc.r*1.2)for(let car of cars)if(carOverlaps({x:pc.x,y:pc.y,r:pc.r*.5},car)&&!(pc.carHit?.has(car))){(pc.carHit??=new Set()).add(car);let sp=car.speed*rand(1.1,1.5),side=rand(-.5,.5);pc.vx=Math.cos(car.angle+side)*sp;pc.vy=Math.sin(car.angle+side)*sp;pc.vz=rand(260,420);pc.va=rand(-18,18);if(pc.flop)for(let g of RM_FLOPS)pc.flop[g].w+=rand(-14,14);if(pc.full)spray(scene,pc.x,pc.y,pc.r*.5,6,car.angle,sp*.5);kickFeedback(pc,true)}}}
 function bonk(pc,q,nx,ny){let a=pc.thrownBy;pc.thrownBy=null;pc.flyT=0;pc.armed=false;pc.vx=nx*Math.abs(pc.vx)*.35+rand(-40,40);pc.vy=ny*Math.abs(pc.vy)*.35+rand(-40,40);pc.vz=220;pc.va*=-1;
  q.annoyT=ANNOY_TIME;if(a){a.stats.bonksLanded++}q.stats.bonksTaken++;bonkFeedback(q)}
-// X39.05 damaging parts. A part, eyeball or crown that was thrown or punted hurts until its first bounce (armed),
+// Damaging parts. A part, eyeball or crown that was thrown or punted hurts until its first bounce (armed),
 // never its own launcher. Open: partDamage (the crown crownDamage), partHitFlinch and partHitKnockback along its flight,
 // kill credit to the launcher. Block absorbs it for blockLightCost stamina. An open parry window reflects it, intact, back
 // at the launcher, re-credited to the parrier, with no stun. Spawn protection only bonks. Phasers are skipped by the
@@ -172,14 +172,14 @@ function crownShatter(scene,pc){pc.gone=true;pc.t=pc.life;scene.fx.push({kind:'s
  beep(1760,.06,'square',.035);beep(1320,.08,'square',.03,.05);beep(880,.18,'triangle',.035,.1);noise(.18,.05,5000,0,'highpass')}
 function partHitFeedback(scene,q,crown){voiceBlip(q,'ow');if(crown){beep(1175,.06,'square',.04);beep(587,.12,'triangle',.04,.03)}else{beep(170,.07,'square',.045);noise(.08,.07,900)}
  scene.fx.push({kind:'stamp',x:q.x,y:q.y,text:crown?'CLONK!':'THWACK!',color:'#ffd23f',t:0,life:.75},{kind:'flash',x:q.x,y:q.y,r:q.r*PLAYER_VISUAL_SCALE,t:0,life:.09});padRumble(q,90,.4,.4)}
-// X38.07 comedy, with X38.08's comic bursts in place of the HUD caption (see drawComic). At round end the view
-// irises in on the winner over the last IRIS_TIME of the beat before the results (irisOut). The results carry a moral
-// picked from a small hand-written pool keyed to the round's most common death style (moralCard). Every completed round
-// records its moral in the results JSON.
+// Comedy. Deaths get comic bursts (see drawComic). At round end the view irises in on the winner over the last
+// IRIS_TIME of the beat before the results (irisOut). The results carry a moral picked from a small hand-written pool
+// keyed to the round's most common death style (moralCard). Every completed round records its moral in the results
+// JSON.
 const IRIS_TIME=.9,ROUND_END_BEAT=1.8;
-// X38.08 death bursts: a short word and a small cause tag in a comic burst at the death spot (X38.09: neutral cream).
+// Death bursts: a short word and a small cause tag in a comic burst at the death spot (neutral cream).
 const DEATH_COMIC={part:['LITTERED!','HIT BY A PART'],car:['SPLAT!','TAXI'],sport:['VROOM-SPLAT!','SPORTS CAR'],truck:['DING-DONG!','ICE-CREAM TRUCK'],phase:['WHOOPS!','PHASED INTO TRAFFIC'],light:['SLAP!','SLAPPED SILLY'],heavy:['BONK!','HEAD OFF'],throw:['YEET!','THROWN'],oob:['KA-POOF!','OUT OF BOUNDS']};
-// X39.05: Election Day morals, still keyed by the round's most common death.
+// Election Day morals, keyed by the round's most common death.
 const MORALS={
  car:['Look both ways before crossing the campaign trail!','A taxi always wins the popular vote!','You cannot run for office if you cannot run from taxis!'],
  sport:['Fast cars make short campaigns!','The race for mayor is not a drag race!','If you can hear it coming, the polls have already closed!'],
@@ -194,12 +194,12 @@ const MORALS={
 let roundDeaths={},roundEndAt=0;
 function pickMoral(){let best='none',n=0;for(let [k,v] of Object.entries(roundDeaths))if(v>n){n=v;best=k}let pool=MORALS[best]||MORALS.none;return pool[Math.floor(Math.random()*pool.length)]}
 function deathComic(scene,p,style){let [word,tag]=DEATH_COMIC[style]||['OOPS!',''];if(style==='heavy'&&p.deathVariant==='eye')tag='LOST AN EYE';scene.fx.push({kind:'comic',tier:'death',x:p.x,y:p.y-p.r*2.4,word,tag,fill:COMIC_FILL,ink:COMIC_WORD,seed:Math.random()*99,tilt:rand(-.16,.08),bounds:p.bounds,t:0,life:1.2})}
-// Comic burst (X38.08): a spiky star with an offset shadow, halftone dots and speed ticks, a tilted chunky word with a
-// drop shadow and, for deaths, a cause tag underneath. Drawn at the origin of x in its own pixel units; R is the burst's
+// Comic burst: a spiky star with an offset shadow, halftone dots and speed ticks, a tilted chunky word with a drop
+// shadow and, for deaths, a cause tag underneath. Drawn at the origin of x in its own pixel units; R is the burst's
 // half-height and k (0–1) its age, driving the pop-in, the wobble, the drift up and the fade. o: {word, tag, fill, ink
-// (the word's colour), seed, tilt}. The menus reuse it.
-// X39.03: the burst's art never changes over its life, so comicArtHTF draws it once into a sprite at the current pixel
-// scale (with headroom for the pop's overshoot) and drawComic stamps it with the pop, wobble, drift and fade.
+// (the word's colour), seed, tilt}. The menus reuse it. The burst's art never changes over its life, so comicArtHTF
+// draws it once into a sprite at the current pixel scale (with headroom for the pop's overshoot) and drawComic stamps
+// it with the pop, wobble, drift and fade.
 function drawComic(x,o,R,k){let pop=k<.1?.25+k/.1*.95:k<.2?1.2-(k-.1)/.1*.2:1,wob=Math.sin(k*26)*(1-k)*.06,fade=k>.75?1-(k-.75)/.25:1,s=comicSprite(x,o,R);
  x.save();x.globalAlpha*=fade;x.translate(0,-k*R*.3);x.rotate((o.tilt||0)*.4+wob);x.scale(pop,pop);x.drawImage(s.c,-s.hw,-s.top,s.w,s.h);x.restore()}
 const comicSprites=new Map();
@@ -208,7 +208,7 @@ function comicSprite(x,o,R){let m=x.getTransform(),ps=Math.max(.05,Math.round(Ma
  if(o.tag){let ts=Math.max(R*.24,15);x.save();x.font=`900 ${ts}px system-ui,sans-serif`;hw=Math.max(hw,(x.measureText(o.tag).width+ts*1.2)/2+4);x.restore();bot=Math.max(bot,R*1.12+ts*1.55+4)}
  let c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(2*hw*ps));c.height=Math.max(1,Math.ceil((top+bot)*ps));let y=c.getContext('2d');y.setTransform(ps,0,0,ps,hw*ps,top*ps);comicArtHTF(y,o,R);
  s={c,hw,top,w:c.width/ps,h:c.height/ps};comicSprites.set(key,s);return s}
-// X39.04: in 3D the burst is a chunky Happy Tree Friends cartoon cloud instead of the halftone comic star: puffy lobes
+// In 3D the burst is a chunky Happy Tree Friends cartoon cloud instead of the halftone comic star: puffy lobes
 // with a thick ink outline and a drop shadow, a soft highlight, a few speed ticks and a fat outlined word.
 function comicArtHTF(x,o,R){let rnd=i=>{let v=Math.sin((o.seed||0)*12.9898+i*78.233)*43758.5453;return v-Math.floor(v)},ink=PAL.ink,lobes=[];
  for(let i=0;i<9;i++){let a=i/9*TAU+rnd(i)*.3;lobes.push([Math.cos(a)*R*1.18,Math.sin(a)*R*.8,R*(.36+rnd(i+9)*.12)])}
@@ -222,7 +222,7 @@ function comicArtHTF(x,o,R){let rnd=i=>{let v=Math.sin((o.seed||0)*12.9898+i*78.
  x.save();x.rotate((o.tilt||0)-.06);x.textAlign='center';x.textBaseline='middle';x.fillStyle=ink;x.fillText(o.word,fs*.08,fs*.12);x.lineWidth=fs*.24;x.strokeText(o.word,0,0);x.fillStyle=o.ink;x.fillText(o.word,0,0);x.restore();
  if(o.tag){let ts=Math.max(R*.24,15);x.font=`900 ${ts}px system-ui,sans-serif`;let tw=x.measureText(o.tag).width+ts*1.2,ty=R*1.12;x.fillStyle=ink;x.beginPath();x.roundRect(-tw/2,ty,tw,ts*1.55,ts*.5);x.fill();x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.fillText(o.tag,0,ty+ts*.82)}
  x.restore()}
-// X38.07 audio. Squeaky gibberish voice blips pitched per species (voiceBlips), squelches and crunches on every death,
+// Audio. Squeaky gibberish voice blips pitched per species (voiceBlips), squelches and crunches on every death,
 // and a soft happy guitar loop (music, musicVolume): a plucked nylon-string strum (Karplus–Strong buffers) in a
 // down-down-up-up-down-up pattern over C–F–G–C–Am–F–G–C, a thumb bass on beats 1 and 3, a faint shaker for drive and a
 // little run into the top, at MUSIC_BPM. It plays in matches and, at half volume, on the main menu and character

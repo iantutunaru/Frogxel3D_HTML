@@ -32,7 +32,7 @@ function mashFeedback(v){beep(380+Math.min(v.mash,12)*60,.03,'square',.02)}
 function breakFeedback(v,g){sweep(420,1300,.09,'triangle',.05);noise(.07,.05,2600,0,'highpass');gameScene.fx.push({kind:'stamp',x:v.x,y:v.y,text:'FREE!',color:v.color,t:0,life:.8},{kind:'pop',p:v,color:v.color,t:0,life:.35})}
 function counterFeedback(v,g){beep(880,.08,'square',.04);beep(1320,.16,'square',.035,.06);v.spinFx=SPIN_FX;gameScene.fx.push({kind:'stamp',x:v.x,y:v.y,text:'REVERSAL',color:v.color,t:0,life:1});gameScene.hitStop=Math.max(gameScene.hitStop,settings.hitStopMs/1000);padRumble(g,180,.8,.5)}
 function dropFeedback(g,v){sweep(300,150,.1,'triangle',.03)}
-// X39.05 taunts. The D-pad (one taunt per direction) or the keyboard Taunt key (a random one) plays a tauntDuration
+// Taunts. The D-pad (one taunt per direction) or the keyboard Taunt key (a random one) plays a tauntDuration
 // pose, rooted and committed: moving or pressing anything else does nothing until it ends, and only a strike, grab, push,
 // part or car cuts it short. Hitting a taunter scores tauntsPunished and a SHUT IT! stamp, with no bonus damage.
 // Refused while blocking, phasing, attacking, grabbing or held, stunned, flinching, knocked back, charging or carrying a
@@ -47,10 +47,10 @@ function canTaunt(p,blocking,ph){return p.alive&&!p.taunt&&!p.atk&&!p.holding&&!
 function startTaunt(p,i){let kind=TAUNT_KINDS[i]||'swear',lvl=settings.tauntLevel>=2?2:1,pool=TAUNT_LINES[lvl][kind],q=tauntTarget(p);
  if(q){let n=norm(q.x-p.x,q.y-p.y),s=kind==='butt'?-1:1;p.fx=n.x*s;p.fy=n.y*s}
  p.taunt={kind,t:0,dur:Math.max(.1,settings.tauntDuration),rude:lvl>=2,text:pool[Math.floor(Math.random()*pool.length)],target:q?q.id:-1};p.vx=p.vy=0;logEv('taunt',p,{kind,q:q?q.id:-1});p.stats.taunts++;tauntFeedback(p)}
-// X39.08 (C6): a taunter walks at (1 − tauntMoveSlow) of top speed, facing the nearest rival (tauntFace). (C7) A taunt that runs
+// C6: a taunter walks at (1 − tauntMoveSlow) of top speed, facing the nearest rival (tauntFace). C7: a taunt that runs
 // its full length ends in tauntFinished.
 function tauntStep(p,dt,i){let tt=p.taunt,sp=settings.moveSpeed*(1-settings.tauntMoveSlow);tt.t+=dt;p.vx=i?i.x*sp:0;p.vy=i?i.y*sp:0;if(dt>0)moveWalkingPlayer(p,dt);tauntFace(p);if(tt.t>=tt.dur){p.taunt=null;tauntFinished(p)}}
-// X39.08 pass 1: every step (the countdown too) a taunter faces the nearest living rival, phasers and the grabbed
+// Every step (the countdown too) a taunter faces the nearest living rival, phasers and the grabbed
 // included; the bum taunt turns its rump to them. It switches only to a rival under TAUNT_SWITCH of the current one's
 // distance, so two near-equal rivals never flick the head. With no rival alive the facing holds. The sim turn is
 // instant; the 3D model's own yaw smoothing makes it a quick swivel.
@@ -60,13 +60,14 @@ function tauntFace(p){let tt=p.taunt,near=tauntTarget(p);if(!tt||!near)return;le
 // Push, an attack, Grab or the ability during a taunt cancels it with no reward, then acts as usual.
 function tauntCancelPress(i){return i.push||i.light||i.heavy||i.grab||i.abilityEdge}
 function cancelTaunt(p){p.taunt=null;p.stats.tauntsCancelled++}
-// X39.08 (C7) pumped: a finished taunt outside the cooldown refills tauntStamina of the player's meter and makes them
+// C7 pumped: a finished taunt outside the cooldown refills tauntStamina of the player's meter and makes them
 // pumped for tauntBuffTime (the look, the card flame, and the damage buffs when on). Inside tauntRewardCooldown it earns
 // nothing and says so. Pumped doesn't stack: a new one restarts the timer.
 function tauntFinished(p){if(!tauntRewardsOn()||phase!=='play'||!p.alive)return;if(simTime<p.tauntReadyT){gameScene.fx.push({kind:'stamp',x:p.x,y:p.y,text:'…',color:'#b9ab93',t:0,life:.6});beep(260,.06,'triangle',.025);return}
  p.tauntReadyT=simTime+settings.tauntRewardCooldown;p.tauntRefreshed=false;p.stats.tauntRewards++;
  if(settings.tauntStamina>0){let gain,g=guardState(p),key=p.ability==='phase'?'meter':'stamina';
-  // X39.09 Cooldown: the refill cuts the remaining cooldown by tauntStamina × guardCooldown instead (gain counts it as a share of the cooldown).
+  // Cooldown: the refill cuts the remaining cooldown by tauntStamina × guardCooldown instead (gain counts it as a share
+  // of the cooldown).
   if(guardCooling(g)){let cut=Math.min(g.cool,settings.tauntStamina*settings.guardCooldown);g.cool-=cut;gain=settings.guardCooldown>0?cut/settings.guardCooldown:0;if(g.cool<=1e-9){g.cool=0;g[key]=1;guardReadyChime(p)}}
   else{gain=Math.min(1-g[key],settings.tauntStamina);g[key]+=gain}p.stats.tauntStaminaGained+=gain}
  p.pumpT=settings.tauntBuffTime;pumpFeedback(p)}

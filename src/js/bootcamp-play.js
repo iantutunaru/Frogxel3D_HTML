@@ -91,7 +91,7 @@ function marchBrass(t,m,dur,vol){let o=audioCtx.createOscillator(),o2=audioCtx.c
 function bootDropItems(){let hs=bootHumans();return[...hs.map(p=>({id:'drop:'+p.slot,label:()=>`Drop out ${p.name}`,color:p.color})),{id:'dropBack',label:()=>'Back'}]}
 function bootResume(){if(!bootSuspended)return false;bootSuspended=false;show('game');placeLayout();PAUSE_ITEMS=BOOT_PAUSE;renderPauseMenu();return true}
 
-// ---------- Bootcamp pass 2: drawing ----------
+// ---------- Bootcamp: drawing ----------
 // Moving and live parts (boot3D): the cart, the swinging bags, the lever arms, the cutouts falling, the mannequin in
 // the changing room's occupant's colour, the curtain shut while someone is inside, the instructors' hats and the
 // Straw Candidates' rosettes.
