@@ -3,9 +3,9 @@
 // and its lockout or cooldown with the ready flash (in the guard mode's own times), the taunt megaphone, and the Seal's
 // ring owned and contested. The town hall panel: the long hall with its clock, the north billboards and the plaza trees
 // in front. Under the cards HUD: dimmed, the billboard columns bare and no clock.
-function guardPvState(t){let D=Math.max(.1,settings.guardDuration),R=Math.max(.1,settings.guardRegenTime),C=guardCool(),CD=Math.max(.1,settings.guardCooldown),BT=Math.max(.1,settings.guardBreakTime),h=Math.min(1.4,D*.9),s1=1-h/D,
+function guardPvState(t){let D=Math.max(.1,settings.guardDuration),R=Math.max(.1,settings.guardRegenTime),C=guardCool(),CD=Math.max(.1,settings.guardCooldown),BT=Math.max(.1,settings.guardBreakTime),BR=blockBreakRefill(),h=Math.min(1.4,D*.9),s1=1-h/D,
   segs=[{d:h,f:u=>({s:1-u*h/D,held:1})},C?{d:CD,f:u=>({s:0,cool:CD*(1-u)})}:{d:(1-s1)*R,f:u=>({s:s1+(1-s1)*u})},{d:.8,f:()=>({s:1}),flash:C},{d:D,f:u=>({s:1-u,
-   held:1})},C?{d:CD,f:u=>({s:0,cool:CD*(1-u)})}:{d:BT,f:u=>({s:0,lock:BT*(1-u)})},C?{d:.9,f:()=>({s:1}),flash:1}:{d:R,f:u=>({s:u}),flash:1},{d:.7,f:()=>({s:1}
+   held:1})},C?{d:CD,f:u=>({s:0,cool:CD*(1-u)})}:{d:BT,f:u=>({s:BR?Math.min(1,u*BT/R):0,lock:BT*(1-u)})},C?{d:.9,f:()=>({s:1}),flash:1}:{d:Math.max(.05,R-(BR?BT:0)),f:u=>({s:BR?Math.min(1,BT/R+u*(1-BT/R)):u}),flash:1},{d:.7,f:()=>({s:1}
    )}],total=segs.reduce((a,g)=>a+g.d,0);
  let u=t%total;for(let g of segs){if(u<g.d||g===segs.at(-1)){let st=g.f(clamp(u/g.d,0,1));st.fx=g.flash?Math.max(0,GUARD_READY_FX-u):0;return st}u-=g.d}}
 // Guard cues preview: two lanes looping a guard emptying into a lockout and back, at the current timings. Block: held
@@ -14,7 +14,8 @@ function guardPvState(t){let D=Math.max(.1,settings.guardDuration),R=Math.max(.1
 // marks the break, Ready and Full, with the playhead.
 function guardCueTimeline(phaser){let C=guardCool(),BT=Math.max(.1,C?settings.guardCooldown:settings.guardBreakTime),R=Math.max(.1,settings.guardRegenTime),D=guardRegenDelay(),pre=phaser?1:1.1;
  if(phaser){let me=settings.phaseMinEnter,m=t=>C?(t<BT?0:1):clamp(Math.max(0,t-D)/R,0,1),ready=C?BT:Math.max(BT,D+me*R),full=C?BT:D+R;return{pre,BT,ready,full,end:full+1.4,m}}
- let cr=crackLine(),ready=C?BT:BT+cr*R,full=C?BT:BT+R;return{pre,BT,ready,full,end:full+1.4,m:t=>C?(t<BT?0:1):clamp((t-BT)/R,0,1)}}
+ let cr=crackLine(),BR=!C&&blockBreakRefill(),ready=C?BT:BR?Math.max(BT,cr*R):BT+cr*R,full=C?BT:BR?Math.max(BT,R):BT+R;
+ return{pre,BT,ready,full,end:full+1.4,m:t=>C?(t<BT?0:1):clamp((BR?t:t-BT)/R,0,1)}}
 function drawGuardCuePreview(){let c=$('#guardCuePreview');if(!c)return;let x=c.getContext('2d'),T=performance.now()*.001,on=guardCue14(),r=22;
  x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.clearRect(0,0,500,270);x.fillStyle='#13161a';x.fillRect(0,0,500,270);
  let star=(px,py,rr,fill)=>{x.beginPath();for(let j=0;j<10;j++){let q=j%2?rr*.45:rr,a=j*Math.PI/5-Math.PI/2;x.lineTo(px+Math.cos(a)*q,py+Math.sin(a)*q)}x.closePath();x.fillStyle=fill;x.fill();x.strokeStyle=PAL.ink;x.lineWidth=1.2;x.stroke()};
@@ -166,7 +167,7 @@ function drawBlockPreview(){
  let slide=pushDistanceFor(pushForceFor(0)),slideBraked=Math.max(0,(pushForceFor(0)-Math.min(settings.knockbackStopSpeed,pushForceFor(0)))/(KNOCKBACK_FRICTION*settings.blockSlideFriction));
  x.fillStyle='#ddd';x.font='12px system-ui';
  [`${GUARD_INFO[settings.guardRecharge]}: empties in ${settings.guardDuration}s held · refills in ${settings.guardRegenTime}s${guardRegenDelay()?` after ${guardRegenDelay()}s`:''}${raiseCost()?` · raise −${Math.round(raiseCost()*100)}%`:''} · push −${Math.round(settings.blockHitCost*100)}%`,
-  guardCool()?`Hold then release: ${settings.guardCooldown}s cooldown, then full · break: the same cooldown`:`Break: ${settings.guardBreakTime}s lockout, refill from empty, press again to block`,
+  guardCool()?`Hold then release: ${settings.guardCooldown}s cooldown, then full · break: the same cooldown`:blockBreakRefill()?`Break: ${settings.guardBreakTime}s lockout, refilling through it (${Math.round(Math.min(1,settings.guardBreakTime/settings.guardRegenTime)*100)}% at the end), press again`:`Break: ${settings.guardBreakTime}s lockout, refill from empty, press again to block`,
   `Blocking at once: push slide ${Math.round(slide)}u → ${Math.round(slideBraked)}u · lunge speed ×${settings.blockMotionScale}`,
   `Parry ${settings.parryWindow}s ${settings.mashParry?'from every press, taps too':'from each raise'} · whiff ${whiffCostText()} · stun ${settings.parryStunTime}s · −${Math.round(settings.parryStaminaDrain*100)}%`].forEach((s,
   i)=>x.fillText(s,8,160+i*18));

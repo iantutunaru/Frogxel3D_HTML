@@ -88,6 +88,7 @@
         <label class="control"><span>Refill from empty</span><input data-setting="guardRegenTime" type="range" min="0.5" max="8" step="0.1"><output></output></label>
         <label class="control" data-needs="guardLegacy"><span>Refill delay after release (X39.08 only)</span><input data-setting="guardRegenDelay" type="range" min="0" max="2" step="0.05"><output></output></label>
         <label class="control" data-needs="guardNotCool"><span>Break lockout (ran dry)</span><input data-setting="guardBreakTime" type="range" min="0" max="5" step="0.25"><output></output></label>
+        <label class="check" data-needs="breakRefill"><input data-setting="blockBreakRefill" type="checkbox"> Block refills while Broken: stamina refills through the break lockout, as Phase's meter does (X40.01; off: it waits at 0 until the lockout ends)</label>
         <label class="control" data-needs="guardCool"><span>Cooldown after a hold or a break, then full</span><input data-setting="guardCooldown" type="range" min="0" max="8" step="0.25"><output></output></label>
         <label class="control" data-needs="guardLegacy"><span>Cost to raise (X39.08 only)</span><input data-setting="blockStartCost" type="range" min="0" max="0.5" step="0.05"><output></output></label>
         <label class="control"><span>Cost per push absorbed</span><input data-setting="blockHitCost" type="range" min="0" max="1" step="0.05"><output></output></label>

@@ -133,21 +133,11 @@ Each entry here is that build's spec. There is no separate issue tracker; see `d
 
 | ID | Planned version | Class | Spec | Status |
 | --- | --- | --- | --- | --- |
-| TBD (C10) | `0.29.0+X40.NN` | Experiment | [C10 — Block refills during its lockout](#c10--block-refills-during-its-lockout) | draft |
-
-#### C10 — Block refills during its lockout
-
-From the X39.14 grilling session (2026-10-11), not the 2026-10-07 playtest.
-
-**Hypothesis.** Block feels fair after a break when it comes back partly refilled, as Phase does.
-- Today Block's meter stays at 0 through its 2 s break lockout, then refills over 3 s. So it is usable again at 0%, and a raise breaks again almost at once. Phase refills during its own lockout.
-- Smash refills the shield to 50–75% after a break ([research](Research/2026-10-11-defensive-state-readability.md)).
-- A rule change, so it was kept out of X39.14, which only changes readability.
-- Tickets: [ ] grilling; [ ] build; [ ] table playtest against X39.14.
 
 ## Experiments
 
 | ID | File | Owner | Based on | Tests | Status |
 | --- | --- | --- | --- | --- | --- |
+| X40.01 | `40-experiment-01-block-break-refill` | Ianis | I40 | [Block refills during its lockout](Specs/X40.01-block-break-refill.md) (C10): Block's meter refills through its break lockout, as Phase's does | Open |
 
 ### Experiment notes

@@ -8,15 +8,15 @@ before a Unity build. Keep this file short (2-3 KB): status, next step, commands
 
 - **I40 v0.29.0** (`prototypes/40-integration.html`) is the current build: X39.17's game, the first cut from `src/`.
   It builds, lints and smokes clean, and the designer's manual check (2026-10-13) found it plays like X39.17.
-- No experiments are open. Every X39 table playtest is still owed; the list and I40's baseline changes from GDD v0.3
-  are in the I40 note in `Game Brief/Build_Register.md`.
-- The workflow overhaul (`docs/workflow-overhaul.md`) is done up to stage 4.
+- X40.01 (`40-experiment-01-block-break-refill.html`, C10: Block refills during its lockout) is open and owes its
+  table playtest ([spec](Game%20Brief/Specs/X40.01-block-break-refill.md)). Every X39 table playtest is still owed;
+  the list and I40's baseline changes from GDD v0.3 are in the I40 note in `Game Brief/Build_Register.md`.
+- The workflow overhaul (`docs/workflow-overhaul.md`) is done (stage 5: X40.01 was its first feature chat).
 
 ## Next
 
-Stage 5: the first feature chat on this workflow. Pick the next experiment with the designer (C10 is the only Planned
-draft; M1 open questions in `Game Brief/Roadmap.md`), start it with `new-experiment.mjs`, and log the chat's cost in
-`docs/token-baseline.md`. A GDD v0.4 should absorb I40's baseline changes.
+A table playtest of I40 and X40.01 together (the X39 A/B list is in the I40 note; X40.01 flips its own setting),
+saving the playtest logger's session file, then settle X40.01. A GDD v0.4 should absorb I40's baseline changes.
 
 ## Commands (from the repo root)
 

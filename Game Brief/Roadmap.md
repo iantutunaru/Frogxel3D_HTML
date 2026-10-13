@@ -95,7 +95,8 @@ Tested in **King of the Hill** on the City avenue. M2 re-checks combat in every 
 **Next step.**
 - A table playtest of I40 that flips the X39 A/B settings between matches (the list is in the I40 note), saving the
   playtest logger's session file. It answers questions 4–8, 11 and 12.
-- Grill and build C10 or a new experiment from that session.
+- X40.01 (C10, Block refills during its lockout) is open: play it in the same session, flipping "Block refills while
+  Broken" between matches ([spec](Specs/X40.01-block-break-refill.md)).
 - A GDD v0.4 that absorbs I40's baseline changes.
 
 ### M2 Modes

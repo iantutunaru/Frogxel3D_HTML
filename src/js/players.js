@@ -3,7 +3,7 @@
 function freshStats(){return{taunts:0,tauntsPunished:0,partHits:0,partDamage:0,crownHits:0,partHitsTaken:0,partsBlocked:0,partsReflected:0,headsOff:0,
  partsThrown:0,bonksLanded:0,bonksTaken:0,dismemberments:0,ragdolls:0,score:0,prizesBanked:0,prizesDropped:0,deaths:0,pushes:0,pushAttempts:0,
  pushLungesMissed:0,hits:0,pushesLanded:0,carrierInterceptions:0,timeCarrying:0,distance:0,obstacleSlams:0,carDeaths:0,truckDeaths:0,sportCarDeaths:0,
- timeInZone:0,timeScoring:0,timeContested:0,evictions:0,trafficKillsCaused:0,timeDrained:0,pushesBlocked:0,blocksBroken:0,timeBlocking:0,timeDead:0,
+ timeInZone:0,timeScoring:0,timeContested:0,evictions:0,trafficKillsCaused:0,timeDrained:0,pushesBlocked:0,blocksBroken:0,quickRebreaks:0,timeBlocking:0,timeDead:0,
  timeOnMedian:0,parries:0,parryWhiffs:0,parryAttempts:0,timesParried:0,parryPunishes:0,punishesLanded:0,crackedRaises:0,timeStunned:0,carsBlocked:0,
  trucksBlocked:0,sportCarsBlocked:0,knockbackCarBlocks:0,frogsSavedByShield:0,carStamina:0,phaseEntries:0,timePhasing:0,exhaustions:0,pushesPhased:0,
  pushesIntoPhase:0,carsPhased:0,phaseEndDeaths:0,phaseSaves:0,phaseDenied:0,chargesCancelled:0,pushChargesSpent:0,chargeSum:0,fullChargePushes:0,tapPushes:0,

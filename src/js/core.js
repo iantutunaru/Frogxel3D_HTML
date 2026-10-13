@@ -135,7 +135,7 @@ const WAVE_PATTERNS=freezeDeep([
   pushCharges:2,pushMinGap:.2,pushChargeEnabled:true,pushChargeMin:.35,pushChargeTime:.8,pushChargeCurve:8,pushChargeMoveScale:.6,fxChargeRing:false,
   pushChargeSteps:true,pushStepMidTime:.35,pushStepMidStrength:.65,chargePoseScale:1.5,fxChargeFlash:true,pushMaxHold:0,pushMaxHoldAction:'fire',
   pushLungeDistance:300,pushLungeDuration:.25,knockbackStopSpeed:5,knockbackSteerRate:120,guardRecharge:'continuous',guardDuration:2,guardRegenTime:3,
-  guardRegenDelay:.4,guardBreakTime:2,guardCooldown:3,phaseDrainScale:1,blockStartCost:.1,blockHitCost:.45,blockSlideFriction:3,blockMotionScale:.4,
+  guardRegenDelay:.4,guardBreakTime:2,blockBreakRefill:true,guardCooldown:3,phaseDrainScale:1,blockStartCost:.1,blockHitCost:.45,blockSlideFriction:3,blockMotionScale:.4,
   blockBubbleRadius:1.8,blockBubbleMinScale:.45,parryWindow:.15,parryCooldown:0,parryStunTime:.8,parryStaminaDrain:.3,mashParry:true,parryWhiffCost:.15,
   fxParryReady:true,fxParryWhiff:true,blockMoveScale:.5,blockVsCars:'destroy',blockCarCost:.35,blockCarTrucks:true,blockPadButton:0,phaseMoveScale:1,
   phaseDuringKnockback:false,phaseWarnTime:.25,phaseSafeExit:true,phaseMinEnter:.15,phasePadButton:0,taxiSpeed:190,truckSpeed:130,sportSpeed:340,

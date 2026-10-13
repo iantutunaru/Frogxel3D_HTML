@@ -1,6 +1,6 @@
 # Workflow overhaul (agreed 2026-10-13)
 
-**Status: stages 0 to 4 done; next is stage 5.** `HANDOFF.md`
+**Status: done (stages 0 to 5, 2026-10-13).** `HANDOFF.md`
 is the handoff now; this file is the record of the overhaul's decisions and stages.
 
 ## Why
@@ -98,7 +98,7 @@ Each stage runs in its own fresh chat and logs a row in [token-baseline.md](toke
 | 2 | ESLint on the bundle; `smoke.mjs`; `--dev` with `window.DBG`; `src/experiments.js` and `--exp`; `new-experiment.mjs`, `new-integration.mjs`; subagent model setting; language-server plugin if available | lint and smoke pass on the X39.17 rebuild | **done** 2026-10-13 |
 | 3 | Cleanup passes (decision 7), each its own commit with a smoke run; then write `prototypes/40-integration.html` once (`BUILD` I40 / 0.29.0) | I40 builds and smokes clean, and plays like X39.17 in a manual check | **done** 2026-10-13; manual check passed |
 | 4 | Docs: `AGENTS.md` rewrite (3D, src/build rules, experiment model, allowed dev tooling, never read `prototypes/*.html`), `HANDOFF.md`, `docs/INDEX.md`, Roadmap scope, register split and the I40/X39 rows, `domain.md` | a fresh chat can start from `HANDOFF.md` alone | **done** 2026-10-13 |
-| 5 | First real feature chat on the new workflow; log its cost | row in the baseline compared with $13.3/chat | next |
+| 5 | First real feature chat on the new workflow; log its cost | row in the baseline compared with $13.3/chat | **done** 2026-10-13: X40.01 |
 
 Scratch builds go to the git-ignored `prototypes/_dev/`; numbered builds are written once and never change. I40
 (`prototypes/40-integration.html`) is the first build cut from `src/`.
@@ -174,3 +174,8 @@ Scratch builds go to the git-ignored `prototypes/_dev/`; numbered builds are wri
   the table playtests each X39 experiment still owes. X39 specs moved to `Specs/shipped/` (X39.06 `dropped`). The
   Roadmap's scope, current position, open questions 6–8, next step and depth table describe I40. GDD v0.3 still says
   2D (§1 View LOCKED for HTML, §17); a GDD v0.4 is left to the designers.
+- **Stage 5.** X40.01 (C10, Block refills during its lockout): two grilling rounds, `new-experiment.mjs`, about 20 lines
+  of flagged code across eight `src/` files (rule, setting, stat, two preview timelines), `npm run check` plus an
+  `--exp` lint and smoke, and one `window.DBG` pass (meter trace with the toggle on and off, the guard icon drawn
+  mid-lockout). The recipe's Planned row was dropped with C10's draft, since the experiment row and spec replace it.
+  No subagents; the code was found with grep and read in excerpts.

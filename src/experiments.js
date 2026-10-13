@@ -7,4 +7,5 @@
 //   slug   file name part: prototypes/40-experiment-03-<slug>.html
 //   title  register and spec title
 export default [
+  {id: '40.01', flag: 'blockBreakRefill', slug: 'block-break-refill', title: 'Block refills during its lockout'},
 ];

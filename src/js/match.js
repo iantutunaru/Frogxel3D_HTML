@@ -87,7 +87,7 @@ function buildStats(){let byScore=players.slice().sort((a,b)=>b.score-a.score),t
    <td>${p.stats.deaths}</td><td>${p.stats.prizesBanked}/${p.stats.prizesDropped}</td><td>${p.stats.carrierInterceptions}</td>
    <td>${t(p.stats.timeCarrying)}</td></tr>`).join(''),
   hillRows=byScore.map(p=>`<tr>${nameCell(p)}<td>${t(p.stats.timeInZone)}</td><td>${t(p.stats.timeScoring)}</td><td>${t(p.stats.timeContested)}</td><td>${p.stats.evictions}</td><td>${p.stats.trafficKillsCaused}</td><td>${t(p.stats.timeDrained)}</td></tr>`).join(''),
-  blockRows=byScore.map(p=>`<tr>${nameCell(p)}<td>${own(p,'block',p.stats.pushesBlocked)}</td><td>${own(p,'block',p.stats.blocksBroken)}</td><td>${own(p,
+  blockRows=byScore.map(p=>`<tr>${nameCell(p)}<td>${own(p,'block',p.stats.pushesBlocked)}</td><td>${own(p,'block',p.stats.blocksBroken)}</td>${EXP.blockBreakRefill?`<td>${own(p,'block',p.stats.quickRebreaks)}</td>`:''}<td>${own(p,
    'block',t(p.stats.timeBlocking))}</td><td>${own(p,'block',p.stats.parries)}</td><td>${own(p,'block',p.stats.parryWhiffs)}</td><td>${own(p,'block',
    p.stats.parryAttempts)}</td><td>${own(p,'block',
    Math.round(p.stats.whiffMeterSpent*100)+'%')}</td><td>${p.stats.timesParried}</td><td>${p.stats.parryPunishes}</td><td>${t(p.stats.timeStunned)}</td><td>${own(p,
@@ -139,7 +139,7 @@ function buildStats(){let byScore=players.slice().sort((a,b)=>b.score-a.score),t
   <th>Player</th><th>Pushes used</th><th>Charges spent</th><th>Average charge</th><th>Full-charge pushes</th><th>Tap pushes</th><th>Tap / mid / full</th>
   <th>Max-hold fires / decays</th><th>Out-of-charges presses</th><th>Queued by cooldown</th><th>Lunge distance</th><th>Pushes landed</th></tr></thead>
   <tbody>${pushRows}</tbody></table><h3>Block &amp; Parry</h3><table class="results-table"><thead><tr><th>Player</th><th>Pushes blocked</th>
-  <th>Blocks broken</th><th>Time blocking</th><th>Push parries</th><th>Parry whiffs</th><th>Parry attempts</th><th>Meter on whiffs</th><th>Times parried</th>
+  <th>Blocks broken</th>${EXP.blockBreakRefill?'<th>Quick re-breaks</th>':''}<th>Time blocking</th><th>Push parries</th><th>Parry whiffs</th><th>Parry attempts</th><th>Meter on whiffs</th><th>Times parried</th>
   <th>Stun punishes</th><th>Time stunned</th><th>Cars blocked</th><th>Trucks blocked</th><th>Sport cars blocked</th><th>Car blocks while knocked back</th>
   <th>Frogs saved</th><th>Stamina on cars</th></tr></thead><tbody>${blockRows}</tbody></table><h3>Phase</h3><table class="results-table"><thead><tr>
   <th>Player</th><th>Phases</th><th>Time phasing</th><th>Ran dry</th><th>Pushes phased</th><th>Pushes into a phaser</th><th>Cars phased</th>
