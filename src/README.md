@@ -54,6 +54,9 @@ HUD, UI overlays, the 3D floor's decal texture and settings previews; the world 
 | `bootcamp-world.js` | bootcamp floor and 3D world, signs |
 | `bootcamp-play.js` | bootcamp moving parts, changing room, Hill, cart, NPCs, march music, overlay |
 | `strip.js` | lobby status strip (X41.02): `lobbyState` and the room feed `lobbyRoom`, slots, next-step line |
+| `hq.js` | Campaign HQ lobby (X41.01): room plan, walls, camera, ready mats, hint pill |
+| `hq-world.js` | Campaign HQ floor, static room, live glass, décor, the six labels |
+| `hq-play.js` | Campaign HQ moving parts (toy car, wobbly dummy, ballot box), Use targets, Straw Candidates, live props, room loop and ambience |
 | `gl.js` | WebGL2 core: matrices, colours, geometry, shaders, shadows, tubes |
 | `skins.js` | critter skins, static key, `ensureStatics` |
 | `world3d.js` | grounds, floor, shops, roofs, town hall |

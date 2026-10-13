@@ -10,11 +10,11 @@ build. Keep this file under 3 KB: status, next step, commands, gotchas. Everythi
   `Game Brief/Build_Register.md`) still apply, X40.01 added.
 - Lobby rebuild ([brief](Game%20Brief/Specs/lobby-rebuild.md)), due before the weekend table playtest:
   [X41.01 Campaign HQ room](Game%20Brief/Specs/X41.01-hq-room.md) and
-  [X41.02 status strip](Game%20Brief/Specs/X41.02-status-strip.md) are cut and agreed; X41.02 is built, awaiting the designer check.
+  [X41.02 status strip](Game%20Brief/Specs/X41.02-status-strip.md) are built, awaiting the designer check (X41.01 took the spec's fallback: the room replaces the world).
 
 ## Next
 
-Build X41.01 (critical path) and X41.02 (a parallel chat), designer check, adopt both, cut I42, then cut and build L3
+Designer check of X41.01 and X41.02 (try `--exp 41.01,41.02` in `_dev/` too), adopt both, cut I42, then cut and build L3
 on I42 for the weekend. The brief's Step 3 has the timeline and fallbacks. A GDD v0.4 should absorb the baseline
 changes.
 

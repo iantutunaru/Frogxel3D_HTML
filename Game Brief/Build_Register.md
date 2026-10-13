@@ -129,7 +129,7 @@ Each entry here is that build's spec. There is no separate issue tracker; see `d
 | ID | Planned version | Class | Spec | Status |
 | --- | --- | --- | --- | --- |
 | X42.NN (after I42) | `0.31.0+X42.NN` | Experiments | [Lobby rebuild](Specs/lobby-rebuild.md) L3–L5 (toy stations; join, ready and volunteers; kickoff), building on X41.01 once it is adopted. L3 is due before the weekend playtest | draft |
-| X41.01 | `0.30.0+X41.01` | Experiment | [X41.01 — Campaign HQ room](Specs/X41.01-hq-room.md) | agreed |
+| X41.01 | `0.30.0+X41.01` | Experiment | [X41.01 — Campaign HQ room](Specs/X41.01-hq-room.md) | shipped |
 | X41.02 | `0.30.0+X41.02` | Experiment | [X41.02 — Lobby status strip](Specs/X41.02-status-strip.md) | shipped |
 
 ## Experiments
