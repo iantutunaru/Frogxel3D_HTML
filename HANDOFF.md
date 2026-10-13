@@ -11,6 +11,8 @@ before a Unity build. Keep this file short (2-3 KB): status, next step, commands
 - X40.01 (`40-experiment-01-block-break-refill.html`, C10: Block refills during its lockout) is open and owes its
   table playtest ([spec](Game%20Brief/Specs/X40.01-block-break-refill.md)). Every X39 table playtest is still owed;
   the list and I40's baseline changes from GDD v0.3 are in the I40 note in `Game Brief/Build_Register.md`.
+- Lobby rebuild (Planned, draft): step 1 research done; step 2 evaluation follows the weekend playtest. Brief:
+  [Specs/lobby-rebuild.md](Game%20Brief/Specs/lobby-rebuild.md).
 - The workflow overhaul (`docs/workflow-overhaul.md`) is done (stage 5: X40.01 was its first feature chat).
 
 ## Next
