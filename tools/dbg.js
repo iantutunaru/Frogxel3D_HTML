@@ -1,0 +1,63 @@
+// Dev-only debug hook. `node tools/build.mjs --dev` appends this file inside the game's IIFE, so it sees the game's
+// scope; shared builds never contain it. From the browser pane (javascript_tool) or tools/smoke.mjs:
+//   DBG('code')       evaluates code in the game's scope and returns the last expression's value (no bare `return`)
+//   DBG.state()       phase, flow, round and each player's position, health, fill and round wins
+//   DBG.start(n)      fakes n pads, enters the bootcamp, joins n players and starts a match (intro card off)
+//   DBG.step(s)       runs s seconds of simulation at the fixed STEP, faster than real time
+//   DBG.endRound(i)   ends the round won by player i and opens the tally with its lock skipped
+//   DBG.finish(i)     plays the match out (player i wins each round) to the awards screen
+//   DBG.pads(n)       fakes n connected standard pads; DBG.press(pad, button, down) holds or releases a button
+//   DBG.teleport(i, x, y), DBG.car(lane, type, progress)
+//   DBG.freeze()      stops the frame loop (frameTick) so a stepped frame can be drawn and inspected; DBG.thaw()
+// Auto-pause (hidden tab, pad Start) is off in dev builds: screenshots hide the pane, which would pause the match.
+// Tips: call draw3D() after stepping a frozen frame; the 3D floor cues live in R3.decalCanvas; project(x,0,y) gives
+// the CSS-pixel position of world point (x,y); a microtask queued inside DBG runs only after the call returns.
+{
+const realPause=pauseMatch,fakePads=[];
+pauseMatch=by=>{if(by==='keyboard')realPause(by)};
+const fakePad=index=>({index,id:`DBG pad ${index}`,connected:true,mapping:'standard',timestamp:0,axes:[0,0,0,0],
+  buttons:Array.from({length:17},()=>({pressed:false,touched:false,value:0}))});
+const stepOnce=()=>{if(gameScene.hitStop>0){gameScene.hitStop=Math.max(0,gameScene.hitStop-STEP);return}snapPrev();simulate(STEP);consumeInputEdges()};
+const DBG=window.DBG=code=>eval(code);
+Object.assign(DBG,{
+  state(){
+    return{phase,flow,round,paused,bootOn,matchOver,
+      players:players.map(p=>({id:p.id,name:p.name,x:Math.round(p.x),y:Math.round(p.y),hp:p.hp,alive:p.alive,fill:p.fill,roundWins:p.roundWins})),
+      cars:cars.length};
+  },
+  pads(n){
+    while(fakePads.length<n)fakePads.push(fakePad(fakePads.length));
+    Object.defineProperty(navigator,'getGamepads',{value:()=>[0,1,2,3].map(i=>fakePads[i]||null),configurable:true});
+    updatePadEdges();
+    return fakePads.length;
+  },
+  press(pad,button,down=true){let b=fakePads[pad].buttons[button];b.pressed=b.touched=down;b.value=down?1:0;updatePadEdges()},
+  start(n=2){
+    DBG.pads(n);settings.introCard=false;
+    if(!bootOn)bootEnter();
+    for(let i=0;i<n;i++)if(!joined.some(j=>j.type==='pad'&&j.pad===i))bootJoin({type:'pad',pad:i});
+    bootStartMatch();
+    return DBG.state();
+  },
+  step(s=1){for(let k=Math.round(s/STEP);k>0&&inMatchPlay()&&!paused;k--)stepOnce();return DBG.state()},
+  endRound(i=0){
+    while(phase==='countdown')stepOnce();
+    if(phase!=='play')throw Error(`DBG.endRound: phase is ${phase}`);
+    endRound(players[i],'dbg');clearTimeout(flowTimer);showTally();flowAt-=FLOW_LOCK*1000;
+    return DBG.state();
+  },
+  finish(i=0){
+    for(let guard=0;flow!=='awards';guard++){
+      if(guard>50)throw Error(`DBG.finish: stuck at phase ${phase}, flow ${flow}`);
+      if(flow==='tally'){flowAt-=FLOW_LOCK*1000;flowContinue()}
+      else if(flow==='ratings')finishRatings(true);
+      else DBG.endRound(i);
+    }
+    return DBG.state();
+  },
+  teleport(i,x,y){Object.assign(players[i],{x,y});snapPrev();return DBG.state().players[i]},
+  car(lane=0,type='car',progress=0){let c=makeCar(trafficLanes[lane],progress,type);cars.push(c);return c},
+  freeze(){cancelAnimationFrame(portraitRaf);portraitRaf=0},
+  thaw(){if(!portraitRaf){last=performance.now();startPortraits()}},
+});
+}

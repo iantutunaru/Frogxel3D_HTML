@@ -5,6 +5,16 @@
   "type": "module",
   "scripts": {
     "build": "node tools/build.mjs",
+    "lint": "node tools/lint.mjs",
+    "smoke": "node tools/smoke.mjs",
+    "check": "node tools/build.mjs && node tools/lint.mjs && node tools/smoke.mjs",
+    "new-experiment": "node tools/new-experiment.mjs",
+    "new-integration": "node tools/new-integration.mjs",
     "usage": "node tools/usage.mjs"
+  },
+  "devDependencies": {
+    "eslint": "^9.39.5",
+    "globals": "^17.13.0",
+    "puppeteer-core": "^25.13.0"
   }
 }

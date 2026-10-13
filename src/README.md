@@ -9,6 +9,7 @@ file: some files mix rules with their settings previews. Each `js/` file must pa
 | `page.html` | page shell and screens markup; includes the two files below and the script |
 | `style.css` | all CSS |
 | `settings.html` | the settings screen markup |
+| `experiments.js` | open experiment flags (`EXP.<flag>`); see its header and `tools/new-experiment.mjs` |
 
 `js/`, in run order (all inside one strict IIFE, sharing one scope):
 

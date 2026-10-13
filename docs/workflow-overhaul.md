@@ -1,6 +1,6 @@
 # Workflow overhaul (agreed 2026-10-13)
 
-**Status: stages 0 and 1 done; next is stage 2.** Until stage 4 writes `HANDOFF.md`, this file is the handoff: a new chat
+**Status: stages 0 to 2 done; next is stage 3.** Until stage 4 writes `HANDOFF.md`, this file is the handoff: a new chat
 for a stage reads this file, then only what the stage needs.
 
 ## Why
@@ -95,8 +95,8 @@ Each stage runs in its own fresh chat and logs a row in [token-baseline.md](toke
 |---|---|---|---|
 | 0 | Baseline (`tools/usage.mjs`, `docs/token-baseline.md`) and this doc | numbers logged | **done** 2026-10-13 |
 | 1 | Split X39.17 into `src/`; `tools/build.mjs`; `.gitignore`; `package.json` | rebuilt X39.17 is byte-identical to `prototypes/39-experiment-17-bootcamp-lobby.html` | **done** 2026-10-13 |
-| 2 | ESLint on the bundle; `smoke.mjs`; `--dev` with `window.DBG`; `src/experiments.js` and `--exp`; `new-experiment.mjs`, `new-integration.mjs`; subagent model setting; language-server plugin if available | lint and smoke pass on the X39.17 rebuild | next |
-| 3 | Cleanup passes (decision 7), each its own commit with a smoke run; then write `prototypes/40-integration.html` once (`BUILD` I40 / 0.29.0) | I40 builds and smokes clean, and plays like X39.17 in a manual check | |
+| 2 | ESLint on the bundle; `smoke.mjs`; `--dev` with `window.DBG`; `src/experiments.js` and `--exp`; `new-experiment.mjs`, `new-integration.mjs`; subagent model setting; language-server plugin if available | lint and smoke pass on the X39.17 rebuild | **done** 2026-10-13 |
+| 3 | Cleanup passes (decision 7), each its own commit with a smoke run; then write `prototypes/40-integration.html` once (`BUILD` I40 / 0.29.0) | I40 builds and smokes clean, and plays like X39.17 in a manual check | next |
 | 4 | Docs: `AGENTS.md` rewrite (3D, src/build rules, experiment model, allowed dev tooling, never read `prototypes/*.html`), `HANDOFF.md`, `docs/INDEX.md`, Roadmap scope, register split and the I40/X39 rows, `domain.md` | a fresh chat can start from `HANDOFF.md` alone | |
 | 5 | First real feature chat on the new workflow; log its cost | row in the baseline compared with $13.3/chat | |
 
@@ -114,3 +114,31 @@ overwritten later (build numbers never change).
   normalises sources to LF and writes LF, so a CRLF checkout of `src/` gives the same bytes. The build refuses to
   overwrite an existing `prototypes/NN-*.html` without `--force`. Over the 40 KB budget, for stage 3: `style.css`
   (63 KB), `settings.html` (61 KB), `previews-defence.js` (44 KB), `menus.js` (40 KB).
+- **Stage 2.** Commands (`npm run <name>` works too; `npm install` once for the dev tools):
+  - `node tools/build.mjs [--dev] [--exp 40.03[,40.05]] [--out FILE] [--check FILE]`: `--dev` adds
+    `tools/dbg.js` and writes only to `prototypes/_dev/`. A single `--exp` writes the experiment's numbered file
+    (rewritten freely while it is open; integration files still need `--force`); combined flags go to `_dev/`.
+    The build warns about source files over 40 KB.
+  - `node tools/lint.mjs [--exp ID]`: ESLint `no-undef`, `no-redeclare` and `no-unreachable` on the `--dev`
+    bundle, reported as `src/` file:line. X39.17 is clean.
+  - `node tools/smoke.mjs [--exp ID] [--headed]`: headless Chrome through `window.DBG`: menu, build stamp,
+    WebGL2, settings export/edit/import and the foreign-ID warning, bootcamp with 2 fake pads, 8 simulated seconds,
+    every round to the awards, results JSON, rematch, main menu. Fails on any console error or uncaught exception.
+    About 15 s. `npm run check` runs build, lint and smoke.
+  - `window.DBG` (dev builds only; API in the header of `tools/dbg.js`): `DBG('code')`, `state`, `start`, `step`,
+    `endRound`, `finish`, `pads`/`press`, `teleport`, `car`, `freeze`/`thaw`. Auto-pause is off except Esc.
+  - `node tools/new-experiment.mjs <slug> "<Title>" --tests "<what>" [--flag name]`: next `X<build>.NN`, flag
+    entry in `src/experiments.js`, spec stub in `Game Brief/Specs/`, Planned and Experiments register rows, build.
+    It refuses until `src/` is an integration build (I40).
+  - `node tools/new-integration.mjs --class Feature --summary "<text>"`: next `NN-integration.html`, version bump
+    by class, restamps `BUILD` (core.js), `<title>` and `buildTag` (page.html) and `PROTOTYPE_FILE` (match.js),
+    builds, adds the register row. It refuses while experiments are open. Stage 3 uses it for I40, which also fixes
+    two stale X39.17 labels: the pause menu's `buildTag` says X39.09 and `PROTOTYPE_FILE` says X39.16.
+  - `src/experiments.js` is empty, so the build emits no `EXP` constant and stays byte-identical to X39.17. With
+    entries, the script starts with `const EXP=Object.freeze({flag:false,...})`, the build fails on an `EXP.<name>`
+    not in the list, and an `--exp` build restamps the ID as `X40.03` (version `0.29.0+X40.03`).
+  - `.claude/settings.json` sets `CLAUDE_CODE_SUBAGENT_MODEL=sonnet`. `jsconfig.json` covers `src/js` and
+    `tools/dbg.js` as one script scope. The `typescript-lsp@claude-plugins-official` plugin is not installed yet: it
+    needs `npm install -g typescript-language-server typescript`, then `/plugin install` in a terminal session.
+  - All the recipes were tried in a scratch copy of the repo (I40 cut, two experiments, combined flags, typo guard,
+    lint and smoke with `--exp`), not in this repo.
