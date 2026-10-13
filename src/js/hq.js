@@ -19,7 +19,7 @@ function hqPlan(){let w=settings.lobbyRoomW,d=settings.lobbyRoomD,key=[w,d,W,H].
  return hqPlanV={x0,x1,y0,y1,cx,w,d,
   mats:[0,1,2,3].map(i=>pt(cx+(i-1.5)*HQ_MAT_GAP,y0+68)),
   switches:[{which:'traffic',x:cx-side,y:y0},{which:'grab',x:cx+side,y:y0}],
-  rack:{x:x0+22,y0:r0,y1:r1,mid:r0+L*.55},mannequin:pt(x0+30,r0+20),booth:pt(x0+26,r0+L*.32),boothSpot:pt(x0+84,r0+L*.32),loadSpot:pt(x0+84,r0+L*.8),
+  rack:{x:x0+22,y0:r0,y1:r1,mid:r0+L*.62},mannequin:pt(x0+30,r0+L*.52),booth:pt(x0+26,r0+L*.32),boothSpot:pt(x0+84,r0+L*.32),loadSpot:pt(x0+84,r0+L*.8),
   wobble:pt(x1-140,y0+196),strawA:pt(x1-222,y0+172),ballot:pt(x1-112,y1-112),strawB:pt(x1-210,y1-108),track:{x:x1-36,y0:y0+150,y1:y1-20},
   spawns:[0,1,2,3].map(i=>pt(cx+(i-1.5)*62,y1-80)),rug:{...pt(cx,y1-92),rx:Math.min(150,w*.24),ry:62}}}
 function hqFloorSpan(){let q=hqPlan();return[q.y0-HQ_OUT,q.y1+HQ_OUT]}

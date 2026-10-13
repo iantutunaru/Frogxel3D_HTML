@@ -3,8 +3,8 @@
 // desaturated décor at the edges (the walls, the outside); anything usable lit and saturated; the lit front door the
 // brightest thing in the frame, centre-back. Outside the shopfront the avenue's pavement and road show through the
 // windows and over the back wall.
-const HQC={plank:'#c99d6e',plankD:'#b88c5f',seam:'rgba(92,58,34,.22)',rug:'#c97b7f',rugD:'#a85f66',rugL:'#e6b3a8',out:'#3f3340',wall:'#7d6b80',wallD:'#5e4c63',
- wainscot:'#4f3d55',trim:'#e9dcc4',trimD:'#b9a88e',frame:'#f3e6c8',door:'#ffcf5a',doorGlow:'#fff3c2',wood:'#a8774f',woodD:'#7d5638',rail:'#c9ced8',cream:'#fff6e2',
+const HQC={plank:'#c99d6e',plankD:'#b88c5f',seam:'rgba(92,58,34,.22)',rug:'#c97b7f',rugD:'#a85f66',rugL:'#e6b3a8',out:'#3f3340',wall:'#6c5f72',wallD:'#55465b',
+ wainscot:'#4f3d55',trim:'#e9dcc4',trimD:'#b9a88e',frame:'#f3e6c8',door:'#ffcf5a',doorGlow:'#ffe58f',doorCore:'#fff8dc',wood:'#a8774f',woodD:'#7d5638',rail:'#c9ced8',cream:'#fff6e2',
  navy:PODIUM.navy,red:'#e0606e',gold:'#e0a92e'};
 // The floor texture over hqFloorSpan in world units (buildBootFloor3D's frame): the dark surround, the avenue outside
 // the back wall, the plank floor, the rug at the drop spots and the door's warm light on the boards.
@@ -51,23 +51,21 @@ function hqWorld3D(B,box){let q=hqPlan(),T=HQ_WALL_T,h=HQ_WALL_H,Tm=M4.t,y0=q.y0
  seg2(q.x0-T,q.cx-dw-10);seg2(q.cx+dw+10,q.x1+T);
  // The doorway: posts and lintel round a lit opening, a fanlight over it, the fascia above, a step.
  box(q.cx-dw-10,0,y0-T,q.cx-dw,h,y0,HQC.wallD,.6);box(q.cx+dw,0,y0-T,q.cx+dw+10,h,y0,HQC.wallD,.6);box(q.cx-dw,dh,y0-T,q.cx+dw,h,y0,HQC.wallD,.6);
- for(let s of [-1,1])box(q.cx+s*(dw+5)-4,0,y0-2,q.cx+s*(dw+5)+4,dh+8,y0+4,HQC.frame,.5);box(q.cx-dw-9,dh,y0-2,q.cx+dw+9,dh+9,y0+4,HQC.frame,.5);
- B(SHAPE.cyl,M4.ch(Tm(q.cx,dh+9,y0-1),M4.rx(Math.PI/2)),[dw-2,4,dw-2],HQC.frame,.4);box(q.cx-dw-4,0,y0,q.cx+dw+4,3,y0+12,HQC.trimD,.4);
+ for(let s of [-1,1])box(q.cx+s*(dw+5)-4,0,y0-2,q.cx+s*(dw+5)+4,dh+8,y0+4,HQC.red,.5);box(q.cx-dw-9,dh,y0-2,q.cx+dw+9,dh+9,y0+4,HQC.red,.5);
+ B(SHAPE.cyl,M4.ch(Tm(q.cx,dh+9,y0-1),M4.rx(Math.PI/2)),[dw-2,4,dw-2],HQC.red,.4);box(q.cx-dw-4,0,y0,q.cx+dw+4,3,y0+12,HQC.trimD,.4);
  box(q.x0-T,h,y0-T-2,q.x1+T,h+5,y0+3,HQC.trimD,.5);
  // The low front sill (the dollhouse cut), dark wood.
  box(q.x0-T,0,q.y1,q.x1+T,9,q.y1+8,HQC.woodD,.5);
- // The wardrobe rack down the west wall: two posts and a rail, costumes on the species half (north), shields and
- // ghost sheets on the loadout half (south), the folding screen of the changing booth and the mannequin's plinth.
+ // The wardrobe rack down the west wall: two posts and a rail; on the species half (north) the mannequin's plinth
+ // and the changing booth's folding screen, on the loadout half (south) shields and ghost sheets turned to the camera.
  {let r=q.rack,rx=r.x,RH=92;for(let z of [r.y0,r.y1]){B(SHAPE.cyl,Tm(rx,RH/2,z),[3.2,RH,3.2],HQC.woodD,.5);box(rx-16,0,z-4,rx+16,4,z+4,HQC.woodD,.4)}
   {let s=seg([rx,RH,r.y0],[rx,RH,r.y1]);B(SHAPE.cyl,s.m,[2.4,s.l,2.4],HQC.rail,.4)}
-  let n=Math.floor((r.mid-r.y0-60)/18);for(let k=0;k<n;k++){let z=r.y0+12+k*18,col=['#e8a0b8','#9fc6d6','#f2cf6a','#b9a3e3','#a9d18a'][k%5];
-   B(SHAPE.rbox,Tm(rx+1,RH-24,z),[16,40,12],col,.4);for(let s of [-1,1])B(SHAPE.cone,Tm(rx+1,RH-1,z+s*3.5),[2.6,6,2.6],col,.3)}
   let b=q.booth,sw=30;for(let k=-1;k<=1;k++){let F=M4.ch(Tm(b.x+20+Math.abs(k)*-6,0,b.y+k*sw),M4.ry(k*.5));B(SHAPE.box,M4.mul(F,Tm(0,38,0)),[2.4,72,sw-2],k?'#d9b8ea':'#ee8fb2',.5);
    B(SHAPE.box,M4.mul(F,Tm(0,75,0)),[4,3,sw],HQC.woodD,.3)}
   let m=q.mannequin;B(SHAPE.cyl,Tm(m.x,2,m.y),[16,4,16],HQC.gold,.5);
-  let lo=r.mid+14,hi=r.y1-12;for(let k=0,z=lo;z<hi;k++,z+=22){if(k%2===0){B(SHAPE.cyl,M4.ch(Tm(rx+4,RH-26,z),M4.rz(Math.PI/2)),[13,3,13],k%4?HQC.red:'#7fbbe8',.5);
-    B(SHAPE.star,M4.ch(Tm(rx+6,RH-26,z),M4.rz(Math.PI/2)),[5,1,5],HQC.gold,0)}else{B(SHAPE.sphere,Tm(rx+2,RH-14,z),[9,9,9],'#f4f1ff',.4);B(SHAPE.cone,Tm(rx+2,RH-34,z),[11,30,11],'#f4f1ff',.4);
-    for(let s of [-1,1])B(SHAPE.ball,Tm(rx+11,RH-14,z+s*3.4),[1.6,2.4,1.6],PAL.ink,0)}}}
+  let lo=r.mid+16,hi=r.y1-10;for(let k=0,z=lo;z<hi;k++,z+=24){if(k%2===0){B(SHAPE.cyl,M4.ch(Tm(rx+8,RH-30,z),M4.rx(Math.PI/2)),[15,4,15],k%4?HQC.red:'#7fbbe8',.6);
+    B(SHAPE.star,M4.ch(Tm(rx+8,RH-30,z+2.4),M4.rx(Math.PI/2)),[6,1,6],HQC.gold,0)}else{B(SHAPE.sphere,Tm(rx+6,RH-16,z),[11,11,10],'#f4f1ff',.5);B(SHAPE.cone,Tm(rx+6,RH-40,z),[14,34,12],'#f4f1ff',.5);
+    for(let s of [-1,1])B(SHAPE.ball,Tm(rx+6+s*4,RH-15,z+9.6),[1.8,2.6,1.2],PAL.ink,0)}}}
  // The wall switches: a brass plate on the back wall with a lamp over it (the lever and the lamp's state are live).
  for(let s of q.switches){box(s.x-15,34,y0-1,s.x+15,80,y0+3,'#d9b45a',.5);box(s.x-11,38,y0+2,s.x+11,76,y0+4,'#f2dfa6',.2)}
  // The toy car's buffer stops: striped posts at both ends of its track.
@@ -83,7 +81,24 @@ function hqWorld3D(B,box){let q=hqPlan(),T=HQ_WALL_T,h=HQ_WALL_H,Tm=M4.t,y0=q.y0
 // glass glows.
 function hq3D(list){let q=hqPlan(),T=M4.t,y0=q.y0,dw=42;
  for(let [xa,xb] of [[q.x0,q.cx-dw-10],[q.cx+dw+10,q.x1]])P(list,SHAPE.box,T((xa+xb)/2,65,y0-HQ_WALL_T*.4),[xb-xa,62,1],[.75,.85,1,.22],{pass:'t',ow:0,cast:false});
- P(list,SHAPE.box,T(q.cx,52,y0-HQ_WALL_T*.5),[2*dw,104,2],rgb(HQC.doorGlow),{mode:1,ow:0,cast:false});hqLabels(list)}
+ P(list,SHAPE.box,T(q.cx,52,y0-HQ_WALL_T*.5),[2*dw,104,2],rgb(HQC.doorGlow),{mode:1,ow:0,cast:false});P(list,SHAPE.box,T(q.cx,56,y0-HQ_WALL_T*.5+1.2),[2*dw-26,80,1],rgb(HQC.doorCore),{mode:1,ow:0,cast:false});
+ P(list,SHAPE.cyl,M4.ch(T(q.cx,113,y0-HQ_WALL_T*.5),M4.rx(Math.PI/2)),[dw-6,2,dw-6],rgb(HQC.doorGlow),{mode:1,ow:0,cast:false});hqDecor(list);hqLabels(list)}
+// Décor drawn on quads: campaign posters taped inside the shop windows and two cardboard candidate standees in the
+// back corners, all in muted paper colours so the usable things stay the brightest.
+function hqPosterTex(k){return bootSignTex('hqposter'+k,200,260,(x,w,h)=>{let bg=['#efe2c8','#dfe6e8','#efd9d6'][k],ink=['#6b5a7a','#5a6b7a','#7a5a62'][k];x.fillStyle=bg;x.fillRect(0,0,w,h);
+  x.strokeStyle=ink;x.lineWidth=8;x.strokeRect(10,10,w-20,h-20);x.fillStyle=ink;x.textAlign='center';x.textBaseline='middle';x.font='900 44px "Arial Black","Segoe UI Black",system-ui,sans-serif';
+  x.fillText(['VOTE!','PUDDLE','YOU!'][k],w/2,52);x.beginPath();x.arc(w/2,150,52,0,TAU);x.fillStyle=['#b9cfa0','#a9c0d8','#e0b2b9'][k];x.fill();x.lineWidth=6;x.stroke();
+  x.fillStyle=ink;for(let s of [-1,1]){x.beginPath();x.arc(w/2+s*18,140,7,0,TAU);x.fill()}x.beginPath();x.arc(w/2,160,20,.15*Math.PI,.85*Math.PI);x.stroke();
+  x.font='900 26px "Arial Black","Segoe UI Black",system-ui,sans-serif';x.fillText(['FOR MAYOR','FIRST','DECIDE'][k],w/2,228)})}
+function hqStandeeTex(k){return bootSignTex('hqstandee'+k,256,384,(x,w,h)=>{x.clearRect(0,0,w,h);x.lineJoin='round';let card='#cdb48a',body=['#9fb0a0','#b0a0b8'][k],ink='#5a4a3a';
+  x.translate(w/2,0);x.fillStyle=card;x.strokeStyle=ink;x.lineWidth=8;x.beginPath();x.ellipse(0,258,98,118,0,0,TAU);x.fill();x.stroke();x.beginPath();x.arc(0,150,90,0,TAU);x.fill();x.stroke();
+  x.fillStyle=body;x.beginPath();x.ellipse(0,262,84,104,0,0,TAU);x.fill();x.beginPath();x.arc(0,152,76,0,TAU);x.fill();
+  for(let s of [-1,1]){x.fillStyle='#fff';x.beginPath();x.arc(s*28,140,17,0,TAU);x.fill();x.fillStyle='#2b2733';x.beginPath();x.arc(s*26,144,8,0,TAU);x.fill()}
+  x.strokeStyle='#2b2733';x.lineWidth=6;x.beginPath();x.arc(0,168,24,.15*Math.PI,.85*Math.PI);x.stroke();
+  x.save();x.rotate(-.42);x.fillStyle='#c9a24a';x.fillRect(-150,240,300,38);x.fillStyle='#3a3f5c';x.font='900 28px "Arial Black","Segoe UI Black",system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(k?'RE-ELECT ME':'VOTE ME!',0,260);x.restore()})}
+function hqDecor(list){let q=hqPlan(),T=M4.t,z=q.y0-HQ_WALL_T*.4+.8,dw=42;
+ [[q.x0+(q.cx-dw-q.x0)*.33,0],[q.x0+(q.cx-dw-q.x0)*.78,1],[q.cx+dw+(q.x1-q.cx-dw)*.45,2]].forEach(([x,k])=>bootQuad(list,hqPosterTex(k),T(x,40,z),36,47));
+ [[q.x0+24,q.y0+18,.35,0],[q.x1-24,q.y0+18,-.35,1]].forEach(([x,zz,yaw,k])=>bootQuad(list,hqStandeeTex(k),M4.ch(T(x,0,zz),M4.ry(yaw),M4.rx(-.08)),46,69,true))}
 // The six labels: painted plates with an outline, sized so their lettering stays at least 4% of the screen's height at
 // the room camera. POLLS over the door and TRAFFIC and GRAB over their switches lean out from the back wall's face,
 // tilted back toward the camera (HQ_LABEL_TILT); WARDROBE and TOY CORNER stand on the side walls' caps; BALLOT BOX lies

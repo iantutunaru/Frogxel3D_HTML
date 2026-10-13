@@ -67,7 +67,7 @@ function hqToys3D(list,t){let q=hqPlan(),T=M4.t,ow=INKW(),o=k=>({ow:ow*k});
    a=-.8+1.6*i/Math.max(1,modes.length-1)+Math.sin(bootLever[s.which]*9)*.25*bootLever[s.which],F=M4.ch(T(s.x,52,q.y0+5),M4.rz(-a)),r=seg([0,0,0],[0,22,0]);
   P(list,SHAPE.cyl,M4.ch(T(s.x,52,q.y0+4),M4.rx(Math.PI/2)),[5,4,5],rgb('#8a6a3a'),o(.4));P(list,SHAPE.cyl,M4.mul(F,r.m),[2,r.l,2],rgb('#5b4d73'),o(.4));
   P(list,SHAPE.sphere,M4.mul(F,T(0,24,0)),[5.5,5.5,5.5],rgb(HQC.red),o(.5));P(list,SHAPE.sphere,T(s.x,90,q.y0+3),[6,6,4],mixc(rgb('#ffe27a'),[1,1,1],.3+.5*bootLever[s.which]),{mode:1,ow:ow*.4,cast:false})}
- {let m=q.mannequin,p=bootRoom,R=PLAYER_R*PLAYER_VISUAL_SCALE*settings.critterScale;critter3D(list,{sp:p?p.sp:'frog',color:p?p.color:'#efe4cf',x:m.x,z:m.y,yaw:-Math.PI/2,R:R*.85,pose:'idle',t,face:p?'happy':'n',sil:null,seed:77})}
+ {let m=q.mannequin,p=bootRoom,R=PLAYER_R*PLAYER_VISUAL_SCALE*settings.critterScale;critter3D(list,{sp:p?p.sp:'frog',color:p?p.color:'#efe4cf',x:m.x,z:m.y,yaw:-Math.PI/2,R,pose:'idle',t,face:p?'happy':'n',sil:null,seed:77})}
  for(let n of players){if(n.npc!=='dummy'||!n.alive)continue;let R=crR(n),a=Math.atan2(n.fy,n.fx);
   P(list,SHAPE.cyl,M4.ch(T(n.x,R*.75,n.y),M4.ry(-a),M4.rz(.6)),[R*1.03,R*.16,R*1.03],rgb('#e0606e'),{ow:0});
   P(list,SHAPE.star,M4.ch(T(n.x+Math.cos(a)*R*.92,R*1.05,n.y+Math.sin(a)*R*.92),M4.ry(-a+Math.PI/2),M4.rx(Math.PI/2)),[R*.3,1.5,R*.3],rgb(HQC.gold),{ow:0})}}
