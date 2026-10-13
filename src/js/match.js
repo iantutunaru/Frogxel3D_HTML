@@ -48,7 +48,7 @@ const FLOW_LOCK=1;var flow=null,flowAt=0,flowTimer=0,crownId=null,matchOver=fals
 function isCrowned(p){return crownId!=null&&p.id===crownId&&players.includes(p)}
 function flowReady(){return performance.now()-flowAt>=FLOW_LOCK*1000}
 function hideFlow(){flow=null;statsOpen=false;rateUI=null;clearTimeout(flowTimer);for(let id of ['#tally','#ratings','#awards','#statsPanel'])$(id).classList.remove('show')}
-function showTally(){if(phase!=='roundEnd'||flow)return;matchLive=false;hideCallout();flow='tally';flowAt=performance.now();matchOver=roundWinner.roundWins>=settings.roundWins;draw();drawExt();
+function showTally(){if(phase!=='roundEnd'||flow)return;matchLive=false;hideCallout();flow='tally';flowAt=performance.now();matchOver=roundWinner.roundWins>=settings.roundWins;draw3D();drawExt();
  let first=roundWinner.name.split(' ')[1].toUpperCase();$('#tally').classList.toggle('final',matchOver);$('#tally').style.setProperty('--wc',roundWinner.color);$('#tallyRound').textContent=matchOver?`${first} IS MAYOR!`:`${first} TAKES OFFICE!`;
  $('#tallyRows').innerHTML=players.slice().sort((a,b)=>a.slot-b.slot).map((p,i)=>{let pips='';for(let k=0;k<settings.roundWins;k++)pips+=`<i class="${k<p.roundWins?'won':''}${p===roundWinner&&k===p.roundWins-1?' fresh':''}"></i>`;
   return `<div class="trow${p===roundWinner?' win':''}" style="--pc:${p.color};--i:${i}"><span class="tag">${p.name.split(' ')[0]}</span><div class="tbar"><div class="tport">${portraitHTML(p.slot,p===roundWinner?'win':'idle',p.sp)}${p.id===crownId?`<span class="tcrown">${CROWN_SVG}</span>`:''}</div><div class="tpips">${pips}</div></div></div>`}).join('');

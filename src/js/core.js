@@ -2,7 +2,7 @@
  // its units (lanes, cars, speeds and distances are unchanged) and the frog's body shrinks to 1/ZOOM, while the arena
  // shows only the middle 1/ZOOM of Prototype 36's 2200×1800 and is drawn ZOOM× larger. applyZoom sets these per layout.
  const BASE_W=2200,BASE_H=1800,BASE_PLAYER_R=17;let ZOOM=1,W=BASE_W,H=BASE_H,PLAYER_R=BASE_PLAYER_R;
- const TAU=Math.PI*2,TILE=10,KNOCKBACK_FRICTION=8,PLAYER_VISUAL_SCALE=1.2,PRIZE_VISUAL_SCALE=1.75,COLLISION_EPS=.01,WALL_SLIDE_EPS=.01,GROUND_EDGE=20;
+ const TAU=Math.PI*2,KNOCKBACK_FRICTION=8,PLAYER_VISUAL_SCALE=1.2,COLLISION_EPS=.01,WALL_SLIDE_EPS=.01,GROUND_EDGE=20;
 const colors=['#49a9ff','#ff5c6c','#62da79','#b57bff'];
 const names=['P1 Azure','P2 Ember','P3 Moss','P4 Violet'];
 // X38.08 key bindings: two keyboard schemes, every action rebindable on the Key Bindings page. keyBinds holds the codes;
@@ -58,7 +58,7 @@ function critterHud(){return settings.hudStyle==='critter'}
 function pushCharged(){return settings.pushLimit==='charges'}
 // The wait after firing before the next push: Charges keeps X39.09's pushMinGap; Animation adds pushCooldown.
 function pushGap(){return pushCharged()?settings.pushMinGap:Math.max(settings.pushMinGap,settings.pushCooldown)}
-const WHIFF_SCOPES=['all','x39.08'],WHIFF_SCOPE_INFO={all:'All modes','x39.08':'X39.08 only'},WHIFF_SCOPE_DESC={all:'X39.11: a missed parry tap costs stamina in every guard mode, so mashing Block empties the guard by about the 5th or 6th tap. Raising stays free outside X39.08.',"x39.08":'X39.10: a missed tap costs stamina only in X39.08 guard mode; in Continuous and Cooldown mashing is free apart from the hold drain.'};
+const WHIFF_SCOPES=['all','x39.08'],WHIFF_SCOPE_DESC={all:'X39.11: a missed parry tap costs stamina in every guard mode, so mashing Block empties the guard by about the 5th or 6th tap. Raising stays free outside X39.08.',"x39.08":'X39.10: a missed tap costs stamina only in X39.08 guard mode; in Continuous and Cooldown mashing is free apart from the hold drain.'};
 function grabRuleText(){let g=settings.grabGuardOnly?' a guarding, Broken or stunned critter':'';return grabSnapOn()?`grab${g} to throw them at once: aim with the stick${settings.snapCounter?' · grabbed? Grab at once to counter':''}`:grabNone()?'no grabbing critters':`grab${g}, again to throw${settings.grabDashScale>0?' · Push/Dash with them':''} · mash to break free`}
 function fightRuleText(){let m=settings.attackMode,atk=m==='tap'?'Tap to slap · hold to bonk':m==='heavy'?'Bonk':'Light · heavy';return `${atk} · ${grabRuleText()} · grab a body part and throw it: it hurts and breaks · the crown takes 3 hits`}
 function optLineHTML(){return `Shield vs cars: <b>${shieldsCars()?'Destroy':'None'}</b> · Attack: <b>${ATTACK_INFO[settings.attackMode]}</b> · Taunts: <b>${settings.tauntLevel<=0?'Off':tauntRewardsOn()?'Pumped':'No reward'}</b> · Guard: <b>${GUARD_INFO[settings.guardRecharge]}</b> · Bowling: <b>${settings.throwBowling?'On':'Off'}</b> · Damage: <b>${damageC3()?'C3':'X39.08'}</b> · Podium: <b>${settings.medianWidth>0?'On':'Off'}</b> · HUD: <b>${HUD_INFO[settings.hudStyle]}</b> · Push/Dash: <b>${PUSH_LIMIT_INFO[settings.pushLimit]}${pushCharged()?'':settings.pushCooldown>0?` · ${settings.pushCooldown}s`:' · no cooldown'}</b> · Missed parry: <b>${settings.mashParry&&whiffCost()>0?`−${Math.round(whiffCost()*100)}%`:'free'}</b>`}
@@ -159,5 +159,5 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];let
 // show frames sooner at the risk of tearing. The hint only applies when a context is created, so a change swaps in a
 // fresh canvas element. desyncActive reports whether Chrome granted it.
 function arenaContext(c){arenaLowLatency=!!settings.lowLatencyCanvas;return c.getContext('2d',arenaLowLatency?{desynchronized:true}:{})}
-function syncArenaContext(){if(!!settings.lowLatencyCanvas===arenaLowLatency)return;let fresh=canvas.cloneNode(false);canvas.replaceWith(fresh);canvas=fresh;ctx=arenaContext(canvas);sizeArena();streetGen++}
+function syncArenaContext(){if(!!settings.lowLatencyCanvas===arenaLowLatency)return;let fresh=canvas.cloneNode(false);canvas.replaceWith(fresh);canvas=fresh;ctx=arenaContext(canvas);sizeArena()}
 function desyncActive(){return!!ctx.getContextAttributes?.().desynchronized}

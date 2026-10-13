@@ -1,11 +1,3 @@
-// One bust filling a W×H box. o: {sp, color, mode: idle|blink|win|ko|sil, breath (−1…1)}. Win raises the arms (the
-// penguin spreads its flippers) with happy eyes; idle and win breathe.
-function drawBust(x,W,H,o){if(is3D()&&UG)return drawBust3D(x,W,H,o);let r=H/PORTRAIT_SPAN,sil=o.mode==='sil',pl=portraitPal(o.color,sil),arm=AV_ARM[o.sp],ex=portraitDetail(o.sp),
-  pose=o.mode==='win'?'knock':'idle',eyes=o.mode==='blink'?'closed':o.mode==='win'?'happy':o.mode==='ko'?'ko':'open',
-  pos=o.sp==='penguin'&&o.mode==='win'?[[-.66,-1.18,1],[.66,-1.18,1]]:AV_ARMS.front[pose],behind=[],front=[],sy=1+(o.breath||0)*.025;
- pos.forEach(([px,py,f])=>{let e=avE(px,py,arm.rx,arm.ry,arm.c);if(arm.flipper)e.a=Math.atan2(-(px-Math.sign(px)*.35),py+1.25);(f?front:behind).push(e)});
- x.save();x.translate(W/2,-(PORTRAIT_TOP[o.sp]-.14)*r);x.scale(2-sy,sy);
- for(const l of [behind,[...ex.under,...avBuild(o.sp,'front')],ex.over])portraitLayer(x,l,pl,r,eyes,o.look);if(o.dmg)drawInjuries(x,o.sp,'front',o.dmg,r,o.t||0);portraitLayer(x,front,pl,r,eyes);x.restore()}
 // Street-sign frame (lobby cards, HUD cards and the win card): a plate in the player's dark tint with diagonal stripes, a white
 // inner border, a colour bar and two bolts. The bust's head breaks out over the top; below that it stays inside.
 function drawSignFrame(x,W,H,o){let sil=o.mode==='sil',c=sil?PORTRAIT_SIL_FRAME:o.color,dark=sil?'#141a21':mixHex(o.color,PAL.ink,.5),
@@ -14,7 +6,7 @@ function drawSignFrame(x,W,H,o){let sil=o.mode==='sil',c=sil?PORTRAIT_SIL_FRAME:
  x.fillStyle='rgba(0,0,0,.35)';x.beginPath();x.roundRect(x0,y0+W*.03,w,h,rr);x.fill();
  plate();x.fillStyle=dark;x.fill();x.save();plate();x.clip();x.strokeStyle='rgba(255,255,255,.06)';x.lineWidth=W*.04;for(let i=-H;i<W+H;i+=W*.11){x.beginPath();x.moveTo(i,y0);x.lineTo(i+h,y0+h);x.stroke()}x.restore();
  border();
- x.save();x.beginPath();x.rect(x0+b,y0+b,w-2*b,h-2*b);x.rect(0,0,W,y0+b);x.clip();x.translate(W*.09,H*.95-H*.82);x.scale(.82,.82);drawBust(x,W,H,o);x.restore();
+ x.save();x.beginPath();x.rect(x0+b,y0+b,w-2*b,h-2*b);x.rect(0,0,W,y0+b);x.clip();x.translate(W*.09,H*.95-H*.82);x.scale(.82,.82);drawBust3D(x,W,H,o);x.restore();
  x.save();x.beginPath();x.rect(0,y0+h*.42,W,H);x.clip();border();x.restore();
  x.fillStyle=c;x.fillRect(x0+b*1.6,y0+h-b*1.6-H*.035,w-b*3.2,H*.035);
  for(const bx of [x0+b*1.7,x0+w-b*1.7]){x.beginPath();x.arc(bx,y0+h-b*1.7-H*.07,W*.025,0,TAU);x.fillStyle='#cfd6dd';x.fill();x.lineWidth=W*.01;x.strokeStyle=PAL.ink;x.stroke()}}
@@ -25,10 +17,10 @@ const PORTRAIT_BREATH_STEPS=24;let portraitRaf=0;
 function portraitHTML(slot,mode,sp=AV_SPECIES[slot],frame='none'){return `<canvas class="portrait" data-slot="${slot}" data-sp="${sp}" data-mode="${mode}" data-frame="${frame}"></canvas>`}
 function drawPortrait(cv,now){let slot=+cv.dataset.slot,mode=cv.dataset.mode,sp=cv.dataset.sp,frame=cv.dataset.frame,t=now*.001+slot*.83,
   dpr=renderDpr(),w=Math.round(cv.clientWidth*dpr),h=Math.round(cv.clientHeight*dpr);if(!w||!h)return;
- let dmg=mode==='idle'?+(cv.dataset.dmg||0):0,shown=mode==='idle'&&t%3.6<.14?'blink':mode,breathes=mode==='idle'||mode==='win',step=breathes?Math.round((t*2.4/TAU%1)*PORTRAIT_BREATH_STEPS):0,sweat=dmg>=3?Math.floor(t*8):0,look=portraitLook(cv),key=[w,h,sp,frame,shown,step,dmg,sweat,look,is3D()].join();
+ let dmg=mode==='idle'?+(cv.dataset.dmg||0):0,shown=mode==='idle'&&t%3.6<.14?'blink':mode,breathes=mode==='idle'||mode==='win',step=breathes?Math.round((t*2.4/TAU%1)*PORTRAIT_BREATH_STEPS):0,sweat=dmg>=3?Math.floor(t*8):0,look=portraitLook(cv),key=[w,h,sp,frame,shown,step,dmg,sweat,look].join();
  if(cv._k===key)return;cv._k=key;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
  let x=cv.getContext('2d'),o={sp,color:dmg>=2?hexMix(colors[slot],'#0f1318',.18):colors[slot],mode:shown,dmg,t,look,breath:breathes?Math.sin(step/PORTRAIT_BREATH_STEPS*TAU):0};x.clearRect(0,0,w,h);
- if(frame==='sign')drawSignFrame(x,w,h,o);else drawBust(x,w,h,o)}
+ if(frame==='sign')drawSignFrame(x,w,h,o);else drawBust3D(x,w,h,o)}
 // Character select portraits look toward the mouse (lookTarget), easing there and back; elsewhere they look ahead.
 function portraitLook(cv){if(!cv.closest('#join'))return null;let tgt=lookTarget(),cur=cv._lk||[0,0],want=[0,0];if(tgt){let b=cv.getBoundingClientRect(),dx=tgt.x-(b.left+b.width/2),dy=tgt.y-(b.top+b.height*.42),d=Math.hypot(dx,dy)||1,k=Math.min(1,d/160);want=[dx/d*k,dy/d*k]}
  cur=[cur[0]+(want[0]-cur[0])*.15,cur[1]+(want[1]-cur[1])*.15];cv._lk=cur;return cur.map(v=>Math.round(v*10)/10)}
@@ -164,6 +156,5 @@ function drawStun(x,r){let t=performance.now()*.001;x.save();
 const GORE_GRAV=1500,DECAL_CAP=120,DROP_CAP=260,RM_CENTER=-1.05,REMAIN_TINT='#8c8784',PRINT_STEP=20,PRINT_COUNT=6;
 // Death styles by cause (die → p.deathStyle): light, heavy, throw (KOs); car (taxi or sports car), truck, phase (a
 // phase ending inside a vehicle).
-const DEATH_STYLE_NAMES={part:'part KO',light:'light KO',heavy:'heavy KO',throw:'throw',car:'taxi',sport:'sports car',truck:'truck',phase:'phase',oob:'out of bounds'};
 const RM_JOINT={head:[0,-1.05],armL:[-.42,-.85],armR:[.42,-.85],legL:[-.25,-.22],legR:[.25,-.22],tail:[.3,-.3]};
 const RM_FLOPS=['head','armL','armR','legL','legR','tail'];

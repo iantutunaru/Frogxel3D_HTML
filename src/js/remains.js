@@ -89,7 +89,7 @@ function stepRemains(scene,dt,list){let bx=boundsOf(list[0]||{}),fr=settings.gro
   let d=Math.exp(-(pc.z>0?.4:fr)*dt);pc.vx*=d;pc.vy*=d;pc.x+=pc.vx*dt;pc.y+=pc.vy*dt;pc.va*=Math.exp(-(pc.z>0?.3:fr*1.5)*dt);pc.a+=pc.va*dt;
   if(pc.x<0||pc.x>bx.w){pc.x=clamp(pc.x,0,bx.w);pc.vx*=-.5}if(pc.y<0||pc.y>bx.h){pc.y=clamp(pc.y,0,bx.h);pc.vy*=-.5}
   // X39.04: in 3D the building fronts are walls too, so remains bounce off them and settle on the play side.
-  if(scene===gameScene&&is3D()){let fv=fenceV()-pc.r*.35;if(Math.abs(pc.y-H/2)>fv){pc.y=H/2+Math.sign(pc.y-H/2)*fv;pc.vy*=-.5}}
+  if(scene===gameScene){let fv=fenceV()-pc.r*.35;if(Math.abs(pc.y-H/2)>fv){pc.y=H/2+Math.sign(pc.y-H/2)*fv;pc.vy*=-.5}}
   if(pc.z<=0&&pc.kind==='body'){let tgt=Math.round((pc.a-Math.PI/2)/Math.PI)*Math.PI+Math.PI/2;pc.a+=(tgt-pc.a)*Math.min(1,dt*6)}
   if(pc.flop)for(let g of RM_FLOPS){let f=pc.flop[g];f.w+=(-70*f.a-5*f.w)*dt;f.a+=f.w*dt}
   let speed=len(pc.vx,pc.vy);
@@ -198,15 +198,15 @@ function deathComic(scene,p,style){let [word,tag]=DEATH_COMIC[style]||['OOPS!','
 // drop shadow and, for deaths, a cause tag underneath. Drawn at the origin of x in its own pixel units; R is the burst's
 // half-height and k (0–1) its age, driving the pop-in, the wobble, the drift up and the fade. o: {word, tag, fill, ink
 // (the word's colour), seed, tilt}. The menus reuse it.
-// X39.03: the burst's art never changes over its life, so comicArt draws it once into a sprite at the current pixel
+// X39.03: the burst's art never changes over its life, so comicArtHTF draws it once into a sprite at the current pixel
 // scale (with headroom for the pop's overshoot) and drawComic stamps it with the pop, wobble, drift and fade.
 function drawComic(x,o,R,k){let pop=k<.1?.25+k/.1*.95:k<.2?1.2-(k-.1)/.1*.2:1,wob=Math.sin(k*26)*(1-k)*.06,fade=k>.75?1-(k-.75)/.25:1,s=comicSprite(x,o,R);
  x.save();x.globalAlpha*=fade;x.translate(0,-k*R*.3);x.rotate((o.tilt||0)*.4+wob);x.scale(pop,pop);x.drawImage(s.c,-s.hw,-s.top,s.w,s.h);x.restore()}
 const comicSprites=new Map();
-function comicSprite(x,o,R){let m=x.getTransform(),ps=Math.max(.05,Math.round(Math.hypot(m.a,m.b)*120)/100),key=[is3D()?'htf':'',o.word,o.tag||'',o.fill,o.ink,o.seed||0,o.tilt||0,R,ps].join('|'),s=comicSprites.get(key);if(s)return s;
+function comicSprite(x,o,R){let m=x.getTransform(),ps=Math.max(.05,Math.round(Math.hypot(m.a,m.b)*120)/100),key=[o.word,o.tag||'',o.fill,o.ink,o.seed||0,o.tilt||0,R,ps].join('|'),s=comicSprites.get(key);if(s)return s;
  if(comicSprites.size>=48)comicSprites.clear();let hw=R*1.9,top=R*1.6,bot=R*1.6;
  if(o.tag){let ts=Math.max(R*.24,15);x.save();x.font=`900 ${ts}px system-ui,sans-serif`;hw=Math.max(hw,(x.measureText(o.tag).width+ts*1.2)/2+4);x.restore();bot=Math.max(bot,R*1.12+ts*1.55+4)}
- let c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(2*hw*ps));c.height=Math.max(1,Math.ceil((top+bot)*ps));let y=c.getContext('2d');y.setTransform(ps,0,0,ps,hw*ps,top*ps);(is3D()?comicArtHTF:comicArt)(y,o,R);
+ let c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(2*hw*ps));c.height=Math.max(1,Math.ceil((top+bot)*ps));let y=c.getContext('2d');y.setTransform(ps,0,0,ps,hw*ps,top*ps);comicArtHTF(y,o,R);
  s={c,hw,top,w:c.width/ps,h:c.height/ps};comicSprites.set(key,s);return s}
 // X39.04: in 3D the burst is a chunky Happy Tree Friends cartoon cloud instead of the halftone comic star: puffy lobes
 // with a thick ink outline and a drop shadow, a soft highlight, a few speed ticks and a fat outlined word.
@@ -222,20 +222,6 @@ function comicArtHTF(x,o,R){let rnd=i=>{let v=Math.sin((o.seed||0)*12.9898+i*78.
  x.save();x.rotate((o.tilt||0)-.06);x.textAlign='center';x.textBaseline='middle';x.fillStyle=ink;x.fillText(o.word,fs*.08,fs*.12);x.lineWidth=fs*.24;x.strokeText(o.word,0,0);x.fillStyle=o.ink;x.fillText(o.word,0,0);x.restore();
  if(o.tag){let ts=Math.max(R*.24,15);x.font=`900 ${ts}px system-ui,sans-serif`;let tw=x.measureText(o.tag).width+ts*1.2,ty=R*1.12;x.fillStyle=ink;x.beginPath();x.roundRect(-tw/2,ty,tw,ts*1.55,ts*.5);x.fill();x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.fillText(o.tag,0,ty+ts*.82)}
  x.restore()}
-function comicArt(x,o,R){let rnd=i=>{let v=Math.sin((o.seed||0)*12.9898+i*78.233)*43758.5453;return v-Math.floor(v)},n=12,pts=[];x.save();
- for(let i=0;i<n*2;i++){let a=i/(n*2)*TAU-Math.PI/2,rr=i%2?.6+rnd(i)*.12:1+rnd(i)*.18;pts.push([Math.cos(a)*rr*R*1.3,Math.sin(a)*rr*R*.95])}
- let star=()=>{x.beginPath();pts.forEach(([px,py],i)=>i?x.lineTo(px,py):x.moveTo(px,py));x.closePath()},ink=PAL.ink;
- x.lineCap='round';x.strokeStyle=ink;x.lineWidth=R*.06;for(let i=0;i<6;i++){let a=-Math.PI*.95+i*Math.PI*.38+rnd(i+40)*.3,d0=R*1.42,d1=R*(1.62+rnd(i+50)*.2);x.beginPath();x.moveTo(Math.cos(a)*d0,Math.sin(a)*d0*.8);x.lineTo(Math.cos(a)*d1,Math.sin(a)*d1*.8);x.stroke()}
- x.save();x.translate(R*.07,R*.09);star();x.fillStyle=ink;x.fill();x.restore();
- star();x.fillStyle=o.fill;x.fill();x.save();x.clip();x.fillStyle='rgba(255,255,255,.28)';let g=R*.17;for(let yy=-R;yy<R;yy+=g)for(let xx=-R*1.4;xx<R*1.4;xx+=g){let off=(Math.round(yy/g)%2)*g/2,d=(xx+yy+R*2)/(R*4);x.beginPath();x.arc(xx+off,yy,g*.12+g*.22*d,0,TAU);x.fill()}x.restore();
- star();x.lineJoin='round';x.lineWidth=R*.08;x.stroke();
- let fs=R*.62;x.font=`900 ${fs}px "Arial Black","Segoe UI Black",system-ui,sans-serif`;let w=x.measureText(o.word).width,max=R*2.1;if(w>max){fs*=max/w}x.font=`900 ${fs}px "Arial Black","Segoe UI Black",system-ui,sans-serif`;
- x.save();x.rotate((o.tilt||0)-.06);x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.fillStyle=ink;x.fillText(o.word,fs*.07,fs*.1);x.lineWidth=fs*.2;x.strokeStyle=ink;x.strokeText(o.word,0,0);x.fillStyle=o.ink;x.fillText(o.word,0,0);x.restore();
- if(o.tag){let ts=Math.max(R*.24,15);x.font=`900 ${ts}px system-ui,sans-serif`;let tw=x.measureText(o.tag).width+ts*1.2,ty=R*1.12;x.fillStyle=ink;x.beginPath();x.roundRect(-tw/2,ty,tw,ts*1.55,ts*.5);x.fill();x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.fillText(o.tag,0,ty+ts*.82)}
- x.restore()}
-// The iris: everything outside a circle on the winner goes dark, closing to nothing as the results open.
-function drawIris(x=ctx,R={x0:0,y0:0,x1:W,y1:H}){if(phase!=='roundEnd'||!settings.irisOut||!roundWinner||flow)return;let el=(performance.now()-roundEndAt)/1000,k=clamp((el-(ROUND_END_BEAT-IRIS_TIME))/IRIS_TIME,0,1);if(k<=0)return;
- let w=roundWinner,c=w.alive?w:spawns[w.baseSlot],E=extRegion(),rad=Math.max(Math.hypot(W,H),Math.hypot(E.x1-E.x0,E.y1-E.y0))*(1-k)**2;x.save();x.beginPath();x.rect(R.x0,R.y0,R.x1-R.x0,R.y1-R.y0);x.arc(c.x,c.y,Math.max(0,rad),0,TAU,true);x.fillStyle='#140c1c';x.fill();if(rad>4){x.beginPath();x.arc(c.x,c.y,rad,0,TAU);x.lineWidth=6;x.strokeStyle=w.color;x.stroke()}x.restore()}
 // X38.07 audio. Squeaky gibberish voice blips pitched per species (voiceBlips), squelches and crunches on every death,
 // and a soft happy guitar loop (music, musicVolume): a plucked nylon-string strum (Karplus–Strong buffers) in a
 // down-down-up-up-down-up pattern over C–F–G–C–Am–F–G–C, a thumb bass on beats 1 and 3, a faint shaker for drive and a

@@ -36,7 +36,7 @@ function drawBust3D(x,W,H,o){let r=H/(PORTRAIT_SPAN+.35),top=crTopReal(o.sp),mod
 // and diagrams stay X39.03's 2D drawing, and the chart previews (charge timeline, force, phase meter, damage and the
 // minimaps) are untouched. sprite3D tells a 2D context that takes these 3D renders: a settings preview, or the main
 // menu's paper (pass 5).
-function sprite3D(x){return!!UG&&is3D()&&(!!x.canvas?.classList?.contains('preview')||x.canvas?.id==='mmCanvas')}
+function sprite3D(x){return!!x.canvas?.classList?.contains('preview')||x.canvas?.id==='mmCanvas'}
 // A critter as avDraw draws it: feet at the origin, r pixels per avatar unit, front, back or side view (flip turns the
 // side view), spin and tilt as a roll in the screen's plane. X39.12 fix: a rolled critter renders into a square round
 // its roll pivot (1.2 figure units up) that holds the upright box at any angle, so tumbling ears and feet aren't clipped.
@@ -59,8 +59,8 @@ function drawPiece3D(x,pc){let r=pc.r,R=SMALL_R,o={sp:pc.sp,color:pc.color,t:pc.
 // side gutters and their player cards, the arena box and a critter on each spawn. Redrawn only when the camera, the
 // layout or the look changes.
 let camPvKey='';
-function drawCameraPreview(){let c=$('#cameraPreview');if(!c||!WG||!UG)return;let x=c.getContext('2d'),w=1920,h=1080,key=[is3D(),settings.cameraPitch,settings.cameraFov,settings.cameraMargin,settings.cameraZoom,settings.critterScale,settings.outlines,settings.outlineWidth,staticKey3D(),c.width].join();if(key===camPvKey)return;camPvKey=key;
- x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);if(!is3D()){x.fillStyle='#2a2f36';x.fillRect(0,0,c.width,c.height);x.fillStyle='#cfd6dd';x.font='600 14px system-ui';x.textAlign='center';x.fillText('Switch the renderer to 3D to preview the camera',c.width/2,c.height/2);return}
+function drawCameraPreview(){let c=$('#cameraPreview');if(!c)return;let x=c.getContext('2d'),w=1920,h=1080,key=[settings.cameraPitch,settings.cameraFov,settings.cameraMargin,settings.cameraZoom,settings.critterScale,settings.outlines,settings.outlineWidth,staticKey3D(),c.width].join();if(key===camPvKey)return;camPvKey=key;
+ x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);
  let gut=w/h>=GUTTER_ASPECT,side=gut?clamp(w*.17,GUTTER_MIN,GUTTER_MAX):SIDE_GAP,sc=Math.max(320/W,Math.min((h-24)/H,(w-2*side)/W)),aw=Math.floor(W*sc),ah=Math.floor(H*sc),al=(w-aw)/2,at=(h-ah)/2,
   cv=fitCamera(w,h,aw*settings.cameraZoom,ah*settings.cameraZoom,{rect:playRect3D()}),list=[];
  useGL(UG);ensureStatics();for(let i=0;i<4;i++){let s=spawns[i];if(s)critter3D(list,{sp:AV_SPECIES[i],color:colors[i],x:s.x,z:s.y,yaw:Math.atan2(-(H/2-s.y),W/2-s.x),R:PLAYER_R*PLAYER_VISUAL_SCALE*settings.critterScale,t:1,seed:i})}
@@ -73,8 +73,8 @@ function drawCameraPreview(){let c=$('#cameraPreview');if(!c||!WG||!UG)return;le
 // The outline preview: a critter and a taxi at their in-game size, seen from the arena camera's angle, with the current
 // outline settings.
 let olPvKey='';
-function drawOutlinePreview(){let c=$('#outlinePreview');if(!c||!UG)return;let x=c.getContext('2d'),key=[is3D(),settings.outlines,settings.outlineWidth,settings.critterScale,c.width].join();if(key===olPvKey)return;olPvKey=key;
- x.setTransform(1,0,0,1,0,0);x.fillStyle=PAL.land;x.fillRect(0,0,c.width,c.height);if(!is3D())return;
+function drawOutlinePreview(){let c=$('#outlinePreview');if(!c)return;let x=c.getContext('2d'),key=[settings.outlines,settings.outlineWidth,settings.critterScale,c.width].join();if(key===olPvKey)return;olPvKey=key;
+ x.setTransform(1,0,0,1,0,0);x.fillStyle=PAL.land;x.fillRect(0,0,c.width,c.height);
  let k=c.height/240,list=[],R=PLAYER_R*PLAYER_VISUAL_SCALE*settings.critterScale;useGL(UG);critter3D(list,{sp:'rat',color:colors[0],x:-95,z:20,yaw:-Math.PI/2,R,t:1,seed:1});car3D(list,{x:95,y:20,angle:0,type:'car',length:CAR_LENGTH});
  x.save();x.translate(c.width/2,c.height*.7);x.scale(k,k);groundSprite(x,-c.width/2/k,-c.height*.7/k,c.width/k,c.height/k,list,.96);x.restore()}
 

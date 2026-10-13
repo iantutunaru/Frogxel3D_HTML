@@ -103,17 +103,11 @@ function southRow3D(S,X,r,list,spots){let {u,yB}=r,{B,box,g}=S,D=LOW_D*u,e=SOUTH
 // X38.10's side decks (2D only since X39.10 pass 11): a paved block either side of the avenue past each arena end, laid
 // out by drawDecks with these beds. TUN's tile colours line the 3D bores (underpass3D) for their first TUN_DEPTH; past
 // that the tunnel's fade has them dark.
-const DECK_Z0=-1100,DECK_Z1=2600,TUN_HW=12,TUN_DEPTH=260;
+const DECK_Z0=-1100,TUN_DEPTH=260;
 const TUN={concrete:'#ddd0ba',band:'#b9a688',tile:'#efe7d8',joint:'#d3c6af',teal:'#6aa3a6',rail:'#5aa66b',silver:'#b9cdb4',soil:'#9a7660'};
 // Each bore's span across the avenue (two with a median, one without), and the roof bed bands (distances behind the
 // face).
 function boreSpans(){let road=MAIN_ROAD_HALF,mh=MEDIAN_HALF;return mh>0?[[H/2-road,H/2-mh],[H/2+mh,H/2+road]]:[[H/2-road,H/2+road]]}
-const TUN_BEDS=[[16,56],[170,210]];
-// X39.10 pass 5 fix: every soil bed on the decks' lawn, as [d0, d1, z0, z1] with d the distance past the arena's end:
-// the two across the road, then one along the coping on each side of the road and along the step behind the north
-// building line (drawDecks lays the soil).
-function deckBeds(){let r=rows3D(),road=MAIN_ROAD_HALF,a0=H/2-road-TUN_HW,a1=H/2+road+TUN_HW,E=TUNNEL_EXT,G=GARDEN_EXT,C=DECK_COPING,yT=r.yT+C;
- return[...TUN_BEDS.map(([d0,d1])=>[E+d0,E+d1,a0+8,a1-8]),[E+C+6,E+C+46,yT+6,a0-8],[E+C+6,E+C+46,a1+8,r.yB+700],[E+C+46,G+C+46,yT+6,yT+46],[G+C+6,G+C+46,r.yT-600,yT+6]].filter(b=>b[1]-b[0]>20&&b[3]-b[2]>20)}
 // X39.10 pass 11: the underpass, in the hall's cream stone and dimmed with the rest of the town past the mouth lines.
 // - The cutting: from each mouth line to the portal (RAMP_LEN) a retaining wall RAMP_WALL thick along each edge of the
 //   road, its top level with the pavement under a coping and a stone balustrade, pilasters and a string course on its

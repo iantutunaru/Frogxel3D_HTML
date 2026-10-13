@@ -9,7 +9,7 @@
 // The plan is in sheet units: u across from x 0, v down from the match's north building line (yT), on the agreed
 // BOOT_W × BOOT_D sheet, scaled to the current W and play depth; v runs negative into the north extension.
 let bootOn=false,bootCount=0,bootHintKey='';
-const BOOT_W=1630,BOOT_D=1076,BOOT_PAD_R=32,BOOT_RESPAWN=.8,BOOT_COUNTDOWN=3,BOOT_N=188,BOOT_S=86,BOOT_SIDE=110;
+const BOOT_W=1630,BOOT_D=1076,BOOT_PAD_R=32,BOOT_RESPAWN=.8,BOOT_N=188,BOOT_S=86,BOOT_SIDE=110;
 function bootU(u){return u*W/BOOT_W}
 function bootV(v){return H/2-fenceV()+v*2*fenceV()/BOOT_D}
 function bootP(u,v){return{x:bootU(u),y:bootV(v)}}
@@ -64,7 +64,7 @@ function bootObstacles(){let O=[],B0=BOOT,R=(k,r,c)=>O.push(bootRectCap(k,r,c));
  for(let [u,v,r,k] of B0.lone)O.push(bootCap(k,[u,v],null,r));for(let [u,v] of B0.stumps)O.push(bootCap('stump',[u,v],null,10,'hurdle'));
  for(let [n,u,v] of B0.steps)O.push(bootCap('sign',[u,v],null,5));
  obstacles=O;hiddenObstacles=0}
-function bootLayout(){placeRoad();let changed=applyZoom();SPAWN_R=BOOT_PAD_R;bootWalls();BOOT.pads.forEach((q,i)=>{spawns[i]=bootP(q[0],q[1])});bootObstacles();streetGen++;if(changed)layout()}
+function bootLayout(){placeRoad();let changed=applyZoom();SPAWN_R=BOOT_PAD_R;bootWalls();BOOT.pads.forEach((q,i)=>{spawns[i]=bootP(q[0],q[1])});bootObstacles();if(changed)layout()}
 // No road traffic in the lobby: the railcart (pass 2) is the vehicle lesson.
 function bootTrafficLanes(){return[]}
 function bootTunBox(){return[-1e6,1e6,0,0]}

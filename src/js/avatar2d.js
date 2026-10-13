@@ -195,34 +195,6 @@ function avSpecies(p){return p.sp||AV_SPECIES[Math.max(0,colors.indexOf(p.color)
 // (avBuild), framed from the ears to the paws, so any character takes any player colour. The Detailed finish adds a
 // shade crescent and highlight on big shapes and a second eye shine. Every colour is a role derived from the player colour.
 // Every portrait (lobby, HUD and win card) sits in the street-sign frame; empty lobby slots show it in grey.
-// Head top per species in body-radius units (feet at 0, up negative); a bust shows PORTRAIT_SPAN units below it.
-const PORTRAIT_TOP={rat:-2.5,cat:-2.6,frog:-2.3,penguin:-2.52},PORTRAIT_SPAN=2.2;
-const PORTRAIT_ROLES=['b','d','l','w','p','o','k','f','n','ol','q','bs','ds','ls','ws','ps','os','bh','dh','lh','wh','ph','oh'];
-const PORTRAIT_SIL=Object.fromEntries(PORTRAIT_ROLES.map(k=>[k,k==='k'||k==='ol'?'#06080b':'#18202a'])),PORTRAIT_SIL_FRAME='#2a333e';
-const PORTRAIT_SHADE={b:'bs',d:'ds',l:'ls',w:'ws',p:'ps',o:'os'},PORTRAIT_HI={b:'bh',d:'dh',l:'lh',w:'wh',p:'ph',o:'oh'};
-const portraitPalCache={},portraitExtras={};
-function portraitPal(color,sil){if(sil)return PORTRAIT_SIL;return portraitPalCache[color]??={...avPal(color),q:'rgba(255,120,160,.55)',
- bs:mixHex(color,PAL.ink,.22),ds:mixHex(color,PAL.ink,.55),ls:mixHex(color,'#ffffff',.5),ws:'#d6dee8',ps:'#e2698f',os:'#d9822a',
- bh:mixHex(color,'#ffffff',.42),dh:mixHex(color,'#ffffff',.1),lh:'#ffffff',wh:'#ffffff',ph:'#ffc2d4',oh:'#ffd08a'}}
-function polySize(p){let xs=p.pts.map(q=>q[0]),ys=p.pts.map(q=>q[1]);return Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys))}
-// Extras per species: under merges into the silhouette behind the head; over sits on the body, before the front arms.
-// The frog's eyeballs are tagged lid so they close in the body colour.
-function portraitDetail(sp){if(portraitExtras[sp])return portraitExtras[sp];let under=[],over=[];
- for(const p of avBuild(sp,'front'))if(p.eye===1)over.push({...avE(p.x-p.rx*.45,p.y+p.ry*.4,.02,.02,'w',0),eye:2});
- return portraitExtras[sp]={under,over}}
-// Eye states drawn in place of the avatar's eye: closed (blink), happy (^, win) and × (ko).
-function portraitEye(x,ex,ey,r,mode,pl){x.save();x.strokeStyle=pl.k;x.lineCap='round';x.lineWidth=(mode==='ko'?.07:.085)*r;x.beginPath();
- if(mode==='closed'){x.moveTo(ex-.17*r,ey-.02*r);x.quadraticCurveTo(ex,ey+.1*r,ex+.17*r,ey-.02*r)}
- else if(mode==='happy'){x.moveTo(ex-.17*r,ey+.05*r);x.quadraticCurveTo(ex,ey-.2*r,ex+.17*r,ey+.05*r)}
- else{let d=.09*r;x.moveTo(ex-d,ey-d);x.lineTo(ex+d,ey+d);x.moveTo(ex+d,ey-d);x.lineTo(ex-d,ey+d)}
- x.stroke();x.restore()}
-// Like avLayer (outlines first, then fills), plus eye states and the shade crescent and highlight, clipped to each shape.
-function portraitLayer(x,list,pl,r,eyes,look){x.lineJoin='round';x.lineCap='round';x.strokeStyle=pl.ol;
- for(let p of list)if(p.o===1){avPath(x,p,r);x.lineWidth=p.k==='l'?(p.w+2*AV_OW)*r:2*AV_OW*r;x.stroke()}
- for(let p0 of list){let p=look&&p0.eye?{...p0,x:p0.x+look[0]*.09,y:p0.y+look[1]*.08}:p0;if(p.eye&&eyes!=='open'){if(p.eye===1)portraitEye(x,p.x*r,p.y*r,r,eyes,pl);continue}
-  if(p.sc&&(eyes==='closed'||eyes==='happy'))continue;let c=p.c;avPath(x,p,r);
-  if(p.k==='l'){x.strokeStyle=pl[c];x.lineWidth=p.w*r;x.stroke();continue}
-  x.fillStyle=pl[c];x.fill();
-  if(PORTRAIT_SHADE[c]&&!p.eye&&(p.k==='p'?p.o===1&&polySize(p)>.3:Math.min(p.rx,p.ry)>.12)){x.save();x.clip();x.fillStyle=pl[PORTRAIT_SHADE[c]];x.fill();x.translate(-.07*r,-.09*r);avPath(x,p,r);x.fillStyle=pl[c];x.fill();
-   if(p.k==='e'&&p.rx>.4){x.translate(.07*r,.09*r);x.fillStyle=pl[PORTRAIT_HI[c]];x.beginPath();x.ellipse((p.x-.42*p.rx)*r,(p.y-.55*p.ry)*r,.2*p.rx*r,.1*p.ry*r,-.55,0,TAU);x.fill()}x.restore()}
-  if(p.o>=2){avPath(x,p,r);x.strokeStyle=pl.ol;x.lineWidth=p.o===3?.035*r:AV_OW*r*.8;x.stroke()}}}
+// A bust shows PORTRAIT_SPAN body-radius units below the head top.
+const PORTRAIT_SPAN=2.2;
+const PORTRAIT_SIL_FRAME='#2a333e';

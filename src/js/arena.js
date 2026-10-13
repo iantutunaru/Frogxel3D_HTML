@@ -5,11 +5,10 @@ function placeSpawns(){let across=MAIN_ROAD_HALF+SPAWN_KERB;BASE_TRANSFORMS.forE
 // Player size then scales the body radius alone, with the camera fixed: the hitbox, car hits, wall and furniture
 // contact, the drawn frog and its bubbles and the spawn pads all follow it, while speeds, push and lunge stay in world units.
 function applyZoom(){let z=settings.worldZoom;W=Math.round(BASE_W/z);H=Math.round(BASE_H/z);PLAYER_R=BASE_PLAYER_R/z*settings.playerSize;SPAWN_R=2*PLAYER_R*PLAYER_VISUAL_SCALE;
- let changed=z!==ZOOM;ZOOM=z;sizeArena();streetGen++;return changed}
+ let changed=z!==ZOOM;ZOOM=z;sizeArena();return changed}
 // X39.03: the arena canvas renders at its on-screen size × renderDpr() instead of a fixed 2200×1800, so a 1080p screen
-// draws about a third of the pixels. RK is canvas pixels per world unit, the transform every arena drawing starts from.
-let RK=1;
-function sizeArena(){let k=Math.max(.05,arenaW*renderDpr()/W),cw=Math.max(1,Math.round(W*k)),ch=Math.max(1,Math.round(H*k));if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch}RK=cw/W}
+// draws about a third of the pixels.
+function sizeArena(){let k=Math.max(.05,arenaW*renderDpr()/W),cw=Math.max(1,Math.round(W*k)),ch=Math.max(1,Math.round(H*k));if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch}}
 // One metre is a car's width over 1.8 m; the frog's drawn diameter reads as a person that wide.
 function unitsPerMetre(){return CAR_WIDTH/1.8}
 function frogMetres(){return 2*PLAYER_R*PLAYER_VISUAL_SCALE/unitsPerMetre()}
@@ -140,7 +139,7 @@ function crossParts(ob){let r=ob.r,cs=ob.cs||1,out=[],A=(sh,m,d,col,k,up)=>out.p
   for(let [sh,x,y,w,h,a] of [['ball',.5,1.6,1.6,1.6,0],['box',.2,-2,2.6,4.6,-.15],['box',-1.1,-6,1.1,4.6,-.45],['box',1.4,-6,1.1,4.6,.45]])S0(SHAPE[sh],x*f,y*f,3.4,[w*f,h*f,1],nv,0,a?M4.rz(a):null)}
  return out}
 const CAMP_SPOTS=[{u:-650,d:115,role:'camp',corner:0},{u:650,d:115,role:'camp',corner:1}],
- FLAG_BRICK='#c9704f',FLAG_CAP='#f3e6c8';
+ FLAG_BRICK='#c9704f';
 function streetProps(){let out=[],m=obstacleWallClearance(),fit=(x,r)=>clamp(x,m+r,W-m-r);
  for(let c of CROSSWALKS)for(let s of [-1,1])for(let [kind,k] of [['signal',-s],['xsign',s]]){let x=fit(W/2+c+k*SIGNAL_OFF,SIGNAL_R),v=MAIN_ROAD_HALF+SIGNAL_KERB;
   out.push({kind,cls:'solid',bit:SOLID,r:SIGNAL_R,v:s*v,ax:x,ay:H/2+s*v,bx:x,by:H/2+s*v,fixed:true,cs:Math.sign(W/2+c-x)||-k})}
@@ -172,7 +171,7 @@ function rampY(x){if(bootOn)return 0;let t=Math.min(1,pastMouth(x)/RAMP_LEN);ret
 function rampSlope(x){if(bootOn)return 0;let d=pastMouth(x),t=d/RAMP_LEN;if(d<=0||t>=1)return 0;return(x<W/2?1:-1)*DECK_H*6*t*(1-t)/RAMP_LEN}
 function fenceV(){return MAIN_ROAD_HALF+FENCE_D}
 function placeFences(){let v=fenceV(),x0=-GARDEN_EXT-50,w=W+2*GARDEN_EXT+100;walls.length=0;walls.push({x:x0,y:-50,w,h:H/2-v+50},{x:x0,y:H/2+v,w,h:H/2-v+50})}
-function placeLayout(){if(bootOn){bootLayout();return}placeRoad();let changed=applyZoom();placeFences();placeSpawns();placeObstacles();streetGen++;if(changed)layout()}
+function placeLayout(){if(bootOn){bootLayout();return}placeRoad();let changed=applyZoom();placeFences();placeSpawns();placeObstacles();if(changed)layout()}
 // Penetration of a circle into one capsule, with the normal pointing out of the obstacle, or null when clear.
 function obstacleContact(o,r,ob){let dx=ob.bx-ob.ax,dy=ob.by-ob.ay,l2=dx*dx+dy*dy,t=l2?clamp(((o.x-ob.ax)*dx+(o.y-ob.ay)*dy)/l2,0,1):0,ex=o.x-ob.ax-dx*t,ey=o.y-ob.ay-dy*t,d=len(ex,ey),min=r+ob.r;if(d>=min)return null;return d>.001?{over:min-d,nx:ex/d,ny:ey/d}:{over:min,nx:0,ny:-1}}
 function overlapsObstacle(o,r,mask){return obstacles.some(ob=>ob.bit&mask&&obstacleContact(o,r,ob))}

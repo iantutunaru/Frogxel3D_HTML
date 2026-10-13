@@ -125,7 +125,7 @@ function drawHallPreview(){let c=$('#hallPreview');if(!c)return;let x=c.getConte
  else x.fillText('X39.09 cards: bare billboard poles, frog crest on the tower; cards and clock block are back',8,236)}
 // The preview's camp face for a slot (its own critter, name and first slogan), drawn once per slot, side and colour.
 const hallPvFaces=new Map();
-function hallPvFace(slot,west){let key=[slot,west,colors[slot],is3D()].join(),f=hallPvFaces.get(key);if(f)return f;let p={slot,sp:AV_SPECIES[slot],color:colors[slot],name:names[slot],slogan:slot%CAMP_SLOGANS.length};
+function hallPvFace(slot,west){let key=[slot,west,colors[slot]].join(),f=hallPvFaces.get(key);if(f)return f;let p={slot,sp:AV_SPECIES[slot],color:colors[slot],name:names[slot],slogan:slot%CAMP_SLOGANS.length};
  f=campFaceCanvas(p,campSlogan(p),false,west);hallPvFaces.set(key,f);return f}
 function drawBlockPreview(){
  let x=$('#blockPreview').getContext('2d'),{pts,marks,total}=blockTrace(),now=(performance.now()*.001)%total,cur=pts[Math.min(pts.length-1,Math.floor(now*60))],gx=150,gw=336,gy=18,gh=100,tx=t=>gx+t/total*gw,sy=s=>gy+gh-clamp(s,0,1)*gh;

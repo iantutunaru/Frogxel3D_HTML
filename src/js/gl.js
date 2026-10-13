@@ -9,7 +9,6 @@
 // over the view on #ov3d.
 const world=$('#world'),ov3d=$('#ov3d');let gl=null,R3=null,WG=null;
 function useGL(G){gl=G.gl;R3=G}
-function is3D(){return !!WG}
 const sub3=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],add3=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],cross3=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dot3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],nrm3=a=>{let l=Math.hypot(a[0],a[1],a[2])||1;return[a[0]/l,a[1]/l,a[2]/l]};
 // Column-major 4×4 matrices. ry(a) turns +x toward -z, so a game facing (fx,fy) is ry(atan2(-fy,fx)).
 const M4={
@@ -197,9 +196,6 @@ function tubeFromRings(rings,grow,S){let N=rings.length-1,s0=rings[0],s1=rings[N
    p[v3]=q.p[0]+x*q.r;p[v3+1]=q.p[1]+y*q.r;p[v3+2]=q.p[2]+z*q.r;n[v3]=nx/l;n[v3+1]=ny/l;n[v3+2]=nz/l;uv[v*2]=u;uv[v*2+1]=j/S;v++}}
  let ik=R+':'+S,idx=TUBE_IDX.get(ik);if(!idx){let a=[];for(let k=0;k<R-1;k++)for(let j=0;j<S;j++){let i=k*(S+1)+j,b=i+S+1;a.push(i,i+1,b+1,i,b+1,b)}idx=new Uint32Array(a);TUBE_IDX.set(ik,idx)}
  return{p,n,c:new Float32Array(V*3).fill(1),uv,i:idx}}
-// A smooth tapered tube along a Catmull–Rom curve through pts with radius rs[i] at each, rounded at both ends; u runs
-// along it (0 at the base) and v round it. grow widens it for its outline hull.
-function tubeGeo(pts,rs,grow=0,N=24,S=12){return tubeFromRings(tubeRings(pts,rs,N),grow,S)}
 // The tube and its hull (null for no outline) from one centreline.
 function tubePair(pts,rs,grow,N=24,S=12){let r=tubeRings(pts,rs,N);return[tubeFromRings(r,0,S),grow>0?tubeFromRings(r,grow,S):null]}
 // Shapes that keep their form from frame to frame (an eyeball's nerve, the bandage, the menu's debris) are kept as meshes

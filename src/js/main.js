@@ -1,30 +1,18 @@
-function layout(){let w=innerWidth,h=innerHeight,gut=w/h>=GUTTER_ASPECT,side=gut?clamp(w*.17,GUTTER_MIN,GUTTER_MAX):SIDE_GAP,scale=Math.max(320/W,Math.min((h-24)/H,(w-2*side)/W));arenaW=Math.floor(W*scale);arenaH=Math.floor(H*scale);arenaLeft=(w-arenaW)/2;arenaTop=(h-arenaH)/2;document.documentElement.style.setProperty('--arena',arenaH+'px');document.documentElement.style.setProperty('--arena-w',arenaW+'px');document.documentElement.style.setProperty('--ps',arenaH>=900?2:1);tallW=gut?Math.floor(Math.min(arenaLeft-2*TALL_PAD,TALL_MAX)):0;document.documentElement.style.setProperty('--gw',tallW+'px');sizeArena();streetGen++;if(is3D())layout3D();drawBackdrop();positionCards()}
+function layout(){let w=innerWidth,h=innerHeight,gut=w/h>=GUTTER_ASPECT,side=gut?clamp(w*.17,GUTTER_MIN,GUTTER_MAX):SIDE_GAP,scale=Math.max(320/W,Math.min((h-24)/H,(w-2*side)/W));arenaW=Math.floor(W*scale);arenaH=Math.floor(H*scale);arenaLeft=(w-arenaW)/2;arenaTop=(h-arenaH)/2;document.documentElement.style.setProperty('--arena',arenaH+'px');document.documentElement.style.setProperty('--arena-w',arenaW+'px');document.documentElement.style.setProperty('--ps',arenaH>=900?2:1);tallW=gut?Math.floor(Math.min(arenaLeft-2*TALL_PAD,TALL_MAX)):0;document.documentElement.style.setProperty('--gw',tallW+'px');sizeArena();layout3D();drawExt();positionCards()}
 // HUD strip: the arena's top and bottom bands behind the fences, in CSS pixels. Cards sit at the strip's ends on their
 // spawn's side (data-ns and data-ew turn their stamp, caption and debug readout toward the road and the centre), the clock
 // centred in the top strip. X38.09 drops the brand block (the build label moved to the pause menu); the debug readout
 // keeps the bottom strip.
-function hudStrip(){if(is3D()&&cam)return Math.max(0,Math.min(project(W/2,0,H/2-fenceV(),true).y-arenaTop,arenaTop+arenaH-project(W/2,0,H/2+fenceV(),true).y));return Math.max(0,H/2-fenceV())*arenaH/H}
+function hudStrip(){if(cam)return Math.max(0,Math.min(project(W/2,0,H/2-fenceV(),true).y-arenaTop,arenaTop+arenaH-project(W/2,0,H/2+fenceV(),true).y));return Math.max(0,H/2-fenceV())*arenaH/H}
 const CARD_SCALE=.8;
 function positionCards(){let strip=hudStrip(),pad=GROUND_EDGE*arenaH/H+8,clock=$('#clockBlock'),brand=$('#brandBlock'),mid=(el,h)=>Math.max(4,(strip-h)/2)+'px';
- clock.style.top=is3D()&&cam?clockTop3D(clock):mid(clock,clock.offsetHeight);brand.style.bottom='6px';
+ clock.style.top=cam?clockTop3D(clock):mid(clock,clock.offsetHeight);brand.style.bottom='6px';
  for(let p of players){let h=hudEls.get(p.id);if(!h)continue;let north=p.baseSlot<2,west=p.baseSlot===0||p.baseSlot===3,y=mid(h.card,h.card.offsetHeight*CARD_SCALE);h.card.dataset.ns=north?'north':'south';h.card.dataset.ew=west?'west':'east';
   if(tallW){let sideX=-arenaLeft+(arenaLeft-tallW)/2+'px',edge=TALL_PAD-arenaTop+'px';h.card.classList.add('tall');Object.assign(h.card.style,{width:tallW+'px',left:west?sideX:'',right:west?'':sideX,top:north?edge:'',bottom:north?'':edge});continue}
   h.card.classList.remove('tall');Object.assign(h.card.style,{width:'',left:west?pad+'px':'',right:west?'':pad+'px',top:north?y:'',bottom:north?'':y})}}
-// X38.09: the town runs on past the arena to the window's edges on the backdrop canvas, at the arena's scale
-// (drawStreet with the window's region), cached per layout: X38.10's plazas and side decks. X39.03: in a match it
-// repaints only when the picture changes (shake, the round-end iris, a layout or screen change), at renderDpr();
-// traffic stays in the tunnels. Menus show it blurred and dimmed (CSS). Presentation only: the simulation never sees
-// any of it.
-var extCanvas=null,extKey='',extShake={x:0,y:0},extDrawn='';
-function extRegion(){let s=arenaW/W;return{x0:-arenaLeft/s,y0:-arenaTop/s,x1:(innerWidth-arenaLeft)/s,y1:(innerHeight-arenaTop)/s}}
-function drawBackdrop(){if(is3D()){if(!extLive())drawBackdrop3D();return}let c=$('#backdrop'),dpr=renderDpr(),cw=Math.round(innerWidth*dpr),ch=Math.round(innerHeight*dpr);if(c.width!==cw||c.height!==ch){c.width=cw;c.height=ch}
- let key=JSON.stringify([cw,ch,arenaW,arenaH,arenaLeft,arenaTop,W,H,MEDIAN_HALF,PLAYER_R]);extCanvas??=document.createElement('canvas');
- if(key!==extKey){extKey=key;extCanvas.width=cw;extCanvas.height=ch;let x=extCanvas.getContext('2d'),s=arenaW/W;x.setTransform(dpr*s,0,0,dpr*s,dpr*arenaLeft,dpr*arenaTop);drawStreet(x,extRegion())}
- extDrawn='';drawExt()}
+// Outside a match or the bootcamp the 3D town is drawn behind the menus, blurred and dimmed (CSS).
 function extLive(){return bootOn||$('#game').classList.contains('active')&&players.length>0}
-function drawExt(){if(is3D()){if(!extLive())drawBackdrop3D();return}let c=$('#backdrop'),dpr=renderDpr(),s=arenaW/W;if(!extCanvas)return;let live=extLive(),sx=live?extShake.x:0,sy=live?extShake.y:0,sig=[live,sx,sy,c.width,c.height,extKey].join();
- if(sig===extDrawn&&!(live&&phase==='roundEnd'))return;extDrawn=sig;let x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);x.drawImage(extCanvas,sx*s*dpr,sy*s*dpr);if(!live)return;
- x.setTransform(dpr*s,0,0,dpr*s,dpr*arenaLeft,dpr*arenaTop);drawIris(x,extRegion())}
+function drawExt(){if(!extLive())drawBackdrop3D()}
 window.addEventListener('resize',layout);
 // Centre-screen callouts: countdown numbers, GO, and round winners. A null duration keeps it up.
 function callout({sub='',big='',note='',color='#fff',count=false},ms){let c=$('#callout');c.style.setProperty('--cc',color);c.innerHTML=`${sub?`<div class="sub">${sub}</div>`:''}<div class="big${count?' count':''}">${big}</div>${note?`<div class="note">${note}</div>`:''}`;c.classList.add('show');clearTimeout(c.t);if(ms!=null)c.t=setTimeout(()=>c.classList.remove('show'),ms)}
@@ -67,7 +55,7 @@ function loop(now){let frame=clamp((now-last)/1000||0,0,MAX_FRAME);frameMs=frame
  renderAlpha=running&&inMatchPlay()&&perf.refreshMs<LERP_MAX_MS?clamp(stepAccumulator/STEP,0,1):1;if(running)perf.stepsAvg=perf.stepsAvg*.95+steps*.05;
  updateCountdownCallout();gameScene.shakeT=Math.max(0,gameScene.shakeT-frame);if(inMatchPlay())stepFx(gameScene,fxDt,players);else if(phase==='roundEnd')stepFx(gameScene,frame,players);if(zonePulse&&(zonePulse.t-=frame)<=0)zonePulse=null;
  // X39.03: the pause menu shows one frozen frame, so its blur isn't recomputed over a moving picture every frame.
- if(!(paused&&pauseDrawn)){draw();drawExt()}pauseDrawn=paused;updateHUD()}
+ if(!(paused&&pauseDrawn)){draw3D();drawExt()}pauseDrawn=paused;updateHUD()}
 // X39.03: one animation-frame driver for everything: the frame monitor, the portraits (drawn first, while the page
 // layout is still clean), the lobby and menu animation, then the match frame while a match runs (matchLive), then the
 // F2 overlay. It schedules itself first, so an error in one frame never stops the next.
@@ -96,7 +84,7 @@ function perfStartMatch(){autoLow=false;applyQuality();let now=performance.now()
 function perfStats(m=perfMatch){if(!m||!m.frames)return null;let need=Math.max(1,Math.ceil(m.frames*.01)),acc=0,p99=m.worst;for(let b=PERF_BINS-1;b>=0;b--){acc+=m.hist[b];if(acc>=need){p99=Math.min(m.worst,(b+1)/2);break}}
  return{avgFps:+(m.frames/(m.ms/1000)).toFixed(1),onePercentLowFps:+(1000/p99).toFixed(1),worstFrameMs:+m.worst.toFixed(1),lateFramePct:+(m.late/m.frames*100).toFixed(1)}}
 function perfJSON(){let b=$('#backdrop'),m=perfMatch,st=perfStats()||{avgFps:null,onePercentLowFps:null,worstFrameMs:null,lateFramePct:null};
- return{build:BUILD.id,userAgent:navigator.userAgent,displayHz:+(1000/perf.refreshMs).toFixed(1),devicePixelRatio:devicePixelRatio||1,renderDpr:+renderDpr().toFixed(3),window:[innerWidth,innerHeight],renderer:is3D()?'3d':'2d',worldCanvas:is3D()?[world.width,world.height]:null,arenaCanvas:[canvas.width,canvas.height],backdropCanvas:[b.width,b.height],qualitySetting:settings.quality,startQuality:m?.startQuality??null,finalQuality:qualityName(),autoSwitchedAt:m?.autoAt==null?null:{round:m.autoAtRound,seconds:m.autoAt},lowLatencyCanvas:{setting:settings.lowLatencyCanvas,active:desyncActive()},frames:m?.frames??0,...st,peakCars:m?.peakCars??0,view3d:view3dJSON()}}
+ return{build:BUILD.id,userAgent:navigator.userAgent,displayHz:+(1000/perf.refreshMs).toFixed(1),devicePixelRatio:devicePixelRatio||1,renderDpr:+renderDpr().toFixed(3),window:[innerWidth,innerHeight],renderer:'3d',worldCanvas:[world.width,world.height],arenaCanvas:[canvas.width,canvas.height],backdropCanvas:[b.width,b.height],qualitySetting:settings.quality,startQuality:m?.startQuality??null,finalQuality:qualityName(),autoSwitchedAt:m?.autoAt==null?null:{round:m.autoAtRound,seconds:m.autoAt},lowLatencyCanvas:{setting:settings.lowLatencyCanvas,active:desyncActive()},frames:m?.frames??0,...st,peakCars:m?.peakCars??0,view3d:view3dJSON()}}
 // F2 overlay: the last PERF_RING frames, the canvases and the match so far, refreshed four times a second.
 function perfHudTick(now){let el=$('#perfHud');if(el.hidden!==!settings.perfOverlay)el.hidden=!settings.perfOverlay;if(!settings.perfOverlay||now<perf.hudAt)return;perf.hudAt=now+250;
  let n=perf.n,sum=0,worst=0,late=0,ring=perf.ring;for(let k=0;k<n;k++){let v=ring[k];sum+=v;worst=Math.max(worst,v);if(v>perf.refreshMs*LATE_K)late++}
@@ -107,7 +95,7 @@ worst ${f(worst)} ms · late ${n?f(late/n*100):'0'}% · steps/frame ${f(perf.ste
 arena ${canvas.width}×${canvas.height} · backdrop ${b.width}×${b.height} · DPR ${+dpr.toFixed(2)}→${+renderDpr().toFixed(2)}
 cars ${cars.length} · fx ${g.fx.length} · remains ${g.remains.length} · decals ${g.decals.length} · drops ${g.drops.length}
 low-latency canvas ${settings.lowLatencyCanvas?(desyncActive()?'on':'asked, not granted'):'off'}${st?`
-match ${f(st.avgFps)} fps · 1% low ${f(st.onePercentLowFps)} · late ${f(st.lateFramePct)}%${perfMatch.autoAt!=null?` · Auto→Low R${perfMatch.autoAtRound} ${perfMatch.autoAt}s`:''}`:''}`;if(is3D())el.textContent+='\n'+perf3dHud()}
+match ${f(st.avgFps)} fps · 1% low ${f(st.onePercentLowFps)} · late ${f(st.lateFramePct)}%${perfMatch.autoAt!=null?` · Auto→Low R${perfMatch.autoAtRound} ${perfMatch.autoAt}s`:''}`:''}`;el.textContent+='\n'+perf3dHud()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseMatch('')});
 // Form fields keep their own keys; gameplay keys have no default action on buttons, so buttons stay game-ready.
 function isFormField(t){return t instanceof Element&&!!t.closest('input,textarea,select,[contenteditable]')}

@@ -14,7 +14,7 @@ import { pathToFileURL } from 'node:url';
 import puppeteer from 'puppeteer-core';
 import { build, write, DEV_DIR, BuildError } from './build.mjs';
 
-const CHROME = [
+export const CHROME = [
   process.env.CHROME_PATH,
   'C:/Program Files/Google/Chrome/Application/chrome.exe',
   'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
@@ -22,13 +22,6 @@ const CHROME = [
   '/usr/bin/google-chrome',
 ].find(p => p && fs.existsSync(p));
 
-const argv = process.argv.slice(2), exp = [];
-let headed = false;
-for (let i = 0; i < argv.length; i++) {
-  if (argv[i] === '--exp') exp.push(...argv[++i].split(',').map(s => s.replace(/^X/i, '')));
-  else if (argv[i] === '--headed') headed = true;
-  else { console.error(`smoke: unknown argument ${argv[i]}`); process.exit(1); }
-}
 
 const errors = [];
 let browser;
@@ -39,6 +32,13 @@ const step = (name, ok, detail = '') => {
 };
 
 async function main() {
+  const argv = process.argv.slice(2), exp = [];
+  let headed = false;
+  for (let i = 0; i < argv.length; i++) {
+    if (argv[i] === '--exp') exp.push(...argv[++i].split(',').map(s => s.replace(/^X/i, '')));
+    else if (argv[i] === '--headed') headed = true;
+    else throw new BuildError(`unknown argument ${argv[i]}`);
+  }
   if (!CHROME) throw new Error('Chrome not found; set CHROME_PATH');
   const b = await build({ dev: true, exp });
   const out = path.join(DEV_DIR, exp.length ? `smoke-${exp.join('+')}.html` : 'smoke.html');
@@ -100,7 +100,7 @@ async function main() {
   await sleep(500);
 }
 
-main()
+if (import.meta.url === pathToFileURL(process.argv[1]).href) main()
   .catch(e => { errors.push('crash'); console.error('smoke: ' + (e instanceof BuildError ? e.message : e.stack)); })
   .finally(async () => {
     await browser?.close();

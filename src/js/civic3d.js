@@ -19,7 +19,7 @@
 //   pass 8: two pedestrian heads at the central crossing, green figure at rest; the tunnels' lane lamps are gone.
 // The fixed parts are baked into one mesh per layout and roster (civicKey); boards, lamps, the vote % and hands move each frame.
 const CAMP_SLOGANS=['VOTE {N}!','FOR MAYOR!','TRUST {N}','MOSTLY HONEST'],CAMP_FONT='"Arial Black","Segoe UI Black",system-ui,sans-serif',CAMP_PULSE=.45,
- CAMP_ASPECT=2.2,CAMP_PX=300,CAMP_YAW=.21,CAMP_SLATE='#5b6878',CAMP_FOOT='#cfc6b6',CAMP_FOOT_H=8,CAMP_SLAT='#9c4f35',CAMP_PAD=24,CAMP_LAMP=.052,LAMP_POP=.6,CAMP_DARK='#2f2a36';
+ CAMP_ASPECT=2.2,CAMP_PX=300,CAMP_YAW=.21,CAMP_SLATE='#5b6878',CAMP_FOOT='#cfc6b6',CAMP_FOOT_H=8,CAMP_SLAT='#9c4f35',CAMP_LAMP=.052,LAMP_POP=.6,CAMP_DARK='#2f2a36';
 let civic=null;const campFaces=new Map();
 function campName(p){return(p.name.split(' ')[1]||p.name).toUpperCase()}
 function campSlogan(p){return CAMP_SLOGANS[p.slogan??0].replace('{N}',campName(p))}
@@ -188,8 +188,7 @@ function campFaceCanvas(p,line,dead,west,v=0){let Wc=1024,Hc=Math.round(Wc/CAMP_
  // into the same box (CAMP_HEAD: 74% of the face's height, 84% of the bust panel's width) under the same top margin,
  // centred in the panel, and the face's bottom edge cuts the body below.
  let X0=west?0:Wc-A;x.save();x.beginPath();x.rect(X0,0,A,Hc);x.clip();
- if(UG){let bf=campBustFrame(p.sp),r=Math.min(Hc*CAMP_HEAD[0]/bf.hh,A*CAMP_HEAD[1]/bf.half);drawCritter3D(x,X0,0,A,Hc,X0+A/2,Hc*.07+bf.top*r,r,{sp:p.sp,color:col,pose:'idle',t:0,seed:3,dmg:0,look:null,face:null,solid:null,solidInk:[.024,.031,.043]},.1)}
- else{let bc=document.createElement('canvas');bc.width=A;bc.height=Hc;drawBust(bc.getContext('2d'),A,Hc,{sp:p.sp,color:col,mode:'idle',dmg:0,t:0,look:null,breath:0});x.drawImage(bc,X0,0)}
+ {let bf=campBustFrame(p.sp),r=Math.min(Hc*CAMP_HEAD[0]/bf.hh,A*CAMP_HEAD[1]/bf.half);drawCritter3D(x,X0,0,A,Hc,X0+A/2,Hc*.07+bf.top*r,r,{sp:p.sp,color:col,pose:'idle',t:0,seed:3,dmg:0,look:null,face:null,solid:null,solidInk:[.024,.031,.043]},.1)}
  x.restore();
  // Three rows beside the bust: the P tag pill (as tall as the name's capitals) in the far top corner, the name across
  // the text column and the slogan; sized to the column and centred in the face's height.

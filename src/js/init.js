@@ -36,4 +36,4 @@ window.addEventListener('beforeunload',e=>{if(logLive()||session.unsaved){e.prev
 $('#copyResults').onclick=async()=>{let s=resultsJSON();try{await navigator.clipboard.writeText(s);toast('Results JSON copied')}catch{prompt('Copy results JSON',s)}};
 for(let b of $$('[data-pv-type]'))b.onclick=()=>{pv.type=b.dataset.pvType;pvReset()};for(let b of $$('[data-slap]'))b.onclick=()=>{slap.style=b.dataset.slap;slapReset()};$('#slapReplay').onclick=slapReset;$('#pvCredit').onchange=e=>{pv.credit=e.target.checked;pvReset()};$('#pvSound').onchange=e=>{pv.sound=e.target.checked};$('#pvReplay').onclick=pvReset;$('#pvDmg').oninput=e=>{pvDamage=+e.target.value;$('#pvDmgOut').textContent=pvDamage};
 $('#buildPill').textContent=`${BUILD.id} · v${BUILD.version}`;updateLogStatus();
-initRenderer();layout();renderJoin();bindSettings();syncSoundLabels();selectMenu(0);startMainMenu();startPortraits();
+if(initRenderer()){layout();renderJoin();bindSettings();syncSoundLabels();selectMenu(0);startMainMenu();startPortraits()}

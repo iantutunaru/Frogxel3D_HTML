@@ -126,7 +126,7 @@ function smoke3D(list,t){if(lowQuality()||!R3.smoke)return;let T={pass:'t',ow:0,
 let last3D=0;
 function draw3D(){let now=performance.now(),dt=Math.min(.1,(now-(last3D||now))/1000),t=now*.001;last3D=now;lerpBegin();
  try{useGL(WG);resizeWorld();if(!cam)layout3D();ensureStatics();cam.vpLive=null;
-  let k0=pxPerUnit(W/2,0,H/2)||1,sh=shakeOffset(gameScene,1/k0);extShake=sh;let c0=performance.now();worldDecals(true);
+  let k0=pxPerUnit(W/2,0,H/2)||1,sh=shakeOffset(gameScene,1/k0);let c0=performance.now();worldDecals(true);
   let vc=viewCam3D(dt),eye=add3(vc.eye,[sh.x,0,sh.y]),T=add3(vc.T,[sh.x,0,sh.y]),vp=M4.mul(vc.proj,M4.look(eye,T,[0,1,0]));cam.vpLive=vp;
   let comicTex=drawComics3D(),c1=performance.now(),list=collect3D(t,dt),c2=performance.now();gpuBegin();
   renderScene({vp,eye,x:0,y:0,w:world.width,h:world.height,clear:[...SKY3,1]},{grounds:groundsList(),statics:statics3D(),list,lightVP:R3.lightVP,...shadowArgs(),outlines:settings.outlines,tun:tunBox(),tunH:bootOn?[96,.12]:null,comicTex});
@@ -149,7 +149,7 @@ function perf3dFrame(t0,c0,c1,c2,c3,c4){let tot=c4-t0,sp=[c1-c0,c2-c1,c3-c2,c4-c
  if(!perf3dLive())return;let m=perfMatch.v3;m.frames++;m.ms+=tot;m.worst=Math.max(m.worst,tot);m.hist[Math.min(PERF_BINS-1,Math.floor(tot*10))]++;for(let k=0;k<4;k++)m.split[k]+=sp[k];m.draws+=P3.draws;m.tris+=P3.tris}
 // The 99th-percentile time of a 0.1 ms histogram of n frames.
 function histP99(h,n){let need=Math.max(1,Math.ceil(n*.01)),acc=0;for(let b=h.length-1;b>=0;b--){acc+=h[b];if(acc>=need)return(b+1)/10}return 0}
-function view3dJSON(){if(!is3D())return null;let m=perfMatch?.v3,f=m?.frames||0,r=v=>+v.toFixed(2);
+function view3dJSON(){let m=perfMatch?.v3,f=m?.frames||0,r=v=>+v.toFixed(2);
  return{cpuMs:f?{avg:r(m.ms/f),p99:r(histP99(m.hist,f)),worst:r(m.worst),decals:r(m.split[0]/f),list:r(m.split[1]/f),submit:r(m.split[2]/f),overlay:r(m.split[3]/f)}:null,
   gpuMs:m?.gpuN?{avg:r(m.gpuMs/m.gpuN),p99:r(histP99(m.gpuHist,m.gpuN))}:null,gpuTimer:!!gpuExt(),drawCalls:f?Math.round(m.draws/f):null,triangles:f?Math.round(m.tris/f):null,
   shadow:shadowInfo(),renderScale:+(world.width/Math.max(1,innerWidth)).toFixed(3),lowRenderScale:settings.lowRenderScale,overlayCanvas:[ov3d.width,ov3d.height],skinBuilds:{count:m?.skinN??0,ms:r(m?.skinMs??0)}}}
@@ -161,7 +161,6 @@ world ${world.width}×${world.height} · overlay ${ov3d.width}×${ov3d.height} �
 function drawBackdrop3D(){if(!WG)return;useGL(WG);resizeWorld();if(!cam)layout3D();ensureStatics();cam.vpLive=null;worldDecals(false);
  renderScene({vp:cam.vp,eye:cam.eye,x:0,y:0,w:world.width,h:world.height,clear:[...SKY3,1]},{grounds:groundsList(),statics:statics3D(),list:poles3D([],false),lightVP:R3.lightVP,...shadowArgs(),outlines:settings.outlines,tun:tunBox()})}
 // X39.08: 3D only. Without WebGL2 the arena says so instead of drawing.
-function draw(){if(is3D()){draw3D();return}ctx.setTransform(RK,0,0,RK,0,0);ctx.fillStyle='#13161a';ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff';ctx.font='900 48px system-ui';ctx.textAlign='center';ctx.fillText('This build needs WebGL2 (3D only)',W/2,H/2);ctx.textAlign='left'}
 
 // ---------- Camera and layout ----------
 // The camera looks at a rectangle's centre from the south at pitch below the horizon. Its distance is the largest that
@@ -189,8 +188,8 @@ function clockTop3D(el){let q=project(W/2,0,H/2-fenceV(),true);return Math.max(4
 function placeClock3D(){let el=$('#clockBlock');if(!el.offsetHeight)return;let v=clockTop3D(el);if(el.style.top!==v)el.style.top=v}
 // Switching renderer, or a camera change, refits the view.
 let renderKey='';
-function syncRenderMode(){let on=is3D();document.body.classList.toggle('r3d',on);let key=[on,settings.cameraPitch,settings.cameraFov,settings.cameraMargin,settings.cameraZoom].join();if(key===renderKey)return;renderKey=key;cam=null;layout()}
-function initRenderer(){WG=createGL(world,{antialias:true,alpha:false,powerPreference:'high-performance'},SHADOW_SIZE);if(WG){UG=createGL(document.createElement('canvas'),{antialias:true,alpha:true,premultipliedAlpha:false},256);useGL(WG);skinWarm()}
- if(!WG){settings.renderMode='2d';document.body.insertAdjacentHTML('beforeend','<div class="glnote" id="glnote">WebGL2 could not start, so this build is showing the 2D view. Use current desktop Chrome with hardware acceleration for 3D.</div>');setTimeout(()=>$('#glnote')?.remove(),9000)}
- document.body.classList.toggle('r3d',is3D());document.body.classList.toggle('mmshow',$('#mainMenu').classList.contains('active'))}
+function syncRenderMode(){let key=[settings.cameraPitch,settings.cameraFov,settings.cameraMargin,settings.cameraZoom].join();if(key===renderKey)return;renderKey=key;cam=null;layout()}
+function initRenderer(){WG=createGL(world,{antialias:true,alpha:false,powerPreference:'high-performance'},SHADOW_SIZE);if(WG)UG=createGL(document.createElement('canvas'),{antialias:true,alpha:true,premultipliedAlpha:false},256);
+ if(!WG||!UG){document.body.insertAdjacentHTML('beforeend','<div class="glnote" id="glnote">WebGL2 could not start, and this build needs it. Use current desktop Chrome with hardware acceleration.</div>');return false}
+ useGL(WG);skinWarm();document.body.classList.add('r3d');document.body.classList.toggle('mmshow',$('#mainMenu').classList.contains('active'));return true}
 
