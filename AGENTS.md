@@ -1,3 +1,10 @@
+## Workflow overhaul in progress
+
+Read `docs/workflow-overhaul.md` first and continue from the next open stage in its table. Until stage 4 rewrites this
+file, that doc overrides the rules below on single hand-edited files, whole-file experiment copies and 2D. The
+prototype source now lives in `src/` (map: `src/README.md`) and `node tools/build.mjs` builds it; scratch builds go to
+the git-ignored `prototypes/_dev/`.
+
 ## Agent skills
 
 ### Grilling
