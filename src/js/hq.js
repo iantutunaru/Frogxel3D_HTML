@@ -7,7 +7,7 @@
 // arena's middle: lobbyRoomW × lobbyRoomD inside. Its back (north) wall is the shopfront onto the avenue, the front
 // door centre-back; the front (south, the camera's side) is open, a dollhouse cut. Plan in world units from the
 // room's walls, so a tuned room size keeps every prop against its wall. Its own fixed camera frames the room.
-const HQ_WALL_H=120,HQ_WALL_T=14,HQ_OUT=260,HQ_MAT_GAP=100,HQ_MAT_W=88,HQ_MAT_D=70,HQ_MAT_BAND=28,HQ_PILL=64;
+const HQ_WALL_H=120,HQ_WALL_T=14,HQ_OUT=260,HQ_MAT_GAP=100,HQ_MAT_W=88,HQ_MAT_D=70,HQ_MAT_BAND=28,HQ_PILL=64,HQ_SPOT_Y=44;
 function hqOn(){return EXP.hqRoom&&bootOn}
 let hqPlanKey='',hqPlanV=null;
 // The plan: the room's edges, the four ready mats in a row before the door, the two wall switches either side of them,
@@ -20,12 +20,12 @@ function hqPlan(){let w=settings.lobbyRoomW,d=settings.lobbyRoomD,key=[w,d,W,H].
   mats:[0,1,2,3].map(i=>pt(cx+(i-1.5)*HQ_MAT_GAP,y0+68)),
   switches:[{which:'traffic',x:cx-side,y:y0},{which:'grab',x:cx+side,y:y0}],
   rack:{x:x0+22,y0:r0,y1:r1,mid:r0+L*.55},mannequin:pt(x0+30,r0+20),booth:pt(x0+26,r0+L*.32),boothSpot:pt(x0+84,r0+L*.32),loadSpot:pt(x0+84,r0+L*.8),
-  wobble:pt(x1-128,y0+104),strawA:pt(x1-205,y0+138),ballot:pt(x1-104,y1-86),strawB:pt(x1-196,y1-112),track:{x:x1-36,y0:y0+36,y1:y1-20},
-  spawns:[0,1,2,3].map(i=>pt(cx+(i-1.5)*62,y1-80)),rug:{...pt(cx,y1-92),rx:Math.min(170,w*.28),ry:62}}}
+  wobble:pt(x1-140,y0+196),strawA:pt(x1-222,y0+172),ballot:pt(x1-112,y1-112),strawB:pt(x1-210,y1-108),track:{x:x1-36,y0:y0+150,y1:y1-20},
+  spawns:[0,1,2,3].map(i=>pt(cx+(i-1.5)*62,y1-80)),rug:{...pt(cx,y1-92),rx:Math.min(150,w*.24),ry:62}}}
 function hqFloorSpan(){let q=hqPlan();return[q.y0-HQ_OUT,q.y1+HQ_OUT]}
 // The camera: fitted to the room's floor and its back wall's height (a height h at the wall reads as ground h/tan(pitch)
 // further back), over the whole view less the hint pill's band; lobbyRoomMargin pads it (negative crops).
-function hqCamera(){let q=hqPlan(),top=(HQ_WALL_H+24)/Math.tan(settings.cameraPitch*Math.PI/180);
+function hqCamera(){let q=hqPlan(),top=(HQ_WALL_H+44)/Math.tan(settings.cameraPitch*Math.PI/180);
  return fitCamera(innerWidth,innerHeight,innerWidth,Math.max(200,innerHeight-HQ_PILL),{rect:[q.x0,q.y0-top,q.x1,q.y1],margin:settings.lobbyRoomMargin})}
 // Walls: the room's four sides as the bootcamp's wall rectangles.
 function hqWalls(){let q=hqPlan(),X=-4000,Wd=W+8000;walls.length=0;walls.push({x:X,y:q.y0-4000,w:Wd,h:4000},{x:X,y:q.y1,w:Wd,h:4000},{x:X,y:q.y0,w:q.x0-X,h:q.y1-q.y0},{x:q.x1,y:q.y0,w:X+Wd-q.x1,h:q.y1-q.y0})}

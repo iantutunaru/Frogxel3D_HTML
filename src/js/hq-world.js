@@ -26,6 +26,13 @@ function hqDrawFloor(x,X0,X1,Y0,Y1){let q=hqPlan(),T=HQ_WALL_T;
  // The rug under the drop spots: a braided oval, darker edge, a light inner ring.
  {let r=q.rug;x.fillStyle='rgba(60,30,40,.18)';x.beginPath();x.ellipse(r.x+3,r.y+4,r.rx,r.ry,0,0,TAU);x.fill();for(let [k,col] of [[1,HQC.rugD],[.9,HQC.rug],[.72,HQC.rugL],[.66,HQC.rug]]){
   x.fillStyle=col;x.beginPath();x.ellipse(r.x,r.y,r.rx*k,r.ry*k,0,0,TAU);x.fill()}}
+ // The toy car's track: a painted play-road with a dashed centre line.
+ {let t=q.track;x.fillStyle='#9d9fb5';x.beginPath();x.roundRect(t.x-27,t.y0-6,54,t.y1-t.y0+12,10);x.fill();x.fillStyle='#b4b6ca';x.beginPath();x.roundRect(t.x-22,t.y0-1,44,t.y1-t.y0+2,7);x.fill();
+  x.fillStyle='rgba(255,250,235,.85)';for(let y=t.y0+10;y<t.y1-10;y+=26)x.fillRect(t.x-2,y,4,13)}
+ // Use spots: a cream disc with a gold rim and star where a candidate stands to use something.
+ for(let p of [q.boothSpot,q.loadSpot,...q.switches.map(s=>({x:s.x,y:s.y+HQ_SPOT_Y}))]){x.fillStyle='rgba(60,45,80,.18)';x.beginPath();x.arc(p.x+2,p.y+3,24,0,TAU);x.fill();
+  x.fillStyle=HQC.gold;x.beginPath();x.arc(p.x,p.y,24,0,TAU);x.fill();x.fillStyle=HQC.cream;x.beginPath();x.arc(p.x,p.y,19,0,TAU);x.fill();x.fillStyle=HQC.gold;x.beginPath();
+  for(let k=0;k<10;k++){let rr=k%2?3.5:8,aa=-Math.PI/2+k*Math.PI/5;x.lineTo(p.x+Math.cos(aa)*rr,p.y+Math.sin(aa)*rr)}x.closePath();x.fill()}
  // Soft dark at the walls' feet, so the floor's edge reads.
  for(let [a,b,c,d] of [[q.x0,q.y0,0,1],[q.x0,q.y0,1,0],[q.x1,q.y0,-1,0]]){let g=c?x.createLinearGradient(a,0,a+c*30,0):x.createLinearGradient(0,b,0,b+30);g.addColorStop(0,'rgba(50,30,40,.28)');g.addColorStop(1,'rgba(50,30,40,0)');
   x.fillStyle=g;c?x.fillRect(c>0?a:a-30,q.y0,30,q.d):x.fillRect(q.x0,b,q.w,30)}
@@ -49,6 +56,26 @@ function hqWorld3D(B,box){let q=hqPlan(),T=HQ_WALL_T,h=HQ_WALL_H,Tm=M4.t,y0=q.y0
  box(q.x0-T,h,y0-T-2,q.x1+T,h+5,y0+3,HQC.trimD,.5);
  // The low front sill (the dollhouse cut), dark wood.
  box(q.x0-T,0,q.y1,q.x1+T,9,q.y1+8,HQC.woodD,.5);
+ // The wardrobe rack down the west wall: two posts and a rail, costumes on the species half (north), shields and
+ // ghost sheets on the loadout half (south), the folding screen of the changing booth and the mannequin's plinth.
+ {let r=q.rack,rx=r.x,RH=92;for(let z of [r.y0,r.y1]){B(SHAPE.cyl,Tm(rx,RH/2,z),[3.2,RH,3.2],HQC.woodD,.5);box(rx-16,0,z-4,rx+16,4,z+4,HQC.woodD,.4)}
+  {let s=seg([rx,RH,r.y0],[rx,RH,r.y1]);B(SHAPE.cyl,s.m,[2.4,s.l,2.4],HQC.rail,.4)}
+  let n=Math.floor((r.mid-r.y0-60)/18);for(let k=0;k<n;k++){let z=r.y0+12+k*18,col=['#e8a0b8','#9fc6d6','#f2cf6a','#b9a3e3','#a9d18a'][k%5];
+   B(SHAPE.rbox,Tm(rx+1,RH-24,z),[16,40,12],col,.4);for(let s of [-1,1])B(SHAPE.cone,Tm(rx+1,RH-1,z+s*3.5),[2.6,6,2.6],col,.3)}
+  let b=q.booth,sw=30;for(let k=-1;k<=1;k++){let F=M4.ch(Tm(b.x+20+Math.abs(k)*-6,0,b.y+k*sw),M4.ry(k*.5));B(SHAPE.box,M4.mul(F,Tm(0,38,0)),[2.4,72,sw-2],k?'#d9b8ea':'#ee8fb2',.5);
+   B(SHAPE.box,M4.mul(F,Tm(0,75,0)),[4,3,sw],HQC.woodD,.3)}
+  let m=q.mannequin;B(SHAPE.cyl,Tm(m.x,2,m.y),[16,4,16],HQC.gold,.5);
+  let lo=r.mid+14,hi=r.y1-12;for(let k=0,z=lo;z<hi;k++,z+=22){if(k%2===0){B(SHAPE.cyl,M4.ch(Tm(rx+4,RH-26,z),M4.rz(Math.PI/2)),[13,3,13],k%4?HQC.red:'#7fbbe8',.5);
+    B(SHAPE.star,M4.ch(Tm(rx+6,RH-26,z),M4.rz(Math.PI/2)),[5,1,5],HQC.gold,0)}else{B(SHAPE.sphere,Tm(rx+2,RH-14,z),[9,9,9],'#f4f1ff',.4);B(SHAPE.cone,Tm(rx+2,RH-34,z),[11,30,11],'#f4f1ff',.4);
+    for(let s of [-1,1])B(SHAPE.ball,Tm(rx+11,RH-14,z+s*3.4),[1.6,2.4,1.6],PAL.ink,0)}}}
+ // The wall switches: a brass plate on the back wall with a lamp over it (the lever and the lamp's state are live).
+ for(let s of q.switches){box(s.x-15,34,y0-1,s.x+15,80,y0+3,'#d9b45a',.5);box(s.x-11,38,y0+2,s.x+11,76,y0+4,'#f2dfa6',.2)}
+ // The toy car's buffer stops: striped posts at both ends of its track.
+ {let t=q.track;for(let z of [t.y0,t.y1]){for(let k=0;k<3;k++)B(SHAPE.cyl,Tm(t.x,4+k*8,z),[11,8,11],k%2?HQC.cream:HQC.red,.5)}}
+ // The ballot box: a navy box with a gold star and a white slot (the lid's pop is live).
+ {let p=q.ballot;box(p.x-22,0,p.y-18,p.x+22,40,p.y+18,HQC.navy,.7);box(p.x-23,0,p.y-19,p.x+23,4,p.y+19,'#22305a',.4);B(SHAPE.star,M4.ch(Tm(p.x,22,p.y+18.6),M4.rx(Math.PI/2)),[9,1,9],HQC.gold,0)}
+ // Bunting along the fascia.
+ {let n=Math.round(q.w/22);for(let i=0;i<n;i++){let x0=q.x0+q.w*(i+.5)/n,sag=4*Math.sin(Math.PI*((i%8)+.5)/8);B(SHAPE.gable,M4.ch(Tm(x0,h-6-sag,y0+4),M4.rz(Math.PI)),[12,13,1],[HQC.red,HQC.cream,HQC.navy][i%3],.2)}}
  // Outside: lamp posts along the pavement either side of the door.
  for(let s of [-1,1]){let lx=q.cx+s*(q.w*.36),lz=y0-T-48;B(SHAPE.cyl,Tm(lx,70,lz),[3,140,3],'#5b4d73',.5);B(SHAPE.sphere,Tm(lx,144,lz),[9,11,9],'#fff1b8',.3)}
  return[]}
@@ -56,4 +83,14 @@ function hqWorld3D(B,box){let q=hqPlan(),T=HQ_WALL_T,h=HQ_WALL_H,Tm=M4.t,y0=q.y0
 // glass glows.
 function hq3D(list){let q=hqPlan(),T=M4.t,y0=q.y0,dw=42;
  for(let [xa,xb] of [[q.x0,q.cx-dw-10],[q.cx+dw+10,q.x1]])P(list,SHAPE.box,T((xa+xb)/2,65,y0-HQ_WALL_T*.4),[xb-xa,62,1],[.75,.85,1,.22],{pass:'t',ow:0,cast:false});
- P(list,SHAPE.box,T(q.cx,52,y0-HQ_WALL_T*.5),[2*dw,104,2],rgb(HQC.doorGlow),{mode:1,ow:0,cast:false})}
+ P(list,SHAPE.box,T(q.cx,52,y0-HQ_WALL_T*.5),[2*dw,104,2],rgb(HQC.doorGlow),{mode:1,ow:0,cast:false});hqLabels(list)}
+// The six labels: painted plates with an outline, sized so their lettering stays at least 4% of the screen's height at
+// the room camera. POLLS over the door and TRAFFIC and GRAB over their switches lean out from the back wall's face,
+// tilted back toward the camera (HQ_LABEL_TILT); WARDROBE and TOY CORNER stand on the side walls' caps; BALLOT BOX lies
+// on the floor in front of the box, where it hides nothing.
+const HQ_LABEL_TILT=.75,HQ_LABEL_H=34;
+function hqLabelList(){let q=hqPlan(),h=HQ_WALL_H,L=HQ_LABEL_H,k=Math.sin(HQ_LABEL_TILT),gold={bg:'#ffcf3a',fg:HQC.navy,edge:HQC.navy},cream={bg:HQC.cream,fg:HQC.navy,edge:HQC.navy};
+ return[['POLLS',q.cx,104,q.y0+3+L*1.15*k,118,L*1.15,gold],...q.switches.map(s=>[s.which==='traffic'?'TRAFFIC':'GRAB',s.x,98,q.y0+3+L*1.12*k,s.which==='traffic'?150:110,L*1.12,cream]),
+  ['WARDROBE',q.x0+30,h+4,q.rack.mid-30,150,L,cream],['TOY CORNER',q.x1-40,h+4,q.track.y0+40,170,L,cream],['BALLOT BOX',q.ballot.x-52,1.2,q.ballot.y+66,196,L*1.2,cream,Math.PI/2]]}
+function hqLabels(list){let T=M4.t;for(let [txt,x,y,z,w,h,c,tilt] of hqLabelList()){let tw=Math.round(w*5),th=Math.round(h*5);
+ bootQuad(list,bootSignTex('hql'+txt,tw,th,(g,W2,H2)=>paintBoard(g,W2,H2,[[H2*.62,txt,c.fg]],{bg:c.bg,edge:c.edge,border:Math.round(H2*.09)})),M4.ch(T(x,y,z),M4.rx(-(tilt??HQ_LABEL_TILT))),w,h)}}

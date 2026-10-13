@@ -5611,7 +5611,7 @@ function stripUpdate(){if(!bootOn)return;if(!stripEl)stripBuild();let s=lobbySta
 // arena's middle: lobbyRoomW × lobbyRoomD inside. Its back (north) wall is the shopfront onto the avenue, the front
 // door centre-back; the front (south, the camera's side) is open, a dollhouse cut. Plan in world units from the
 // room's walls, so a tuned room size keeps every prop against its wall. Its own fixed camera frames the room.
-const HQ_WALL_H=120,HQ_WALL_T=14,HQ_OUT=260,HQ_MAT_GAP=100,HQ_MAT_W=88,HQ_MAT_D=70,HQ_MAT_BAND=28,HQ_PILL=64;
+const HQ_WALL_H=120,HQ_WALL_T=14,HQ_OUT=260,HQ_MAT_GAP=100,HQ_MAT_W=88,HQ_MAT_D=70,HQ_MAT_BAND=28,HQ_PILL=64,HQ_SPOT_Y=44;
 function hqOn(){return EXP.hqRoom&&bootOn}
 let hqPlanKey='',hqPlanV=null;
 // The plan: the room's edges, the four ready mats in a row before the door, the two wall switches either side of them,
@@ -5624,12 +5624,12 @@ function hqPlan(){let w=settings.lobbyRoomW,d=settings.lobbyRoomD,key=[w,d,W,H].
   mats:[0,1,2,3].map(i=>pt(cx+(i-1.5)*HQ_MAT_GAP,y0+68)),
   switches:[{which:'traffic',x:cx-side,y:y0},{which:'grab',x:cx+side,y:y0}],
   rack:{x:x0+22,y0:r0,y1:r1,mid:r0+L*.55},mannequin:pt(x0+30,r0+20),booth:pt(x0+26,r0+L*.32),boothSpot:pt(x0+84,r0+L*.32),loadSpot:pt(x0+84,r0+L*.8),
-  wobble:pt(x1-128,y0+104),strawA:pt(x1-205,y0+138),ballot:pt(x1-104,y1-86),strawB:pt(x1-196,y1-112),track:{x:x1-36,y0:y0+36,y1:y1-20},
-  spawns:[0,1,2,3].map(i=>pt(cx+(i-1.5)*62,y1-80)),rug:{...pt(cx,y1-92),rx:Math.min(170,w*.28),ry:62}}}
+  wobble:pt(x1-140,y0+196),strawA:pt(x1-222,y0+172),ballot:pt(x1-112,y1-112),strawB:pt(x1-210,y1-108),track:{x:x1-36,y0:y0+150,y1:y1-20},
+  spawns:[0,1,2,3].map(i=>pt(cx+(i-1.5)*62,y1-80)),rug:{...pt(cx,y1-92),rx:Math.min(150,w*.24),ry:62}}}
 function hqFloorSpan(){let q=hqPlan();return[q.y0-HQ_OUT,q.y1+HQ_OUT]}
 // The camera: fitted to the room's floor and its back wall's height (a height h at the wall reads as ground h/tan(pitch)
 // further back), over the whole view less the hint pill's band; lobbyRoomMargin pads it (negative crops).
-function hqCamera(){let q=hqPlan(),top=(HQ_WALL_H+24)/Math.tan(settings.cameraPitch*Math.PI/180);
+function hqCamera(){let q=hqPlan(),top=(HQ_WALL_H+44)/Math.tan(settings.cameraPitch*Math.PI/180);
  return fitCamera(innerWidth,innerHeight,innerWidth,Math.max(200,innerHeight-HQ_PILL),{rect:[q.x0,q.y0-top,q.x1,q.y1],margin:settings.lobbyRoomMargin})}
 // Walls: the room's four sides as the bootcamp's wall rectangles.
 function hqWalls(){let q=hqPlan(),X=-4000,Wd=W+8000;walls.length=0;walls.push({x:X,y:q.y0-4000,w:Wd,h:4000},{x:X,y:q.y1,w:Wd,h:4000},{x:X,y:q.y0,w:q.x0-X,h:q.y1-q.y0},{x:q.x1,y:q.y0,w:X+Wd-q.x1,h:q.y1-q.y0})}
@@ -5681,6 +5681,13 @@ function hqDrawFloor(x,X0,X1,Y0,Y1){let q=hqPlan(),T=HQ_WALL_T;
  // The rug under the drop spots: a braided oval, darker edge, a light inner ring.
  {let r=q.rug;x.fillStyle='rgba(60,30,40,.18)';x.beginPath();x.ellipse(r.x+3,r.y+4,r.rx,r.ry,0,0,TAU);x.fill();for(let [k,col] of [[1,HQC.rugD],[.9,HQC.rug],[.72,HQC.rugL],[.66,HQC.rug]]){
   x.fillStyle=col;x.beginPath();x.ellipse(r.x,r.y,r.rx*k,r.ry*k,0,0,TAU);x.fill()}}
+ // The toy car's track: a painted play-road with a dashed centre line.
+ {let t=q.track;x.fillStyle='#9d9fb5';x.beginPath();x.roundRect(t.x-27,t.y0-6,54,t.y1-t.y0+12,10);x.fill();x.fillStyle='#b4b6ca';x.beginPath();x.roundRect(t.x-22,t.y0-1,44,t.y1-t.y0+2,7);x.fill();
+  x.fillStyle='rgba(255,250,235,.85)';for(let y=t.y0+10;y<t.y1-10;y+=26)x.fillRect(t.x-2,y,4,13)}
+ // Use spots: a cream disc with a gold rim and star where a candidate stands to use something.
+ for(let p of [q.boothSpot,q.loadSpot,...q.switches.map(s=>({x:s.x,y:s.y+HQ_SPOT_Y}))]){x.fillStyle='rgba(60,45,80,.18)';x.beginPath();x.arc(p.x+2,p.y+3,24,0,TAU);x.fill();
+  x.fillStyle=HQC.gold;x.beginPath();x.arc(p.x,p.y,24,0,TAU);x.fill();x.fillStyle=HQC.cream;x.beginPath();x.arc(p.x,p.y,19,0,TAU);x.fill();x.fillStyle=HQC.gold;x.beginPath();
+  for(let k=0;k<10;k++){let rr=k%2?3.5:8,aa=-Math.PI/2+k*Math.PI/5;x.lineTo(p.x+Math.cos(aa)*rr,p.y+Math.sin(aa)*rr)}x.closePath();x.fill()}
  // Soft dark at the walls' feet, so the floor's edge reads.
  for(let [a,b,c,d] of [[q.x0,q.y0,0,1],[q.x0,q.y0,1,0],[q.x1,q.y0,-1,0]]){let g=c?x.createLinearGradient(a,0,a+c*30,0):x.createLinearGradient(0,b,0,b+30);g.addColorStop(0,'rgba(50,30,40,.28)');g.addColorStop(1,'rgba(50,30,40,0)');
   x.fillStyle=g;c?x.fillRect(c>0?a:a-30,q.y0,30,q.d):x.fillRect(q.x0,b,q.w,30)}
@@ -5704,6 +5711,26 @@ function hqWorld3D(B,box){let q=hqPlan(),T=HQ_WALL_T,h=HQ_WALL_H,Tm=M4.t,y0=q.y0
  box(q.x0-T,h,y0-T-2,q.x1+T,h+5,y0+3,HQC.trimD,.5);
  // The low front sill (the dollhouse cut), dark wood.
  box(q.x0-T,0,q.y1,q.x1+T,9,q.y1+8,HQC.woodD,.5);
+ // The wardrobe rack down the west wall: two posts and a rail, costumes on the species half (north), shields and
+ // ghost sheets on the loadout half (south), the folding screen of the changing booth and the mannequin's plinth.
+ {let r=q.rack,rx=r.x,RH=92;for(let z of [r.y0,r.y1]){B(SHAPE.cyl,Tm(rx,RH/2,z),[3.2,RH,3.2],HQC.woodD,.5);box(rx-16,0,z-4,rx+16,4,z+4,HQC.woodD,.4)}
+  {let s=seg([rx,RH,r.y0],[rx,RH,r.y1]);B(SHAPE.cyl,s.m,[2.4,s.l,2.4],HQC.rail,.4)}
+  let n=Math.floor((r.mid-r.y0-60)/18);for(let k=0;k<n;k++){let z=r.y0+12+k*18,col=['#e8a0b8','#9fc6d6','#f2cf6a','#b9a3e3','#a9d18a'][k%5];
+   B(SHAPE.rbox,Tm(rx+1,RH-24,z),[16,40,12],col,.4);for(let s of [-1,1])B(SHAPE.cone,Tm(rx+1,RH-1,z+s*3.5),[2.6,6,2.6],col,.3)}
+  let b=q.booth,sw=30;for(let k=-1;k<=1;k++){let F=M4.ch(Tm(b.x+20+Math.abs(k)*-6,0,b.y+k*sw),M4.ry(k*.5));B(SHAPE.box,M4.mul(F,Tm(0,38,0)),[2.4,72,sw-2],k?'#d9b8ea':'#ee8fb2',.5);
+   B(SHAPE.box,M4.mul(F,Tm(0,75,0)),[4,3,sw],HQC.woodD,.3)}
+  let m=q.mannequin;B(SHAPE.cyl,Tm(m.x,2,m.y),[16,4,16],HQC.gold,.5);
+  let lo=r.mid+14,hi=r.y1-12;for(let k=0,z=lo;z<hi;k++,z+=22){if(k%2===0){B(SHAPE.cyl,M4.ch(Tm(rx+4,RH-26,z),M4.rz(Math.PI/2)),[13,3,13],k%4?HQC.red:'#7fbbe8',.5);
+    B(SHAPE.star,M4.ch(Tm(rx+6,RH-26,z),M4.rz(Math.PI/2)),[5,1,5],HQC.gold,0)}else{B(SHAPE.sphere,Tm(rx+2,RH-14,z),[9,9,9],'#f4f1ff',.4);B(SHAPE.cone,Tm(rx+2,RH-34,z),[11,30,11],'#f4f1ff',.4);
+    for(let s of [-1,1])B(SHAPE.ball,Tm(rx+11,RH-14,z+s*3.4),[1.6,2.4,1.6],PAL.ink,0)}}}
+ // The wall switches: a brass plate on the back wall with a lamp over it (the lever and the lamp's state are live).
+ for(let s of q.switches){box(s.x-15,34,y0-1,s.x+15,80,y0+3,'#d9b45a',.5);box(s.x-11,38,y0+2,s.x+11,76,y0+4,'#f2dfa6',.2)}
+ // The toy car's buffer stops: striped posts at both ends of its track.
+ {let t=q.track;for(let z of [t.y0,t.y1]){for(let k=0;k<3;k++)B(SHAPE.cyl,Tm(t.x,4+k*8,z),[11,8,11],k%2?HQC.cream:HQC.red,.5)}}
+ // The ballot box: a navy box with a gold star and a white slot (the lid's pop is live).
+ {let p=q.ballot;box(p.x-22,0,p.y-18,p.x+22,40,p.y+18,HQC.navy,.7);box(p.x-23,0,p.y-19,p.x+23,4,p.y+19,'#22305a',.4);B(SHAPE.star,M4.ch(Tm(p.x,22,p.y+18.6),M4.rx(Math.PI/2)),[9,1,9],HQC.gold,0)}
+ // Bunting along the fascia.
+ {let n=Math.round(q.w/22);for(let i=0;i<n;i++){let x0=q.x0+q.w*(i+.5)/n,sag=4*Math.sin(Math.PI*((i%8)+.5)/8);B(SHAPE.gable,M4.ch(Tm(x0,h-6-sag,y0+4),M4.rz(Math.PI)),[12,13,1],[HQC.red,HQC.cream,HQC.navy][i%3],.2)}}
  // Outside: lamp posts along the pavement either side of the door.
  for(let s of [-1,1]){let lx=q.cx+s*(q.w*.36),lz=y0-T-48;B(SHAPE.cyl,Tm(lx,70,lz),[3,140,3],'#5b4d73',.5);B(SHAPE.sphere,Tm(lx,144,lz),[9,11,9],'#fff1b8',.3)}
  return[]}
@@ -5711,28 +5738,90 @@ function hqWorld3D(B,box){let q=hqPlan(),T=HQ_WALL_T,h=HQ_WALL_H,Tm=M4.t,y0=q.y0
 // glass glows.
 function hq3D(list){let q=hqPlan(),T=M4.t,y0=q.y0,dw=42;
  for(let [xa,xb] of [[q.x0,q.cx-dw-10],[q.cx+dw+10,q.x1]])P(list,SHAPE.box,T((xa+xb)/2,65,y0-HQ_WALL_T*.4),[xb-xa,62,1],[.75,.85,1,.22],{pass:'t',ow:0,cast:false});
- P(list,SHAPE.box,T(q.cx,52,y0-HQ_WALL_T*.5),[2*dw,104,2],rgb(HQC.doorGlow),{mode:1,ow:0,cast:false})}
+ P(list,SHAPE.box,T(q.cx,52,y0-HQ_WALL_T*.5),[2*dw,104,2],rgb(HQC.doorGlow),{mode:1,ow:0,cast:false});hqLabels(list)}
+// The six labels: painted plates with an outline, sized so their lettering stays at least 4% of the screen's height at
+// the room camera. POLLS over the door and TRAFFIC and GRAB over their switches lean out from the back wall's face,
+// tilted back toward the camera (HQ_LABEL_TILT); WARDROBE and TOY CORNER stand on the side walls' caps; BALLOT BOX lies
+// on the floor in front of the box, where it hides nothing.
+const HQ_LABEL_TILT=.75,HQ_LABEL_H=34;
+function hqLabelList(){let q=hqPlan(),h=HQ_WALL_H,L=HQ_LABEL_H,k=Math.sin(HQ_LABEL_TILT),gold={bg:'#ffcf3a',fg:HQC.navy,edge:HQC.navy},cream={bg:HQC.cream,fg:HQC.navy,edge:HQC.navy};
+ return[['POLLS',q.cx,104,q.y0+3+L*1.15*k,118,L*1.15,gold],...q.switches.map(s=>[s.which==='traffic'?'TRAFFIC':'GRAB',s.x,98,q.y0+3+L*1.12*k,s.which==='traffic'?150:110,L*1.12,cream]),
+  ['WARDROBE',q.x0+30,h+4,q.rack.mid-30,150,L,cream],['TOY CORNER',q.x1-40,h+4,q.track.y0+40,170,L,cream],['BALLOT BOX',q.ballot.x-52,1.2,q.ballot.y+66,196,L*1.2,cream,Math.PI/2]]}
+function hqLabels(list){let T=M4.t;for(let [txt,x,y,z,w,h,c,tilt] of hqLabelList()){let tw=Math.round(w*5),th=Math.round(h*5);
+ bootQuad(list,bootSignTex('hql'+txt,tw,th,(g,W2,H2)=>paintBoard(g,W2,H2,[[H2*.62,txt,c.fg]],{bg:c.bg,edge:c.edge,border:Math.round(H2*.09)})),M4.ch(T(x,y,z),M4.rx(-(tilt??HQ_LABEL_TILT))),w,h)}}
 // ---------- Campaign HQ: what the room does ----------
-// The room's moving parts, reset on every entry (bootInitParts under the flag).
-function hqInitParts(){bootRoom=null;bootForceT=0;bootRec={t:0,exploded:0,slots:{}}}
-function hqSpawnNpcs(){}
-// Use targets (bootTargets under the flag): none yet.
-function hqTargets(){return[]}
-// The lobby's step under the flag (bootStep): the players, the mats; the parade ground's rule runs on the mats
-// (bootInStage is hqOnMat), so bootStageStep and bootReadyStep work unchanged.
-function hqStepAll(dt){bootRec.t+=dt;bootRoomStep(dt);bootStageStep();cars=[];updatePlayers(dt);bootNpcStep(dt);bootDropStep(dt)}
-function hqZoneOf(){return null}
+// The room's moving parts, reset on every entry (bootInitParts under the flag): the wobbly dummy's sway, the ballot
+// box's lid, and the toy car (bootCart, the bootcamp's cart slot), which runs its track along the east wall as a
+// pendulum: fastest mid-track at about taxi speed, phase-driven so it never runs down. It hits as a taxi would; a
+// Block bounces it back (for the guard's cost) instead of destroying it; Phase passes through.
+const HQ_CAR_V=170;let hqWob={a:0,v:0,dir:0,last:null},hqLid=0;
+function hqInitParts(){bootRoom=null;bootForceT=0;bootRec={t:0,exploded:0,slots:{}};hqWob={a:0,v:0,dir:0,last:null};hqLid=0;let t=hqPlan().track,c=(t.y0+t.y1)/2;
+ bootCart={ph:0,dir:1,cx:c,amp:Math.max(10,(t.y1-t.y0-CAR_LENGTH)/2-14),x:c,v:HQ_CAR_V,car:{x:t.x,y:c,angle:Math.PI/2,type:'car',length:80,speed:0,cart:true,progress:0,route:null}}}
+// Two Straw Candidates in sash and rosette: one by the wobbly dummy, one by the ballot box.
+function hqNpc(k,s){let p=makePlayer({type:'npc',slot:30+k,sp:'frog',ability:'block',tut:false},110+k);Object.assign(p,{npc:'dummy',name:'Straw Candidate',tag:'Straw Candidate',
+ color:BOOT_DUMMY_COL,baseSlot:0,spawn:{...s},post:{...s},lineI:0,met:new Set(),offT:0,noTag:true});bootReset(p);Object.assign(p,{x:s.x,y:s.y,protected:false,fx:-1,fy:0,baseSlot:-1});return p}
+function hqSpawnNpcs(){let q=hqPlan();players.push(hqNpc(0,q.strawA),hqNpc(1,q.strawB))}
+// Use targets (bootTargets under the flag): the rack's loadout half swaps Block and Phase (the Armory's use), each wall
+// switch flips its rule (the levers' use). The rack's species half is walked into (bootRoomStep's changing booth).
+function hqTargets(){let q=hqPlan(),out=[{id:'armory',p:q.loadSpot,r:40}];for(let s of q.switches)out.push({id:'lever',which:s.which,p:{x:s.x,y:s.y+HQ_SPOT_Y},r:40});return out}
+// The lobby's step under the flag (bootStep): the booth, Use, the mats (bootInStage is hqOnMat, so bootStageStep and
+// bootReadyStep run the parade ground's rule on them), the toy car, the players, the toys, the Straw Candidates,
+// Drop Out, and time per area for the lobby record.
+function hqStepAll(dt){bootRec.t+=dt;bootRoomStep(dt);
+ for(let p of bootHumans()){if(p.room||!p.alive||!bootEdge(p,'use'))continue;let t=bootNear(p);if(!t)continue;bootEat(p,'use');bootUse(p,t)}
+ for(let k in bootLever)bootLever[k]=Math.max(0,bootLever[k]-dt*3);
+ bootStageStep();hqCarStep(dt);updatePlayers(dt);updateCarGrace(dt);checkTrafficHits();hqCarAfter();hqToysStep(dt);bootNpcStep(dt);bootDropStep(dt);
+ for(let p of bootHumans())if(p.alive&&!p.room){let z=hqZoneOf(p);if(z){let s=bootRecOf(p).stations;s[z]=(s[z]||0)+dt}}}
+function hqCarStep(dt){let c=bootCart,t=hqPlan().track;c.ph+=c.dir*dt*HQ_CAR_V/c.amp;c.x=c.cx+c.amp*Math.sin(c.ph);c.v=c.dir*HQ_CAR_V*Math.cos(c.ph);
+ let car=c.car;car.x=t.x;car.y=c.x;car.angle=c.v>=0?Math.PI/2:-Math.PI/2;car.speed=Math.abs(c.v);cars=[car]}
+// Blocked (the traffic code took it off the road): it reverses with a CLANG.
+function hqCarAfter(){let c=bootCart,car=c.car;if(!cars.includes(car)){c.dir=-c.dir;bootStamp(car.x,car.y-30,'CLANG!','#cfd8e6',.6);beep(880,.08,'square',.04);beep(440,.12,'square',.035,.05)}
+ for(let p of players)if(p.hitCars?.has(car)&&!carOverlaps(p,car))p.hitCars.delete(car)}
+// The wobbly dummy sways away from a lunge or a body knocked into it (TAP, MID or FULL by the lunge's force); the
+// ballot box counts a body thrown at it (a Straw Candidate goes in and pops back on its post).
+function hqToysStep(dt){let q=hqPlan(),w=q.wobble,s=hqWob;for(let p of players){if(!p.alive||!(p.pushLunge||isKnockedBack(p)))continue;
+  if(len(p.x-w.x,p.y-w.y)>19+playerWallRadius(p)+8)continue;let key=p.pushLunge||p.knockKind+p.kx;if(s.last===key)continue;s.last=key;
+  let k=p.pushLunge?clamp(p.pushLunge.force/settings.pushForce,.3,1.2):.6;s.dir=Math.atan2(w.y-p.y,w.x-p.x);s.v+=2.6*k;bootStamp(w.x,w.y-70,k>.85?'FULL!':k>.5?'MID!':'TAP!','#ffd76a',.7);
+  beep(150,.08,'triangle',.05);beep(95,.12,'sine',.05,.03)}
+ s.v+=(-26*s.a-2.6*s.v)*dt;s.a+=s.v*dt;hqLid=Math.max(0,hqLid-dt);
+ if(hqLid<=0)for(let p of players){if(!p.alive||!(p.thrown||inFlight(p)))continue;let b=q.ballot;if(len(p.x-b.x,p.y-b.y)>playerWallRadius(p)+30)continue;hqLid=1.2;
+  bootStamp(b.x,b.y-60,'VOTE COUNTED!','#ffd23f',1.1);beep(392,.08,'triangle',.05);beep(523,.08,'triangle',.05,.08);beep(784,.16,'triangle',.05,.16);
+  if(p.npc==='dummy'){breakGrapple(p);dropCarry(p);Object.assign(p,COMBAT_RESET,{x:p.post.x,y:p.post.y,hp:settings.maxHealth,hpLag:settings.maxHealth,offT:0});
+   bootStamp(p.x,p.y-30,'POOF!','#f3efe8',.6)}break}}
+// The lobby record's areas: the wardrobe, the toy corner, the switches, the mats.
+function hqZoneOf(p){let q=hqPlan();if(p.x<q.x0+140&&p.y>q.rack.y0-20)return'wardrobe';if(p.x>q.x1-250)return'toys';if(hqOnMat(p))return'mats';
+ if(q.switches.some(s=>len(p.x-s.x,p.y-s.y-HQ_SPOT_Y)<60))return'switches';return null}
 // Live parts (bootLive3D under the flag): the ready mats, each in its slot's colour with its number painted on the
 // camera-side band (a critter on the mat hides its middle), dimmed while the slot is free; its owner on it lights it,
-// anyone else makes it glow faintly.
-function hqLive3D(list){let q=hqPlan(),T=M4.t;q.mats.forEach((m,i)=>{let own=players.find(p=>!p.npc&&p.baseSlot===i),by=hqMatBy(i),on=!!own&&by===own,
+// anyone else makes it glow faintly. Then the toys and props.
+function hqLive3D(list,t){let q=hqPlan(),T=M4.t;q.mats.forEach((m,i)=>{let own=players.find(p=>!p.npc&&p.baseSlot===i),by=hqMatBy(i),on=!!own&&by===own,
   c0=rgb(colors[i]),col=on?c0:mixc(c0,rgb(HQC.plank),own?.35:.7),hint=by&&!on,pulse=.5+.5*Math.sin(performance.now()*.008);
  if(on)P(list,SHAPE.rbox,T(m.x,.8,m.y+HQ_MAT_BAND/2),[HQ_MAT_W+14,1.6,HQ_MAT_D+HQ_MAT_BAND+14],mixc(rgb('#fff3b0'),[1,1,1],.4*pulse),{mode:1,ow:0,cast:false});
  P(list,SHAPE.rbox,T(m.x,1.4+(on?1:0),m.y+HQ_MAT_BAND/2),[HQ_MAT_W,2.8,HQ_MAT_D+HQ_MAT_BAND],hint?mixc(col,[1,1,1],.3):col,on?{mode:1}:{});
  P(list,SHAPE.rbox,T(m.x,2.2+(on?1:0),m.y),[HQ_MAT_W-16,2.8,HQ_MAT_D-16],on?mixc(col,[1,1,1],.35):mixc(col,[1,1,1],.1),on?{mode:1,ow:0}:{ow:0});
  bootQuad(list,bootSignTex('hqmat'+i,128,128,(x,w,h)=>{x.clearRect(0,0,w,h);x.font='900 104px "Arial Black","Segoe UI Black",system-ui,sans-serif';x.textAlign='center';
   x.textBaseline='middle';x.lineJoin='round';x.lineWidth=16;x.strokeStyle='rgba(42,30,51,.85)';x.strokeText(String(i+1),w/2,h/2+6);x.fillStyle='#fff6e2';x.fillText(String(i+1),w/2,h/2+6)}),
-  M4.ch(T(m.x,3.8,m.y+HQ_MAT_D/2+HQ_MAT_BAND-1),M4.rx(-Math.PI/2)),26,26,true)})}
+  M4.ch(T(m.x,3.8,m.y+HQ_MAT_D/2+HQ_MAT_BAND-1),M4.rx(-Math.PI/2)),26,26,true)});hqToys3D(list,t)}
+// The toy car (a pedal car), the wobbly dummy, the ballot box's lid, the wall switches' levers and lamps, the mannequin
+// in the booth's occupant's colour and species, the Straw Candidates' sashes and rosettes.
+function hqToys3D(list,t){let q=hqPlan(),T=M4.t,ow=INKW(),o=k=>({ow:ow*k});
+ {let c=bootCart.car,F=M4.ch(T(c.x,0,c.y),M4.ry(-c.angle));P(list,SHAPE.rbox,M4.mul(F,T(0,22,0)),[CAR_LENGTH-8,20,CAR_WIDTH-6],rgb('#e0606e'),o(1));
+  P(list,SHAPE.rbox,M4.mul(F,T(-10,36,0)),[30,12,CAR_WIDTH-14],rgb('#fff6e2'),o(.6));P(list,SHAPE.box,M4.mul(F,M4.ch(T(14,40,0),M4.rz(-.5))),[3,16,CAR_WIDTH-16],[.75,.85,1],o(.4));
+  P(list,SHAPE.sphere,M4.mul(F,T(CAR_LENGTH/2-6,24,0)),[6,8,14],rgb('#ffd76a'),o(.5));
+  for(let dx of [-26,26])for(let s of [-1,1])P(list,SHAPE.cyl,M4.mul(F,M4.ch(T(dx,10,s*(CAR_WIDTH/2-4)),M4.rx(Math.PI/2))),[10,6,10],rgb('#ffcf3a'),o(.5))}
+ {let w=q.wobble,s=hqWob,F=M4.ch(T(w.x,0,w.y),M4.ry(-s.dir),M4.rz(-clamp(s.a,-.9,.9)));P(list,SHAPE.sphere,M4.mul(F,T(0,16,0)),[22,18,22],rgb('#e0606e'),o(1));
+  P(list,SHAPE.sphere,M4.mul(F,T(0,40,0)),[17,20,17],rgb('#fff6e2'),o(1));P(list,SHAPE.sphere,M4.mul(F,T(0,66,0)),[14,14,14],rgb('#ffd9b0'),o(1));
+  P(list,SHAPE.cone,M4.mul(F,T(0,86,0)),[9,14,9],rgb('#7fbbe8'),o(.6))}
+ {let b=q.ballot,k=hqLid>0?Math.sin(Math.min(1,(1.2-hqLid)/.25)*Math.PI/2)*Math.min(1,hqLid/.6):0;P(list,SHAPE.box,M4.ch(T(b.x,41+k*10,b.y),M4.rx(-k*.5)),[46,3,38],rgb('#2f3d6b'),o(.6));
+  P(list,SHAPE.box,T(b.x,43+k*10,b.y),[24,1,4],[1,1,1],{ow:0})}
+ for(let s of q.switches){let modes=s.which==='traffic'?TRAFFIC_MODES:GRAB_MODES,i=modes.indexOf(s.which==='traffic'?settings.trafficMode:settings.grabMode),
+   a=-.8+1.6*i/Math.max(1,modes.length-1)+Math.sin(bootLever[s.which]*9)*.25*bootLever[s.which],F=M4.ch(T(s.x,52,q.y0+5),M4.rz(-a)),r=seg([0,0,0],[0,22,0]);
+  P(list,SHAPE.cyl,M4.ch(T(s.x,52,q.y0+4),M4.rx(Math.PI/2)),[5,4,5],rgb('#8a6a3a'),o(.4));P(list,SHAPE.cyl,M4.mul(F,r.m),[2,r.l,2],rgb('#5b4d73'),o(.4));
+  P(list,SHAPE.sphere,M4.mul(F,T(0,24,0)),[5.5,5.5,5.5],rgb(HQC.red),o(.5));P(list,SHAPE.sphere,T(s.x,90,q.y0+3),[6,6,4],mixc(rgb('#ffe27a'),[1,1,1],.3+.5*bootLever[s.which]),{mode:1,ow:ow*.4,cast:false})}
+ {let m=q.mannequin,p=bootRoom,R=PLAYER_R*PLAYER_VISUAL_SCALE*settings.critterScale;critter3D(list,{sp:p?p.sp:'frog',color:p?p.color:'#efe4cf',x:m.x,z:m.y,yaw:-Math.PI/2,R:R*.85,pose:'idle',t,face:p?'happy':'n',sil:null,seed:77})}
+ for(let n of players){if(n.npc!=='dummy'||!n.alive)continue;let R=crR(n),a=Math.atan2(n.fy,n.fx);
+  P(list,SHAPE.cyl,M4.ch(T(n.x,R*.75,n.y),M4.ry(-a),M4.rz(.6)),[R*1.03,R*.16,R*1.03],rgb('#e0606e'),{ow:0});
+  P(list,SHAPE.star,M4.ch(T(n.x+Math.cos(a)*R*.92,R*1.05,n.y+Math.sin(a)*R*.92),M4.ry(-a+Math.PI/2),M4.rx(Math.PI/2)),[R*.3,1.5,R*.3],rgb(HQC.gold),{ow:0})}}
 // The room loop (bootMarch under the flag): silent for now.
 function hqMusic(){}
 // ================================================================================================================
