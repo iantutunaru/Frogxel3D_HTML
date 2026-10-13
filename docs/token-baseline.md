@@ -53,3 +53,4 @@ Record per stage: $, calls, avg/max ctx, and smoke/build runs. Compare with $13.
 |---|---|---|---|---|---|---|---|---|---|---|
 | 10-13 | 1b42787f | 0: grilling (6 rounds, 2 Explore subagents), usage.mjs, baseline, overhaul doc | 3.07 | 9 | 59 | 64 | 82 | 140 | 44 | final figures |
 | 10-13 | 6de571e2 | 1: split X39.17 into src/ (one-off split script, parse check per chunk), build.mjs, byte-identical check | 2.01 | 3 | 30 | 64 | 111 | 140 | 32 | no subagents; the file was mapped with awk/grep outlines, never read whole; includes the commit and this docs pass |
+| 10-13 | 12d7cb62 | 2: lint, smoke, `--dev`/DBG, `--exp` flags, recipe scripts (tried in a scratch repo copy), settings | 3.56 | 1 | 64 | 65 | 120 | 171 | 55 | one claude-code-guide subagent; about 6 smoke runs (~15 s each) and 4 lint runs; figures taken before this docs commit |
