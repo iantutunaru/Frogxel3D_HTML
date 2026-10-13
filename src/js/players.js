@@ -37,15 +37,14 @@ function campSlogans(){let pool=[...CAMP_SLOGANS.keys()];for(let p of players)p.
 function startMatch(){let why=lobbyBlocker();if(why){toast(why);return}pressed.clear();players=joined.slice().sort((a,b)=>a.slot-b.slot).map(makePlayer);
  campSlogans();round=1;roundData=[];roundRestarts=0;crownId=null;matchAwards=null;perfStartMatch();logMatchStart();startRound();
  if(settings.introCard)openIntro()}
-// Intro card: before a match started from character select, one storybook card frames the zone as the Mayor's Seal. The
+// Intro card: before a match started from the bootcamp, one storybook card frames the zone as the Mayor's Seal. The
 // match waits (the countdown doesn't run) until any button or a click after INTRO_LOCK.
 const INTRO_LOCK=.5;let introOpen=false,introAt=0;
-// C4: with the podium on, the objective texts (intro card, How to play tip, tutorial goal) describe it.
+// C4: with the podium on, the objective texts (intro card, tutorial goal) describe it.
 function podiumOn(){return settings.medianWidth>0}
 function renderObjectiveText(){let on=podiumOn();
  $('#introLead').innerHTML=on?"Puddleton picks its mayor the old-fashioned way: whoever stands <b>alone</b> on the <b>Mayor's Seal</b>, up on the podium, the longest takes office, and the crown.":"Puddleton picks its mayor the old-fashioned way: whoever stands <b>alone</b> on the painted <b>Mayor's Seal</b> the longest takes office, and the crown.";
- $('#introTail').textContent=on?"Cars can't climb the podium. Getting up there is your problem.":'The traffic never stops for elections. Neither should you.';
- $('#zoneTipTitle').textContent=on?"Alone on the Mayor's podium":"Alone on the Mayor's Seal";$('#zoneTipText').textContent=on?"Cars can't reach it · your vote count fills · first to fill takes office":'Your vote count fills · first to fill takes office'}
+ $('#introTail').textContent=on?"Cars can't climb the podium. Getting up there is your problem.":'The traffic never stops for elections. Neither should you.'}
 function openIntro(){renderObjectiveText();introOpen=true;introAt=performance.now();$('#introCard').classList.add('open');beep(523,.08,'triangle',.04);beep(659,.08,'triangle',.04,.09);beep(784,.16,'triangle',.04,.18)}
 function closeIntro(){if(!introOpen)return;introOpen=false;$('#introCard').classList.remove('open');consumeInputEdges();last=performance.now()}
 function introStep(){if(!introOpen)return false;if(performance.now()-introAt>=INTRO_LOCK*1000&&anyInputEdge()){closeIntro();beep(880,.06,'triangle',.04)}else consumeInputEdges();return true}
@@ -69,7 +68,7 @@ function inputRaw(p){let x=0,y=0,push=false,pushHeld=false,held=false,light=fals
  abilityEdge=!!(b[PAD_R1]||b[PAD_R2]);for(let d=0;d<4;d++)if(b[PAD_UP+d])taunt=d}}let l=len(x,y);if(l>1){x/=l;y/=l}
  let mash=push||light||heavy||grab||abilityEdge,m=settings.attackMode;if(m==='heavy'){heavy=light;light=false;lightHeld=false}else if(m==='tap')heavy=false;
  return{x,y,push,pushHeld,light,lightHeld,heavy,grab,abilityEdge,mash,block:p.ability==='block'&&held,phase:p.ability==='phase'&&held,taunt}}
-// Tutorial: a player who switched it on at their card gets one small speech bubble at a time over their head in the
+// Tutorial: with tutorialBubbles on, each player gets one small speech bubble at a time over their head in the
 // first round of each match, from GO: Move, Push, their ability, a strike or grab, then the goal. A step clears on its
 // button or after TUT_STEP_TIME; the goal shows for TUT_GOAL_TIME or until they step into the zone. Steps wait while
 // the player is dead. Presentation only.

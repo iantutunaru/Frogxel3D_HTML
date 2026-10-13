@@ -51,7 +51,7 @@ function pipsHTML(wins){let out='';for(let i=0;i<settings.roundWins;i++)out+=`<i
 // per player with a pip per round win needed (the new pip pops in) and a crown badge dropping onto the round winner,
 // who wears it next round. Any player continues (Push, Enter, Space, A) after FLOW_LOCK. At match end the tally hands
 // on to the awards: "NAME WINS!", one card per player with its final placing (the winner's card solid, crowned) and up
-// to three match awards, the moral as a ribbon, and Rematch, Character Select and Main Menu. Stats (Tab, Select or the
+// to three match awards, the moral as a ribbon, and Rematch, Back to Bootcamp and Main Menu. Stats (Tab, Select or the
 // pill) opens the required stats table, the detailed tables and Copy Results JSON over either screen.
 const FLOW_LOCK=1;var flow=null,flowAt=0,flowTimer=0,crownId=null,matchOver=false,statsOpen=false,awardSel=0,matchAwards=null;
 function isCrowned(p){return crownId!=null&&p.id===crownId&&players.includes(p)}

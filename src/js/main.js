@@ -36,7 +36,7 @@ function simulate(dt){if(phase==='camp'){bootStep(dt);return}updateFlow(dt);if(!
 // Resuming is instant by default; resumeDelay above 0 runs that countdown first. Leaving the match needs a second
 // press.
 // PAUSED top left with the build label under it, over the blurred arena; pills on the right. The debug overlay stays on
-// F3. Quit Match goes to character select.
+// F3. Quit Match goes back to the bootcamp.
 // In the lobby: Resume, Settings, Key Bindings, Audio, Drop Out (pick who) and Main Menu (a second press leaves).
 const MATCH_PAUSE=[{id:'resume',label:()=>'Resume'},{id:'restart',label:()=>'Restart Round'},{id:'audio',label:()=>'Audio'},{id:'session',label:()=>'Export Session'},{id:'lobby',label:()=>lobbyArmed?'Press again to quit':'Quit Match'}],
  BOOT_PAUSE=[{id:'resume',label:()=>'Resume'},{id:'settings',label:()=>'Settings'},{id:'binds',label:()=>'Key Bindings'},{id:'audio',label:()=>'Audio'},{
@@ -61,7 +61,7 @@ function resumeMatch(){if(!paused)return;paused=false;logEv('resume');resumeTime
 function pauseAction(id){if(id==='resume')resumeMatch();else if(id==='audio')openAudio('pause');else if(id==='session')exportSession();
  else if(id==='restart')queueMicrotask(()=>{roundRestarts++;logEv('roundRestart',null,{round});startRound()});else if(id==='lobby'){if(!lobbyArmed){
  lobbyArmed=true;renderPauseMenu();return}queueMicrotask(returnToLobby)}else if(id==='settings'){bootSuspended=true;show('settings');bindSettings()}
- else if(id==='binds'){bootSuspended=true;openKeybinds('boot')}else if(id==='dropout'){PAUSE_ITEMS=bootDropItems();pauseSel=Math.max(0,
+ else if(id==='binds'){bootSuspended=true;openKeybinds()}else if(id==='dropout'){PAUSE_ITEMS=bootDropItems();pauseSel=Math.max(0,
  PAUSE_ITEMS.findIndex(it=>it.id==='drop:'+bootPausedSlot));renderPauseMenu()}else if(id==='dropBack'){PAUSE_ITEMS=BOOT_PAUSE;pauseSel=0;renderPauseMenu()}
  else if(id.startsWith('drop:')){let q=players.find(r=>!r.npc&&r.slot===+id.slice(5));if(q)q.dropT=1.5;PAUSE_ITEMS=BOOT_PAUSE;resumeMatch()}
  else if(id==='menu'){if(!lobbyArmed){lobbyArmed=true;renderPauseMenu();return}queueMicrotask(goMainMenu)}}
@@ -87,10 +87,10 @@ function loop(now){let frame=clamp((now-last)/1000||0,0,MAX_FRAME);frameMs=frame
  // The pause menu shows one frozen frame, so its blur isn't recomputed over a moving picture every frame.
  if(!(paused&&pauseDrawn)){draw3D();drawExt()}pauseDrawn=paused;updateHUD()}
 // One animation-frame driver for everything: the frame monitor, the portraits (drawn first, while the page layout is
-// still clean), the lobby and menu animation, then the match frame while a match runs (matchLive), then the F2 overlay.
+// still clean), the menu animation, then the match frame while a match runs (matchLive), then the F2 overlay.
 // It schedules itself first, so an error in one frame never stops the next.
 let matchLive=false,pauseDrawn=false;
-function frameTick(now){portraitRaf=requestAnimationFrame(frameTick);perfFrame(now);drawPortraits(now);lobbyTick(now);uiTick(now);if(matchLive)loop(now);perfHudTick(now)}
+function frameTick(now){portraitRaf=requestAnimationFrame(frameTick);perfFrame(now);drawPortraits(now);uiTick(now);if(matchLive)loop(now);perfHudTick(now)}
 // Performance monitor. Every animation frame, menus included, feeds a ring of frame intervals; the display's refresh
 // (refreshMs) is the 20th percentile of the last REFRESH_SPAN of them, re-measured every 30 frames, so it follows the
 // window to another screen within a few seconds. A frame is late when it takes over LATE_K refreshes. Match frames

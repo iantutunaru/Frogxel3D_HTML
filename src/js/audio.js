@@ -28,7 +28,7 @@ function musicShaker(t,vol){if(!noiseBuffer){noiseBuffer=audioCtx.createBuffer(1
  let src=audioCtx.createBufferSource(),f=audioCtx.createBiquadFilter(),g=audioCtx.createGain();src.buffer=noiseBuffer;f.type='highpass';f.frequency.value=6500;
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+.07);
   src.connect(f).connect(g).connect(musicGain);src.start(t,Math.random()*.5);src.stop(t+.08)}
-function inMenuScreen(){return $('#mainMenu').classList.contains('active')||$('#join').classList.contains('active')||$('#keybinds').classList.contains('active')}
+function inMenuScreen(){return $('#mainMenu').classList.contains('active')||$('#keybinds').classList.contains('active')}
 function musicWanted(){return settings.music&&audioOn&&!paused&&(inMenuScreen()||$('#game').classList.contains('active')&&(phase==='countdown'||phase==='play'||phase==='roundEnd'||phase==='camp'))}
 function musicLevel(){return settings.musicVolume*.45}
 function musicTick(){applyVolumes();if(!musicWanted()||!userGestured){musicNext=0;musicStep=0;if(musicGain&&audioCtx)musicGain.gain.setTargetAtTime(0,
