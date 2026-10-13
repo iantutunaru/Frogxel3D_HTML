@@ -27,7 +27,8 @@ function campLean(){return clamp(settings.cameraPitch*Math.PI/180-.26,.2,1.1)}
 // The player card's box in window pixels for a spawn corner (a stand-in gutter on windows too narrow for gutters).
 function campRect(p){let west=p.baseSlot===0||p.baseSlot===3,north=p.baseSlot<2,w=tallW||clamp(innerWidth*.16,140,240),h=Math.min(w*1.36,innerHeight*.42),side=Math.max(0,(arenaLeft-w)/2);return{x0:west?side:innerWidth-side-w,y0:north?TALL_PAD:innerHeight-TALL_PAD-h,w,h,west}}
 // The world point at height h under a window point (CSS pixels): Newton steps on the steady view.
-function unprojectTo(sx,sy,h){let x=W/2,z=H/2;for(let i=0;i<24;i++){let p=project(x,h,z,true),px=project(x+1,h,z,true),pz=project(x,h,z+1,true),a=px.x-p.x,b=pz.x-p.x,c=px.y-p.y,d=pz.y-p.y,det=a*d-b*c;if(Math.abs(det)<1e-9)break;let ex=sx-p.x,ey=sy-p.y;x+=(d*ex-b*ey)/det;z+=(-c*ex+a*ey)/det}return[x,z]}
+function unprojectTo(sx,sy,h){let x=W/2,z=H/2;for(let i=0;i<24;i++){let p=project(x,h,z,true),px=project(x+1,h,z,true),pz=project(x,h,z+1,true),a=px.x-p.x,
+ b=pz.x-p.x,c=px.y-p.y,d=pz.y-p.y,det=a*d-b*c;if(Math.abs(det)<1e-9)break;let ex=sx-p.x,ey=sy-p.y;x+=(d*ex-b*ey)/det;z+=(-c*ex+a*ey)/det}return[x,z]}
 // A camp's parts in its frame (origin at the pole's foot, x along the face, outward s; z toward the camera), from the
 // face's width bw and the catwalk's underside hb: the catwalk (cw thick, cd deep), the skirt (sk) and the face (fh tall,
 // its foot fb at zf, leaning back by campLean), the pole (radius pr) under the face's inner third (the face's centre at c).
@@ -38,7 +39,8 @@ function campDims(bw,hb,s,base,minPr=0,hang=false,off=1/6){let fh=bw/CAMP_ASPECT
   zf=hang?fh/2*Math.sin(lean)+pr+6:6,fb=hb+cw+sk;return{bw,fh,lean,pr,cw,cd,sk,rh,zf,fb,hb,base,hang,c:s*bw*off,top:fb+fh*Math.cos(lean),ztop:zf-fh*Math.sin(lean)}}
 // The camp's window-pixel box: the face's corners, the catwalk's front and the pole's foot.
 function campBox(fx,fy,fz,yaw,d){let yc=Math.cos(yaw),ys=Math.sin(yaw),a=1e9,b=-1e9,t=1e9,e=-1e9,hw=d.bw/2*1.04;
- for(let [x,y,z] of [[d.c-hw,d.fb,d.zf],[d.c+hw,d.fb,d.zf],[d.c-hw,d.top,d.ztop],[d.c+hw,d.top,d.ztop],[d.c-hw,d.hb,d.zf+d.cd],[d.c+hw,d.hb,d.zf+d.cd],[0,d.base,0]]){let q=project(fx+x*yc+z*ys,fy+y,fz-x*ys+z*yc,true);a=Math.min(a,q.x);b=Math.max(b,q.x);t=Math.min(t,q.y);e=Math.max(e,q.y)}return{a,b,t,d:e}}
+ for(let [x,y,z] of [[d.c-hw,d.fb,d.zf],[d.c+hw,d.fb,d.zf],[d.c-hw,d.top,d.ztop],[d.c+hw,d.top,d.ztop],[d.c-hw,d.hb,d.zf+d.cd],[d.c+hw,d.hb,d.zf+d.cd],[0,
+  d.base,0]]){let q=project(fx+x*yc+z*ys,fy+y,fz-x*ys+z*yc,true);a=Math.min(a,q.x);b=Math.max(b,q.x);t=Math.min(t,q.y);e=Math.max(e,q.y)}return{a,b,t,d:e}}
 // Plans a camp: its face is CAMP_PX wide at 1280×720 (scaling with the window), shrunk in steps until it fits.
 // - North: the pole rises from the corner's camp column; the catwalk clears the tallest critter's head (flagLow) and the
 //   pole is as tall as keeps the face's top 4 px inside the window. A face that can't fit even at that height shrinks.

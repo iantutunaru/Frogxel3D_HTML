@@ -33,7 +33,9 @@ function drawZoneRing(){let R=settings.zoneRadius,owner=zoneOwner();ctx.save();c
 function drawSpawn(i){let p=players.find(q=>q.baseSlot===i);drawSpawnPad(ctx,spawns[i],p,p?(p.alive?p.name.split(' ')[0]:p.respawn.toFixed(1)):'')}
 // Pads, rings and labels are drawn in a 1/ZOOM frame so they keep their on-screen size, like the frogs.
 function frogFrame(x,at){x.translate(at.x,at.y);x.scale(1/ZOOM,1/ZOOM)}
-function drawSpawnPad(x,s,p,label){x.save();frogFrame(x,s);x.beginPath();x.arc(0,0,SPAWN_R*ZOOM,0,TAU);if(p){x.fillStyle=p.color+'40';x.fill();x.strokeStyle=p.color;x.lineWidth=5;x.stroke()}else{x.strokeStyle='#a19c90';x.lineWidth=4;x.setLineDash([8,8]);x.stroke()}x.restore();if(!p)return;drawRespawnOverlay(x,p);
+function drawSpawnPad(x,s,p,label){x.save();frogFrame(x,s);x.beginPath();x.arc(0,0,SPAWN_R*ZOOM,0,TAU);if(p){x.fillStyle=p.color+'40';x.fill();
+ x.strokeStyle=p.color;x.lineWidth=5;x.stroke()}else{x.strokeStyle='#a19c90';x.lineWidth=4;x.setLineDash([8,8]);x.stroke()}x.restore();if(!p)return;
+ drawRespawnOverlay(x,p);
  x.save();frogFrame(x,s);x.textAlign='center';x.textBaseline='middle';x.font='900 26px system-ui,sans-serif';x.lineWidth=5;x.strokeStyle=PAL.ink;x.strokeText(label,0,0);x.fillStyle=p.alive?'#fff':p.color;x.fillText(label,0,0);x.restore()}
 // Ground outside play is dimmed (OUTSIDE_DIM, APRON_DIM).
 const OUTSIDE_DIM='rgba(60,45,80,.3)',APRON_DIM='rgba(60,45,80,.2)';
@@ -44,7 +46,9 @@ function drawBed(x,u,v,w,h,kind,seed){x.fillStyle=GROUND.header;x.fillRect(u,v,w
  for(let i=0,n=Math.round(w*h/160);i<n;i++){let a=u+8+cellRand(i,seed,51)*(w-16),b=v+8+cellRand(i,seed,52)*(h-16),r=5+cellRand(i,seed,53)*4;x.fillStyle=cellRand(i,seed,54)<.5?GROUND.bed:shadeCol(GROUND.bed,-.12);x.beginPath();x.arc(a,b,r,0,TAU);x.fill()}
  for(let i=0,n=Math.round(w*h/500);i<n;i++){x.fillStyle=GROUND.flowers[i%GROUND.flowers.length];x.beginPath();x.arc(u+9+cellRand(i,seed,55)*(w-18),v+9+cellRand(i,seed,56)*(h-18),2.4,0,TAU);x.fill()}}
 // A scatter of fallen leaves in muted autumn tones.
-function drawLeaves(x,px,py,spread,seed){for(let i=0;i<7;i++){let a=cellRand(i,seed,61)*TAU,rr=Math.sqrt(cellRand(i,seed,62))*spread;x.save();x.translate(px+Math.cos(a)*rr,py+Math.sin(a)*rr);x.rotate(cellRand(i,seed,63)*TAU);x.fillStyle=PAL.leaves[i%PAL.leaves.length];x.beginPath();x.ellipse(0,0,5,2.6,0,0,TAU);x.fill();x.restore()}}
+function drawLeaves(x,px,py,spread,seed){for(let i=0;i<7;i++){let a=cellRand(i,seed,61)*TAU,rr=Math.sqrt(cellRand(i,seed,62))*spread;x.save();
+ x.translate(px+Math.cos(a)*rr,py+Math.sin(a)*rr);x.rotate(cellRand(i,seed,63)*TAU);x.fillStyle=PAL.leaves[i%PAL.leaves.length];x.beginPath();x.ellipse(0,0,5,
+ 2.6,0,0,TAU);x.fill();x.restore()}}
 // A square tree grate set in the paving under a planter tree.
 function drawGrate(x,px,py,size){let h=size/2;x.fillStyle=GROUND.header;x.fillRect(px-h,py-h,size,size);x.fillStyle=GROUND.grate;x.fillRect(px-h+4,py-h+4,size-8,size-8);x.strokeStyle='rgba(255,250,240,.18)';x.lineWidth=1.5;x.beginPath();for(let r=8;r<h-4;r+=6)x.rect(px-r,py-r,2*r,2*r);x.stroke()}
 // Ground detail sits flat on the paving: a square grate under each planter tree, drain grates, bike bays and small
@@ -52,7 +56,9 @@ function drawGrate(x,px,py,size){let h=size/2;x.fillStyle=GROUND.header;x.fillRe
 function drawGroundDecor(x){for(let ob of obstacles)if(ob.kind==='tree')drawGrate(x,(ob.ax+ob.bx)/2,(ob.ay+ob.by)/2,2*ob.r+22);
  for(let item of GROUND_DECOR)for(let su of item.u?[1,-1]:[1])for(let sv of item.south?[-1]:[1,-1]){let p=roadPoint(item.u*su,-(MAIN_ROAD_HALF+item.d)*sv);if(p.y<GROUND_EDGE+16||p.y>H-GROUND_EDGE-16)continue;x.save();x.translate(p.x,p.y);
  if(item.kind==='drain'){x.fillStyle=PAL.manhole;x.fillRect(-13,-13,26,26);x.fillStyle='rgba(255,255,255,.12)';for(let s=-9;s<=9;s+=6)x.fillRect(s-1,-10,2,20)}
- else if(item.kind==='bikebay'){x.strokeStyle='rgba(236,230,214,.9)';x.lineWidth=3;x.strokeRect(-46,-26,92,52);x.lineWidth=3.5;x.beginPath();x.arc(-15,6,10,0,TAU);x.moveTo(25,6);x.arc(15,6,10,0,TAU);x.moveTo(-15,6);x.lineTo(-3,-9);x.lineTo(12,-9);x.lineTo(15,6);x.moveTo(-3,-9);x.lineTo(2,6);x.lineTo(12,-9);x.moveTo(-6,-13);x.lineTo(0,-13);x.stroke()}
+ else if(item.kind==='bikebay'){x.strokeStyle='rgba(236,230,214,.9)';x.lineWidth=3;x.strokeRect(-46,-26,92,52);x.lineWidth=3.5;x.beginPath();x.arc(-15,6,10,0,
+  TAU);x.moveTo(25,6);x.arc(15,6,10,0,TAU);x.moveTo(-15,6);x.lineTo(-3,-9);x.lineTo(12,-9);x.lineTo(15,6);x.moveTo(-3,-9);x.lineTo(2,6);x.lineTo(12,-9);
+  x.moveTo(-6,-13);x.lineTo(0,-13);x.stroke()}
  else drawLeaves(x,0,0,item.spread,item.u*7+item.d*3+su*11+sv*5);
  x.restore()}}
 // Town buildings stand in a continuous row on each plaza's old fence line (the walls in placeFences). Everything is

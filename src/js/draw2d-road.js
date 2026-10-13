@@ -7,7 +7,9 @@ function drawSideEdges(x){let v=fenceV(),y0=H/2-v,y1=H/2+v,d=settings.oobDepth,s
  if(soft){x.lineCap='round';x.setLineDash([18,14]);for(let gx of [d,W-d])for(let [lw,c] of [[9,'rgba(42,30,51,.45)'],[4.5,'rgba(255,255,255,.95)']]){x.lineWidth=lw;x.strokeStyle=c;x.beginPath();x.moveTo(gx,y0+10);x.lineTo(gx,y1-6);x.stroke()}x.setLineDash([])}
  else for(let side of [-1,1]){let face=side<0?d:W-d,wx=side<0?face-SIDE_WALL:face,sh=x.createLinearGradient(face,0,face+(side<0?14:-14),0);
   sh.addColorStop(0,'rgba(45,25,75,.3)');sh.addColorStop(1,'rgba(45,25,75,0)');x.fillStyle=sh;if(side<0)x.fillRect(face,y0,14,y1-y0);
-  for(let [a,b] of [[y0,H/2-road],[H/2+road,y1]]){x.fillStyle='#e2c493';x.fillRect(wx,a,SIDE_WALL,b-a);x.fillStyle='rgba(255,255,255,.5)';x.fillRect(wx,a,SIDE_WALL,3);x.fillRect(side<0?wx:wx+SIDE_WALL-3,a,3,b-a);x.fillStyle='#b38a55';x.fillRect(side<0?face-5:face,a,5,b-a);x.fillStyle='rgba(60,40,30,.35)';for(let y=a+26;y<b;y+=26)x.fillRect(wx,y,SIDE_WALL,2)}
+  for(let [a,b] of [[y0,H/2-road],[H/2+road,y1]]){x.fillStyle='#e2c493';x.fillRect(wx,a,SIDE_WALL,b-a);x.fillStyle='rgba(255,255,255,.5)';x.fillRect(wx,a,
+   SIDE_WALL,3);x.fillRect(side<0?wx:wx+SIDE_WALL-3,a,3,b-a);x.fillStyle='#b38a55';x.fillRect(side<0?face-5:face,a,5,b-a);x.fillStyle='rgba(60,40,30,.35)';
+   for(let y=a+26;y<b;y+=26)x.fillRect(wx,y,SIDE_WALL,2)}
   for(let y=H/2-road,k=0;y<H/2+road;y+=20,k++){x.fillStyle=k%2?'#fff3e0':'#e9ad2c';x.fillRect(wx+3,y,SIDE_WALL-6,Math.min(20,H/2+road-y))}}
  x.restore()}
 // World-anchored noise. Every pattern keys on its cell's coordinates in the road's frame (origin at the arena centre),
@@ -54,7 +56,15 @@ function roadStrips(){let mainDividers=[];for(let i=1;i<MAIN_LANES.length;i++){l
 function roadPath(x,road){x.save();x.translate(road.x,road.y);x.rotate(ROAD_ANGLE);x.rect(-ROAD_REACH,-road.half,2*ROAD_REACH,2*road.half);x.restore()}
 // Minimap for settings previews: roads, the building rows, the side aprons and their line (dashed when soft), the spawn
 // points and the zone, out to the tunnel mouths (dark bars), the median grass past the podium.
-function drawMiniMap(x){let E=TUNNEL_EXT,X0=-E,WW=W+2*E;x.beginPath();x.rect(X0,0,WW,H);x.clip();x.fillStyle=PAL.land;x.fillRect(X0,0,WW,H);x.fillStyle=PAL.road;for(let road of roadStrips()){x.beginPath();roadPath(x,road);x.fill()}if(MEDIAN_HALF){x.fillStyle=PODIUM.grass;x.fillRect(X0,H/2-MEDIAN_HALF,WW,2*MEDIAN_HALF);x.fillStyle=GROUND.flag;x.fillRect(0,H/2-MEDIAN_HALF,W,2*MEDIAN_HALF)}let fv=fenceV(),d=settings.oobDepth;x.fillStyle='#8a7aa6';x.fillRect(X0,0,WW,H/2-fv);x.fillRect(X0,H/2+fv,WW,H/2-fv);x.fillStyle='rgba(60,45,80,.35)';x.fillRect(X0,H/2-fv,d+E,2*fv);x.fillRect(W-d,H/2-fv,d+E,2*fv);x.fillStyle='#2a2030';for(let gx of [X0,W+E-30*W/BASE_W])x.fillRect(gx,H/2-MAIN_ROAD_HALF,30*W/BASE_W,2*MAIN_ROAD_HALF);x.strokeStyle=settings.sideEdges?'#fff':'#e2c493';x.lineWidth=(settings.sideEdges?10:22)*W/BASE_W;x.setLineDash(settings.sideEdges?[40,30]:[]);x.beginPath();for(let gx of [d,W-d]){x.moveTo(gx,H/2-fv);x.lineTo(gx,H/2+fv)}x.stroke();x.setLineDash([]);let mw=W/BASE_W;x.strokeStyle='#8f8a7e';x.lineWidth=24*mw;for(let s of spawns){x.beginPath();x.arc(s.x,s.y,SPAWN_R,0,TAU);x.stroke()}x.strokeStyle='#fff';x.lineWidth=20*mw;x.beginPath();x.arc(W/2,H/2,settings.zoneRadius,0,TAU);x.stroke()}
+function drawMiniMap(x){let E=TUNNEL_EXT,X0=-E,WW=W+2*E;x.beginPath();x.rect(X0,0,WW,H);x.clip();x.fillStyle=PAL.land;x.fillRect(X0,0,WW,H);
+ x.fillStyle=PAL.road;for(let road of roadStrips()){x.beginPath();roadPath(x,road);x.fill()}if(MEDIAN_HALF){x.fillStyle=PODIUM.grass;x.fillRect(X0,
+ H/2-MEDIAN_HALF,WW,2*MEDIAN_HALF);x.fillStyle=GROUND.flag;x.fillRect(0,H/2-MEDIAN_HALF,W,2*MEDIAN_HALF)}let fv=fenceV(),d=settings.oobDepth;
+ x.fillStyle='#8a7aa6';x.fillRect(X0,0,WW,H/2-fv);x.fillRect(X0,H/2+fv,WW,H/2-fv);x.fillStyle='rgba(60,45,80,.35)';x.fillRect(X0,H/2-fv,d+E,2*fv);
+ x.fillRect(W-d,H/2-fv,d+E,2*fv);x.fillStyle='#2a2030';for(let gx of [X0,W+E-30*W/BASE_W])x.fillRect(gx,H/2-MAIN_ROAD_HALF,30*W/BASE_W,2*MAIN_ROAD_HALF);
+ x.strokeStyle=settings.sideEdges?'#fff':'#e2c493';x.lineWidth=(settings.sideEdges?10:22)*W/BASE_W;x.setLineDash(settings.sideEdges?[40,30]:[]);x.beginPath();
+ for(let gx of [d,W-d]){x.moveTo(gx,H/2-fv);x.lineTo(gx,H/2+fv)}x.stroke();x.setLineDash([]);let mw=W/BASE_W;x.strokeStyle='#8f8a7e';x.lineWidth=24*mw;
+ for(let s of spawns){x.beginPath();x.arc(s.x,s.y,SPAWN_R,0,TAU);x.stroke()}x.strokeStyle='#fff';x.lineWidth=20*mw;x.beginPath();x.arc(W/2,H/2,
+ settings.zoneRadius,0,TAU);x.stroke()}
 // Obstacles on a minimap, coloured by class and drawn thick enough to read at preview scale.
 function drawMiniObstacles(x){x.lineCap='round';for(let ob of obstacles){x.strokeStyle=OBSTACLE_MAP_COLOR[ob.cls];x.lineWidth=Math.max(26*W/BASE_W,ob.r*2+14*W/BASE_W);x.beginPath();x.moveTo(ob.ax,ob.ay);x.lineTo(ob.bx+.01,ob.by);x.stroke()}}
 // A dash is centred on each road's centre point, so both halves of a road match. Asphalt
@@ -112,7 +122,10 @@ function kerbLift(x,y){if(bootOn)return bootLift(x,y);if(!MEDIAN_HALF||x<-TUNNEL
   return kerbHop(d,PODIUM_KERB_H)}
 // Sport lanes carry a warm tint and chevrons pointing the way the traffic runs.
 // The tint and chevrons run the whole reach, so they carry on past the mouth lines down the ramps.
-function drawSportMarkings(x,R=ROAD_REACH){x.save();x.translate(W/2,H/2);x.rotate(ROAD_ANGLE);let c=MAIN_LANES[0],A=Math.floor(R/160)*160;for(let side of [-1,1]){let dir=side;x.fillStyle=PAL.sportTint;x.fillRect(-R,side*c-LANE_WIDTH/2,2*R,LANE_WIDTH);x.strokeStyle=GROUND.chevron;x.lineWidth=5;x.lineJoin='round';x.lineCap='round';for(let a=-A;a<=A;a+=160)for(let o of [0,22]){let tip=a+dir*(o+12);x.beginPath();x.moveTo(tip-dir*16,side*c-16);x.lineTo(tip,side*c);x.lineTo(tip-dir*16,side*c+16);x.stroke()}}x.restore()}
+function drawSportMarkings(x,R=ROAD_REACH){x.save();x.translate(W/2,H/2);x.rotate(ROAD_ANGLE);let c=MAIN_LANES[0],A=Math.floor(R/160)*160;for(let side of [-1,
+ 1]){let dir=side;x.fillStyle=PAL.sportTint;x.fillRect(-R,side*c-LANE_WIDTH/2,2*R,LANE_WIDTH);x.strokeStyle=GROUND.chevron;x.lineWidth=5;x.lineJoin='round';
+ x.lineCap='round';for(let a=-A;a<=A;a+=160)for(let o of [0,22]){let tip=a+dir*(o+12);x.beginPath();x.moveTo(tip-dir*16,side*c-16);x.lineTo(tip,side*c);
+ x.lineTo(tip-dir*16,side*c+16);x.stroke()}}x.restore()}
 // Crosswalks are faint zebra marks laid out symmetrically either side of each road's centre line, broken by the median
 // island like a pedestrian refuge. Visual only; cars never stop for them.
 const ZEBRA_PITCH=27,ZEBRA_STRIPE=13,ZEBRA_LENGTH=122,ZEBRA_EDGE=14;
@@ -123,13 +136,21 @@ function tunnelExit(route){for(let s=0;s<route.total;s+=4){let q=pointOnRoute(ro
 // Seconds until the next vehicle in a lane shows its nose at the tunnel mouth, counting the one still to be released,
 // and that vehicle's type.
 function nextEmergence(lane){return nextEmerging(lane).t}
-function nextEmerging(lane){lane.exitS??=tunnelExit(lane.route);let q=lane.queue[0],best=q?{t:q.at-trafficClock+(lane.exitS-VEHICLES[q.type].length/2)/speedIn(lane,q.type),type:q.type}:{t:Infinity,type:'car'};for(let car of cars)if(car.route===lane.route&&car.progress+car.length/2<lane.exitS){let t=(lane.exitS-car.progress-car.length/2)/car.speed;if(t<best.t)best={t,type:car.type}}return best}
+function nextEmerging(lane){lane.exitS??=tunnelExit(lane.route);let q=lane.queue[0],best=q?{
+ t:q.at-trafficClock+(lane.exitS-VEHICLES[q.type].length/2)/speedIn(lane,q.type),type:q.type}:{t:Infinity,type:'car'};
+ for(let car of cars)if(car.route===lane.route&&car.progress+car.length/2<lane.exitS){let t=(lane.exitS-car.progress-car.length/2)/car.speed;if(t<best.t)best={
+ t,type:car.type}}return best}
 // The lane at each arena edge brightens carTelegraphLead seconds before a vehicle crosses it, in that vehicle's
 // colour, over the tunnel's darkness.
 const TELEGRAPH_RGB={car:'255,210,63',truck:'255,138,30',sport:'255,255,255',rush:'255,79,94'};
-function drawLaneTelegraph(x,pose,k,scale=1,type='car'){let rgb=TELEGRAPH_RGB[type]||TELEGRAPH_RGB.car;x.save();x.translate(pose.x,pose.y);x.rotate(pose.angle);x.scale(scale,scale);let g=x.createLinearGradient(0,0,190,0);g.addColorStop(0,`rgba(${rgb},${.6*k})`);g.addColorStop(1,`rgba(${rgb},0)`);x.fillStyle=g;x.fillRect(-160,-CAR_WIDTH/2-8,350,CAR_WIDTH+16);x.strokeStyle=`rgba(${rgb},${.9*k})`;x.lineWidth=5;x.lineCap='round';x.lineJoin='round';for(let a of [26,58]){x.beginPath();x.moveTo(a,-11);x.lineTo(a+12,0);x.lineTo(a,11);x.stroke()}x.restore()}
+function drawLaneTelegraph(x,pose,k,scale=1,type='car'){let rgb=TELEGRAPH_RGB[type]||TELEGRAPH_RGB.car;x.save();x.translate(pose.x,pose.y);x.rotate(pose.angle);
+ x.scale(scale,scale);let g=x.createLinearGradient(0,0,190,0);g.addColorStop(0,`rgba(${rgb},${.6*k})`);g.addColorStop(1,`rgba(${rgb},0)`);x.fillStyle=g;
+ x.fillRect(-160,-CAR_WIDTH/2-8,350,CAR_WIDTH+16);x.strokeStyle=`rgba(${rgb},${.9*k})`;x.lineWidth=5;x.lineCap='round';x.lineJoin='round';for(let a of [26,58]){
+ x.beginPath();x.moveTo(a,-11);x.lineTo(a+12,0);x.lineTo(a,11);x.stroke()}x.restore()}
 // During a rush warning every tunnel mouth pulses red under the per-vehicle glows.
-function drawCarTelegraphs(x=ctx){if(wavePhase()==='warn'){let k=.55+.45*Math.sin(performance.now()*.001*TAU*3);for(let lane of trafficLanes)drawLaneTelegraph(x,telegraphPose(lane),k,1,'rush')}for(let lane of trafficLanes){let {t,type}=nextEmerging(lane);if(t<0||t>settings.carTelegraphLead)continue;drawLaneTelegraph(x,telegraphPose(lane),1-t/settings.carTelegraphLead,1,type)}}
+function drawCarTelegraphs(x=ctx){if(wavePhase()==='warn'){let k=.55+.45*Math.sin(performance.now()*.001*TAU*3);
+ for(let lane of trafficLanes)drawLaneTelegraph(x,telegraphPose(lane),k,1,'rush')}for(let lane of trafficLanes){let {t,type}=nextEmerging(lane);
+ if(t<0||t>settings.carTelegraphLead)continue;drawLaneTelegraph(x,telegraphPose(lane),1-t/settings.carTelegraphLead,1,type)}}
 // A lane's glow starts at its tunnel mouth, or, when a tuned camera leaves the mouth off screen, at the window's edge,
 // so the warning always shows. Its timing stays the mouth's (nextEmerging). Cached per camera.
 function telegraphPose(lane){lane.exitS??=tunnelExit(lane.route);let q=pointOnRoute(lane.route,lane.exitS);if(!cam)return q;
@@ -145,11 +166,20 @@ function drawConeSign(x,cx,cy){x.save();x.translate(cx,cy);x.lineWidth=2;x.strok
 // with a roof sign and checker strips; peach ice-cream semi-trucks (a cone on the trailer roof) (a cab with mirrors and a roof fairing, a hitch, and a ribbed
 // trailer on visible wheels); mint 1960s GT sports cars with bulging fenders, a set-back cabin, round headlights, and
 // pink stripes from nose to tail. Every drawing stays inside the vehicle's hitbox except wheels and mirrors.
-function drawVehicle(x,car,scale=1){if(sprite3D(x))return drawVehicle3D(x,car,scale);let type=car.type||'car',L=VEHICLES[type].length,w=CAR_WIDTH,h=w/2;x.save();x.translate(car.x,car.y);x.rotate(car.angle);x.scale(scale,scale);x.fillStyle=PAL.shadow;x.beginPath();x.roundRect(-L/2+4,-h+6,L,w,10);x.fill();x.strokeStyle=PAL.ink;x.lineWidth=3;x.lineJoin='round';
+function drawVehicle(x,car,scale=1){if(sprite3D(x))return drawVehicle3D(x,car,scale);let type=car.type||'car',L=VEHICLES[type].length,w=CAR_WIDTH,h=w/2;
+ x.save();x.translate(car.x,car.y);x.rotate(car.angle);x.scale(scale,scale);x.fillStyle=PAL.shadow;x.beginPath();x.roundRect(-L/2+4,-h+6,L,w,10);x.fill();
+ x.strokeStyle=PAL.ink;x.lineWidth=3;x.lineJoin='round';
  if(type==='truck'){let cab=40,gap=6,tl=L-cab-gap;x.fillStyle=PAL.tyre;for(let a of [L/2-13,-L/2+tl-12,-L/2+14,-L/2+32])for(let s of [-1,1])x.fillRect(a-8,s*(h+1)-3,16,6);
-  x.fillStyle=PAL.truckBox;x.beginPath();x.roundRect(-L/2,-h,tl,w,3);x.fill();x.stroke();x.fillStyle='rgba(255,255,255,.18)';x.fillRect(-L/2+3,-h+3,tl-6,5);x.strokeStyle='rgba(21,23,26,.28)';x.lineWidth=2;x.beginPath();for(let a=-L/2+13;a<-L/2+tl-6;a+=13){x.moveTo(a,-h+3);x.lineTo(a,h-3)}x.stroke();x.fillStyle='rgba(21,23,26,.35)';x.fillRect(-L/2+2,-h+3,5,w-6);x.fillStyle=PAL.ink;x.fillRect(-L/2+2,-1,5,2);drawConeSign(x,-L/2+tl/2,0);
-  x.fillRect(-L/2+tl,-5,gap,10);x.strokeStyle=PAL.ink;x.lineWidth=3;x.fillStyle=PAL.truckCab;x.beginPath();x.roundRect(L/2-cab,-h+1,cab,w-2,7);x.fill();x.stroke();x.fillStyle=PAL.truckFairing;x.beginPath();x.roundRect(L/2-cab+3,-h+5,15,w-10,5);x.fill();x.fillStyle=PAL.carGlass;x.fillRect(L/2-15,-h+5,7,w-10);x.fillStyle=PAL.bumper;x.fillRect(L/2-5,-h+3,5,w-6);x.fillStyle=PAL.ink;for(let s of [-1,1])x.fillRect(L/2-17,s>0?h-1:-h-4,5,5)}
- else if(type==='sport'){let body=()=>{x.beginPath();x.moveTo(-L/2,0);x.quadraticCurveTo(-L/2,-h+3,-L/2+8,-h+1);x.quadraticCurveTo(-L/2+17,-h-1,-L/2+27,-h+2);x.quadraticCurveTo(0,-h+7,L/2-30,-h+2);x.quadraticCurveTo(L/2-19,-h-1,L/2-9,-h+2);x.quadraticCurveTo(L/2+1,-h+7,L/2,0);x.quadraticCurveTo(L/2+1,h-7,L/2-9,h-2);x.quadraticCurveTo(L/2-19,h+1,L/2-30,h-2);x.quadraticCurveTo(0,h-7,-L/2+27,h-2);x.quadraticCurveTo(-L/2+17,h+1,-L/2+8,h-1);x.quadraticCurveTo(-L/2,h-3,-L/2,0);x.closePath()};
+  x.fillStyle=PAL.truckBox;x.beginPath();x.roundRect(-L/2,-h,tl,w,3);x.fill();x.stroke();x.fillStyle='rgba(255,255,255,.18)';x.fillRect(-L/2+3,-h+3,tl-6,5);
+   x.strokeStyle='rgba(21,23,26,.28)';x.lineWidth=2;x.beginPath();for(let a=-L/2+13;a<-L/2+tl-6;a+=13){x.moveTo(a,-h+3);x.lineTo(a,h-3)}x.stroke();
+   x.fillStyle='rgba(21,23,26,.35)';x.fillRect(-L/2+2,-h+3,5,w-6);x.fillStyle=PAL.ink;x.fillRect(-L/2+2,-1,5,2);drawConeSign(x,-L/2+tl/2,0);
+  x.fillRect(-L/2+tl,-5,gap,10);x.strokeStyle=PAL.ink;x.lineWidth=3;x.fillStyle=PAL.truckCab;x.beginPath();x.roundRect(L/2-cab,-h+1,cab,w-2,7);x.fill();
+   x.stroke();x.fillStyle=PAL.truckFairing;x.beginPath();x.roundRect(L/2-cab+3,-h+5,15,w-10,5);x.fill();x.fillStyle=PAL.carGlass;x.fillRect(L/2-15,-h+5,7,w-10);
+   x.fillStyle=PAL.bumper;x.fillRect(L/2-5,-h+3,5,w-6);x.fillStyle=PAL.ink;for(let s of [-1,1])x.fillRect(L/2-17,s>0?h-1:-h-4,5,5)}
+ else if(type==='sport'){let body=()=>{x.beginPath();x.moveTo(-L/2,0);x.quadraticCurveTo(-L/2,-h+3,-L/2+8,-h+1);x.quadraticCurveTo(-L/2+17,-h-1,-L/2+27,-h+2);
+  x.quadraticCurveTo(0,-h+7,L/2-30,-h+2);x.quadraticCurveTo(L/2-19,-h-1,L/2-9,-h+2);x.quadraticCurveTo(L/2+1,-h+7,L/2,0);x.quadraticCurveTo(L/2+1,h-7,L/2-9,
+  h-2);x.quadraticCurveTo(L/2-19,h+1,L/2-30,h-2);x.quadraticCurveTo(0,h-7,-L/2+27,h-2);x.quadraticCurveTo(-L/2+17,h+1,-L/2+8,h-1);x.quadraticCurveTo(-L/2,h-3,
+  -L/2,0);x.closePath()};
   body();x.fillStyle=PAL.sport;x.fill();x.save();x.clip();x.fillStyle=PAL.sportStripe;x.fillRect(-L/2,-7.5,L,5);x.fillRect(-L/2,2.5,L,5);x.restore();body();x.stroke();
   x.fillStyle=PAL.carGlass;x.beginPath();x.moveTo(-2,-h+9);x.lineTo(7,-h+11);x.lineTo(7,h-11);x.lineTo(-2,h-9);x.closePath();x.fill();x.beginPath();x.roundRect(-L/2+20,-h+11,6,w-22,2);x.fill();x.strokeStyle=PAL.ink;x.lineWidth=1.5;x.beginPath();x.roundRect(-L/2+18,-h+8,L/2-9,w-16,7);x.stroke();
   x.fillStyle=PAL.headlight;x.lineWidth=1.5;for(let s of [-1,1]){x.beginPath();x.arc(L/2-7,s*(h-9),3.5,0,TAU);x.fill();x.stroke()}}

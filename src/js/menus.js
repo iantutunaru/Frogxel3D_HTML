@@ -5,7 +5,9 @@ function startMainMenu(){mm.t0=performance.now();mm.last=mm.t0;mm.gag={next:3+Ma
 // Eyes ease toward the look target; returns the avDraw look vector for a critter whose head is at (hx, hy) on screen.
 function mmLook(id,hx,hy){let tg=lookTarget(),cur=mm.look[id]??=[0,0],want=[0,0];if(tg){let dx=tg.x-hx,dy=tg.y-hy,d=Math.hypot(dx,dy)||1,q=Math.min(1,d/160);want=[dx/d*q,dy/d*q]}cur[0]+=(want[0]-cur[0])*.12;cur[1]+=(want[1]-cur[1])*.12;return cur}
 // Sizes a canvas to its box × devicePixelRatio and returns its context in CSS pixels, cleared.
-function fitCanvas(c){let b=c.getBoundingClientRect(),d=renderDpr(),w=Math.max(1,Math.round(b.width*d)),h=Math.max(1,Math.round(b.height*d));if(c.width!==w||c.height!==h){c.width=w;c.height=h}let x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,b.width,b.height);return{x,w:b.width,h:b.height,b}}
+function fitCanvas(c){let b=c.getBoundingClientRect(),d=renderDpr(),w=Math.max(1,Math.round(b.width*d)),h=Math.max(1,Math.round(b.height*d));
+ if(c.width!==w||c.height!==h){c.width=w;c.height=h}let x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,b.width,b.height);return{x,w:b.width,
+ h:b.height,b}}
 // The menu's paper (cream, vignette, halftone corners) and, once the band has slid in, the band's shadowed fill never
 // change, so they are drawn once per canvas size and stamped every frame.
 let mmPaperC=null,mmPaperKey='';
@@ -30,7 +32,9 @@ function drawMainMenu(now){let c=$('#mmCanvas'),{x,w,h,b}=fitCanvas(c),t=(now-mm
  x.lineWidth=3*u;x.strokeStyle='rgba(255,255,255,.7)';x.stroke();x.restore();
  // The gag: a taxi along the band's road bonks a little critter standing on it, who flies off and drops back later.
  let g=mm.gag,laneV=T*.62,pedS=(w*.6-C.x)/ca,pr=13*u,others3=[0,1,2,3].filter(i=>i!==HERO);g.next-=dt;if(!g.car&&g.next<=0&&g.ped.state==='stand')g.car={s:-L/2-80*u};
- if(g.car){g.car.s+=560*u*dt;if(g.ped.state==='stand'&&g.car.s+44*u>=pedS-pr){g.ped={state:'fly',t:0,s:pedS,v:laneV,vs:320*u,vv:-760*u,spin:0};let p=toScreen(pedS,laneV-pr*2);mm.bursts.push({x:p.x,y:p.y,t:0,seed:Math.random()*99});beep(330,.06,'square',.02);beep(196,.09,'triangle',.03,.05)}if(g.car.s>L/2+120*u){g.car=null;g.next=MM_GAG_MIN+Math.random()*(MM_GAG_MAX-MM_GAG_MIN)}}
+ if(g.car){g.car.s+=560*u*dt;if(g.ped.state==='stand'&&g.car.s+44*u>=pedS-pr){g.ped={state:'fly',t:0,s:pedS,v:laneV,vs:320*u,vv:-760*u,spin:0};
+  let p=toScreen(pedS,laneV-pr*2);mm.bursts.push({x:p.x,y:p.y,t:0,seed:Math.random()*99});beep(330,.06,'square',.02);beep(196,.09,'triangle',.03,.05)}
+  if(g.car.s>L/2+120*u){g.car=null;g.next=MM_GAG_MIN+Math.random()*(MM_GAG_MAX-MM_GAG_MIN)}}
  let ped=g.ped;ped.t+=dt;if(ped.state==='fly'){ped.s+=ped.vs*dt;ped.v+=ped.vv*dt;ped.vv+=1500*u*dt;ped.spin+=11*dt;if(ped.t>1.6)g.ped={state:'gone',t:0}}else if(ped.state==='gone'&&ped.t>1.8)g.ped={state:'drop',t:0};else if(ped.state==='drop'&&ped.t>.4)g.ped={state:'stand',t:0};ped=g.ped;
  menuBand3D(t,w,h,C,laneV,u,pedS,pr,ped,g.car,others3[2],e);
  for(let q of mm.bursts){q.t+=dt;x.save();x.translate(q.x,q.y);drawComic(x,{word:'BONK!',fill:'#fff3c4',ink:'#ff6a3d',seed:q.seed,tilt:-.12},22*u,Math.min(1,q.t/.8));x.restore()}mm.bursts=mm.bursts.filter(q=>q.t<.8);
@@ -39,15 +43,26 @@ function drawMainMenu(now){let c=$('#mmCanvas'),{x,w,h,b}=fitCanvas(c),t=(now-mm
  deb.forEach((d,i)=>{x.save();x.translate(d.x*w,d.y*h+Math.sin(t*1.4+i*1.7)*7*u);x.rotate(t*d.sp+i);x.scale(u*1.2,u*1.2);drawDebris(x,d);x.restore()});
  // The other three critters tumble around the band; the hero stands on its lower edge.
  let others=[0,1,2,3].filter(i=>i!==HERO),spots=[{x:.08,y:.34,r:.05,spin:t*.55},{x:.55,y:.76,r:.07,spin:Math.sin(t*1.1)*.12,stand:true},{x:.67,y:.15,r:.042,spin:-t*.7}];
- others.forEach((i,k)=>{if(k===2)return;let s=spots[k],r=s.r*h,px=s.x*w-(1-e)*w*.6,py=s.y*h+(s.stand?0:Math.sin(t*1.3+k*2)*6*u);if(s.stand){x.fillStyle='rgba(60,40,30,.2)';x.beginPath();x.ellipse(px,py+3*u,r*.8,r*.22,0,0,TAU);x.fill()}x.save();x.translate(px,py);avDraw(x,{sp:AV_SPECIES[i],color:colors[i],view:'front',pose:s.stand?'idle':'knock',t:t+k,r,seed:k,spin:s.spin,look:mmLook(i,b.left+px,b.top+py-r*1.8)});x.restore()});
- {let r=h*.095,u0=(w*.27-C.x)/ca,edge=toScreen(u0,T),px=edge.x,py=edge.y+r*.55;x.fillStyle='rgba(60,40,30,.22)';x.beginPath();x.ellipse(px,py+4*u,r*.95,r*.26,0,0,TAU);x.fill();x.save();x.translate(px,py);avDraw(x,{sp:AV_SPECIES[HERO],color:colors[HERO],view:'front',pose:'idle',t,r,seed:2,look:mmLook('hero',b.left+px,b.top+py-r*1.8)});x.restore()}
+ others.forEach((i,k)=>{if(k===2)return;let s=spots[k],r=s.r*h,px=s.x*w-(1-e)*w*.6,py=s.y*h+(s.stand?0:Math.sin(t*1.3+k*2)*6*u);if(s.stand){
+  x.fillStyle='rgba(60,40,30,.2)';x.beginPath();x.ellipse(px,py+3*u,r*.8,r*.22,0,0,TAU);x.fill()}x.save();x.translate(px,py);avDraw(x,{sp:AV_SPECIES[i],
+  color:colors[i],view:'front',pose:s.stand?'idle':'knock',t:t+k,r,seed:k,spin:s.spin,look:mmLook(i,b.left+px,b.top+py-r*1.8)});x.restore()});
+ {let r=h*.095,u0=(w*.27-C.x)/ca,edge=toScreen(u0,T),px=edge.x,py=edge.y+r*.55;x.fillStyle='rgba(60,40,30,.22)';x.beginPath();x.ellipse(px,py+4*u,r*.95,r*.26,0,
+  0,TAU);x.fill();x.save();x.translate(px,py);avDraw(x,{sp:AV_SPECIES[HERO],color:colors[HERO],view:'front',pose:'idle',t,r,seed:2,look:mmLook('hero',b.left+px,
+  b.top+py-r*1.8)});x.restore()}
  // Sparkles drift up and twinkle.
  while(mm.sparks.length<26)mm.sparks.push({x:Math.random(),y:Math.random(),s:Math.random()*.8+.4,p:Math.random()*TAU});
- for(let p of mm.sparks){p.y-=dt*.018*p.s;if(p.y<-.02){p.y=1.02;p.x=Math.random()}let a=.35+.45*Math.sin(t*2.4+p.p);if(a<=0)continue;x.save();x.globalAlpha=a;x.translate(p.x*w,p.y*h);x.rotate(t*.6+p.p);x.fillStyle=p.p>3?'#fff8d0':'#ffffff';let sz=(3+p.s*4)*u;x.beginPath();for(let j=0;j<8;j++){let rr=j%2?sz*.32:sz,aa=j*Math.PI/4;x.lineTo(Math.cos(aa)*rr,Math.sin(aa)*rr)}x.closePath();x.fill();x.restore()}
+ for(let p of mm.sparks){p.y-=dt*.018*p.s;if(p.y<-.02){p.y=1.02;p.x=Math.random()}let a=.35+.45*Math.sin(t*2.4+p.p);if(a<=0)continue;x.save();x.globalAlpha=a;
+  x.translate(p.x*w,p.y*h);x.rotate(t*.6+p.p);x.fillStyle=p.p>3?'#fff8d0':'#ffffff';let sz=(3+p.s*4)*u;x.beginPath();for(let j=0;j<8;j++){let rr=j%2?sz*.32:sz,
+  aa=j*Math.PI/4;x.lineTo(Math.cos(aa)*rr,Math.sin(aa)*rr)}x.closePath();x.fill();x.restore()}
  drawMenuLogo(x,w*.43,h*.16,h*.15,t)}
 // Slapstick debris for the menu, about its centre at about 40 units across.
-function drawDebris(x,d){if(d.k!=='taxi'&&sprite3D(x))return drawDebris3D(x,d);x.lineJoin='round';x.lineCap='round';let ink='#4a3352';if(d.k==='ear'){x.fillStyle=d.c;x.strokeStyle=ink;x.lineWidth=2.5;x.beginPath();x.moveTo(-14,12);x.quadraticCurveTo(-16,-18,0,-22);x.quadraticCurveTo(16,-18,14,12);x.closePath();x.fill();x.stroke();x.fillStyle='#ffb3c4';x.beginPath();x.moveTo(-7,8);x.quadraticCurveTo(-8,-10,0,-13);x.quadraticCurveTo(8,-10,7,8);x.closePath();x.fill();x.fillStyle='#c8102e';x.beginPath();x.ellipse(0,12,14,5,0,0,TAU);x.fill();x.beginPath();x.arc(4,19,3,0,TAU);x.fill()}
- else if(d.k==='eye'){x.strokeStyle='#c8102e';x.lineWidth=3;x.beginPath();x.moveTo(0,12);x.quadraticCurveTo(10,22,4,30);x.stroke();x.fillStyle='#fff';x.strokeStyle=ink;x.lineWidth=2.5;x.beginPath();x.arc(0,0,13,0,TAU);x.fill();x.stroke();x.fillStyle='#2b1d33';x.beginPath();x.arc(3,-2,6,0,TAU);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(5,-4,2,0,TAU);x.fill()}
+function drawDebris(x,d){if(d.k!=='taxi'&&sprite3D(x))return drawDebris3D(x,d);x.lineJoin='round';x.lineCap='round';let ink='#4a3352';if(d.k==='ear'){
+ x.fillStyle=d.c;x.strokeStyle=ink;x.lineWidth=2.5;x.beginPath();x.moveTo(-14,12);x.quadraticCurveTo(-16,-18,0,-22);x.quadraticCurveTo(16,-18,14,12);
+ x.closePath();x.fill();x.stroke();x.fillStyle='#ffb3c4';x.beginPath();x.moveTo(-7,8);x.quadraticCurveTo(-8,-10,0,-13);x.quadraticCurveTo(8,-10,7,8);
+ x.closePath();x.fill();x.fillStyle='#c8102e';x.beginPath();x.ellipse(0,12,14,5,0,0,TAU);x.fill();x.beginPath();x.arc(4,19,3,0,TAU);x.fill()}
+ else if(d.k==='eye'){x.strokeStyle='#c8102e';x.lineWidth=3;x.beginPath();x.moveTo(0,12);x.quadraticCurveTo(10,22,4,30);x.stroke();x.fillStyle='#fff';
+  x.strokeStyle=ink;x.lineWidth=2.5;x.beginPath();x.arc(0,0,13,0,TAU);x.fill();x.stroke();x.fillStyle='#2b1d33';x.beginPath();x.arc(3,-2,6,0,TAU);x.fill();
+  x.fillStyle='#fff';x.beginPath();x.arc(5,-4,2,0,TAU);x.fill()}
  else if(d.k==='tail'){x.strokeStyle=ink;x.lineWidth=9;x.beginPath();x.moveTo(-22,8);x.bezierCurveTo(-8,-22,8,22,22,-10);x.stroke();x.strokeStyle=d.c;x.lineWidth=5.5;x.stroke();x.fillStyle='#c8102e';x.beginPath();x.arc(-22,8,5,0,TAU);x.fill()}
  else if(d.k==='taxi')drawVehicle(x,{x:0,y:0,angle:0,type:'car'},.55)}
 // FROGXEL in chunky tilted letters with a sunset gradient, a thick plum outline and a drop shadow, then the ribbon with
@@ -75,25 +90,43 @@ function toggleControls(open){let o=$('#controlsOverlay');if(!o)return;let want=
 const CTL_ROWS=[
  {ico:'move',name:'Move',desc:()=>'',kb:i=>keysets[i].glyphs.move,pad:['L-Stick']},
  {ico:'push',name:'Push/Dash',desc:()=>(settings.pushChargeEnabled?'Hold to charge, release to lunge':'Shove')+(settings.grabDashScale>0?' · dashes while grabbing':' · throws while grabbing'),kb:i=>keysets[i].glyphs.push,pad:['A']},
- {ico:'block',name:'Block',tag:'Loadout',desc:()=>(settings.blockMoveScale>0?'Hold, walk slowly':'Hold')+(shieldsCars()?' · cars smash on it (costs stamina)':'')+' · tap on impact to parry'+(guardCue14()?' · a cracked shield over your head won\'t take a push':''),kb:i=>keysets[i].glyphs.ability,pad:()=>[settings.blockPadButton?'R2':'R1']},
- {ico:'phase',name:'Phase',tag:'Loadout',desc:()=>(shieldsCars()&&settings.blockCarCost>0?'Hold · pass through critters and cars (each car costs stamina)':'Hold · pass through critters and cars')+(guardCue14()?' · a grey ghost over your head: not yet':''),kb:i=>keysets[i].glyphs.ability,pad:()=>[settings.phasePadButton?'R2':'R1']},
+ {ico:'block',name:'Block',tag:'Loadout',
+  desc:()=>(settings.blockMoveScale>0?'Hold, walk slowly':'Hold')+(shieldsCars()?' · cars smash on it (costs stamina)':'')+' · tap on impact to parry'+(guardCue14()?' · a cracked shield over your head won\'t take a push':''),
+  kb:i=>keysets[i].glyphs.ability,pad:()=>[settings.blockPadButton?'R2':'R1']},
+ {ico:'phase',name:'Phase',tag:'Loadout',
+  desc:()=>(shieldsCars()&&settings.blockCarCost>0?'Hold · pass through critters and cars (each car costs stamina)':'Hold · pass through critters and cars')+(guardCue14()?' · a grey ghost over your head: not yet':''),
+  kb:i=>keysets[i].glyphs.ability,pad:()=>[settings.phasePadButton?'R2':'R1']},
  {ico:'light',name:()=>settings.attackMode==='split'?'Light':'Attack',desc:()=>({tap:'Tap for a quick slap · hold for a big bonk',heavy:'A slow, big bonk',split:'A quick slap'})[settings.attackMode],kb:i=>[keyGlyph(keysets[i].light)],pad:['X']},
  {ico:'heavy',name:'Heavy',show:()=>settings.attackMode==='split',desc:()=>'A slow, big bonk',kb:i=>[keyGlyph(keysets[i].heavy)],pad:['Y']},
- {ico:'grab',name:'Grab',desc:()=>grabSnapOn()?`Throws at once: aim with the stick while you swing them${settings.grabGuardOnly?' · only on a guarding, Broken, Exhausted or stunned critter':''}${settings.snapCounter?' · grabbed: Grab at once to counter':''}`:grabNone()?'Picks up body parts and the crown; press again to throw · critters can\'t be grabbed':`Again to throw${settings.grabDashScale>0?' · Push/Dash with them':''} · mash any button to break free${settings.grabGuardOnly?' · only on a guarding, Broken, Exhausted or stunned critter':''}`,kb:i=>[keyGlyph(keysets[i].grab)],pad:['B','L1']},
- {ico:'taunt',name:'Taunt',desc:()=>settings.tauntLevel<=0?'Off in Settings':(settings.tauntLevel>=2?'Trash-talk a rival (bleeped)':'Pull a cheeky face')+(settings.tauntMoveSlow<1?' on the move':'')+(tauntRewardsOn()?' · finish it to get pumped':' · leaves you open'),kb:i=>keysets[i].glyphs.taunt,pad:['D-pad']},
+ {ico:'grab',name:'Grab',desc:()=>grabSnapOn()?`Throws at once: aim with the stick while you swing them${settings.grabGuardOnly?' · only on a guarding, Broken, Exhausted or stunned critter':''}${settings.snapCounter?' · grabbed: Grab at once to counter':''}`:grabNone()?'Picks up body parts and the crown; press again to throw · critters can\'t be grabbed':`Again to throw${settings.grabDashScale>0?' · Push/Dash with them':''} · mash any button to break free${settings.grabGuardOnly?' · only on a guarding, Broken, Exhausted or stunned critter':''}`,
+  kb:i=>[keyGlyph(keysets[i].grab)],pad:['B','L1']},
+ {ico:'taunt',name:'Taunt',desc:()=>settings.tauntLevel<=0?'Off in Settings':(settings.tauntLevel>=2?'Trash-talk a rival (bleeped)':'Pull a cheeky face')+(settings.tauntMoveSlow<1?' on the move':'')+(tauntRewardsOn()?' · finish it to get pumped':' · leaves you open'),
+  kb:i=>keysets[i].glyphs.taunt,pad:['D-pad']},
  {ico:'pause',name:'Pause',desc:()=>'',kb:()=>['Esc'],pad:['Start']}];
 function renderControls(){let on=i=>joined.some(j=>j.type==='keyboard'&&j.keyset===i)?' on':'',padOn=joined.some(j=>j.type==='pad')?' on':'',val=v=>typeof v==='function'?v():v;
- $('#ctlTable').innerHTML=`<div class="ctl-row ctl-head"><span></span><span></span><span class="ctl-col${on(0)}">${keysets[0].short}<small>${moveName(keyBinds[0])}</small></span><span class="ctl-col${on(1)}">${keysets[1].short}<small>${moveName(keyBinds[1])}</small></span><span class="ctl-col${padOn}">Gamepad<small>Standard</small></span></div>`+
- CTL_ROWS.filter(r=>!r.show||r.show()).map(r=>`<div class="ctl-row"><canvas class="ctl-ico" data-ico="${r.ico}" width="112" height="112"></canvas><div class="ctl-name"><b>${val(r.name)}${r.tag?`<em>${r.tag}</em>`:''}</b><span>${r.desc()}</span></div><span class="ctl-col${on(0)}">${keycaps(r.kb(0))}</span><span class="ctl-col${on(1)}">${keycaps(r.kb(1))}</span><span class="ctl-col${padOn}">${keycaps(val(r.pad),true)}</span></div>`).join('')}
+ $('#ctlTable').innerHTML=`<div class="ctl-row ctl-head"><span></span><span></span><span class="ctl-col${on(0)}">${keysets[0].short}<small>${moveName(keyBinds[0])}</small></span><span class="ctl-col${on(1)}">${keysets[1].short}<small>${moveName(keyBinds[1])}</small></span><span class="ctl-col${padOn}">Gamepad<small>Standard</small></span>
+  </div>`+
+ CTL_ROWS.filter(r=>!r.show||r.show()).map(r=>`<div class="ctl-row"><canvas class="ctl-ico" data-ico="${r.ico}" width="112" height="112"></canvas>
+  <div class="ctl-name"><b>${val(r.name)}${r.tag?`<em>${r.tag}</em>`:''}</b><span>${r.desc()}</span>
+  </div><span class="ctl-col${on(0)}">${keycaps(r.kb(0))}</span><span class="ctl-col${on(1)}">${keycaps(r.kb(1))}</span><span class="ctl-col${padOn}">${keycaps(val(r.pad),
+  true)}</span></div>`).join('')}
 // Control icons: little looping scenes in the game's own drawing.
 function drawControlIcons(t){for(let c of $$('canvas.ctl-ico')){let x=c.getContext('2d'),ico=c.dataset.ico;x.setTransform(c.width/112,0,0,c.height/112,0,0);x.clearRect(0,0,112,112);x.save();x.beginPath();x.roundRect(0,0,112,112,18);x.clip();
   let ground=col=>{x.fillStyle=col;x.fillRect(0,0,112,112)},crit=(sp,col,cx,fy,r,o={})=>{x.save();x.translate(cx,fy);avDraw(x,{sp,color:col,view:o.view||'front',pose:o.pose||'idle',t,r,flip:o.flip||1,face:o.face,walk:o.walk,phase:o.phase,charge:o.charge,full:o.full});x.restore()};
   if(ico==='move'){ground(PAL.land);let px=56+Math.sin(t*1.6)*22,fl=Math.cos(t*1.6)>=0?1:-1;crit('frog',colors[2],px,100,22,{view:'side',pose:'walk',walk:1,phase:t*12,flip:fl})}
-  else if(ico==='push'){ground(PAL.land);let k=(t%1.6)/1.6;if(k<.55)crit('penguin',colors[3],38,100,22,{view:'side',pose:'charge',charge:k/.55,full:k>.5});else{crit('penguin',colors[3],44,100,22,{view:'side',pose:'push'});x.strokeStyle='#fff';x.lineCap='round';let a=1-(k-.55)/.45;for(let i=0;i<3;i++){x.globalAlpha=a*(.45+.25*i);x.lineWidth=5;x.beginPath();x.arc(66,62,12+i*11+(1-a)*10,-.8,.8);x.stroke()}x.globalAlpha=1}}
-  else if(ico==='block'){ground(PAL.land);crit('rat',colors[0],56,100,22,{pose:'block'});let k=(t%1.4)/1.4;x.lineWidth=5;x.strokeStyle='#fff';x.beginPath();x.arc(56,62,44,0,TAU);x.stroke();if(k<.3){x.globalAlpha=1-k/.3;x.strokeStyle=PARRY_GOLD;x.lineWidth=7;x.beginPath();x.arc(56,62,44+k*20,0,TAU);x.stroke();x.globalAlpha=1}}
+  else if(ico==='push'){ground(PAL.land);let k=(t%1.6)/1.6;if(k<.55)crit('penguin',colors[3],38,100,22,{view:'side',pose:'charge',charge:k/.55,full:k>.5});else{
+   crit('penguin',colors[3],44,100,22,{view:'side',pose:'push'});x.strokeStyle='#fff';x.lineCap='round';let a=1-(k-.55)/.45;for(let i=0;i<3;i++){
+   x.globalAlpha=a*(.45+.25*i);x.lineWidth=5;x.beginPath();x.arc(66,62,12+i*11+(1-a)*10,-.8,.8);x.stroke()}x.globalAlpha=1}}
+  else if(ico==='block'){ground(PAL.land);crit('rat',colors[0],56,100,22,{pose:'block'});let k=(t%1.4)/1.4;x.lineWidth=5;x.strokeStyle='#fff';x.beginPath();
+   x.arc(56,62,44,0,TAU);x.stroke();if(k<.3){x.globalAlpha=1-k/.3;x.strokeStyle=PARRY_GOLD;x.lineWidth=7;x.beginPath();x.arc(56,62,44+k*20,0,TAU);x.stroke();
+   x.globalAlpha=1}}
   else if(ico==='phase'){ground(PAL.road);x.globalAlpha=.6;crit('cat',colors[1],56,102,22);x.globalAlpha=1;drawVehicle(x,{x:((t*60)%200)-44,y:70,angle:0,type:'car'},.7);x.globalAlpha=.35;crit('cat',colors[1],56,102,22);x.globalAlpha=1}
-  else if(ico==='light'){ground(PAL.land);let hit=(t%.8)<.25;crit('cat',colors[1],32,100,19,{view:'side',pose:hit?'jab':'idle'});crit('frog',colors[2],84,100,18,{face:hit?'annoyed':undefined});if(hit){x.fillStyle='#fff';x.strokeStyle=PAL.ink;x.lineWidth=2;x.beginPath();for(let j=0;j<10;j++){let rr=j%2?5:12,aa=j*Math.PI/5;x.lineTo(62+Math.cos(aa)*rr,58+Math.sin(aa)*rr)}x.closePath();x.fill();x.stroke()}}
-  else if(ico==='heavy'){ground(PAL.land);let k=(t%1.8)/1.8,pose=k<.45?'windup':k<.65?'swing':'idle';crit('rat',colors[0],32,100,20,{view:'side',pose});crit('penguin',colors[3],84,100,18,{face:k>=.45&&k<.9?'horror':undefined});if(k>=.45&&k<.9){x.save();x.translate(76,30);drawComic(x,{word:'BONK!',fill:'#fff3c4',ink:'#ff6a3d',seed:3,tilt:-.1},17,(k-.45)/.45);x.restore()}}
+  else if(ico==='light'){ground(PAL.land);let hit=(t%.8)<.25;crit('cat',colors[1],32,100,19,{view:'side',pose:hit?'jab':'idle'});crit('frog',colors[2],84,100,
+   18,{face:hit?'annoyed':undefined});if(hit){x.fillStyle='#fff';x.strokeStyle=PAL.ink;x.lineWidth=2;x.beginPath();for(let j=0;j<10;j++){let rr=j%2?5:12,
+   aa=j*Math.PI/5;x.lineTo(62+Math.cos(aa)*rr,58+Math.sin(aa)*rr)}x.closePath();x.fill();x.stroke()}}
+  else if(ico==='heavy'){ground(PAL.land);let k=(t%1.8)/1.8,pose=k<.45?'windup':k<.65?'swing':'idle';crit('rat',colors[0],32,100,20,{view:'side',pose});
+   crit('penguin',colors[3],84,100,18,{face:k>=.45&&k<.9?'horror':undefined});if(k>=.45&&k<.9){x.save();x.translate(76,30);drawComic(x,{word:'BONK!',
+   fill:'#fff3c4',ink:'#ff6a3d',seed:3,tilt:-.1},17,(k-.45)/.45);x.restore()}}
   else if(ico==='grab'){ground(PAL.land);let k=(t%2)/2;if(k<.35){crit('frog',colors[2],32,100,20,{view:'side',pose:'reach'});crit('cat',colors[1],82,100,18)}else{crit('cat',colors[1],64,100,18,{pose:'held'});crit('frog',colors[2],38,100,20,{view:'side',pose:'hold'})}}
   else if(ico==='taunt'){ground(PAL.land);let k=(t%1.6)/1.6;crit('cat',colors[1],38,100,20,{face:'annoyed'});if(k>.1){x.save();x.translate(70,40);drawSpeech(x,{t:(k-.1)*1.6,text:settings.tauntLevel>=2?'#@%!':'NYAH!'},colors[1],.75);x.restore()}}
   else if(ico==='pause'){ground('#efe7d8');x.fillStyle=PAL.ink;x.beginPath();x.roundRect(36,32,14,48,5);x.roundRect(62,32,14,48,5);x.fill()}
@@ -114,27 +147,37 @@ function drawStartCircle(t){let c=$('#startCanvas'),{x,w,h}=fitCanvas(c),on=!$('
 // either keyboard's moves, the D-pad or a click select; Enter, Space, Push or A rebinds (then the next key binds; Esc
 // cancels). A key already used anywhere swaps with the edited one; reserved keys are refused. Holding Backspace (or
 // the button) for KB_HOLD restores the defaults. Esc, Ability or B goes back.
-const KB_ROWS=[['up','Move up'],['down','Move down'],['left','Move left'],['right','Move right'],['push','Push/Dash'],['ability','Block / Phase'],['light','Light'],['heavy','Heavy'],['grab','Grab'],['taunt','Taunt']],KB_PAD={up:'L-Stick',down:'L-Stick',left:'L-Stick',right:'L-Stick',push:'A',light:'X',heavy:'Y',grab:'B · L1',taunt:'D-pad'},KB_HOLD=1;
+const KB_ROWS=[['up','Move up'],['down','Move down'],['left','Move left'],['right','Move right'],['push','Push/Dash'],['ability','Block / Phase'],['light',
+ 'Light'],['heavy','Heavy'],['grab','Grab'],['taunt','Taunt']],KB_PAD={up:'L-Stick',down:'L-Stick',left:'L-Stick',right:'L-Stick',push:'A',light:'X',heavy:'Y',
+ grab:'B · L1',taunt:'D-pad'},KB_HOLD=1;
 let kbSel={r:0,c:0},kbListen=null,kbFrom='menu',kbHold={on:false,t0:0,done:false},kbMouseHold=false;
 function kbCols(r){return KB_ROWS[r][0]==='ability'?4:2}
 function openKeybinds(from){kbFrom=from;kbSel={r:0,c:0};kbListen=null;toggleControls(false);toggleTips(false);show('keybinds');renderKeybinds()}
 function closeKeybinds(){kbListen=null;if(kbFrom==='join'){show('join');renderJoin();toggleControls(true)}else goMainMenu();beep(500,.05,'triangle',.03)}
 function renderKeybinds(){let cell=(r,c,inner,cls='')=>`<button type="button" class="kb-cell${cls}${kbSel.r===r&&kbSel.c===c?' sel':''}" data-r="${r}" data-c="${c}">${inner}</button>`;
- $('#kbTable').innerHTML=`<span></span><span class="kb-colh">${keysets[0].short}</span><span class="kb-colh">${keysets[1].short}</span><span class="kb-colh">Gamepad</span>`+KB_ROWS.map(([a,label],r)=>{let kb=c=>kbListen&&kbListen.set===c&&kbListen.action===a?cell(r,c,'<i class="key wide">Press a key…</i>',' listen'):cell(r,c,`<i class="key${keyGlyph(keyBinds[c][a]).length>1?' wide':''}">${keyGlyph(keyBinds[c][a])}</i>`);
+ $('#kbTable').innerHTML=`<span></span><span class="kb-colh">${keysets[0].short}</span><span class="kb-colh">${keysets[1].short}</span><span class="kb-colh">Gamepad</span>`+KB_ROWS.map(([a,
+  label],r)=>{let kb=c=>kbListen&&kbListen.set===c&&kbListen.action===a?cell(r,c,'<i class="key wide">Press a key…</i>',' listen'):cell(r,c,
+  `<i class="key${keyGlyph(keyBinds[c][a]).length>1?' wide':''}">${keyGlyph(keyBinds[c][a])}</i>`);
   let pad=a==='ability'?`<span class="kb-pad">${cell(r,2,`Block <i class="key">${settings.blockPadButton?'R2':'R1'}</i>`,' seg')}${cell(r,3,`Phase <i class="key">${settings.phasePadButton?'R2':'R1'}</i>`,' seg')}</span>`:`<span class="kb-pad fixed">${keycaps(KB_PAD[a].split(' · '),true)}</span>`;
   if(a==='heavy'&&settings.attackMode!=='split')return `<span class="kb-label off">${label} <small>(Split only)</small></span>${kb(0).replace('kb-cell','kb-cell off')}${kb(1).replace('kb-cell','kb-cell off')}${pad.replace('kb-pad','kb-pad off')}`;
   if(a==='light'&&settings.attackMode!=='split')label=settings.attackMode==='tap'?'Attack (tap/hold)':'Attack (Heavy)';
   return `<span class="kb-label">${label}</span>${kb(0)}${kb(1)}${pad}`}).join('')}
-function kbNav(m){if(m==='act'){kbActivate();return}if(m==='up'||m==='down'){kbSel.r=(kbSel.r+(m==='down'?1:-1)+KB_ROWS.length)%KB_ROWS.length;kbSel.c=Math.min(kbSel.c,kbCols(kbSel.r)-1)}else if(m==='left'||m==='right')kbSel.c=clamp(kbSel.c+(m==='right'?1:-1),0,kbCols(kbSel.r)-1);else return;beep(520,.035,'triangle',.025);renderKeybinds()}
+function kbNav(m){if(m==='act'){kbActivate();return}if(m==='up'||m==='down'){kbSel.r=(kbSel.r+(m==='down'?1:-1)+KB_ROWS.length)%KB_ROWS.length;
+ kbSel.c=Math.min(kbSel.c,kbCols(kbSel.r)-1)}else if(m==='left'||m==='right')kbSel.c=clamp(kbSel.c+(m==='right'?1:-1),0,kbCols(kbSel.r)-1);else return;beep(520,
+ .035,'triangle',.025);renderKeybinds()}
 function kbActivate(){let {r,c}=kbSel;if(c<2){kbListen={set:c,action:KB_ROWS[r][0]};beep(700,.06,'triangle',.04)}else{let k=c===2?'blockPadButton':'phasePadButton';settings[k]=settings[k]?0:1;beep(settings[k]?760:600,.06,'triangle',.04)}renderKeybinds()}
 function kbCapture(code){if(code==='Escape'){kbListen=null;renderKeybinds();beep(400,.06,'triangle',.03);return}if(RESERVED_KEYS.has(code)){toast(`${keyGlyph(code)} is reserved for menus`);lockedBeep();return}
  let {set,action}=kbListen,prev=keyBinds[set][action],other=boundTo(code);if(other&&!(other.set===set&&other.action===action)){keyBinds[other.set][other.action]=prev;toast(`Swapped with ${keysets[other.set].short} · ${KB_ROWS.find(r=>r[0]===other.action)[1]}`,2200)}
  keyBinds[set][action]=code;applyBinds();kbListen=null;renderKeybinds();beep(880,.06,'triangle',.045);beep(1175,.08,'triangle',.04,.05)}
 function restoreBindings(){keyBinds=DEFAULT_BINDS.map(b=>({...b}));applyBinds();settings.blockPadButton=DEFAULTS.blockPadButton;settings.phasePadButton=DEFAULTS.phasePadButton}
-function kbTick(now){let held=(keys.has('Backspace')||kbMouseHold)&&!kbListen,el=$('#kbRestore');if(!held){kbHold.on=false;kbHold.done=false;el.style.setProperty('--k',0);return}if(!kbHold.on)kbHold={on:true,t0:now,done:false};if(kbHold.done)return;let k=(now-kbHold.t0)/1000/KB_HOLD;el.style.setProperty('--k',Math.min(1,k));
+function kbTick(now){let held=(keys.has('Backspace')||kbMouseHold)&&!kbListen,el=$('#kbRestore');if(!held){kbHold.on=false;kbHold.done=false;
+ el.style.setProperty('--k',0);return}if(!kbHold.on)kbHold={on:true,t0:now,done:false};if(kbHold.done)return;let k=(now-kbHold.t0)/1000/KB_HOLD;
+ el.style.setProperty('--k',Math.min(1,k));
  if(k>=1){kbHold.done=true;restoreBindings();renderKeybinds();toast('Key bindings restored to defaults');beep(660,.07,'triangle',.045);beep(990,.12,'triangle',.04,.07)}}
 // The mascot: the menu's hero critter, big, watching the selected cell.
-function drawKbMascot(t){let c=$('#kbMascot'),{x,w,h,b}=fitCanvas(c);if(w<4)return;let r=Math.min(h*.29,w*.3),fy=h*.92,sel=$('#kbTable .kb-cell.sel'),look=[0,0];if(sel){let s=sel.getBoundingClientRect(),dx=s.left+s.width/2-(b.left+w/2),dy=s.top+s.height/2-(b.top+fy-r*1.8),d=Math.hypot(dx,dy)||1;look=[dx/d,dy/d]}let cur=mm.look.kb??=[0,0];cur[0]+=(look[0]-cur[0])*.15;cur[1]+=(look[1]-cur[1])*.15;
+function drawKbMascot(t){let c=$('#kbMascot'),{x,w,h,b}=fitCanvas(c);if(w<4)return;let r=Math.min(h*.29,w*.3),fy=h*.92,sel=$('#kbTable .kb-cell.sel'),look=[0,
+ 0];if(sel){let s=sel.getBoundingClientRect(),dx=s.left+s.width/2-(b.left+w/2),dy=s.top+s.height/2-(b.top+fy-r*1.8),d=Math.hypot(dx,dy)||1;look=[dx/d,dy/d]}
+ let cur=mm.look.kb??=[0,0];cur[0]+=(look[0]-cur[0])*.15;cur[1]+=(look[1]-cur[1])*.15;
  x.fillStyle='rgba(60,40,30,.16)';x.beginPath();x.ellipse(w/2,fy+3,r*.95,r*.25,0,0,TAU);x.fill();drawCritter3D(x,0,0,w,h,w/2,fy,r*.98,{sp:AV_SPECIES[HERO],color:colors[HERO],pose:kbListen?'block':'idle',t,seed:1,look:cur})}
 // Menu meaning of a key: the arrows, Enter, Space and Esc everywhere, plus each keyboard's bound moves, Push (press)
 // and Ability (back).
@@ -153,7 +196,9 @@ function drawTipIcons(){for(let c of $$('canvas.tip-ico')){let x=c.getContext('2
   else if(tip==='two'){ground(PAL.road);zone(true);crit('cat',colors[1],38,90,15);crit('frog',colors[2],76,90,15)}
   else if(tip==='traffic'){ground(PAL.road);x.fillStyle='rgba(255,255,255,.85)';for(let y of [38,76])for(let a=4;a<112;a+=24)x.fillRect(a,y-1.5,12,3);for(let [type,y,cx] of [['car',20,40],['truck',57,62],['sport',95,46]])drawVehicle(x,{x:cx,y,angle:0,type},.42)}
   else if(tip==='push'){ground(PAL.land);crit('penguin',colors[3],34,92,18,{view:'side',pose:'push'});x.strokeStyle='#fff';x.lineCap='round';for(let i=0;i<3;i++){x.globalAlpha=.45+.25*i;x.lineWidth=4;x.beginPath();x.arc(50,62,16+i*12,-.8,.8);x.stroke()}x.globalAlpha=1}
-  else if(tip==='fight'){ground(PAL.land);crit('cat',colors[1],34,94,16,{view:'side',pose:'swing'});crit('frog',colors[2],84,94,14,{face:'annoyed'});x.font='900 17px system-ui';x.textAlign='center';x.lineJoin='round';x.lineWidth=4;x.strokeStyle=PAL.ink;x.strokeText('BONK!',74,26);x.fillStyle='#ffd23f';x.fillText('BONK!',74,26)}
+  else if(tip==='fight'){ground(PAL.land);crit('cat',colors[1],34,94,16,{view:'side',pose:'swing'});crit('frog',colors[2],84,94,14,{face:'annoyed'});
+   x.font='900 17px system-ui';x.textAlign='center';x.lineJoin='round';x.lineWidth=4;x.strokeStyle=PAL.ink;x.strokeText('BONK!',74,26);x.fillStyle='#ffd23f';
+   x.fillText('BONK!',74,26)}
   else if(tip==='block'){ground(PAL.land);crit('rat',colors[0],56,94,17,{pose:'block'});x.lineWidth=4;x.strokeStyle='#fff';x.beginPath();x.arc(56,64,38,0,TAU);x.stroke();x.strokeStyle='#ffd76a';x.beginPath();x.arc(56,64,38,-2.4,-.7);x.stroke()}
   else if(tip==='phase'){ground(PAL.road);drawVehicle(x,{x:56,y:56,angle:-Math.PI/2,type:'car'},.62);x.globalAlpha=.55;crit('frog',colors[2],56,88,17);x.globalAlpha=1}
   x.restore()}}
@@ -165,14 +210,17 @@ let audioSel=0,audioFrom='';const stickPrevX={};
 function audioOpen(){return $('#audioPanel').classList.contains('open')}
 function openAudio(from){audioFrom=from;audioSel=0;$('#audioPanel').classList.add('open');renderAudio();beep(660,.06,'triangle',.04)}
 function closeAudio(){$('#audioPanel').classList.remove('open');if(audioFrom==='pause')renderPauseMenu();else selectMenu(menuSel);beep(500,.05,'triangle',.03)}
-function renderAudio(){$('#audioRows').innerHTML=AUDIO_ROWS.map((r,i)=>{let sel=i===audioSel?' sel':'';if(r.k){let v=settings[r.k],pct=Math.round(v*100);return `<button type="button" class="arow${sel}" data-i="${i}"><span>${r.label}</span><span class="aval"><i data-d="-1">◀</i><span class="abar"><u style="width:${pct}%"></u></span><b>${r.k==='musicDuck'&&!v?'off':pct+'%'}</b><i data-d="1">▶</i></span></button>`}
+function renderAudio(){$('#audioRows').innerHTML=AUDIO_ROWS.map((r,i)=>{let sel=i===audioSel?' sel':'';if(r.k){let v=settings[r.k],pct=Math.round(v*100);
+ return `<button type="button" class="arow${sel}" data-i="${i}"><span>${r.label}</span><span class="aval"><i data-d="-1">◀</i><span class="abar"><u style="width:${pct}%"></u></span><b>${r.k==='musicDuck'&&!v?'off':pct+'%'}</b><i data-d="1">▶</i></span></button>`}
   return `<button type="button" class="arow${sel}" data-i="${i}"><span>${r.id==='mute'?'Mute all':'Back'}</span><span class="aval">${r.id==='mute'?`<b>${audioOn?'off':'on'}</b>`:''}</span></button>`}).join('')}
 function selectAudio(i){audioSel=(i+AUDIO_ROWS.length)%AUDIO_ROWS.length;renderAudio()}
 function stepVolume(k,dir){settings[k]=clamp(Math.round((settings[k]+dir*.1)*20)/20,0,1);applyVolumes();if($('#settings').classList.contains('active'))updateSettingsUI()}
 function adjustAudio(dir){let r=AUDIO_ROWS[audioSel];if(!r.k)return;stepVolume(r.k,dir);renderAudio();if(r.k==='voiceVolume'&&players[0])voiceBlip(players[0],'chat');else beep(520+dir*80,.05,'triangle',.04)}
 function activateAudio(){let r=AUDIO_ROWS[audioSel];if(r.id==='mute'){audioOn=!audioOn;renderAudio();if(audioOn)beep(880,.08,'triangle',.04)}else if(r.id==='back')closeAudio();else adjustAudio(1)}
 // One menu step from a pad, or null: D-pad edges and stick flicks, both axes.
-function padMenuStep(g,prev,now){let edge=i=>now[i]&&!prev[i],o={up:edge(12),down:edge(13),left:edge(14),right:edge(15),act:edge(0),back:edge(1)},ax=g.axes[0]||0,fx=stickPrevX[g.index]||0;if(!fx&&Math.abs(ax)>.6){stickPrevX[g.index]=Math.sign(ax);ax<0?o.left=true:o.right=true}else if(fx&&Math.abs(ax)<.3)stickPrevX[g.index]=0;return o}
+function padMenuStep(g,prev,now){let edge=i=>now[i]&&!prev[i],o={up:edge(12),down:edge(13),left:edge(14),right:edge(15),act:edge(0),back:edge(1)},
+ ax=g.axes[0]||0,fx=stickPrevX[g.index]||0;if(!fx&&Math.abs(ax)>.6){stickPrevX[g.index]=Math.sign(ax);ax<0?o.left=true:o.right=true}
+ else if(fx&&Math.abs(ax)<.3)stickPrevX[g.index]=0;return o}
 function audioInput(m){if(m.back){closeAudio();return}if(m.up)selectAudio(audioSel-1);if(m.down)selectAudio(audioSel+1);if(m.left)adjustAudio(-1);if(m.right)adjustAudio(1);if(m.act)activateAudio()}
 // Hold to start. startHold.on while a valid hold fills; refused (or started) holds wait for every source to be released.
 let startHold={on:false,t0:0,secs:0,refused:false},mouseHold=false;const padFlick={};
@@ -193,7 +241,23 @@ function lobbyTick(now){
 // Imported numbers snap to their slider's step and range; wrong types keep the current value.
 function snapToControl(value,control){let min=+control.min,max=+control.max,step=+control.step||1,decimals=(control.step.split('.')[1]||'').length;return clamp(+(min+Math.round((value-min)/step)*step).toFixed(decimals),min,max)}
 // Keys this prototype does not use (such as Prototype 33's prize settings) are ignored and listed.
-function validateSettings(incoming){let next={...settings},adjusted=[],skipped=[],ignored=Object.keys(incoming).filter(k=>!(k in DEFAULTS));if(typeof incoming.trafficWaves==='boolean'&&!('trafficMode' in incoming)){ignored=ignored.filter(k=>k!=='trafficWaves');next.trafficMode=incoming.trafficWaves?'waves':'steady';adjusted.push(`trafficWaves ${incoming.trafficWaves}→trafficMode ${next.trafficMode}`)}
+function validateSettings(incoming){let next={...settings},adjusted=[],skipped=[],ignored=Object.keys(incoming).filter(k=>!(k in DEFAULTS));
+ if(typeof incoming.trafficWaves==='boolean'&&!('trafficMode' in incoming)){ignored=ignored.filter(k=>k!=='trafficWaves');
+ next.trafficMode=incoming.trafficWaves?'waves':'steady';adjusted.push(`trafficWaves ${incoming.trafficWaves}→trafficMode ${next.trafficMode}`)}
  // An older settings file's Block meter values become the shared guard values; its Phase meter values are ignored.
  for(let [o,n] of GUARD_IMPORT)if(o in incoming&&!(n in incoming)){ignored=ignored.filter(k=>k!==o);incoming={...incoming,[n]:incoming[o]};adjusted.push(`${o}→${n}`)}
- for(let [k,v] of Object.entries(DEFAULTS)){if(!(k in incoming))continue;let value=incoming[k];if(k==='guardRecharge'){if(GUARD_MODES.includes(value))next[k]=value;else skipped.push(k);continue}if(k==='damageTune'){if(DAMAGE_TUNES.includes(value))next[k]=value;else skipped.push(k);continue}if(k==='parryWhiffScope'){if(WHIFF_SCOPES.includes(value))next[k]=value;else skipped.push(k);continue}if(k==='hpCue'){if(HP_CUES.includes(value))next[k]=value;else skipped.push(k);continue}if(k==='guardCue'){if(GUARD_CUES.includes(value))next[k]=value;else skipped.push(k);continue}if(k==='hudStyle'||k==='indicatorVisibility'||k==='pushLimit'){if((k==='hudStyle'?HUD_STYLES:k==='pushLimit'?PUSH_LIMITS:INDICATOR_MODES).includes(value))next[k]=value;else skipped.push(k);continue}if(k==='trafficMode'){if(TRAFFIC_MODES.includes(value))next[k]=value;else skipped.push(k);continue}if(k==='grabMode'){if(GRAB_MODES.includes(value))next[k]=value;else skipped.push(k);continue}if(k==='pushMaxHoldAction'){if(MAX_HOLD_ACTIONS.includes(value))next[k]=value;else skipped.push(k);continue}if(k==='quality'){if(QUALITY_MODES.includes(value))next[k]=value;else skipped.push(k);continue}if(k==='attackMode'){if(ATTACK_MODES.includes(value))next[k]=value;else skipped.push(k);continue}if(k==='blockVsCars'){if(SHIELD_CAR_MODES.includes(value))next[k]=value;else skipped.push(k);continue}if(k==='wavePatterns'){let r=validatePatterns(value);if(!r)skipped.push(k);else{next[k]=r.list;if(r.dropped)adjusted.push(`wavePatterns: ${r.dropped} invalid entr${r.dropped===1?'y':'ies'} dropped`)}continue}if(typeof v==='boolean'){if(typeof value==='boolean')next[k]=value;else skipped.push(k);continue}if(typeof value!=='number'||!Number.isFinite(value)){skipped.push(k);continue}let snapped=snapToControl(value,$(`[data-setting="${k}"]`));if(snapped!==value)adjusted.push(`${k} ${value}→${snapped}`);next[k]=snapped}return{settings:next,adjusted,skipped,ignored}}
+ for(let [k,v] of Object.entries(DEFAULTS)){if(!(k in incoming))continue;let value=incoming[k];if(k==='guardRecharge'){
+  if(GUARD_MODES.includes(value))next[k]=value;else skipped.push(k);continue}if(k==='damageTune'){if(DAMAGE_TUNES.includes(value))next[k]=value;
+  else skipped.push(k);continue}if(k==='parryWhiffScope'){if(WHIFF_SCOPES.includes(value))next[k]=value;else skipped.push(k);continue}if(k==='hpCue'){
+  if(HP_CUES.includes(value))next[k]=value;else skipped.push(k);continue}if(k==='guardCue'){if(GUARD_CUES.includes(value))next[k]=value;else skipped.push(k);
+  continue}if(k==='hudStyle'||k==='indicatorVisibility'||k==='pushLimit'){
+  if((k==='hudStyle'?HUD_STYLES:k==='pushLimit'?PUSH_LIMITS:INDICATOR_MODES).includes(value))next[k]=value;else skipped.push(k);continue}if(k==='trafficMode'){
+  if(TRAFFIC_MODES.includes(value))next[k]=value;else skipped.push(k);continue}if(k==='grabMode'){if(GRAB_MODES.includes(value))next[k]=value;
+  else skipped.push(k);continue}if(k==='pushMaxHoldAction'){if(MAX_HOLD_ACTIONS.includes(value))next[k]=value;else skipped.push(k);continue}if(k==='quality'){
+  if(QUALITY_MODES.includes(value))next[k]=value;else skipped.push(k);continue}if(k==='attackMode'){if(ATTACK_MODES.includes(value))next[k]=value;
+  else skipped.push(k);continue}if(k==='blockVsCars'){if(SHIELD_CAR_MODES.includes(value))next[k]=value;else skipped.push(k);continue}if(k==='wavePatterns'){
+  let r=validatePatterns(value);if(!r)skipped.push(k);else{next[k]=r.list;
+  if(r.dropped)adjusted.push(`wavePatterns: ${r.dropped} invalid entr${r.dropped===1?'y':'ies'} dropped`)}continue}if(typeof v==='boolean'){
+  if(typeof value==='boolean')next[k]=value;else skipped.push(k);continue}if(typeof value!=='number'||!Number.isFinite(value)){skipped.push(k);continue}
+  let snapped=snapToControl(value,$(`[data-setting="${k}"]`));if(snapped!==value)adjusted.push(`${k} ${value}→${snapped}`);next[k]=snapped}return{settings:next,
+  adjusted,skipped,ignored}}

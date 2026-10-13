@@ -10,7 +10,9 @@ function outRect3D(){return{x0:-DECK_LEN-300,z0:-1700,x1:W+DECK_LEN+300,z1:H+130
 // board rebuilds the roofs under it; the ground textures are kept unless the layout changes.
 function ensureStatics(){prepVehicles();let key=staticKey3D(),spots=bootOn?[]:southFlatSpots(),gk=key+'|'+spots.join();if(gk===R3.geoKey&&R3.statics)return;
  if(key===R3.staticKey&&R3.statics){for(let m of [...R3.statics,...R3.extras||[]])freeMesh(m);R3.geoKey=gk;worldMeshes(spots);return}R3.staticKey=key;R3.geoKey=gk;
- for(let m of [...R3.statics||[],...R3.extras||[]])freeMesh(m);for(let k of ['ground','outer','apron'])freeMesh(R3[k]);for(let gr of R3.grounds||[])freeMesh(gr.mesh);for(let k of ['floorTex','outerTex','decalTex','apronTex'])if(R3[k])gl.deleteTexture(R3[k]);for(let gr of R3.grounds||[])gl.deleteTexture(gr.tex);
+ for(let m of [...R3.statics||[],...R3.extras||[]])freeMesh(m);for(let k of ['ground','outer','apron'])freeMesh(R3[k]);
+  for(let gr of R3.grounds||[])freeMesh(gr.mesh);for(let k of ['floorTex','outerTex','decalTex','apronTex'])if(R3[k])gl.deleteTexture(R3[k]);
+  for(let gr of R3.grounds||[])gl.deleteTexture(gr.tex);
  let o=outRect3D(),r=rows3D(),E=TUNNEL_EXT;
  R3.floorTex=makeTex(bootOn?buildBootFloor3D():buildFloor3D(),true);R3.outerTex=makeTex(buildOuter3D(o),true);
  R3.decalCanvas??=document.createElement('canvas');R3.decalCanvas.width=Math.round((W+2*E)*DECAL_S);R3.decalCanvas.height=Math.round((floorSpan()[1]-floorSpan()[0])*DECAL_S);R3.dctx=R3.decalCanvas.getContext('2d');R3.decalTex=makeTex(R3.decalCanvas,false);
@@ -72,8 +74,10 @@ const GROUNDS_DIM='rgba(91,77,115,.2)';
 function gDim(c){return mixc(typeof c==='string'?rgb(c):c,rgb('#5b4d73'),.2)}
 // The plazas' paving, the sport lanes and every pattern run on from the floor without a seam; the walk over each portal
 // is pavement slabs.
-function buildGrounds3D(R){let s=GROUNDS_S,E=TUNNEL_EXT,c=document.createElement('canvas');c.width=Math.round((R.x1-R.x0)*s);c.height=Math.round((R.y1-R.y0)*s);let x=c.getContext('2d'),reach=Math.max(W/2-R.x0,R.x1-W/2)+60,far=Math.max(H/2-R.y0,R.y1-H/2)+10,[c0,c1]=cutSpan();x.scale(s,s);x.translate(-R.x0,-R.y0);
- drawGround(x,R);x.save();x.beginPath();x.rect(-E-RAMP_LEN,R.y0,W+2*(E+RAMP_LEN),R.y1-R.y0);x.clip();for(let road of roadStrips())drawPlazas(x,road,reach,far);for(let road of roadStrips())drawSidewalks(x,road,reach);for(let road of roadStrips())drawRoad(x,road,reach);drawSportMarkings(x,reach);x.restore();
+function buildGrounds3D(R){let s=GROUNDS_S,E=TUNNEL_EXT,c=document.createElement('canvas');c.width=Math.round((R.x1-R.x0)*s);c.height=Math.round((R.y1-R.y0)*s);
+ let x=c.getContext('2d'),reach=Math.max(W/2-R.x0,R.x1-W/2)+60,far=Math.max(H/2-R.y0,R.y1-H/2)+10,[c0,c1]=cutSpan();x.scale(s,s);x.translate(-R.x0,-R.y0);
+ drawGround(x,R);x.save();x.beginPath();x.rect(-E-RAMP_LEN,R.y0,W+2*(E+RAMP_LEN),R.y1-R.y0);x.clip();for(let road of roadStrips())drawPlazas(x,road,reach,far);
+  for(let road of roadStrips())drawSidewalks(x,road,reach);for(let road of roadStrips())drawRoad(x,road,reach);drawSportMarkings(x,reach);x.restore();
  x.save();x.translate(W/2,H/2);for(let a of [-E-RAMP_LEN-50,W+E+RAMP_LEN])paveStones(x,a-W/2,a-W/2+50,c0-SIDEWALK-H/2,c1+SIDEWALK-H/2,{course:SIDEWALK,len:SIDEWALK,tone:GROUND.pave,bond:0,a0:c0-SIDEWALK-H/2,seed:3});x.restore();
  drawGroundsPlan(x);x.fillStyle=GROUNDS_DIM;x.fillRect(R.x0,R.y0,R.x1-R.x0,R.y1-R.y0);return c}
 // The town hall's west grounds in world units, shared by the texture (drawGroundsPlan) and the planting
@@ -109,7 +113,9 @@ function buildApronCanvas(R){let s=.32,c=document.createElement('canvas');c.widt
  x.fillStyle=GROUND.flag;x.fillRect(R.x0,R.y0,R.x1-R.x0,R.y1-R.y0);x.save();x.translate(W/2,H/2);blotches(x,R.x0-W/2,R.y0-H/2,R.x1-W/2,R.y1-H/2,140,60,130,'rgba(255,252,240,.07)','rgba(110,88,60,.07)',.5,70);x.restore();
  x.fillStyle=GROUNDS_DIM;x.fillRect(R.x0,R.y0,R.x1-R.x0,R.y1-R.y0);return c}
 // ---------- Static geometry ----------
-function buildWorld3D(spots=[]){let g=geo(),h=geo(),xg=geo(),xh=geo(),ow=INKW(),baker=(g,h)=>{let B=(sh,m,d,col,k=1,hd)=>bake(g,h,sh,m,d,typeof col==='string'?rgb(col):col,ow*k,hd);return{B,g,box:(x0,y0,z0,x1,y1,z1,col,k=1,sh=SHAPE.box)=>B(sh,M4.t((x0+x1)/2,(y0+y1)/2,(z0+z1)/2),[Math.abs(x1-x0),Math.abs(y1-y0),Math.abs(z1-z0)],col,k)}},
+function buildWorld3D(spots=[]){let g=geo(),h=geo(),xg=geo(),xh=geo(),ow=INKW(),baker=(g,h)=>{let B=(sh,m,d,col,k=1,hd)=>bake(g,h,sh,m,d,
+ typeof col==='string'?rgb(col):col,ow*k,hd);return{B,g,box:(x0,y0,z0,x1,y1,z1,col,k=1,sh=SHAPE.box)=>B(sh,M4.t((x0+x1)/2,(y0+y1)/2,(z0+z1)/2),[Math.abs(x1-x0),
+ Math.abs(y1-y0),Math.abs(z1-z0)],col,k)}},
   {B,box}=baker(g,h),X=baker(xg,xh),S=baker(g,h);
  // The north row stops at the tunnel mouths (a building cut there keeps the part inside, as the 2D canvas clipped it);
  // the town hall keeps its place. The south row is one roofscape (southRow3D) over southBuildings, a flat terrace and a
@@ -222,7 +228,9 @@ function hall3D(B,box,b,r,X){let P=hallPlan(r),{u,yT,F,G,D,tz,CR,tb,hw,e,pw}=P,c
  for(let s of [-1,1])hallGrounds3D(B,box,X,s)}
 // A door (wd doors wide, double when wider than one) of height dh on a sill at y0, under a fanlight, at front z.
 function hallDoor3D(B,box,mx,z,y0,u,wd,dh){let hw=wd*u/2,oc=M4.rx(Math.PI/2);box(mx-hw-.07*u,y0,z,mx+hw+.07*u,y0+dh+.07*u,z+.05*u,BLD.trim,.6);
- let n=wd>1.1?2:1,lw=2*hw/n;for(let i=0;i<n;i++){let x0=mx-hw+lw*i;box(x0+.01*u,y0,z+.04*u,x0+lw-.01*u,y0+dh,z+.09*u,HCOL.door,.6);box(x0+.18*u,y0+dh-.6*u,z+.08*u,x0+lw-.18*u,y0+dh-.15*u,z+.11*u,PAL.glass,0);B(SHAPE.ball,M4.t(n>1?(i?x0+.12*u:x0+lw-.12*u):x0+lw*.8,y0+dh*.48,z+.12*u),[.06*u,.06*u,.04*u],PAL.lampHead,0)}
+ let n=wd>1.1?2:1,lw=2*hw/n;for(let i=0;i<n;i++){let x0=mx-hw+lw*i;box(x0+.01*u,y0,z+.04*u,x0+lw-.01*u,y0+dh,z+.09*u,HCOL.door,.6);box(x0+.18*u,y0+dh-.6*u,
+  z+.08*u,x0+lw-.18*u,y0+dh-.15*u,z+.11*u,PAL.glass,0);B(SHAPE.ball,M4.t(n>1?(i?x0+.12*u:x0+lw-.12*u):x0+lw*.8,y0+dh*.48,z+.12*u),[.06*u,.06*u,.04*u],
+  PAL.lampHead,0)}
  let fr=Math.min(hw+.07*u,.62*u),fy=Math.min(fr,.36*u);B(SHAPE.cyl,M4.ch(M4.t(mx,y0+dh,z+.02*u),oc),[hw+.07*u,.04*u,fy+.07*u],BLD.trim,.5);B(SHAPE.cyl,M4.ch(M4.t(mx,y0+dh,z+.05*u),oc),[hw-.06*u,.04*u,fy-.06*u],PAL.glass,0);
  box(mx-hw-.12*u,0,z,mx+hw+.12*u,y0,z+.3*u,HCOL.stone,.5)}
 // An arched window: frame and sill, glass under a round arch, a cross of glazing bars.

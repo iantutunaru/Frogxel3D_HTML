@@ -3,7 +3,9 @@ function carHit(p,car){let flying=inFlight(p);(p.hitCars??=new Set()).add(car);b
  if(classicTraffic()){let ca=Math.cos(car.angle),sa=Math.sin(car.angle),side=-(p.x-car.x)*sa+(p.y-car.y)*ca>=0?1:-1,n=norm(ca-sa*side,sa+ca*side),v=settings.carHitForce*dmg;
   p.vx=p.vy=0;p.kx=n.x*v;p.ky=n.y*v;p.knockActive=v>settings.knockbackStopSpeed;p.pushedBy=null;p.knockKind='car';p.thrown=false;p.slamCounted=false;p.stunT=0;carHitFeedback(gameScene,p,car,dmg);return}
  let v=settings.carHitThrow*KNOCKBACK_FRICTION;
- p.vx=p.vy=0;p.kx=Math.cos(car.angle)*v;p.ky=Math.sin(car.angle)*v;p.knockActive=v>settings.knockbackStopSpeed;p.pushedBy=null;p.knockKind='car';p.thrown=false;p.slamCounted=false;p.stunT=0;p.carGraceT=settings.carHitGrace;p.graceCars=new Set([car]);carHitFeedback(gameScene,p,car,dmg);gameScene.fx.push({kind:'stamp',x:p.x,y:p.y,text:'STAGGER',color:'#ffd23f',t:0,life:.7})}
+ p.vx=p.vy=0;p.kx=Math.cos(car.angle)*v;p.ky=Math.sin(car.angle)*v;p.knockActive=v>settings.knockbackStopSpeed;p.pushedBy=null;p.knockKind='car';p.thrown=false;
+  p.slamCounted=false;p.stunT=0;p.carGraceT=settings.carHitGrace;p.graceCars=new Set([car]);carHitFeedback(gameScene,p,car,dmg);gameScene.fx.push({kind:'stamp',
+  x:p.x,y:p.y,text:'STAGGER',color:'#ffd23f',t:0,life:.7})}
 function updateCarGrace(dt){for(let p of players)if(p.carGraceT>0)p.carGraceT=Math.max(0,p.carGraceT-dt)}
 // Feedback. A hit's weight k is its share of half the health pool (0–1): the avatar flashes white then red for
 // 0.08–0.3 s, and hit-stop, shake and rumble grow with it.
@@ -18,7 +20,9 @@ function strikeHitFeedback(a,q,kind){let R=q.r*PLAYER_VISUAL_SCALE,heavy=kind===
  if(heavy){sweep(170,42,.26,'sawtooth',.075);noise(.2,.08,700);beep(90,.12,'square',.04)}else{beep(240,.05,'square',.045);noise(.06,.06,1600)}
  gameScene.fx.push({kind:'flash',x:q.x,y:q.y,r:R*(heavy?1.4:1),t:0,life:heavy?.14:.09});
  if(heavy)gameScene.fx.push({kind:'ring',x:q.x,y:q.y,r0:R,r1:R*3,color:'rgba(255,255,255,.9)',width:6/ZOOM,t:0,life:.25});
- if(settings.fxParticles){let n=Math.round((heavy?12:6)*particleAmt());for(let i=0;i<n;i++){let an=ang+rand(-.9,.9),sp=rand(heavy?220:150,heavy?480:320);gameScene.fx.push({kind:'bit',x:q.x,y:q.y,vx:Math.cos(an)*sp/ZOOM,vy:Math.sin(an)*sp/ZOOM,r:rand(2,heavy?5:3.5)/ZOOM,color:i%3?'#fff':q.color,t:0,life:rand(.2,.4)})}}
+ if(settings.fxParticles){let n=Math.round((heavy?12:6)*particleAmt());for(let i=0;i<n;i++){let an=ang+rand(-.9,.9),sp=rand(heavy?220:150,heavy?480:320);
+  gameScene.fx.push({kind:'bit',x:q.x,y:q.y,vx:Math.cos(an)*sp/ZOOM,vy:Math.sin(an)*sp/ZOOM,r:rand(2,heavy?5:3.5)/ZOOM,color:i%3?'#fff':q.color,t:0,
+  life:rand(.2,.4)})}}
  padRumble(a,60,0,.35)}
 function strikeBlockedFeedback(q,kind){beep(140,.09,'triangle',.06);beep(kind==='heavy'?70:95,.12,'sine',.05)}
 function grabFeedback(g,v){noise(.05,.07,3000,0,'highpass');beep(330,.05,'square',.035);padRumble(v,120,.5,.4)}
@@ -39,7 +43,8 @@ function dropFeedback(g,v){sweep(300,150,.1,'triangle',.03)}
 // part. Allowed in the round countdown, when nobody can move. tauntLevel: 2 Rude (bleeped swears, a censored middle
 // finger and bare bum), 1 Cheeky (raspberries and thumbs-down), 0 Off. Presentation aside, a taunt changes no rule.
 const TAUNT_KINDS=['swear','finger','butt','beckon'];
-const TAUNT_LINES={2:{swear:['F#@% OFF!','EAT S**T!','SUCK IT, $#!%HEAD!','YOU #@%!ING NOOB!','GIT GUD, @$$HAT!','SIT DOWN, D!#K!','B!+©H, PLEASE!','HOLY $#!%, YOU SUCK!'],finger:['#@%! YOU!','RIGHT HERE, PAL!','SPIN ON IT!'],butt:['KISS IT!','KISS MY @$$!'],beckon:["YOU'RE DEAD, $#!%!","C'MERE, @$$HAT!"]},
+const TAUNT_LINES={2:{swear:['F#@% OFF!','EAT S**T!','SUCK IT, $#!%HEAD!','YOU #@%!ING NOOB!','GIT GUD, @$$HAT!','SIT DOWN, D!#K!','B!+©H, PLEASE!',
+ 'HOLY $#!%, YOU SUCK!'],finger:['#@%! YOU!','RIGHT HERE, PAL!','SPIN ON IT!'],butt:['KISS IT!','KISS MY @$$!'],beckon:["YOU'RE DEAD, $#!%!","C'MERE, @$$HAT!"]},
  1:{swear:['NYAH NYAH!','NEENER NEENER!','TOO SLOW!','BOO-HOO!'],finger:['BOOO!','LAME!'],butt:['WIGGLE WIGGLE!','CATCH ME!'],beckon:['PBBBT!','PFFFT!']}};
 const TAUNT_GRAWLIX=/[#@%$*!+©&]/;
 function tauntTarget(p){let best=null,bd=Infinity;for(let q of players){if(q===p||!q.alive)continue;let d=len(q.x-p.x,q.y-p.y);if(d<bd){bd=d;best=q}}return best}

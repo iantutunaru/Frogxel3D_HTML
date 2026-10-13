@@ -1,7 +1,14 @@
-function die(p,cause,vehicle,car){if(!p.alive)return;p.carGraceT=0;{let wp=wavePhase();if(wp==='rush')p.stats.rushDeaths++;else if(wp)p.stats.lullDeaths++}breakGrapple(p);if(vehicle==='truck')p.stats.truckDeaths++;else if(vehicle==='sport')p.stats.sportCarDeaths++;else if(vehicle==='car')p.stats.carDeaths++;dropCarry(p);let oob=vehicle==='oob',credit=oob?(p.oobCredit||[]).filter(a=>a!==p):deathCredit(p),kind=oob?'push':creditKind(p),ko=vehicle==='ko';deathStyleFor(p,vehicle,car,credit,kind);roundDeaths[p.deathStyle]=(roundDeaths[p.deathStyle]||0)+1;
+function die(p,cause,vehicle,car){if(!p.alive)return;p.carGraceT=0;{let wp=wavePhase();if(wp==='rush')p.stats.rushDeaths++;else if(wp)p.stats.lullDeaths++}
+ breakGrapple(p);if(vehicle==='truck')p.stats.truckDeaths++;else if(vehicle==='sport')p.stats.sportCarDeaths++;else if(vehicle==='car')p.stats.carDeaths++;
+ dropCarry(p);let oob=vehicle==='oob',credit=oob?(p.oobCredit||[]).filter(a=>a!==p):deathCredit(p),kind=oob?'push':creditKind(p),ko=vehicle==='ko';
+ deathStyleFor(p,vehicle,car,credit,kind);roundDeaths[p.deathStyle]=(roundDeaths[p.deathStyle]||0)+1;
  if(ko){p.stats.combatDeaths++;for(let a of credit)a.stats.combatKOs++}else if(oob){p.stats.oobDeaths++;for(let a of credit)a.stats.ringOuts++}else for(let a of credit)a.stats.trafficKillsCaused++;
  if(kind==='throw')for(let a of credit)a.stats.throwKills++;
- p.hp=0;Object.assign(p,COMBAT_RESET,{deathCredit:credit,alive:false,respawn:bootOn?(p.npc==='dummy'?2:BOOT_RESPAWN):settings.respawnDelay,phaseState:freshPhase()});p.lastPhaseCars.clear();p.block.blocking=false;p.block.parryT=0;p.block.parryOnly=false;p.stats.deaths++;p.deathVariant=null;deathFeedback(gameScene,p,vehicle,car?car.angle:Math.atan2(p.fy,p.fx),credit,kind);if(p.deathStyle==='heavy'&&p.deathVariant==='head')for(let a of credit)a.stats.headsOff++;logEv('death',p,{cause:vehicle,by:credit.map(a=>a.id),kind,style:p.deathStyle});deathReactions(p)}
+ p.hp=0;Object.assign(p,COMBAT_RESET,{deathCredit:credit,alive:false,respawn:bootOn?(p.npc==='dummy'?2:BOOT_RESPAWN):settings.respawnDelay,
+  phaseState:freshPhase()});p.lastPhaseCars.clear();p.block.blocking=false;p.block.parryT=0;p.block.parryOnly=false;p.stats.deaths++;p.deathVariant=null;
+  deathFeedback(gameScene,p,vehicle,car?car.angle:Math.atan2(p.fy,p.fx),credit,kind);
+  if(p.deathStyle==='heavy'&&p.deathVariant==='head')for(let a of credit)a.stats.headsOff++;logEv('death',p,{cause:vehicle,by:credit.map(a=>a.id),kind,
+  style:p.deathStyle});deathReactions(p)}
 // Living players within reactionRadius of a death pull a horror face for REACT_TIME (cosmetic only).
 const REACT_TIME=.8,ANNOY_TIME=.4;
 function deathReactions(p){if(!settings.reactions)return;for(let q of players)if(q!==p&&q.alive&&len(q.x-p.x,q.y-p.y)<=settings.reactionRadius)q.horrorT=REACT_TIME}
@@ -20,7 +27,9 @@ function heavyDmg(){return damageC3()?settings.heavyDamage:X8_DAMAGE.heavy}
 function throwDmg(){return damageC3()?settings.throwDamage:X8_DAMAGE.throw}
 function throwForceNow(){return damageC3()?settings.throwForce:settings.pushForce}
 function throwImpactOn(){return damageC3()&&settings.throwImpactDamage>0}
-function strikeCfg(kind){let k=kind==='heavy'?'heavy':'light';return{damage:k==='heavy'?heavyDmg():settings.lightDamage,startup:settings[k+'Startup'],active:settings[k+'Active'],recovery:settings[k+'Recovery'],arc:settings[k+'Arc']*Math.PI/180,reach:settings[k+'Reach'],knock:settings[k+'Knockback'],flinch:settings[k+'Flinch'],blockCost:settings[k==='heavy'?'blockHeavyCost':'blockLightCost']}}
+function strikeCfg(kind){let k=kind==='heavy'?'heavy':'light';return{damage:k==='heavy'?heavyDmg():settings.lightDamage,startup:settings[k+'Startup'],
+ active:settings[k+'Active'],recovery:settings[k+'Recovery'],arc:settings[k+'Arc']*Math.PI/180,reach:settings[k+'Reach'],knock:settings[k+'Knockback'],
+ flinch:settings[k+'Flinch'],blockCost:settings[k==='heavy'?'blockHeavyCost':'blockLightCost']}}
 // A grab has a start-up, then either holds (and ends) or misses into grabMissRecovery. Snap: an active window
 // (snapActive) follows the start-up, catching anyone who steps in. None: a miss costs no recovery.
 function grabActiveTime(){return grabSnapOn()?settings.snapActive:0}
@@ -36,7 +45,9 @@ function stepCombatTimers(p,dt){if(p.pumpT>0)p.stats.timePumped+=Math.min(dt,p.p
 function regenHealth(p,dt){if(settings.healthRegen>0&&p.hp<settings.maxHealth&&simTime-p.lastDamageT>=settings.healthRegenDelay)p.hp=Math.min(settings.maxHealth,p.hp+settings.healthRegen*dt);if(p.hp>settings.maxHealth)p.hp=settings.maxHealth}
 function lowHp(p){return p.alive&&p.hp>0&&p.hp<settings.maxHealth*settings.hpTier3/100}
 function grapple(p){return p.holding?{g:p,v:p.holding}:p.heldBy?{g:p.heldBy,v:p}:null}
-function markHit(q,by,kind){q.lastHitBy=by;q.lastHitT=simTime;q.lastHitKind=kind;if(q.tauntCut===simTime){q.tauntCut=-1;tauntPunished(q,by.filter(a=>a&&a!==q))}if(q.carGraceT>0){let rivals=by.filter(a=>a&&a!==q);if(rivals.length){q.carGraceT=0;q.stats.graceCancelsSuffered++;for(let a of rivals)a.stats.graceCancelsCaused++}}}
+function markHit(q,by,kind){q.lastHitBy=by;q.lastHitT=simTime;q.lastHitKind=kind;if(q.tauntCut===simTime){q.tauntCut=-1;tauntPunished(q,by.filter(a=>a&&a!==q))}
+ if(q.carGraceT>0){let rivals=by.filter(a=>a&&a!==q);if(rivals.length){q.carGraceT=0;q.stats.graceCancelsSuffered++;
+ for(let a of rivals)a.stats.graceCancelsCaused++}}}
 // Shared stamina (sharedStamina, 'x39.08' guard mode only): attacks spend the Block stamina or the Phase meter. A move
 // the meter cannot pay for is refused with a "tired" cue. A spend never breaks a block or exhausts a phase; it restarts
 // the meter's refill delay. In Continuous and Cooldown attacks are free.
@@ -72,14 +83,18 @@ function guardIconState(p){if(!guardCue14()||!p.alive)return null;let always=set
 // The icon, centred on the origin, s px from the centre to each side: a shield (Block) or a ghost (Phase) over a dark
 // track, filled from the bottom with the meter, grey while it can't be used and white while it can, cracked while a
 // Block couldn't take a push; a gold flash and ring on Ready, four sparkles on Full.
-function guardIconPath(x,kind,s){x.beginPath();if(kind==='phase'){x.arc(0,-s*.15,s,Math.PI,TAU);x.lineTo(s,s);for(let i=0;i<3;i++){let x0=s-i*s*2/3;x.quadraticCurveTo(x0-s/3,s*.55,x0-s*2/3,s)}}else{x.moveTo(-s,-s);x.lineTo(s,-s);x.lineTo(s,0);x.quadraticCurveTo(s,s*.9,0,s*1.35);x.quadraticCurveTo(-s,s*.9,-s,0)}x.closePath()}
+function guardIconPath(x,kind,s){x.beginPath();if(kind==='phase'){x.arc(0,-s*.15,s,Math.PI,TAU);x.lineTo(s,s);for(let i=0;i<3;i++){let x0=s-i*s*2/3;
+ x.quadraticCurveTo(x0-s/3,s*.55,x0-s*2/3,s)}}else{x.moveTo(-s,-s);x.lineTo(s,-s);x.lineTo(s,0);x.quadraticCurveTo(s,s*.9,0,s*1.35);x.quadraticCurveTo(-s,s*.9,
+ -s,0)}x.closePath()}
 function drawGuardIcon(x,g,s){let top=g.kind==='phase'?-s*1.15:-s,bot=g.kind==='phase'?s:s*1.35,a0=x.globalAlpha*(g.alpha??1);x.save();x.globalAlpha=a0;x.lineJoin='round';x.lineCap='round';
  guardIconPath(x,g.kind,s);x.strokeStyle='rgba(255,255,255,.6)';x.lineWidth=Math.max(4,s*.6);x.stroke();x.fillStyle='rgba(21,23,26,.78)';x.fill();
  x.save();guardIconPath(x,g.kind,s);x.clip();let h=(bot-top)*clamp(g.m,0,1);x.fillStyle=g.grey?PHASE_GREY:'#fff';x.fillRect(-s-2,bot-h,2*s+4,h);x.restore();
  guardIconPath(x,g.kind,s);x.strokeStyle=PAL.ink;x.lineWidth=Math.max(2,s*.24);x.stroke();
  if(g.crack){x.beginPath();x.moveTo(-s*.1,-s);x.lineTo(s*.3,-s*.35);x.lineTo(-s*.3,s*.2);x.lineTo(s*.16,s*.85);x.strokeStyle=PAL.ink;x.lineWidth=Math.max(1.6,s*.2);x.stroke()}
  if(g.flash>0){let k=g.flash;x.globalAlpha=a0*k*.8;guardIconPath(x,g.kind,s);x.fillStyle=PARRY_GOLD;x.fill();x.globalAlpha=a0*k;x.strokeStyle=PARRY_GOLD;x.lineWidth=Math.max(2,s*.32);x.beginPath();x.arc(0,s*.1,s*1.5+(1-k)*s*1.6,0,TAU);x.stroke()}
- if(g.sparkle>0){let k=g.sparkle;x.globalAlpha=a0*Math.min(1,k*1.5);for(let i=0;i<4;i++){let a=i*TAU/4+.6+(1-k)*1.4,r=s*1.45+(1-k)*s*.8,px=Math.cos(a)*r,py=s*.1+Math.sin(a)*r,z=s*(.25+.3*k);x.beginPath();for(let j=0;j<8;j++){let rr=j%2?z*.32:z,aa=j*Math.PI/4;x.lineTo(px+Math.cos(aa)*rr,py+Math.sin(aa)*rr)}x.closePath();x.fillStyle='#fff';x.fill();x.strokeStyle=PARRY_GOLD;x.lineWidth=1;x.stroke()}}
+ if(g.sparkle>0){let k=g.sparkle;x.globalAlpha=a0*Math.min(1,k*1.5);for(let i=0;i<4;i++){let a=i*TAU/4+.6+(1-k)*1.4,r=s*1.45+(1-k)*s*.8,px=Math.cos(a)*r,
+  py=s*.1+Math.sin(a)*r,z=s*(.25+.3*k);x.beginPath();for(let j=0;j<8;j++){let rr=j%2?z*.32:z,aa=j*Math.PI/4;x.lineTo(px+Math.cos(aa)*rr,py+Math.sin(aa)*rr)}
+  x.closePath();x.fillStyle='#fff';x.fill();x.strokeStyle=PARRY_GOLD;x.lineWidth=1;x.stroke()}}
  x.restore()}
 function spendStamina(p,cost){if(!attackCostsOn()||cost<=0)return true;if(staminaMeter(p)<cost-1e-9)return false;
  if(p.ability==='phase'){p.phaseState.meter=Math.max(0,p.phaseState.meter-cost);p.phaseState.wait=guardRegenDelay()}else{p.block.stamina=Math.max(0,p.block.stamina-cost);if(p.block.lock<=0)p.block.wait=guardRegenDelay()}return true}
@@ -144,4 +159,6 @@ function grabbable(q){return q.alive&&!isPhasing(q)&&!q.protected&&!isKnockedBac
 // or parry-stunned. The nearest valid critter in reach is the target; the nearest one refused for not guarding is
 // remembered so a miss can flash them immune.
 function guardBreakable(q){return q.block.blocking||!!q.gcDown||q.stunT>0}
-function grabTarget(g){let best=null,bd=Infinity,refused=null,rd=Infinity;for(let q of players){if(q===g||!grabbable(q)||!inArc(g,q,GRAB_ARC,settings.grabReach))continue;let d=len(q.x-g.x,q.y-g.y);if(settings.grabGuardOnly&&!guardBreakable(q)){if(d<rd){rd=d;refused=q}continue}if(d<bd){bd=d;best=q}}return{best,refused}}
+function grabTarget(g){let best=null,bd=Infinity,refused=null,rd=Infinity;for(let q of players){if(q===g||!grabbable(q)||!inArc(g,q,GRAB_ARC,
+ settings.grabReach))continue;let d=len(q.x-g.x,q.y-g.y);if(settings.grabGuardOnly&&!guardBreakable(q)){if(d<rd){rd=d;refused=q}continue}if(d<bd){bd=d;best=q}}
+ return{best,refused}}

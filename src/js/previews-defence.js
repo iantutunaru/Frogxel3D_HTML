@@ -4,7 +4,9 @@
 // ring owned and contested. The town hall panel: the long hall with its clock, the north billboards and the plaza trees
 // in front. Under the cards HUD: dimmed, the billboard columns bare and no clock.
 function guardPvState(t){let D=Math.max(.1,settings.guardDuration),R=Math.max(.1,settings.guardRegenTime),C=guardCool(),CD=Math.max(.1,settings.guardCooldown),BT=Math.max(.1,settings.guardBreakTime),h=Math.min(1.4,D*.9),s1=1-h/D,
-  segs=[{d:h,f:u=>({s:1-u*h/D,held:1})},C?{d:CD,f:u=>({s:0,cool:CD*(1-u)})}:{d:(1-s1)*R,f:u=>({s:s1+(1-s1)*u})},{d:.8,f:()=>({s:1}),flash:C},{d:D,f:u=>({s:1-u,held:1})},C?{d:CD,f:u=>({s:0,cool:CD*(1-u)})}:{d:BT,f:u=>({s:0,lock:BT*(1-u)})},C?{d:.9,f:()=>({s:1}),flash:1}:{d:R,f:u=>({s:u}),flash:1},{d:.7,f:()=>({s:1})}],total=segs.reduce((a,g)=>a+g.d,0);
+  segs=[{d:h,f:u=>({s:1-u*h/D,held:1})},C?{d:CD,f:u=>({s:0,cool:CD*(1-u)})}:{d:(1-s1)*R,f:u=>({s:s1+(1-s1)*u})},{d:.8,f:()=>({s:1}),flash:C},{d:D,f:u=>({s:1-u,
+   held:1})},C?{d:CD,f:u=>({s:0,cool:CD*(1-u)})}:{d:BT,f:u=>({s:0,lock:BT*(1-u)})},C?{d:.9,f:()=>({s:1}),flash:1}:{d:R,f:u=>({s:u}),flash:1},{d:.7,f:()=>({s:1}
+   )}],total=segs.reduce((a,g)=>a+g.d,0);
  let u=t%total;for(let g of segs){if(u<g.d||g===segs.at(-1)){let st=g.f(clamp(u/g.d,0,1));st.fx=g.flash?Math.max(0,GUARD_READY_FX-u):0;return st}u-=g.d}}
 // Guard cues preview: two lanes looping a guard emptying into a lockout and back, at the current timings. Block: held
 // and cracked, Broken (dazed under pale stars, a grey cracked icon), usable but cracked, Ready as the crack heals, then
@@ -27,13 +29,19 @@ function drawGuardCuePreview(){let c=$('#guardCuePreview');if(!c)return;let x=c.
   x.save();x.scale(1,.45);x.fillStyle=col+'70';x.beginPath();x.arc(0,0,r,0,TAU);x.fill();x.restore();
   x.save();x.scale(1+.35*shake,1-.3*shake);if(phaser&&held)x.globalAlpha*=warn?.12:.45;
   x.save();x.translate(0,(AV_FOOT-avMid(1))*r-r*.2);avDraw(x,{view:'front',pose:held&&!phaser?'block':'idle',t:T,r,sp,color:tired?paleColor(col):col,face:tired?'tired':null,dazed});x.restore();x.restore();
-  if(held&&!phaser){drawBlockBubble(x,r,m,0,false);if(on&&crack){let seed=Math.floor(T*14),R0=Math.max(.5,r*settings.blockBubbleRadius*m);x.strokeStyle='#fff';x.lineWidth=1.6;for(let i=0;i<4;i++){let h=Math.sin(seed*91.7+i*13.3)*43758.5;h-=Math.floor(h);let a=h*TAU,px=Math.cos(a)*R0,py=Math.sin(a)*R0;x.beginPath();x.moveTo(px,py);for(let j=1;j<4;j++){px-=Math.cos(a)*R0*.2+(h-.5)*6;py-=Math.sin(a)*R0*.2+(j%2?4:-4);x.lineTo(px,py)}x.stroke()}}}
+  if(held&&!phaser){drawBlockBubble(x,r,m,0,false);if(on&&crack){let seed=Math.floor(T*14),R0=Math.max(.5,r*settings.blockBubbleRadius*m);x.strokeStyle='#fff';
+   x.lineWidth=1.6;for(let i=0;i<4;i++){let h=Math.sin(seed*91.7+i*13.3)*43758.5;h-=Math.floor(h);let a=h*TAU,px=Math.cos(a)*R0,py=Math.sin(a)*R0;x.beginPath();
+   x.moveTo(px,py);for(let j=1;j<4;j++){px-=Math.cos(a)*R0*.2+(h-.5)*6;py-=Math.sin(a)*R0*.2+(j%2?4:-4);x.lineTo(px,py)}x.stroke()}}}
   if(dazed)for(let i=0;i<3;i++){let a=-T*2.6+i*TAU/3;star(Math.cos(a)*r*1.05,-2.45*r+Math.sin(a)*r*.25,Math.sin(a)>0?5:3.8,'#e4ecf5')}
-  if(tired){for(let i=0;i<3;i++){let u=(T*1.3+i/3)%1,sd=i%2?1:-1,px=sd*(r*.7+u*r*.7),py=-2*r-r*.5*Math.sin(u*Math.PI)+u*r*.7;x.globalAlpha=(on?1:.3)*(1-u);x.beginPath();x.moveTo(px,py-5);x.quadraticCurveTo(px+3.5,py+1,px,py+2.5);x.quadraticCurveTo(px-3.5,py+1,px,py-5);x.fillStyle='#8fd3ff';x.fill();x.strokeStyle=PAL.ink;x.lineWidth=1;x.stroke()}
+  if(tired){for(let i=0;i<3;i++){let u=(T*1.3+i/3)%1,sd=i%2?1:-1,px=sd*(r*.7+u*r*.7),py=-2*r-r*.5*Math.sin(u*Math.PI)+u*r*.7;x.globalAlpha=(on?1:.3)*(1-u);
+   x.beginPath();x.moveTo(px,py-5);x.quadraticCurveTo(px+3.5,py+1,px,py+2.5);x.quadraticCurveTo(px-3.5,py+1,px,py-5);x.fillStyle='#8fd3ff';x.fill();
+   x.strokeStyle=PAL.ink;x.lineWidth=1;x.stroke()}
    for(let i=0;i<4;i++){let u=(T*.7+i/4)%1,px=Math.sin(u*6+i*2)*6+(i-1.5)*8,py=-r*.6-u*r*1.8;x.globalAlpha=(on?1:.3)*(1-u)*.8;x.strokeStyle='#fff';x.lineWidth=2.5;x.beginPath();x.arc(px,py,4,Math.PI*.2,Math.PI*1.3);x.stroke()}x.globalAlpha=on?1:.3}
   if(on&&iconA>0){x.save();x.translate(0,-3.35*r);drawGuardIcon(x,{kind:phaser?'phase':'block',m,grey,crack,flash,sparkle:spark,alpha:iconA},8*settings.guardIconScale);x.restore()}
   x.restore();
-  let bx=x0+18,bw=214,by=200,span=L.pre+L.end,X=v=>bx+(v+L.pre)/span*bw,seg=(a,b,c,hatch)=>{x.fillStyle=c;x.fillRect(X(a),by,X(b)-X(a),9);if(hatch){x.save();x.beginPath();x.rect(X(a),by,X(b)-X(a),9);x.clip();x.strokeStyle='#13161a';x.lineWidth=1;for(let k=X(a)-9;k<X(b);k+=5){x.beginPath();x.moveTo(k,by+9);x.lineTo(k+9,by);x.stroke()}x.restore()}};
+  let bx=x0+18,bw=214,by=200,span=L.pre+L.end,X=v=>bx+(v+L.pre)/span*bw,seg=(a,b,c,hatch)=>{x.fillStyle=c;x.fillRect(X(a),by,X(b)-X(a),9);if(hatch){x.save();
+   x.beginPath();x.rect(X(a),by,X(b)-X(a),9);x.clip();x.strokeStyle='#13161a';x.lineWidth=1;for(let k=X(a)-9;k<X(b);k+=5){x.beginPath();x.moveTo(k,by+9);
+   x.lineTo(k+9,by);x.stroke()}x.restore()}};
   seg(-L.pre,0,col);seg(0,L.BT,PHASE_GREY);if(!phaser&&L.ready>L.BT)seg(L.BT,L.ready,'#fff',true);seg(Math.max(L.BT,L.ready),L.full,'#fff');seg(L.full,L.end,'#2a313a');
   x.strokeStyle='#000';x.lineWidth=1;x.strokeRect(bx,by,bw,9);x.font='10px system-ui';x.textAlign='center';
   for(let [v,t,cl] of [[0,phaser?'Dry':'Break','#ff6b6b'],[L.ready,'Ready',PARRY_GOLD],[L.full,'Full','#fff']]){x.fillStyle=cl;x.fillRect(X(v)-1,by-3,2,15);x.fillStyle='#aab3bf';x.fillText(t,X(v)+(t==='Full'&&Math.abs(L.full-L.ready)<.3?14:0),by+24)}
@@ -47,10 +55,14 @@ function drawIndicatorPreview(){let c=$('#indicatorPreview');if(!c)return;let x=
   floor=fn=>{x.save();x.scale(1,.45);fn();x.restore()},critter=o=>{x.save();x.translate(0,(AV_FOOT-avMid(1))*r-r*.2);avDraw(x,{view:'front',pose:'idle',t:T,r,...o});x.restore()};
  let ht=T%8,hits=Math.min(6,Math.floor(ht)),since=ht-hits,hk=Math.max(.04,1-hits*.16),prev=hits?Math.max(.04,1-(hits-1)*.16):1,lagK=since<.35?prev:Math.max(hk,prev-(since-.35)*.8),
   max=settings.maxHealth,hp0={alive:true,hp:hk*max,hpLag:lagK*max,color:colors[0]},look=settings.fxDamageLook,tier=look?tierAt(hk):0,hurt=look?1-hk:0;
- panel(0,hits?`${Math.round(hk*100)}% HP${tier?` · tier ${tier}`:''}`:'Full health',()=>{floor(()=>{x.fillStyle=colors[0]+'70';x.beginPath();x.arc(0,0,r,0,TAU);x.fill();if(hpRingOn())drawHpRing(x,r,hp0,T);else if(lowHp(hp0)){x.globalAlpha*=.35+.35*Math.sin(T*8);x.lineWidth=4;x.strokeStyle='#ff3344';x.beginPath();x.arc(0,0,r+3,0,TAU);x.stroke()}});critter({sp:'rat',color:hurtColor(colors[0],hurt),dmg:tier,hurt});drawHealthBar(x,hp0,10,r*1.7)});
+ panel(0,hits?`${Math.round(hk*100)}% HP${tier?` · tier ${tier}`:''}`:'Full health',()=>{floor(()=>{x.fillStyle=colors[0]+'70';x.beginPath();x.arc(0,0,r,0,TAU);
+  x.fill();if(hpRingOn())drawHpRing(x,r,hp0,T);else if(lowHp(hp0)){x.globalAlpha*=.35+.35*Math.sin(T*8);x.lineWidth=4;x.strokeStyle='#ff3344';x.beginPath();
+  x.arc(0,0,r+3,0,TAU);x.stroke()}});critter({sp:'rat',color:hurtColor(colors[0],hurt),dmg:tier,hurt});drawHealthBar(x,hp0,10,r*1.7)});
  let g=guardPvState(T),fp={ability:'block',block:{stamina:g.s,blocking:!!g.held,lock:g.lock||0,cool:g.cool||0},guardReadyFx:g.fx};
  let gc14=guardCue14(),gShow=settings.indicatorVisibility==='always'||g.held||g.lock||g.cool||g.s<.999;
- panel(1,g.lock?'Broken: locked out':g.cool?'Cooldown':g.held?'Holding':g.s<.999?'Refilling':g.fx>0?'Ready again':gc14?'Full: icon hidden':'Full: arc hidden',()=>{floor(()=>{x.fillStyle=colors[3]+'70';x.beginPath();x.arc(0,0,r,0,TAU);x.fill();if(!gc14)drawGuardArc(x,r,fp)});critter({sp:'penguin',color:colors[3],pose:g.held?'block':'idle'});if(g.held)drawBlockBubble(x,r,g.s,0,false);
+ panel(1,g.lock?'Broken: locked out':g.cool?'Cooldown':g.held?'Holding':g.s<.999?'Refilling':g.fx>0?'Ready again':gc14?'Full: icon hidden':'Full: arc hidden',
+  ()=>{floor(()=>{x.fillStyle=colors[3]+'70';x.beginPath();x.arc(0,0,r,0,TAU);x.fill();if(!gc14)drawGuardArc(x,r,fp)});critter({sp:'penguin',color:colors[3],
+  pose:g.held?'block':'idle'});if(g.held)drawBlockBubble(x,r,g.s,0,false);
   if(gc14&&gShow){x.save();x.translate(0,-3.3*r);drawGuardIcon(x,{kind:'block',m:g.s,grey:!!(g.lock||g.cool),crack:g.s<crackLine()-1e-9,flash:g.fx/GUARD_READY_FX},9);x.restore()}});
  let tc=3.4,te=T%tc-(tc-REFRESH_FX);
  panel(2,te>0?'Taunt reward ready':'Reward cooling down',()=>{floor(()=>{x.fillStyle=colors[1]+'70';x.beginPath();x.arc(0,0,r,0,TAU);x.fill()});critter({sp:'cat',color:colors[1]});if(te>0){x.save();x.translate(0,-4.4*r);drawRefreshPop(x,te,colors[1]);x.restore()}});
@@ -58,7 +70,9 @@ function drawIndicatorPreview(){let c=$('#indicatorPreview');if(!c)return;let x=
  panel(3,['Seal open','Mayor P1','Contested: recount'][zp],()=>{x.save();x.translate(0,-20);x.scale(1,.45);let R=46;x.lineWidth=7;x.strokeStyle='rgba(26,20,24,.55)';x.beginPath();x.arc(0,0,R,0,TAU);x.stroke();
   if(zp===2){x.lineWidth=5;x.setLineDash([11,11]);[colors[0],colors[1]].forEach((cl,i)=>{x.lineDashOffset=-T*40+i*11;x.strokeStyle=cl;x.stroke()});x.setLineDash([]);x.globalAlpha*=.3+.3*Math.sin(T*30);x.lineWidth=2.5;x.strokeStyle='#fff';x.beginPath();x.arc(0,0,R+6,0,TAU);x.stroke()}
   else{x.lineWidth=3.5;x.strokeStyle=zp?colors[0]:'#fffaf0';x.stroke()}x.restore()});
- x.fillStyle=on?'#8d99a7':'#ff8b8b';x.font='11px system-ui';x.fillText(on?`HP: ${HP_CUE_INFO[settings.hpCue]} · Guard: ${GUARD_CUE_INFO[settings.guardCue]}, ${settings.indicatorVisibility==='always'?'always shown':'while not full'} · ${GUARD_INFO[settings.guardRecharge]} guard`:'X39.09 cards: these cues are off (the health bar is back)',8,236)}
+ x.fillStyle=on?'#8d99a7':'#ff8b8b';x.font='11px system-ui';
+  x.fillText(on?`HP: ${HP_CUE_INFO[settings.hpCue]} · Guard: ${GUARD_CUE_INFO[settings.guardCue]}, ${settings.indicatorVisibility==='always'?'always shown':'while not full'} · ${GUARD_INFO[settings.guardRecharge]} guard`:'X39.09 cards: these cues are off (the health bar is back)',
+  8,236)}
 function drawHallPreview(){let c=$('#hallPreview');if(!c)return;let x=c.getContext('2d'),T=performance.now()*.001,on=critterHud(),ink=PAL.ink;
  x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.clearRect(0,0,500,250);x.fillStyle='#cfe3f0';x.fillRect(0,0,500,250);if(!on)x.globalAlpha=.3;
  // The five-part hall in elevation: garden fences, pavilions, link wings, and the centre block's portico under the
@@ -131,18 +145,31 @@ function drawBlockPreview(){
  let x=$('#blockPreview').getContext('2d'),{pts,marks,total}=blockTrace(),now=(performance.now()*.001)%total,cur=pts[Math.min(pts.length-1,Math.floor(now*60))],gx=150,gw=336,gy=18,gh=100,tx=t=>gx+t/total*gw,sy=s=>gy+gh-clamp(s,0,1)*gh;
  x.clearRect(0,0,500,226);x.fillStyle='#13161a';x.fillRect(0,0,500,226);
  // Graph: blocking spans in white, lockout in grey, then the stamina line with push and break marks and a playhead.
- for(let p of pts){if(p.blocking||p.lock){x.fillStyle=p.blocking?'rgba(255,255,255,.1)':'rgba(138,146,155,.22)';x.fillRect(tx(p.t),gy,gw/pts.length+.6,gh)}if(p.parry){x.fillStyle=PARRY_GOLD;x.fillRect(tx(p.t),gy+gh-6,gw/pts.length+.6,6)}else if(p.parryCd){x.fillStyle='rgba(255,215,106,.3)';x.fillRect(tx(p.t),gy+gh-3,gw/pts.length+.6,3)}}
+ for(let p of pts){if(p.blocking||p.lock){x.fillStyle=p.blocking?'rgba(255,255,255,.1)':'rgba(138,146,155,.22)';x.fillRect(tx(p.t),gy,gw/pts.length+.6,gh)}
+  if(p.parry){x.fillStyle=PARRY_GOLD;x.fillRect(tx(p.t),gy+gh-6,gw/pts.length+.6,6)}else if(p.parryCd){x.fillStyle='rgba(255,215,106,.3)';x.fillRect(tx(p.t),
+  gy+gh-3,gw/pts.length+.6,3)}}
  x.strokeStyle='#3a4654';x.lineWidth=1;x.strokeRect(gx,gy,gw,gh);x.strokeStyle='#fff';x.lineWidth=2.5;x.beginPath();pts.forEach((p,i)=>i?x.lineTo(tx(p.t),sy(p.s)):x.moveTo(tx(p.t),sy(p.s)));x.stroke();
- for(let m of marks){let mx=tx(m.t);if(m.type==='hit'){x.fillStyle='#ff9d7a';x.beginPath();x.moveTo(mx,gy-2);x.lineTo(mx-5,gy-10);x.lineTo(mx+5,gy-10);x.fill()}else if(m.type==='break'){x.strokeStyle='#ff4f5e';x.lineWidth=3;x.beginPath();x.moveTo(mx-5,gy+gh-10);x.lineTo(mx+5,gy+gh);x.moveTo(mx+5,gy+gh-10);x.lineTo(mx-5,gy+gh);x.stroke()}else if(m.type==='whiff'){x.strokeStyle=PHASE_GREY;x.lineWidth=2;x.beginPath();x.moveTo(mx,gy+gh-18);x.lineTo(mx,gy+gh-8);x.stroke()}}
+ for(let m of marks){let mx=tx(m.t);if(m.type==='hit'){x.fillStyle='#ff9d7a';x.beginPath();x.moveTo(mx,gy-2);x.lineTo(mx-5,gy-10);x.lineTo(mx+5,gy-10);x.fill()}
+  else if(m.type==='break'){x.strokeStyle='#ff4f5e';x.lineWidth=3;x.beginPath();x.moveTo(mx-5,gy+gh-10);x.lineTo(mx+5,gy+gh);x.moveTo(mx+5,gy+gh-10);
+  x.lineTo(mx-5,gy+gh);x.stroke()}else if(m.type==='whiff'){x.strokeStyle=PHASE_GREY;x.lineWidth=2;x.beginPath();x.moveTo(mx,gy+gh-18);x.lineTo(mx,gy+gh-8);
+  x.stroke()}}
  x.strokeStyle='#67d9ff';x.lineWidth=2;x.beginPath();x.moveTo(tx(now),gy);x.lineTo(tx(now),gy+gh);x.stroke();
  x.fillStyle='#8d99a7';x.font='11px system-ui';x.fillText('stamina',gx,gy+gh+13);x.textAlign='right';x.fillText(`${total.toFixed(1)}s loop`,gx+gw,gy+gh+13);x.textAlign='left';
  // Player at the playhead: bubble while blocking, a flash after each absorbed push, shards after the break.
  let since=type=>{let m=marks.filter(m=>m.type===type&&m.t<=now).at(-1);return m?now-m.t:Infinity},hit=clamp(1-since('hit')/BLOCK_HIT_FX,0,1),brk=clamp(1-since('break')/BLOCK_BREAK_FX,0,1),r=16*PLAYER_VISUAL_SCALE;
- x.save();x.translate(68,70);x.save();x.translate(0,(AV_FOOT-avMid(1))*r);avDraw(x,{sp:'penguin',color:colors[3],view:'front',pose:cur.blocking?'block':'idle',t:performance.now()*.001,r});x.restore();if(cur.blocking)drawBlockBubble(x,r,cur.s,hit,cur.parry);if(brk>0)drawBlockShards(x,r,brk);if(settings.fxParryReady&&cur.ready)drawParryNotch(x,r+17,Math.PI/2);x.restore();
- x.fillStyle=cur.lock?'#ff8b8b':cur.parry?PARRY_GOLD:cur.blocking?'#fff':'#8d99a7';x.font='bold 12px system-ui';x.textAlign='center';x.fillText(cur.cool?'COOLDOWN':cur.lock?'LOCKED OUT':cur.parry?'PARRY WINDOW':cur.blocking?'BLOCKING':cur.wait?'REFILL DELAY':cur.s<1?'REFILLING':'READY',68,138);x.textAlign='left';
+ x.save();x.translate(68,70);x.save();x.translate(0,(AV_FOOT-avMid(1))*r);avDraw(x,{sp:'penguin',color:colors[3],view:'front',pose:cur.blocking?'block':'idle',
+  t:performance.now()*.001,r});x.restore();if(cur.blocking)drawBlockBubble(x,r,cur.s,hit,cur.parry);if(brk>0)drawBlockShards(x,r,brk);
+  if(settings.fxParryReady&&cur.ready)drawParryNotch(x,r+17,Math.PI/2);x.restore();
+ x.fillStyle=cur.lock?'#ff8b8b':cur.parry?PARRY_GOLD:cur.blocking?'#fff':'#8d99a7';x.font='bold 12px system-ui';x.textAlign='center';
+  x.fillText(cur.cool?'COOLDOWN':cur.lock?'LOCKED OUT':cur.parry?'PARRY WINDOW':cur.blocking?'BLOCKING':cur.wait?'REFILL DELAY':cur.s<1?'REFILLING':'READY',68,
+  138);x.textAlign='left';
  let slide=pushDistanceFor(pushForceFor(0)),slideBraked=Math.max(0,(pushForceFor(0)-Math.min(settings.knockbackStopSpeed,pushForceFor(0)))/(KNOCKBACK_FRICTION*settings.blockSlideFriction));
  x.fillStyle='#ddd';x.font='12px system-ui';
- [`${GUARD_INFO[settings.guardRecharge]}: empties in ${settings.guardDuration}s held · refills in ${settings.guardRegenTime}s${guardRegenDelay()?` after ${guardRegenDelay()}s`:''}${raiseCost()?` · raise −${Math.round(raiseCost()*100)}%`:''} · push −${Math.round(settings.blockHitCost*100)}%`,guardCool()?`Hold then release: ${settings.guardCooldown}s cooldown, then full · break: the same cooldown`:`Break: ${settings.guardBreakTime}s lockout, refill from empty, press again to block`,`Blocking at once: push slide ${Math.round(slide)}u → ${Math.round(slideBraked)}u · lunge speed ×${settings.blockMotionScale}`,`Parry ${settings.parryWindow}s ${settings.mashParry?'from every press, taps too':'from each raise'} · whiff ${whiffCostText()} · stun ${settings.parryStunTime}s · −${Math.round(settings.parryStaminaDrain*100)}%`].forEach((s,i)=>x.fillText(s,8,160+i*18));
+ [`${GUARD_INFO[settings.guardRecharge]}: empties in ${settings.guardDuration}s held · refills in ${settings.guardRegenTime}s${guardRegenDelay()?` after ${guardRegenDelay()}s`:''}${raiseCost()?` · raise −${Math.round(raiseCost()*100)}%`:''} · push −${Math.round(settings.blockHitCost*100)}%`,
+  guardCool()?`Hold then release: ${settings.guardCooldown}s cooldown, then full · break: the same cooldown`:`Break: ${settings.guardBreakTime}s lockout, refill from empty, press again to block`,
+  `Blocking at once: push slide ${Math.round(slide)}u → ${Math.round(slideBraked)}u · lunge speed ×${settings.blockMotionScale}`,
+  `Parry ${settings.parryWindow}s ${settings.mashParry?'from every press, taps too':'from each raise'} · whiff ${whiffCostText()} · stun ${settings.parryStunTime}s · −${Math.round(settings.parryStaminaDrain*100)}%`].forEach((s,
+  i)=>x.fillText(s,8,160+i*18));
  x.fillStyle='#8d99a7';x.font='11px system-ui';x.fillText('▼ push · ✕ break · grey tick: missed tap · gold: parry / cooldown',150,146)
 }
 // Car parry preview: a frog standing in one lane raises Block against a taxi, a sport car and a truck in turn, each at
@@ -186,7 +213,9 @@ function drawShieldCarPreview(){
 // already counts the held time.
 function drawTapHoldPreview(){let c=$('#tapHoldPreview');if(!c)return;let x=c.getContext('2d'),m=settings.attackMode,L=strikeCfg('light'),Hv=strikeCfg('heavy'),hold=settings.heavyHoldTime,T=Math.max(.7,Hv.startup+Hv.active+.1),px=v=>70+v/T*410;
  x.clearRect(0,0,500,150);x.fillStyle='#13161a';x.fillRect(0,0,500,150);x.font='bold 12px system-ui';
- if(m!=='tap'){x.fillStyle='#eee';x.fillText(m==='heavy'?'Heavy only: the attack button (G or ., pad X) always swings Heavy.':'Split (X39.07): Light on G or . (pad X), Heavy on T or ; (pad Y).',12,40);x.fillStyle='#bbb';x.font='12px system-ui';x.fillText(m==='heavy'?'Light is gone; the Heavy key and pad Y do nothing.':'Hold does nothing special: each press is its own strike.',12,62);return}
+ if(m!=='tap'){x.fillStyle='#eee';x.fillText(m==='heavy'?'Heavy only: the attack button (G or ., pad X) always swings Heavy.':'Split (X39.07): Light on G or . (pad X), Heavy on T or ; (pad Y).',
+  12,40);x.fillStyle='#bbb';x.font='12px system-ui';
+  x.fillText(m==='heavy'?'Light is gone; the Heavy key and pad Y do nothing.':'Hold does nothing special: each press is its own strike.',12,62);return}
  x.strokeStyle='#555';x.lineWidth=1;for(let v=0;v<=T+1e-9;v+=.1){x.beginPath();x.moveTo(px(v),18);x.lineTo(px(v),112);x.stroke();x.fillStyle='#888';x.font='10px system-ui';x.fillText(`${v.toFixed(1)}s`,px(v)-8,124)}
  let bar=(y,a,b,col,txt)=>{x.fillStyle=col;x.fillRect(px(a),y,Math.max(2,px(b)-px(a)),18);if(txt){x.fillStyle='#13161a';x.font='bold 11px system-ui';x.fillText(txt,px(a)+4,y+13)}},tap=Math.min(.08,hold*.6);
  x.fillStyle='#eee';x.font='bold 12px system-ui';x.fillText('Tap',12,42);x.fillText('Hold',12,90);
@@ -234,7 +263,9 @@ function phaseTrace(){let key=Object.keys(DEFAULTS).filter(k=>k.startsWith('phas
   else if(step===2&&st>=1.4){step=3;st=0}
   else if(step===3&&st>0&&!ph.on){step=4;st=0}
   else if(step===4){if(ph.meter>=1&&ph.lock<=0)fullT+=dt;if(fullT>.6)break}
-  let tryDeny=step===4&&!denyDone&&ph.lock<=0&&ph.meter>0&&ph.meter<settings.phaseMinEnter*.5;if(tryDeny)denyDone=true;let ev=stepPhase(ph,step===1||step===3||tryDeny,dt,true);if(ev.denied)marks.push({t,type:'deny'});if(ev.entered)marks.push({t,type:'on'});if(ev.exited)marks.push({t,type:'off'});if(ev.exhausted)marks.push({t,type:'dry'});
+  let tryDeny=step===4&&!denyDone&&ph.lock<=0&&ph.meter>0&&ph.meter<settings.phaseMinEnter*.5;if(tryDeny)denyDone=true;let ev=stepPhase(ph,
+   step===1||step===3||tryDeny,dt,true);if(ev.denied)marks.push({t,type:'deny'});if(ev.entered)marks.push({t,type:'on'});if(ev.exited)marks.push({t,type:'off'}
+   );if(ev.exhausted)marks.push({t,type:'dry'});
   pts.push({t,m:ph.meter,on:ph.on,lock:ph.lock>0||guardCooling(ph),cool:guardCooling(ph),wait:!ph.on&&ph.wait>0})}
  phaseTraceCache={key,trace:{pts,marks,total:t}};return phaseTraceCache.trace}
 function drawPhaseMeterPreview(){
@@ -247,7 +278,10 @@ function drawPhaseMeterPreview(){
  if(settings.phaseWarnTime>0){x.setLineDash([4,4]);x.strokeStyle='rgba(255,255,255,.35)';x.beginPath();x.moveTo(gx,warnY);x.lineTo(gx+gw,warnY);x.stroke();x.setLineDash([])}
  if(settings.phaseMinEnter>0){let y=sy(settings.phaseMinEnter);x.setLineDash([2,4]);x.strokeStyle=PHASE_GREY;x.lineWidth=1.5;x.beginPath();x.moveTo(gx,y);x.lineTo(gx+gw,y);x.stroke();x.setLineDash([])}
  x.strokeStyle='#fff';x.lineWidth=2.5;x.beginPath();pts.forEach((p,i)=>i?x.lineTo(tx(p.t),sy(p.m)):x.moveTo(tx(p.t),sy(p.m)));x.stroke();
- for(let m of marks){let mx=tx(m.t);if(m.type==='deny'){x.fillStyle=PHASE_GREY;x.beginPath();x.moveTo(mx,gy-10);x.lineTo(mx-5,gy-2);x.lineTo(mx+5,gy-2);x.fill()}else if(m.type==='on'){x.fillStyle='#67d9ff';x.beginPath();x.moveTo(mx,gy-10);x.lineTo(mx-5,gy-2);x.lineTo(mx+5,gy-2);x.fill()}else if(m.type==='off'){x.fillStyle='#8d99a7';x.beginPath();x.moveTo(mx,gy-2);x.lineTo(mx-5,gy-10);x.lineTo(mx+5,gy-10);x.fill()}else{x.strokeStyle='#ff4f5e';x.lineWidth=3;x.beginPath();x.moveTo(mx-5,gy+gh-10);x.lineTo(mx+5,gy+gh);x.moveTo(mx+5,gy+gh-10);x.lineTo(mx-5,gy+gh);x.stroke()}}
+ for(let m of marks){let mx=tx(m.t);if(m.type==='deny'){x.fillStyle=PHASE_GREY;x.beginPath();x.moveTo(mx,gy-10);x.lineTo(mx-5,gy-2);x.lineTo(mx+5,gy-2);
+  x.fill()}else if(m.type==='on'){x.fillStyle='#67d9ff';x.beginPath();x.moveTo(mx,gy-10);x.lineTo(mx-5,gy-2);x.lineTo(mx+5,gy-2);x.fill()}
+  else if(m.type==='off'){x.fillStyle='#8d99a7';x.beginPath();x.moveTo(mx,gy-2);x.lineTo(mx-5,gy-10);x.lineTo(mx+5,gy-10);x.fill()}else{x.strokeStyle='#ff4f5e';
+  x.lineWidth=3;x.beginPath();x.moveTo(mx-5,gy+gh-10);x.lineTo(mx+5,gy+gh);x.moveTo(mx+5,gy+gh-10);x.lineTo(mx-5,gy+gh);x.stroke()}}
  x.strokeStyle='#67d9ff';x.lineWidth=2;x.beginPath();x.moveTo(tx(now),gy);x.lineTo(tx(now),gy+gh);x.stroke();
  x.fillStyle='#8d99a7';x.font='11px system-ui';x.fillText('meter',gx,gy+gh+13);x.textAlign='right';x.fillText(`${total.toFixed(1)}s loop`,gx+gw,gy+gh+13);x.textAlign='left';
  // Frog at the playhead, drawn as in the game: ghost while phasing (flickering when low), meter arc, a grey pop on running dry.
@@ -256,7 +290,11 @@ function drawPhaseMeterPreview(){
  let low=cur.on&&cur.m*phaseRunTime()<=settings.phaseWarnTime+1e-9;
  x.fillStyle=cur.lock?'#ff8b8b':cur.on?'#fff':'#8d99a7';x.font='bold 12px system-ui';x.textAlign='center';x.fillText(cur.cool?'COOLDOWN':cur.lock?'EXHAUSTED':cur.on?(low?'PHASING · LOW':'PHASING'):cur.wait?'REFILL DELAY':cur.m<1?'REFILLING':'READY',68,138);x.textAlign='left';
  x.fillStyle='#ddd';x.font='12px system-ui';
- [`${GUARD_INFO[settings.guardRecharge]}: full meter ${phaseRunTime().toFixed(2)}s · refills in ${settings.guardRegenTime}s${guardRegenDelay()?` after ${guardRegenDelay()}s solid`:''} · releasing is free`,`Running dry: forced solid, ${guardCool()?`${settings.guardCooldown}s cooldown`:`Exhausted ${settings.guardBreakTime}s`} · entry needs ${settings.phaseMinEnter?Math.round(settings.phaseMinEnter*100)+'% meter':'any meter'}`,`Flicker ${settings.phaseWarnTime?`in the last ${settings.phaseWarnTime}s`:'off'} · move ${settings.phaseMoveScale?Math.round(settings.phaseMoveScale*100)+'%':'rooted'} while phasing · no Push or charge`,`Pushes pass through · knockback: ${settings.phaseDuringKnockback?'can phase mid-slide':'presses ignored'} · safe exit ${settings.phaseSafeExit?'on':'off'}`].forEach((s,i)=>x.fillText(s,8,160+i*18));
+ [`${GUARD_INFO[settings.guardRecharge]}: full meter ${phaseRunTime().toFixed(2)}s · refills in ${settings.guardRegenTime}s${guardRegenDelay()?` after ${guardRegenDelay()}s solid`:''} · releasing is free`,
+  `Running dry: forced solid, ${guardCool()?`${settings.guardCooldown}s cooldown`:`Exhausted ${settings.guardBreakTime}s`} · entry needs ${settings.phaseMinEnter?Math.round(settings.phaseMinEnter*100)+'% meter':'any meter'}`,
+  `Flicker ${settings.phaseWarnTime?`in the last ${settings.phaseWarnTime}s`:'off'} · move ${settings.phaseMoveScale?Math.round(settings.phaseMoveScale*100)+'%':'rooted'} while phasing · no Push or charge`,
+  `Pushes pass through · knockback: ${settings.phaseDuringKnockback?'can phase mid-slide':'presses ignored'} · safe exit ${settings.phaseSafeExit?'on':'off'}`].forEach((s,
+  i)=>x.fillText(s,8,160+i*18));
  x.fillStyle='#8d99a7';x.font='11px system-ui';x.fillText('▲ press (grey: refused) · ▼ release · ✕ dry · dashes: flicker · dots: min',150,146)
 }
 // Crossing preview: the avenue in cross-section, north kerb on the left, with live traffic at its real speeds and spacing.
@@ -271,7 +309,9 @@ function drawPhaseCrossPreview(){
  x.fillStyle=PAL.sportTint;for(let sign of [-1,1])x.fillRect(sign*MAIN_LANES[0]-LANE_WIDTH/2,-vh,LANE_WIDTH,2*vh);
  x.strokeStyle=PAL.laneMark;x.lineWidth=3;x.setLineDash([24,18]);x.beginPath();for(let sign of [-1,1])for(let k of [0,1]){let u=sign*(MAIN_LANES[k]+LANE_WIDTH/2);x.moveTo(u,-vh);x.lineTo(u,vh)}x.stroke();x.setLineDash([]);
  // Northern lanes run one way and southern the other; each lane's vehicles keep its real speed and spawn spacing.
- MAIN_LANES.forEach((o,k)=>{for(let sign of [-1,1]){let lane={kind:MAIN_TRAFFIC,sport:k===0},v=laneSpeed(lane),gap=Math.max(laneBaseInterval(lane)*v,TRUCK_LENGTH),off=previewRand(k*7+sign+3)*gap,head=((now*v+off)%gap+gap)%gap;for(let y=-vh-CAR_LENGTH+head-gap;y<vh+CAR_LENGTH;y+=gap)drawVehicle(x,{x:sign*o,y:sign>0?y:-y,angle:sign>0?Math.PI/2:-Math.PI/2,type:lane.sport?'sport':'car'})}});
+ MAIN_LANES.forEach((o,k)=>{for(let sign of [-1,1]){let lane={kind:MAIN_TRAFFIC,sport:k===0},v=laneSpeed(lane),gap=Math.max(laneBaseInterval(lane)*v,
+  TRUCK_LENGTH),off=previewRand(k*7+sign+3)*gap,head=((now*v+off)%gap+gap)%gap;for(let y=-vh-CAR_LENGTH+head-gap;y<vh+CAR_LENGTH;y+=gap)drawVehicle(x,{x:sign*o,
+  y:sign>0?y:-y,angle:sign>0?Math.PI/2:-Math.PI/2,type:lane.sport?'sport':'car'})}});
  let endU=-HALF+reach;if(reach>0&&endU<HALF+180){x.strokeStyle='#fff';x.lineWidth=4;x.setLineDash([10,8]);x.beginPath();x.moveTo(endU,-vh);x.lineTo(endU,vh);x.stroke();x.setLineDash([])}
  let frog=pvFrog(2,-HALF+speed*el,0);frog.fx=1;frog.fy=0;frog.phaseState={meter:1-el/dur,on:t>=start&&el<dur,lock:0,wait:t<start?0:1};drawPlayer(frog,x);
  x.restore();
@@ -283,7 +323,9 @@ function drawPhaseCrossPreview(){
 function knockbackTime(force){let stop=Math.min(settings.knockbackStopSpeed,force-.001);return force>stop?Math.log(force/stop)/KNOCKBACK_FRICTION:0}
 // A standing push's slide from above: straight (no input), and held fully to either side, turning at most
 // knockbackSteerRate toward the input. Steering bends the slide without adding speed.
-function steerPath(side){let kx=pushForceFor(0),ky=0,x=0,y=0,dt=STEP,pts=[{x,y}],ix=0,iy=side;for(let t=0;t<5&&len(kx,ky)>settings.knockbackStopSpeed;t+=dt){if(side){let r=turnToward(kx,ky,ix,iy,settings.knockbackSteerRate*Math.PI/180*dt);kx=r.x;ky=r.y}let d=Math.exp(-KNOCKBACK_FRICTION*dt);kx*=d;ky*=d;x+=kx*dt;y+=ky*dt;pts.push({x,y})}return pts}
+function steerPath(side){let kx=pushForceFor(0),ky=0,x=0,y=0,dt=STEP,pts=[{x,y}],ix=0,iy=side;for(let t=0;t<5&&len(kx,ky)>settings.knockbackStopSpeed;t+=dt){
+ if(side){let r=turnToward(kx,ky,ix,iy,settings.knockbackSteerRate*Math.PI/180*dt);kx=r.x;ky=r.y}let d=Math.exp(-KNOCKBACK_FRICTION*dt);kx*=d;ky*=d;x+=kx*dt;
+ y+=ky*dt;pts.push({x,y})}return pts}
 function drawSteerPreview(){
  let x=$('#steerPreview').getContext('2d'),paths=[[0,'#f6c85f'],[-1,'#67d9ff'],[1,'#67d9ff']].map(([side,color])=>({pts:steerPath(side),color})),straight=paths[0].pts.at(-1).x||1,sc=Math.min(1.1,300/straight),ox=40,oy=75;
  x.clearRect(0,0,500,150);x.fillStyle='#13161a';x.fillRect(0,0,500,150);

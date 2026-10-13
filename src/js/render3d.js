@@ -54,10 +54,15 @@ function drawThrowArrow(x,g,v,now){let r0=crR(v)+12,L=THROW_ARROW_LEN,hw=THROW_A
 function drawPlayerGround(x,p){if(!p.alive||p.room)return;let r=p.r*ZOOM,face=Math.atan2(p.fy,p.fx),ph=p.phaseState,ghost=!!ph?.on,alpha=ghostAlpha(ph);
  x.save();x.translate(p.x,p.y);x.scale(1/ZOOM,1/ZOOM);x.scale(PLAYER_VISUAL_SCALE,PLAYER_VISUAL_SCALE);
  x.globalAlpha=ghost?.3:.5;x.fillStyle=p.color;x.beginPath();x.arc(0,0,r,0,TAU);x.fill();x.globalAlpha=1;
- if(ghost){x.setLineDash([6,5]);x.lineWidth=5.5;x.strokeStyle=PAL.ink;x.beginPath();x.arc(0,0,r,0,TAU);x.stroke();x.lineWidth=3;x.strokeStyle=p.color;x.stroke();x.setLineDash([])}else{x.lineWidth=5;x.strokeStyle='rgba(15,19,24,.35)';x.beginPath();x.arc(0,0,r,0,TAU);x.stroke();x.lineWidth=2.5;x.strokeStyle=p.color;x.stroke()}
+ if(ghost){x.setLineDash([6,5]);x.lineWidth=5.5;x.strokeStyle=PAL.ink;x.beginPath();x.arc(0,0,r,0,TAU);x.stroke();x.lineWidth=3;x.strokeStyle=p.color;
+  x.stroke();x.setLineDash([])}else{x.lineWidth=5;x.strokeStyle='rgba(15,19,24,.35)';x.beginPath();x.arc(0,0,r,0,TAU);x.stroke();x.lineWidth=2.5;
+  x.strokeStyle=p.color;x.stroke()}
  if(isKnockedBack(p)){x.strokeStyle='#ff9d7a';x.lineWidth=2.5;x.setLineDash([5,5]);x.beginPath();x.arc(0,0,r+12,0,TAU);x.stroke();x.setLineDash([])}
  if(p.protected&&!settings.fxProtectBubble){x.strokeStyle='rgba(255,255,255,.8)';x.lineWidth=2;x.setLineDash([5,4]);x.beginPath();x.arc(0,0,r+9,0,TAU);x.stroke();x.setLineDash([])}
- x.save();x.rotate(face);if(!critterHud()){x.globalAlpha=alpha;x.fillStyle='#fff';x.strokeStyle=PAL.ink;x.lineWidth=2;x.lineJoin='round';x.beginPath();x.moveTo(r+8,0);x.lineTo(r-4,-8);x.lineTo(r-4,8);x.closePath();x.fill();x.stroke();x.globalAlpha=1;if(p.chargeT!=null&&settings.pushChargeEnabled)drawChargeArrow(x,r,chargeStrength(p.chargeT))}if(p.pushFlash>0){x.strokeStyle='#fff5b8';x.lineWidth=7;x.beginPath();x.arc(26,0,19,-1.1,1.1);x.stroke()}x.restore();
+ x.save();x.rotate(face);if(!critterHud()){x.globalAlpha=alpha;x.fillStyle='#fff';x.strokeStyle=PAL.ink;x.lineWidth=2;x.lineJoin='round';x.beginPath();
+  x.moveTo(r+8,0);x.lineTo(r-4,-8);x.lineTo(r-4,8);x.closePath();x.fill();x.stroke();x.globalAlpha=1;
+  if(p.chargeT!=null&&settings.pushChargeEnabled)drawChargeArrow(x,r,chargeStrength(p.chargeT))}if(p.pushFlash>0){x.strokeStyle='#fff5b8';x.lineWidth=7;
+  x.beginPath();x.arc(26,0,19,-1.1,1.1);x.stroke()}x.restore();
  if(critterHud()){if(!guardCue14())drawGuardArc(x,r,p)}else drawPhaseArc(x,r,ph);drawDefenceCues(x,r,p);drawCombatCues(x,r,p);
  if(p.immuneFlash>0){x.strokeStyle=`rgba(255,255,255,${Math.min(1,p.immuneFlash/.15)})`;x.lineWidth=6;x.beginPath();x.arc(0,0,r*1.25+15,0,TAU);x.stroke()}
  x.restore();
@@ -65,7 +70,9 @@ function drawPlayerGround(x,p){if(!p.alive||p.room)return;let r=p.r*ZOOM,face=Ma
 
 // ---------- Rendering ----------
 function setCommon(u,view,shadowOn,sc){gl.uniformMatrix4fv(u.uVP,false,view.vp);gl.uniformMatrix4fv(u.uLightVP,false,sc.lightVP||IDENT);gl.uniform3fv(u.uSun,sc.sun||SUN);gl.uniform3fv(u.uLit,LIT);gl.uniform3fv(u.uShade,SHADE);gl.uniform3fv(u.uCam,view.eye);
- gl.uniform4fv(u.uTun,sc.tun||[-1e6,1e6,0,0]);gl.uniform2fv(u.uTunH,sc.tunH||[1-DECK_SLAB,.14]);gl.uniform1f(u.uTime,performance.now()*.001%1000);gl.uniform1f(u.uWob,0);gl.uniform1f(u.uShadowOn,shadowOn?1:0);gl.uniform1f(u.uTexel,1/(sc.shadowSize||R3.shadowSize));gl.uniform1i(u.uTex,0);gl.uniform1i(u.uDecal,1);gl.uniform1i(u.uShadow,2);gl.uniform1i(u.uSkinA,3);gl.uniform1i(u.uSkinB,4);
+ gl.uniform4fv(u.uTun,sc.tun||[-1e6,1e6,0,0]);gl.uniform2fv(u.uTunH,sc.tunH||[1-DECK_SLAB,.14]);gl.uniform1f(u.uTime,performance.now()*.001%1000);
+  gl.uniform1f(u.uWob,0);gl.uniform1f(u.uShadowOn,shadowOn?1:0);gl.uniform1f(u.uTexel,1/(sc.shadowSize||R3.shadowSize));gl.uniform1i(u.uTex,0);
+  gl.uniform1i(u.uDecal,1);gl.uniform1i(u.uShadow,2);gl.uniform1i(u.uSkinA,3);gl.uniform1i(u.uSkinB,4);
  let L=sc.lightVP;gl.uniform1f(u.uNOff,L?1.6*2/(Math.hypot(L[0],L[4],L[8])*(sc.shadowSize||R3.shadowSize)):0)}
 // Binds a skin entry's two textures and role colours (mode 4).
 function useSkin(u,s){gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,s.a);gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,s.b);gl.activeTexture(gl.TEXTURE0);gl.uniform3fv(u['uRole[0]'],s.roles)}
@@ -97,18 +104,24 @@ function renderScene(view,sc){let list=sc.list||[],statics=sc.statics||[],shadow
  for(let [m,h] of statics){drawMesh(u,m,IDENT,WHITE4,0);if(outlines&&h){gl.cullFace(gl.FRONT);drawMesh(u,h,IDENT,WHITE4,1,1);gl.cullFace(gl.BACK)}}
  // The comic layer (sc.comicTex, a screen-sized canvas) over the floor and the town, writing no depth, so everything
  // drawn after it (all that moves) passes in front.
- if(sc.comicTex){let q=R3.quad;gl.useProgram(q.p);gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,sc.comicTex);gl.uniform1i(q.u.uTex,5);gl.disable(gl.DEPTH_TEST);gl.depthMask(false);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+ if(sc.comicTex){let q=R3.quad;gl.useProgram(q.p);gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,sc.comicTex);gl.uniform1i(q.u.uTex,5);
+  gl.disable(gl.DEPTH_TEST);gl.depthMask(false);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
   gl.bindVertexArray(null);gl.drawArrays(gl.TRIANGLES,0,3);R3.st.draws++;gl.disable(gl.BLEND);gl.depthMask(true);gl.enable(gl.DEPTH_TEST);gl.activeTexture(gl.TEXTURE0);gl.useProgram(p);R3.uc.vao=null}
  let opaque=[],chars=[],trans=[],ghosts=[];for(let e of list)(e.pass==='r'?chars:e.pass==='t'?trans:e.pass==='g'?ghosts:opaque).push(e);
  for(let e of opaque)body(e);if(outlines){gl.cullFace(gl.FRONT);for(let e of opaque)outline(e);gl.cullFace(gl.BACK)}
  // Silhouettes: critters and vehicles hidden behind scenery or each other show through, critters in their slot colour
  // and vehicles in their telegraph colour. Drawn before the figures themselves, so a figure never silhouettes on its own
  // parts.
- gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.depthFunc(gl.GREATER);for(let e of chars)if(e.sil)drawMesh(u,e.mesh,e.m,[e.sil[0],e.sil[1],e.sil[2],.5],1,0,e.wob);gl.depthFunc(gl.LEQUAL);gl.depthMask(true);gl.disable(gl.BLEND);
+ gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.depthFunc(gl.GREATER);
+  for(let e of chars)if(e.sil)drawMesh(u,e.mesh,e.m,[e.sil[0],e.sil[1],e.sil[2],.5],1,0,e.wob);gl.depthFunc(gl.LEQUAL);gl.depthMask(true);gl.disable(gl.BLEND);
  for(let e of chars)body(e);if(outlines){gl.cullFace(gl.FRONT);for(let e of chars)outline(e);gl.cullFace(gl.BACK)}
  // Phase ghosts: a depth-only pass first, so only each ghost's front surface draws, see-through as one shape.
- if(ghosts.length){gl.colorMask(false,false,false,false);for(let e of ghosts)drawMesh(u,e.mesh,e.m,e.col,e.mode,1,e.wob);gl.colorMask(true,true,true,true);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);for(let e of ghosts)body(e);gl.depthMask(true);gl.disable(gl.BLEND)}
- gl.enable(gl.BLEND);gl.depthMask(false);gl.disable(gl.CULL_FACE);for(let e of trans){if(e.tex){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,e.tex)}drawMesh(u,e.mesh,e.m,e.col,e.mode,1,e.wob)}gl.bindTexture(gl.TEXTURE_2D,R3.white);gl.depthMask(true);gl.enable(gl.CULL_FACE);gl.disable(gl.BLEND);gl.disable(gl.SCISSOR_TEST);gl.bindVertexArray(null);R3.dynI=0}
+ if(ghosts.length){gl.colorMask(false,false,false,false);for(let e of ghosts)drawMesh(u,e.mesh,e.m,e.col,e.mode,1,e.wob);gl.colorMask(true,true,true,true);
+  gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);for(let e of ghosts)body(e);
+  gl.depthMask(true);gl.disable(gl.BLEND)}
+ gl.enable(gl.BLEND);gl.depthMask(false);gl.disable(gl.CULL_FACE);for(let e of trans){if(e.tex){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,
+  e.tex)}drawMesh(u,e.mesh,e.m,e.col,e.mode,1,e.wob)}gl.bindTexture(gl.TEXTURE_2D,R3.white);gl.depthMask(true);gl.enable(gl.CULL_FACE);gl.disable(gl.BLEND);
+  gl.disable(gl.SCISSOR_TEST);gl.bindVertexArray(null);R3.dynI=0}
 // The town's static meshes: the hall extras (window boxes, flowers, topiary) only above Low.
 function statics3D(){return R3.extras&&!lowQuality()?[R3.statics,R3.extras]:[R3.statics]}
 function groundsList(){return[{mesh:R3.outer,tex:R3.outerTex},{mesh:R3.ground,tex:R3.floorTex,decal:R3.decalTex},{mesh:R3.apron,tex:R3.apronTex},...R3.grounds].filter(g=>g.mesh)}
@@ -117,7 +130,9 @@ function tunBox(){if(bootOn)return bootTunBox();return[-TUNNEL_EXT-RAMP_LEN,W+TU
 const SKY3=gDim(GROUND.lawn);
 // The arena's 3D list: vehicles, each live critter with its cues (and any dropping in), the remains and the effects;
 // with the On-critter HUD, the civic props.
-function collect3D(t,dt){let list=[],sc=gameScene;zoneRing3D(list);for(let car of cars)if(!car.cart)car3D(list,car);for(let p of players){if(p.room)continue;if(p.alive){playerCritter(list,p,t,dt);cues3D(list,p,t)}else dropIn3D(list,p,t)}remains3D(list,sc,t);fx3D(list,sc.fx);street3D(list,t);smoke3D(list,t);if(bootOn){boot3D(list);bootLive3D(list,t)}else if(critterHud()&&players.length)civic3D(list,t,dt);return list}
+function collect3D(t,dt){let list=[],sc=gameScene;zoneRing3D(list);for(let car of cars)if(!car.cart)car3D(list,car);for(let p of players){if(p.room)continue;
+ if(p.alive){playerCritter(list,p,t,dt);cues3D(list,p,t)}else dropIn3D(list,p,t)}remains3D(list,sc,t);fx3D(list,sc.fx);street3D(list,t);smoke3D(list,t);
+ if(bootOn){boot3D(list);bootLive3D(list,t)}else if(critterHud()&&players.length)civic3D(list,t,dt);return list}
 // Soft puffs drifting up from one or two of the south row's chimneys (R3.smoke: x, y, z, u), an extra.
 function smoke3D(list,t){if(lowQuality()||!R3.smoke)return;let T={pass:'t',ow:0,cast:false,mode:1};
  for(let [j,[x,y,z,u]] of R3.smoke.entries())for(let i=0;i<4;i++){let k=(t*.16+i/4+j*.37)%1,r=(.1+.2*k)*u;
@@ -167,8 +182,12 @@ function drawBackdrop3D(){if(!WG)return;useGL(WG);resizeWorld();if(!cam)layout3D
 // keeps the rectangle (plus margin) inside rw×rh of a cw×ch view; the projection is then shifted so that region is
 // centred. bw/bh are the rectangle's projected bounding box in CSS pixels.
 let cam=null;
-function fitCamera(cw,ch,rw,rh,o={}){let pitch=(o.pitch??settings.cameraPitch)*Math.PI/180,fov=(o.fov??settings.cameraFov)*Math.PI/180,asp=cw/ch,m=o.margin??settings.cameraMargin,r=o.rect||[0,0,W,H],T=[(r[0]+r[2])/2,0,(r[1]+r[3])/2],corners=[[r[0]-m,0,r[1]-m],[r[2]+m,0,r[1]-m],[r[2]+m,0,r[3]+m],[r[0]-m,0,r[3]+m]];
- let at=D=>{let eye=[T[0],Math.sin(pitch)*D,T[2]+Math.cos(pitch)*D],proj=M4.persp(fov,asp,Math.max(5,D*.05),D+9000),vp=M4.mul(proj,M4.look(eye,T,[0,1,0])),b=[1e9,-1e9,1e9,-1e9];for(let c of corners){let q=M4.ap(vp,...c),x=q[0]/q[3],y=q[1]/q[3];b=[Math.min(b[0],x),Math.max(b[1],x),Math.min(b[2],y),Math.max(b[3],y)]}return{eye,proj,b}};
+function fitCamera(cw,ch,rw,rh,o={}){let pitch=(o.pitch??settings.cameraPitch)*Math.PI/180,fov=(o.fov??settings.cameraFov)*Math.PI/180,asp=cw/ch,
+ m=o.margin??settings.cameraMargin,r=o.rect||[0,0,W,H],T=[(r[0]+r[2])/2,0,(r[1]+r[3])/2],corners=[[r[0]-m,0,r[1]-m],[r[2]+m,0,r[1]-m],[r[2]+m,0,r[3]+m],[r[0]-m,
+ 0,r[3]+m]];
+ let at=D=>{let eye=[T[0],Math.sin(pitch)*D,T[2]+Math.cos(pitch)*D],proj=M4.persp(fov,asp,Math.max(5,D*.05),D+9000),vp=M4.mul(proj,M4.look(eye,T,[0,1,0])),
+  b=[1e9,-1e9,1e9,-1e9];for(let c of corners){let q=M4.ap(vp,...c),x=q[0]/q[3],y=q[1]/q[3];b=[Math.min(b[0],x),Math.max(b[1],x),Math.min(b[2],y),Math.max(b[3],
+  y)]}return{eye,proj,b}};
  let tw=rw/cw*2,th=rh/ch*2,lo=1,hi=80000;for(let i=0;i<48;i++){let mid=(lo+hi)/2,q=at(mid);if(q.b[1]-q.b[0]<=tw&&q.b[3]-q.b[2]<=th)hi=mid;else lo=mid}
  let q=at(hi),shift=M4.id();shift[12]=-(q.b[0]+q.b[1])/2;shift[13]=-(q.b[2]+q.b[3])/2;let proj=M4.mul(shift,q.proj);
  return{eye:q.eye,T,proj,vp:M4.mul(proj,M4.look(q.eye,T,[0,1,0])),bw:(q.b[1]-q.b[0])/2*cw,bh:(q.b[3]-q.b[2])/2*ch,cw,ch}}

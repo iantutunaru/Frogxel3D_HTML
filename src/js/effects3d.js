@@ -38,7 +38,9 @@ function remains3D(list,sc,t){let gore=goreFull(),rigid=lowQuality();
     if(pc.kind==='body')Object.assign(o,{pose:'knock',face:'dead',hide:pc.hide,flop:rigid?null:pc.flop,sway:{ta:Math.PI/2}});else Object.assign(o,{only:g,face:g==='head'?'horror':null})}
    critter3D(list,o);continue}
   let M=HM||(air?tumbleAt(pc,pc.z+R*.2):lyingAt(pc,R*.18));if(pre)M=M4.mul(pre,M);let Q=(sh,x,y,z,d,c,e={})=>P(list,sh,M4.mul(M,M4.t(x*R,y*R,z*R)),d.map(v=>v*R),c,{pass:'r',ow:e.ow??INKW(),mode:e.flat?1:0,ink:e.ink});
-  if(pc.kind==='eye'){Q(SHAPE.sphere,0,0,0,[.2,.2,.2],[1,1,1],{flat:true,ink:rgb('#2a1e33')});Q(SHAPE.ball,.17,.02,0,[.06,.09,.09],rgb('#1a1418'),{flat:true,ow:0});let pts=[[-.15,0,0],[-.34,.07,.02],[-.58,.04,.06]].map(q=>q.map(v=>v*R)),rs=[.05*R,.045*R,.04*R],k=INKW()*.6,tm=tubeCached(pts,rs,k);PM(list,tm[0],tm[1],M,tm[1]?M:null,rgb(gore?GORE_PINK:'#ffc9d3'),{pass:'r',ink:rgb(gore?GORE_DARK:'#d98c9c')})}
+  if(pc.kind==='eye'){Q(SHAPE.sphere,0,0,0,[.2,.2,.2],[1,1,1],{flat:true,ink:rgb('#2a1e33')});Q(SHAPE.ball,.17,.02,0,[.06,.09,.09],rgb('#1a1418'),{flat:true,
+   ow:0});let pts=[[-.15,0,0],[-.34,.07,.02],[-.58,.04,.06]].map(q=>q.map(v=>v*R)),rs=[.05*R,.045*R,.04*R],k=INKW()*.6,tm=tubeCached(pts,rs,k);PM(list,tm[0],
+   tm[1],M,tm[1]?M:null,rgb(gore?GORE_PINK:'#ffc9d3'),{pass:'r',ink:rgb(gore?GORE_DARK:'#d98c9c')})}
   else if(pc.kind==='gut'){let s=pc.seed||0;for(let i=0;i<5;i++)Q(SHAPE.ball,(i-2)*.16,Math.sin(s+i*1.3)*.04,Math.sin(s*1.4+i)*.1,[.11,.1,.1],rgb(GORE_PINK),{ink:rgb(GORE_DARK)})}
   else if(pc.kind==='crown'){let Mc=M4.ch(M,M4.s(R),M4.rz(air||HM?0:Math.PI/2*.8));crown3D((sh,m,d,c,e={})=>P(list,sh,m,d,c,{pass:'r',ow:e.ow===0?0:INKW()/R,ink:e.ink}),Mc);
    // A dark crack across the band for every hit the crown has taken.
@@ -59,7 +61,8 @@ function fx3D(list,fxs){const T={pass:'t',ow:0,cast:false,mode:1};
   case'poof':{for(let i=0;i<7;i++){let a=i/7*TAU+.4,d=f.r*(.3+.9*k),r=f.r*(.42-.22*k);P(list,SHAPE.ball,M4.t(f.x+Math.cos(a)*d,f.r*(.45+.7*k)+Math.sin(a*3)*3,f.y+Math.sin(a)*d*.7),[r,r,r],[...(i%2?[1,1,1]:[.9,.88,.93]),.95*(1-k)],{pass:'t',ow:0,cast:false,mode:0})}break}
   case'panel':{f.vh??=rand(180,320);let y=Math.max(2,18+f.vh*f.t-800*f.t*f.t);P(list,SHAPE.box,M4.ch(M4.t(f.x,y,f.y),M4.ry(-f.rot),M4.rx(f.rot*1.3)),[f.w,2.5,f.h],[...rgb(f.color),1],{pass:'o',ow:INKW()*.6,cast:false});break}
   case'streak':{let ca=Math.cos(f.angle),sa=Math.sin(f.angle),a0=-f.len*(1+k),a1=-f.len*k*.3,mid=(a0+a1)/2;P(list,SHAPE.box,M4.ch(M4.t(f.x+ca*mid-sa*f.off,24+f.off*.3,f.y+sa*mid+ca*f.off),M4.ry(-f.angle)),[a1-a0,2.4,2.4],[1,1,1,.45*(1-k)],T);break}
-  case'pop':{let p=f.p,R=crR(p)*1.35+10,y=CR.mid*crR(p),c=rgb(f.color),rr=R*(1+k*.8);P(list,SHAPE.tube,M4.t(p.x,y,p.y),[rr,3,rr],[1,1,1,1-k],T);for(let i=0;i<10;i++){let a=i/10*TAU+.2,d=R*(1+k*1.4)+5;P(list,SHAPE.box,M4.ch(M4.t(p.x+Math.cos(a)*d,y,p.y+Math.sin(a)*d),M4.ry(-a)),[10,3,3],[...c,1-k],T)}break}}}}
+  case'pop':{let p=f.p,R=crR(p)*1.35+10,y=CR.mid*crR(p),c=rgb(f.color),rr=R*(1+k*.8);P(list,SHAPE.tube,M4.t(p.x,y,p.y),[rr,3,rr],[1,1,1,1-k],T);for(let i=0;
+   i<10;i++){let a=i/10*TAU+.2,d=R*(1+k*1.4)+5;P(list,SHAPE.box,M4.ch(M4.t(p.x+Math.cos(a)*d,y,p.y+Math.sin(a)*d),M4.ry(-a)),[10,3,3],[...c,1-k],T)}break}}}}
 
 // Taunt art, shared by both renderers and the Controls icon. A comic speech bubble whose grawlix (#@%$!…) is coloured,
 // popping in over the first 0.12 s, its tail at the origin; and a censor mosaic of shifting squares (a few tones of the
@@ -121,7 +124,9 @@ function cues3D(list,p,t){if(!p.alive)return;let R=crR(p),mid=CR.mid*R,top=crTop
  // stamina and shrinking to blockBubbleMinScale at empty, so limbs poke out. Slot colour with a white-hot rim and core
  // (shader mode 5), reddening as stamina runs low; a ripple and flash on each absorbed hit; gold in the parry window.
  let sh=shieldGeom(p,R);
- if(p.block.blocking){let st=clamp(p.block.stamina,0,1),br=sh.full*(settings.blockBubbleMinScale+(1-settings.blockBubbleMinScale)*st),SC=M4.t(p.x,sh.cy,p.y),hit=Math.max(p.blockHitFx/BLOCK_HIT_FX,(p.parryFx||0)/PARRY_FX),parry=inParryWindow(p.block)||p.parryFx>0,crk=guardCue14()&&st<crackLine()&&Math.floor(t*16)%2===0,
+ if(p.block.blocking){let st=clamp(p.block.stamina,0,1),br=sh.full*(settings.blockBubbleMinScale+(1-settings.blockBubbleMinScale)*st),SC=M4.t(p.x,sh.cy,p.y),
+  hit=Math.max(p.blockHitFx/BLOCK_HIT_FX,(p.parryFx||0)/PARRY_FX),parry=inParryWindow(p.block)||p.parryFx>0,
+  crk=guardCue14()&&st<crackLine()&&Math.floor(t*16)%2===0,
    c=mixc(mixc(rgb(p.color),[1,.22,.28],(1-st)**1.5*.75),parry?STAR_GOLD:[1,1,1],parry?.55:Math.max(hit*.6,crk?.55:0)),S5={...T,mode:5},pul=1+Math.sin(t*9)*.015;
   P(list,SHAPE.sphere,SC,[br*pul,br*pul,br*pul],[...c,.85],S5);P(list,SHAPE.sphere,SC,[br*.55,br*.55,br*.55],[1,1,1,.35+.3*hit],S5);
   if(hit>0){let rr=br*(1+(1-hit)*.45);P(list,SHAPE.tube,M4.ch(SC,M4.rx(Math.PI/2)),[rr,4,rr],[1,1,1,hit],{...T,mode:1})}
@@ -129,7 +134,9 @@ function cues3D(list,p,t){if(!p.alive)return;let R=crR(p),mid=CR.mid*R,top=crTop
   if(guardCue14()&&st<crackLine()){let seed=Math.floor(t*14);for(let i=0;i<5;i++){let h=Math.sin(seed*91.7+i*13.3)*43758.5;h-=Math.floor(h);let a=h*TAU,e=(i-2)*.38,ce=Math.cos(e),bo=br*1.06,cp=M4.t(p.x+Math.cos(a)*bo*ce,sh.cy+Math.sin(e)*bo,p.y+Math.sin(a)*bo*ce);
    P(list,SHAPE.box,M4.ch(cp,M4.ry(-a),M4.rx(h*5-2.5)),[4,br*(.4+.2*h),4],[1,1,1,1],{...T,mode:1});P(list,SHAPE.box,M4.ch(cp,M4.ry(-a),M4.rx(h*5-1),M4.t(0,br*.25,0)),[3,br*.25,3],[1,1,1,.9],{...T,mode:1})}}
   if(parry)P(list,SHAPE.tube,M4.t(p.x,sh.cy-br*.35,p.y),[br*.94,4,br*.94],[...STAR_GOLD,.85],{...T,mode:1})}
- if(p.blockBreakFx>0){let k=p.blockBreakFx/BLOCK_BREAK_FX,br=sh.full*settings.blockBubbleMinScale*(1+(1-k)*1.6),c=rgb(p.color);for(let i=0;i<14;i++){let a=i/14*TAU+i,e=(i%3-1)*.7;P(list,SHAPE.box,M4.ch(M4.t(p.x+Math.cos(a)*br,sh.cy+Math.sin(e)*br,p.y+Math.sin(a)*br),M4.ry(-a+t*6),M4.rz(i)),[12,8,2],[...(i%2?c:[1,1,1]),k],{...T,mode:1})}
+ if(p.blockBreakFx>0){let k=p.blockBreakFx/BLOCK_BREAK_FX,br=sh.full*settings.blockBubbleMinScale*(1+(1-k)*1.6),c=rgb(p.color);for(let i=0;i<14;i++){
+  let a=i/14*TAU+i,e=(i%3-1)*.7;P(list,SHAPE.box,M4.ch(M4.t(p.x+Math.cos(a)*br,sh.cy+Math.sin(e)*br,p.y+Math.sin(a)*br),M4.ry(-a+t*6),M4.rz(i)),[12,8,2],
+  [...(i%2?c:[1,1,1]),k],{...T,mode:1})}
   if(k>.6){let rr=br*1.1;P(list,SHAPE.sphere,M4.t(p.x,sh.cy,p.y),[rr,rr,rr],[1,1,1,(k-.6)*1.5],{...T,mode:5})}}
  let prot=p.protected&&settings.fxProtectBubble,grace=p.carGraceT>0&&Math.floor(t*12)%2===0;
  if(prot||grace){let pr=R*1.45+Math.sin(t*5)*1.5,c=rgb(p.color);P(list,SHAPE.sphere,C,[pr,pr*.95,pr],[...c,.55],T);P(list,SHAPE.tube,M4.ch(C,M4.ry(t*2.4),M4.rx(.5)),[pr*1.01,3,pr*1.01],[1,1,1,.7],{...T,mode:1})}
@@ -138,10 +145,13 @@ function cues3D(list,p,t){if(!p.alive)return;let R=crR(p),mid=CR.mid*R,top=crTop
  // show when both apply.
  if(brokenLook(p))for(let i=0;i<3;i++){let a=-t*2.6+i*TAU/3,sm=M4.ch(M4.t(p.x+Math.cos(a)*R*.95,top+R*.32+Math.sin(a*2)*R*.05,p.y+Math.sin(a)*R*.95),M4.ry(t*2+i),M4.rx(Math.PI/2));P(list,SHAPE.star,sm,[R*.22,R*.07,R*.22],PALE_STAR,{pass:'r',ow:INKW()*.8,cast:false,ink:rgb(PAL.ink)})}
  // Exhausted (fxExhaustedLook): sweat drops flicked off the head, and the ghost's last wisps leaking up off the body.
- if(exhaustedLook(p)){for(let i=0;i<4;i++){let u=(t*1.3+i/4)%1,a=p.id*1.3+i*2.1+Math.floor(t*1.3+i/4)*1.7,d=R*(.55+.8*u),k=R*.11*(1-u*.4);P(list,SHAPE.ball,M4.t(p.x+Math.cos(a)*d,top*.8+R*.45*Math.sin(u*Math.PI)-u*R*.5,p.y+Math.sin(a)*d),[k,k*1.3,k],SWEAT_BLUE,{pass:'r',ow:INKW()*.5,cast:false,ink:rgb(PAL.ink)})}
+ if(exhaustedLook(p)){for(let i=0;i<4;i++){let u=(t*1.3+i/4)%1,a=p.id*1.3+i*2.1+Math.floor(t*1.3+i/4)*1.7,d=R*(.55+.8*u),k=R*.11*(1-u*.4);P(list,SHAPE.ball,
+  M4.t(p.x+Math.cos(a)*d,top*.8+R*.45*Math.sin(u*Math.PI)-u*R*.5,p.y+Math.sin(a)*d),[k,k*1.3,k],SWEAT_BLUE,{pass:'r',ow:INKW()*.5,cast:false,ink:rgb(PAL.ink)})}
   for(let i=0;i<4;i++){let u=(t*.7+i/4)%1,a=i*TAU/4+t*.6,rr=R*.45*(1+u*.6),k=R*(.14+.14*u);P(list,SHAPE.ball,M4.t(p.x+Math.cos(a)*rr,mid+u*top*.9,p.y+Math.sin(a)*rr),[k,k*1.2,k],[.86,.89,.97,(1-u)*.8],{...T,mode:1})}}
  // Phase deny: a grey puff bursting off the body (the floor flash under the 'x39.13' guard cue).
  if(guardCue14()&&p.phaseDenyFx>0){let k=p.phaseDenyFx/DENY_FX;for(let i=0;i<7;i++){let a=i/7*TAU+p.id,d=R*(.7+(1-k)*.9),r=R*(.16+.14*(1-k));P(list,SHAPE.ball,M4.t(p.x+Math.cos(a)*d,mid+Math.sin(i*1.7)*R*.35,p.y+Math.sin(a)*d),[r,r,r],[.62,.66,.71,k*.85],{...T,mode:1})}}
- if(p.chargeT!=null&&settings.pushChargeEnabled&&p.alive){let full=chargeStrength(p.chargeT)>=.999;for(let i=0;i<3;i++){let u=(t*2.2+i/3)%1,d=R*(.55+u*.9),r=R*(.1+.14*u);P(list,SHAPE.ball,M4.t(p.x-p.fx*d+(i-1)*p.fy*R*.25,R*(.12+u*.35),p.y-p.fy*d-(i-1)*p.fx*R*.25),[r,r,r],[.94,.89,.77,(1-u)*.8],{pass:'t',ow:0,cast:false,mode:0})}
+ if(p.chargeT!=null&&settings.pushChargeEnabled&&p.alive){let full=chargeStrength(p.chargeT)>=.999;for(let i=0;i<3;i++){let u=(t*2.2+i/3)%1,d=R*(.55+u*.9),
+  r=R*(.1+.14*u);P(list,SHAPE.ball,M4.t(p.x-p.fx*d+(i-1)*p.fy*R*.25,R*(.12+u*.35),p.y-p.fy*d-(i-1)*p.fx*R*.25),[r,r,r],[.94,.89,.77,(1-u)*.8],{pass:'t',ow:0,
+  cast:false,mode:0})}
   if(full)for(let i=0;i<2;i++){let u=(t*1.6+i/2)%1,r=R*(.12+.14*u);P(list,SHAPE.ball,M4.t(p.x+(i?.3:-.3)*R,top+u*R*.8,p.y),[r,r,r],[1,1,1,(1-u)*.85],{pass:'t',ow:0,cast:false,mode:1})}}}
 

@@ -72,7 +72,10 @@ function bootTunBox(){return[-1e6,1e6,0,0]}
 const BOOT_HILL_H=10;
 function bootLift(x,y){let h=BOOT.hill,c=bootP(h.u,h.v),d=len(x-c.x,y-c.y),t0=bootU(h.top),R=bootU(h.R);return d<=t0?BOOT_HILL_H:d>=R?0:BOOT_HILL_H*(.5+.5*Math.cos((d-t0)/(R-t0)*Math.PI))}
 // The fields a player starts the lobby with, as startRound gives them, standing on their pad.
-function bootReset(p){let s=spawnOf(p);Object.assign(p,{x:s.x,y:s.y,r:PLAYER_R,alive:true,protected:true,respawn:0,score:0,fill:0,fillState:'idle',pushT:0,pushFlash:0,...freshCharges(),immuneFlash:0,blockHitFx:0,blockBreakFx:0,parryFx:0,...COMBAT_RESET,hp:settings.maxHealth,hpLag:settings.maxHealth,dmgFlashT:0,dmgFlashK:0,block:freshBlock(),phaseState:freshPhase(),phasedCars:new Set(),lastPhaseCars:new Set(),carGraceT:0,graceCars:new Set(),tauntReadyT:0,tut:null,roundWins:0});faceCenter(p);p.stats=freshStats();resetFeedback(p)}
+function bootReset(p){let s=spawnOf(p);Object.assign(p,{x:s.x,y:s.y,r:PLAYER_R,alive:true,protected:true,respawn:0,score:0,fill:0,fillState:'idle',pushT:0,
+ pushFlash:0,...freshCharges(),immuneFlash:0,blockHitFx:0,blockBreakFx:0,parryFx:0,...COMBAT_RESET,hp:settings.maxHealth,hpLag:settings.maxHealth,dmgFlashT:0,
+ dmgFlashK:0,block:freshBlock(),phaseState:freshPhase(),phasedCars:new Set(),lastPhaseCars:new Set(),carGraceT:0,graceCars:new Set(),tauntReadyT:0,tut:null,
+ roundWins:0});faceCenter(p);p.stats=freshStats();resetFeedback(p)}
 // A new candidate drops onto their pad (the respawn drop-in).
 function bootAddPlayer(j){let p=makePlayer(j,j.slot);p.baseSlot=j.slot;bootReset(p);p.alive=false;p.respawn=settings.dropInTime;players.push(p);players.sort((a,b)=>a.slot-b.slot);return p}
 function bootEnter(){bootOn=true;document.body.classList.add('boot');phase='camp';phaseTime=0;round=1;crownId=null;roundWinner=null;overtime=false;zoneScorerId=-1;zoneKingId=-1;zoneCount=0;zonePulse=null;
@@ -86,7 +89,9 @@ function bootPollJoin(){for(let g of navigator.getGamepads?.()||[]){if(!g||!padE
 function bootStep(dt){simTime+=dt;bootStepAll(dt);bootReadyStep(dt)}
 // With 2+ joined and every one of them alive on the parade ground, POLLS OPEN IN 3, 2, 1, then the match. Anyone
 // stepping off cancels it.
-function bootReadyStep(dt){let hs=bootHumans(),inS=hs.filter(bootInStage).length,all=hs.length>=2&&hs.length===joined.length&&inS===hs.length;bootForceT=settings.lobbyForceStart&&hs.length>=2&&inS>=Math.ceil(hs.length/2)?bootForceT+dt:0;let ready=all||settings.lobbyForceStart&&bootForceT>=settings.lobbyForceDelay;
+function bootReadyStep(dt){let hs=bootHumans(),inS=hs.filter(bootInStage).length,all=hs.length>=2&&hs.length===joined.length&&inS===hs.length;
+ bootForceT=settings.lobbyForceStart&&hs.length>=2&&inS>=Math.ceil(hs.length/2)?bootForceT+dt:0;
+ let ready=all||settings.lobbyForceStart&&bootForceT>=settings.lobbyForceDelay;
  if(!ready){if(bootCount>0){bootCount=0;hideCallout();beep(220,.12,'square',.035)}return}
  let before=Math.ceil(bootCount);if(bootCount<=0){bootCount=settings.lobbyCountdown;before=0}bootCount-=dt;let n=Math.ceil(bootCount);
  if(bootCount<=0){bootCount=0;queueMicrotask(bootStartMatch);return}

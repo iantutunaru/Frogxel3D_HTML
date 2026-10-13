@@ -18,8 +18,10 @@ const AV_ARMS=(()=>{let f={idle:[[-.66,-.72,1],[.66,-.72,1]],charge:[[-.5,-.48,1
   side:{idle:[[-.12,-.7,0],[.24,-.66,1]],charge:[[-.66,-.86,0],[-.52,-.76,1]],push:[[.7,-1,0],[.88,-.84,1]],block:[[.4,-1.35,0],[.58,-1.22,1]],knock:[[.15,-1.5,0],[-.45,-1.4,1]],stun:[[-.1,-.6,0],[.15,-.55,1]]}}})();
 // Combat poses: jab (light), windup and swing (heavy), reach (grab start-up), hold, held (lifted and flailing), throw
 // and flinch.
-Object.assign(AV_ARMS.front,{jab:[[-.62,-.8,1],[.22,-.95,1]],windup:[[-.8,-1.45,0],[.8,-1.45,0]],swing:[[-.28,-.62,1],[.28,-.62,1]],reach:[[-.42,-1,1],[.42,-1,1]],hold:[[-.36,-1.15,1],[.36,-1.15,1]],held:[[-.85,-1.55,1],[.85,-1.55,1]],throw:[[-.32,-.62,1],[.32,-.62,1]],flinch:[[-.75,-1,1],[.7,-1.15,1]]});
-Object.assign(AV_ARMS.back,{jab:[[-.62,-.8,1],[.3,-1.1,0]],windup:[[-.8,-1.45,1],[.8,-1.45,1]],swing:[[-.5,-1.05,0],[.5,-1.05,0]],reach:[[-.5,-1.1,0],[.5,-1.1,0]],hold:[[-.5,-1.2,0],[.5,-1.2,0]],held:[[-.85,-1.55,1],[.85,-1.55,1]],throw:[[-.55,-1.05,0],[.55,-1.05,0]],flinch:[[-.75,-1,1],[.7,-1.15,1]]});
+Object.assign(AV_ARMS.front,{jab:[[-.62,-.8,1],[.22,-.95,1]],windup:[[-.8,-1.45,0],[.8,-1.45,0]],swing:[[-.28,-.62,1],[.28,-.62,1]],reach:[[-.42,-1,1],[.42,-1,
+ 1]],hold:[[-.36,-1.15,1],[.36,-1.15,1]],held:[[-.85,-1.55,1],[.85,-1.55,1]],throw:[[-.32,-.62,1],[.32,-.62,1]],flinch:[[-.75,-1,1],[.7,-1.15,1]]});
+Object.assign(AV_ARMS.back,{jab:[[-.62,-.8,1],[.3,-1.1,0]],windup:[[-.8,-1.45,1],[.8,-1.45,1]],swing:[[-.5,-1.05,0],[.5,-1.05,0]],reach:[[-.5,-1.1,0],[.5,-1.1,
+ 0]],hold:[[-.5,-1.2,0],[.5,-1.2,0]],held:[[-.85,-1.55,1],[.85,-1.55,1]],throw:[[-.55,-1.05,0],[.55,-1.05,0]],flinch:[[-.75,-1,1],[.7,-1.15,1]]});
 Object.assign(AV_ARMS.side,{jab:[[-.15,-.7,0],[.95,-1,1]],windup:[[-.6,-1.35,0],[-.42,-1.2,1]],swing:[[.82,-.82,0],[1,-.95,1]],reach:[[.72,-1.05,0],[.88,-1,1]],hold:[[.62,-1.2,0],[.78,-1.12,1]],held:[[.1,-1.6,0],[-.35,-1.5,1]],throw:[[.9,-1.2,0],[1,-1,1]],flinch:[[-.45,-1.15,0],[-.25,-1,1]]});
 const avBuildCache={},avPalCache={};
 // Colour roles: b body, d dark, l light (belly, muzzle), f feet, k ink, w white, p pink, o orange, n button nose, ol outline.
@@ -97,7 +99,9 @@ function avEyeState(x,p,r,mode,t,pl,view){let ex=p.x*r,ey=p.y*r;x.save();x.lineC
 // The mouth for a face (drawn after the body): horror an "O", annoyed a flat scowl, dead a tongue sticking out.
 function avFaceMouth(x,sp,view,face,r){if(!face||view==='back')return;let fc=AV_FACE[sp],[mx,my]=view==='side'?fc.sideMouth:fc.mouth;mx*=r;my*=r;x.save();x.lineCap='round';x.strokeStyle='#1a1418';
  if(face==='horror'){x.fillStyle='#5a1020';x.lineWidth=.035*r;x.beginPath();x.ellipse(mx,my+.02*r,.09*r,.13*r,0,0,TAU);x.fill();x.stroke()}
- else if(face==='strain'){x.fillStyle='rgba(255,140,170,.75)';for(let m of view==='side'?[-1]:[-1,1]){x.beginPath();x.ellipse(mx+m*.34*r,my-.1*r,.15*r,.12*r,0,0,TAU);x.fill()}x.lineWidth=.04*r;x.beginPath();x.moveTo(mx-.1*r,my);x.quadraticCurveTo(mx-.05*r,my-.04*r,mx,my);x.quadraticCurveTo(mx+.05*r,my+.04*r,mx+.1*r,my);x.stroke()}
+ else if(face==='strain'){x.fillStyle='rgba(255,140,170,.75)';for(let m of view==='side'?[-1]:[-1,1]){x.beginPath();x.ellipse(mx+m*.34*r,my-.1*r,.15*r,.12*r,0,
+  0,TAU);x.fill()}x.lineWidth=.04*r;x.beginPath();x.moveTo(mx-.1*r,my);x.quadraticCurveTo(mx-.05*r,my-.04*r,mx,my);x.quadraticCurveTo(mx+.05*r,my+.04*r,mx+.1*r,
+  my);x.stroke()}
  else if(face==='annoyed'){x.lineWidth=.045*r;x.beginPath();x.moveTo(mx-.13*r,my+.02*r);x.lineTo(mx+.13*r,my-.01*r);x.stroke()}
  else if(face==='dead'){x.lineWidth=.04*r;x.beginPath();x.moveTo(mx-.14*r,my);x.lineTo(mx+.14*r,my);x.stroke();x.fillStyle='#ff6f8e';x.beginPath();x.ellipse(mx+.04*r,my+.12*r,.08*r,.12*r,-.2,0,TAU);x.fill();x.lineWidth=.025*r;x.stroke()}
  x.restore()}
@@ -153,7 +157,9 @@ function drawInjuries(x,sp,view,tier,r,t){if(!tier)return;let fc=AV_FACE[sp]||AV
  x.save();x.lineCap='round';x.lineJoin='round';
  let drip=(sx,sy,l,ph)=>{x.strokeStyle=GORE_RED;x.lineWidth=U(.05);x.beginPath();x.moveTo(U(sx),U(sy));x.lineTo(U(sx),U(sy+l));x.stroke();let u=(t*1.2+ph)%1;x.globalAlpha=1-u*.6;x.fillStyle=GORE_RED;x.beginPath();x.arc(U(sx),U(sy+l+u*.35),U(.045),0,TAU);x.fill();x.globalAlpha=1};
  if(full){
-  x.strokeStyle=GORE_RED;x.lineWidth=U(.035);for(let [sx,sy,a] of S?[[.05,-.85,.5],[.25,-.5,-.4]]:[[.3,-.85,.5],[-.32,-.55,-.4],[.1,-1.0,.2]]){x.save();x.translate(U(sx),U(sy));x.rotate(a);x.beginPath();x.moveTo(U(-.09),0);x.lineTo(U(.09),0);x.moveTo(U(-.06),U(.05));x.lineTo(U(.07),U(.05));x.stroke();x.restore()}
+  x.strokeStyle=GORE_RED;x.lineWidth=U(.035);for(let [sx,sy,a] of S?[[.05,-.85,.5],[.25,-.5,-.4]]:[[.3,-.85,.5],[-.32,-.55,-.4],[.1,-1.0,.2]]){x.save();
+   x.translate(U(sx),U(sy));x.rotate(a);x.beginPath();x.moveTo(U(-.09),0);x.lineTo(U(.09),0);x.moveTo(U(-.06),U(.05));x.lineTo(U(.07),U(.05));x.stroke();
+   x.restore()}
   if(!B){x.fillStyle=GORE_RED;x.beginPath();x.ellipse(U(nx),U(ny+.05),U(.05),U(.04),0,0,TAU);x.fill();drip(nx-.02,ny+.05,.22,0);if(!S)drip(nx+.04,ny+.05,.14,.5)}
   if(tier>=2){
    if(!B){let [bx,by]=eyes[0];x.strokeStyle='rgba(110,40,120,.8)';x.lineWidth=U(.06);x.beginPath();x.ellipse(U(bx),U(by),U(fc.erx+.04),U(fc.ery+.04),0,0,TAU);x.stroke()}
@@ -168,12 +174,15 @@ function drawInjuries(x,sp,view,tier,r,t){if(!tier)return;let fc=AV_FACE[sp]||AV
     x.strokeStyle='#3e2450';x.lineWidth=U(.04);x.beginPath();x.moveTo(U(sx-fc.erx*.75),U(sy+.02));x.quadraticCurveTo(U(sx),U(sy+.1),U(sx+fc.erx*.75),U(sy+.02));x.stroke();
     x.fillStyle='rgba(255,255,255,.35)';x.beginPath();x.ellipse(U(sx-fc.erx*.3),U(sy-fc.ery*.45),U(fc.erx*.35),U(fc.ery*.15),-.3,0,TAU);x.fill()}}}
  else{
-  x.strokeStyle='rgba(15,19,24,.55)';x.lineWidth=U(.045);for(let [sx,sy,a] of S?[[.05,-.85,.5],[.25,-.5,-.4]]:[[.3,-.85,.5],[-.32,-.55,-.4],[.1,-1.0,.2]]){x.save();x.translate(U(sx),U(sy));x.rotate(a);x.beginPath();x.moveTo(U(-.09),0);x.lineTo(U(.09),0);x.moveTo(U(-.06),U(.05));x.lineTo(U(.07),U(.05));x.stroke();x.restore()}
+  x.strokeStyle='rgba(15,19,24,.55)';x.lineWidth=U(.045);for(let [sx,sy,a] of S?[[.05,-.85,.5],[.25,-.5,-.4]]:[[.3,-.85,.5],[-.32,-.55,-.4],[.1,-1.0,.2]]){
+   x.save();x.translate(U(sx),U(sy));x.rotate(a);x.beginPath();x.moveTo(U(-.09),0);x.lineTo(U(.09),0);x.moveTo(U(-.06),U(.05));x.lineTo(U(.07),U(.05));
+   x.stroke();x.restore()}
   let px=S?.1:ex*.5,py=ey+.2;x.save();x.translate(U(px),U(py));x.rotate(.6);for(let a of [0,Math.PI/2]){x.save();x.rotate(a);x.fillStyle='#f3d9b1';x.strokeStyle=ink;x.lineWidth=U(.03);x.beginPath();x.roundRect(U(-.15),U(-.05),U(.3),U(.1),U(.03));x.fill();x.stroke();x.restore()}x.restore();
   if(tier>=2){if(!B){let [bx,by]=eyes[0];x.strokeStyle='rgba(88,52,120,.85)';x.lineWidth=U(.07);x.beginPath();x.ellipse(U(bx),U(by),U(fc.erx+.03),U(fc.ery+.03),0,0,TAU);x.stroke()}
    x.strokeStyle=ink;x.lineWidth=U(.04);x.beginPath();x.moveTo(U(ex-.1),U(ey-.04));x.lineTo(U(ex-.04),U(ey+.06));x.lineTo(U(ex),U(ey-.05));x.lineTo(U(ex+.05),U(ey+.05));x.lineTo(U(ex+.1),U(ey-.03));x.stroke()}
   if(tier>=3){if(!B)for(let [bx,by] of eyes){x.fillStyle='rgba(15,19,24,.85)';x.beginPath();x.ellipse(U(bx),U(by),U(fc.erx),U(fc.ery*.6),0,Math.PI,TAU);x.fill()}
-   for(let i=0;i<2;i++){let u=(t*.9+i*.5)%1,sx=(i?-.7:.72)*r,sy=(-2+u*.5)*r;x.globalAlpha=1-u;x.fillStyle='#8fd3ff';x.strokeStyle=ink;x.lineWidth=U(.025);x.beginPath();x.moveTo(sx,sy-U(.1));x.quadraticCurveTo(sx+U(.07),sy,sx,sy+U(.05));x.quadraticCurveTo(sx-U(.07),sy,sx,sy-U(.1));x.fill();x.stroke()}}}
+   for(let i=0;i<2;i++){let u=(t*.9+i*.5)%1,sx=(i?-.7:.72)*r,sy=(-2+u*.5)*r;x.globalAlpha=1-u;x.fillStyle='#8fd3ff';x.strokeStyle=ink;x.lineWidth=U(.025);
+    x.beginPath();x.moveTo(sx,sy-U(.1));x.quadraticCurveTo(sx+U(.07),sy,sx,sy+U(.05));x.quadraticCurveTo(sx-U(.07),sy,sx,sy-U(.1));x.fill();x.stroke()}}}
  x.restore()}
 function hexMix(a,b,k){let p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),A=p(a),B=p(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*k).toString(16).padStart(2,'0')).join('')}
 // The injury tiers start below hpTier1, hpTier2 and hpTier3 (% of maxHealth); below hpTier3 is the danger zone (lowHp).
@@ -188,7 +197,10 @@ function hurtColor(col,h){return hexMix(col,'#0f1318',Math.round(h*settings.hurt
 // The body colour: darkened toward ink by the share of health lost, up to hurtDarken at 0 HP (quantised to 2% steps),
 // and during a damage flash mixed toward white, then red, by the hit's weight (quantised so each player only ever uses
 // a few palettes).
-function avatarColor(p){let base=hurtColor(p.color,hurtK(p));if(exhaustedLook(p))base=paleColor(base);let cf=chargeFlashK(p);if(cf>0)base=hexMix(base,'#ffffff',Math.round(cf*.8*10)/10);if(oobBlinkOn(p))return hexMix(base,'#ffffff',.7);if(!settings.fxDamageFlash||!(p.dmgFlashT>0))return base;let u=1-p.dmgFlashT/(p.dmgFlashDur||.2),k=.45+.55*(p.dmgFlashK||0),white=u<.4,amt=Math.round(k*(white?1:1-(u-.4)/.6)*10)/10;return hexMix(base,white?'#ffffff':'#ff3344',amt)}
+function avatarColor(p){let base=hurtColor(p.color,hurtK(p));if(exhaustedLook(p))base=paleColor(base);let cf=chargeFlashK(p);if(cf>0)base=hexMix(base,'#ffffff',
+ Math.round(cf*.8*10)/10);if(oobBlinkOn(p))return hexMix(base,'#ffffff',.7);if(!settings.fxDamageFlash||!(p.dmgFlashT>0))return base;
+ let u=1-p.dmgFlashT/(p.dmgFlashDur||.2),k=.45+.55*(p.dmgFlashK||0),white=u<.4,amt=Math.round(k*(white?1:1-(u-.4)/.6)*10)/10;return hexMix(base,
+ white?'#ffffff':'#ff3344',amt)}
 // The player's picked character; preview frogs without one use their colour's slot animal.
 function avSpecies(p){return p.sp||AV_SPECIES[Math.max(0,colors.indexOf(p.color))]}
 // Character portraits (menus and HUD cards): vector busts built from the arena avatar's own front-view shapes

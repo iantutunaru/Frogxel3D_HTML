@@ -12,9 +12,16 @@ function shakeOffset(scene,px){if(scene.shakeT<=0||!settings.screenShake)return{
 function applyShake(x,scene,px){if(scene.shakeT<=0||!settings.screenShake)return;let m=SHAKE_PX*scene.shakeAmp*px*(scene.shakeT/scene.shakeTime);x.translate((Math.random()*2-1)*m,(Math.random()*2-1)*m)}
 // Squash on landing, a small stretch on the rebound, then rest: s runs from 1 (just landed) to 0.
 function landSquash(s){return Math.cos((1-s)*Math.PI*1.5)*s}
-function sweep(f0,f1,dur,type='sine',vol=.04,delay=0){if(!audioOn)return;try{audioCtx??=new(window.AudioContext||window.webkitAudioContext)();let o=audioCtx.createOscillator(),g=audioCtx.createGain(),t=audioCtx.currentTime+delay;o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(1,f1),t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(busFor(audioRoute));o.start(t);o.stop(t+dur)}catch{}}
+function sweep(f0,f1,dur,type='sine',vol=.04,delay=0){if(!audioOn)return;try{audioCtx??=new(window.AudioContext||window.webkitAudioContext)();
+ let o=audioCtx.createOscillator(),g=audioCtx.createGain(),t=audioCtx.currentTime+delay;o.type=type;o.frequency.setValueAtTime(f0,t);
+ o.frequency.exponentialRampToValueAtTime(Math.max(1,f1),t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+ o.connect(g).connect(busFor(audioRoute));o.start(t);o.stop(t+dur)}catch{}}
 let noiseBuffer=null;
-function noise(dur,vol=.05,freq=900,delay=0,type='lowpass'){if(!audioOn)return;try{audioCtx??=new(window.AudioContext||window.webkitAudioContext)();if(!noiseBuffer){noiseBuffer=audioCtx.createBuffer(1,audioCtx.sampleRate,audioCtx.sampleRate);let d=noiseBuffer.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}let src=audioCtx.createBufferSource(),f=audioCtx.createBiquadFilter(),g=audioCtx.createGain(),t=audioCtx.currentTime+delay;src.buffer=noiseBuffer;f.type=type;f.frequency.value=freq;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);src.connect(f).connect(g).connect(busFor(audioRoute));src.start(t);src.stop(t+dur)}catch{}}
+function noise(dur,vol=.05,freq=900,delay=0,type='lowpass'){if(!audioOn)return;try{audioCtx??=new(window.AudioContext||window.webkitAudioContext)();
+ if(!noiseBuffer){noiseBuffer=audioCtx.createBuffer(1,audioCtx.sampleRate,audioCtx.sampleRate);let d=noiseBuffer.getChannelData(0);for(let i=0;i<d.length;
+ i++)d[i]=Math.random()*2-1}let src=audioCtx.createBufferSource(),f=audioCtx.createBiquadFilter(),g=audioCtx.createGain(),t=audioCtx.currentTime+delay;
+ src.buffer=noiseBuffer;f.type=type;f.frequency.value=freq;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+ src.connect(f).connect(g).connect(busFor(audioRoute));src.start(t);src.stop(t+dur)}catch{}}
 // Every death layers a falling thud, a noise burst and a squelch; the vehicle adds its call: a taxi's two-tone honk, a
 // truck's low air horn, a sports car's sharp whine. With layered sounds off, Ianis 01's single buzz plays.
 function deathSound(type){if(!settings.fxAudio){beep(70,.3,'sawtooth');return}
@@ -23,7 +30,9 @@ function deathSound(type){if(!settings.fxAudio){beep(70,.3,'sawtooth');return}
  else if(type==='sport'){sweep(1900,700,.12,'sawtooth',.035);sweep(160,55,.26,'sawtooth',.06,.02);noise(.16,.06,3200,0,'bandpass');sweep(520,120,.16,'triangle',.04,.05)}
  else{sweep(140,50,.34,'sawtooth',.065);noise(.26,.06,1100);sweep(480,110,.18,'triangle',.04,.04);beep(523,.09,'square',.028,.12);beep(415,.12,'square',.028,.21)}}
 // Gamepad players only; keyboard players get nothing. Chrome exposes rumble as the pad's vibrationActuator.
-function padRumble(p,ms,strong,weak){if(!settings.rumble||p.input?.type!=='pad')return;try{let g=navigator.getGamepads?.()[p.input.pad],k=settings.rumbleIntensity;g?.vibrationActuator?.playEffect('dual-rumble',{startDelay:0,duration:ms,strongMagnitude:clamp(strong*k,0,1),weakMagnitude:clamp(weak*k,0,1)})?.catch?.(()=>{})}catch{}}
+function padRumble(p,ms,strong,weak){if(!settings.rumble||p.input?.type!=='pad')return;try{let g=navigator.getGamepads?.()[p.input.pad],
+ k=settings.rumbleIntensity;g?.vibrationActuator?.playEffect('dual-rumble',{startDelay:0,duration:ms,strongMagnitude:clamp(strong*k,0,1),
+ weakMagnitude:clamp(weak*k,0,1)})?.catch?.(()=>{})}catch{}}
 // Called once per death: angle is the vehicle's direction of travel, credit the pushers who caused it. Hit-stops from
 // deaths close together extend to the latest one rather than adding up.
 // A comic burst names the death style (deathComic). A KO has its own effect.
@@ -33,7 +42,8 @@ function deathFeedback(scene,p,type,angle,credit,kind='push'){if(type==='ko'){ko
  if(settings.screenShake){scene.shakeAmp=Math.max(scene.shakeT>0?scene.shakeAmp:0,v.shake*settings.shakeIntensity);scene.shakeTime=v.shakeTime;scene.shakeT=v.shakeTime}
  scene.fx.push({kind:'flash',x:p.x,y:p.y,r:R*1.3,t:0,life:.14});
  p.deathFx=null;countRemains(scene,p,spawnRemains(scene,p,p.deathStyle||type,p.deathDir??angle));
- if(settings.fxParticles){let n=Math.round(v.particles*particleAmt());for(let i=0;i<n;i++){let a=angle+rand(-1.1,1.1)*(i%3?1:2.4),sp=rand(...v.speed);scene.fx.push({kind:'bit',x:p.x,y:p.y,vx:Math.cos(a)*sp/ZOOM,vy:Math.sin(a)*sp/ZOOM,r:rand(2.5,6)/ZOOM,color:i%5<3?p.color:'#fff',t:0,life:rand(.35,.6)})}
+ if(settings.fxParticles){let n=Math.round(v.particles*particleAmt());for(let i=0;i<n;i++){let a=angle+rand(-1.1,1.1)*(i%3?1:2.4),sp=rand(...v.speed);
+  scene.fx.push({kind:'bit',x:p.x,y:p.y,vx:Math.cos(a)*sp/ZOOM,vy:Math.sin(a)*sp/ZOOM,r:rand(2.5,6)/ZOOM,color:i%5<3?p.color:'#fff',t:0,life:rand(.35,.6)})}
   if(v.streaks)for(let i=0;i<6;i++)scene.fx.push({kind:'streak',x:p.x-ca*rand(10,70),y:p.y-sa*rand(10,70),angle,off:rand(-38,38),len:rand(70,140),t:0,life:.3});
   if(type==='truck')scene.fx.push({kind:'ring',x:p.x,y:p.y,r0:R*ZOOM,r1:R*ZOOM*4.2,color:'rgba(120,112,98,.28)',width:12,t:0,life:.5})}
  p.warnTicks=0;p.landT=0;
@@ -56,12 +66,16 @@ function parryFeedback(scene,q,a){let R=q.r*PLAYER_VISUAL_SCALE;q.parryFx=PARRY_
  if(scene.sound){if(settings.fxAudio){beep(2350,.16,'triangle',.05);beep(3520,.22,'sine',.03,.01);sweep(1800,900,.12,'square',.012);noise(.05,.04,5000,0,'highpass')}else beep(2000,.1,'triangle',.05)}
  scene.hitStop=Math.max(scene.hitStop,settings.hitStopMs/1000);
  scene.fx.push({kind:'ring',x:q.x,y:q.y,r0:R*1.4,r1:R*3.6,color:PARRY_GOLD,width:7/ZOOM,t:0,life:.35},{kind:'stamp',x:q.x,y:q.y,text:'PARRY!',color:PARRY_GOLD,t:0,life:.7});
- if(settings.fxParticles){let n=Math.round(10*particleAmt()),base=Math.atan2(a.y-q.y,a.x-q.x);for(let i=0;i<n;i++){let ang=base+rand(-1.2,1.2),sp=rand(180,380);scene.fx.push({kind:'bit',x:q.x+Math.cos(base)*R,y:q.y+Math.sin(base)*R,vx:Math.cos(ang)*sp/ZOOM,vy:Math.sin(ang)*sp/ZOOM,r:rand(2,4.5)/ZOOM,color:i%3?PARRY_GOLD:'#fff',t:0,life:rand(.25,.45)})}}
+ if(settings.fxParticles){let n=Math.round(10*particleAmt()),base=Math.atan2(a.y-q.y,a.x-q.x);for(let i=0;i<n;i++){let ang=base+rand(-1.2,1.2),sp=rand(180,380);
+  scene.fx.push({kind:'bit',x:q.x+Math.cos(base)*R,y:q.y+Math.sin(base)*R,vx:Math.cos(ang)*sp/ZOOM,vy:Math.sin(ang)*sp/ZOOM,r:rand(2,4.5)/ZOOM,
+  color:i%3?PARRY_GOLD:'#fff',t:0,life:rand(.25,.45)})}}
  if(settings.fxCardFeedback)q.parrySeq=(q.parrySeq||0)+1;
  if(scene.rumble){padRumble(a,220,.9,.6);padRumble(q,90,0,.45)}}
 // A car parry: the push-parry ting and gold burst plus a crunch, a white flash and the vehicle breaking into panels in
 // its own colours that fly on along its lane. Shake, hit-stop and rumble run a step above a push parry, a truck most.
-const CAR_PARRY_FX={car:{shake:1.3,shakeTime:.24,panels:10,rumble:.85,colors:['car','car','carGlass','tyre','taxiSign']},sport:{shake:1.5,shakeTime:.24,panels:10,rumble:.9,colors:['sport','sport','sportStripe','carGlass','tyre']},truck:{shake:2.2,shakeTime:.36,panels:18,rumble:1,colors:['truckBox','truckBox','truckCab','truckFairing','tyre']}};
+const CAR_PARRY_FX={car:{shake:1.3,shakeTime:.24,panels:10,rumble:.85,colors:['car','car','carGlass','tyre','taxiSign']},sport:{shake:1.5,shakeTime:.24,
+ panels:10,rumble:.9,colors:['sport','sport','sportStripe','carGlass','tyre']},truck:{shake:2.2,shakeTime:.36,panels:18,rumble:1,colors:['truckBox','truckBox',
+ 'truckCab','truckFairing','tyre']}};
 // A car destroyed by a shield: a white ring and the shield's hit ripple (not the parry's gold).
 function shieldCarFeedback(scene,p,car){let v=CAR_PARRY_FX[car.type]||CAR_PARRY_FX.car,R=p.r*PLAYER_VISUAL_SCALE,ca=Math.cos(car.angle),sa=Math.sin(car.angle),speed=car.speed;p.blockHitFx=BLOCK_HIT_FX;scene.fx.push({kind:'stamp',x:p.x,y:p.y,text:'BONK!',color:'#fff3c4',t:0,life:.8});
  if(scene.sound){if(settings.fxAudio){beep(2350,.16,'triangle',.05);beep(3520,.22,'sine',.03,.01);noise(.32,.09,700,0,'lowpass');noise(.14,.05,3200,.02,'bandpass');sweep(car.type==='truck'?160:240,50,.3,'sawtooth',.03,.01)}else beep(2000,.1,'triangle',.05)}
@@ -71,7 +85,9 @@ function shieldCarFeedback(scene,p,car){let v=CAR_PARRY_FX[car.type]||CAR_PARRY_
  scene.fx.push({kind:'ring',x:p.x,y:p.y,r0:R*1.4,r1:R*4.2,color:'rgba(255,255,255,.95)',width:8/ZOOM,t:0,life:.4});
  if(settings.fxParticles){let n=Math.round(v.panels*particleAmt());for(let i=0;i<n;i++){let along=rand(-car.length/2,car.length/2),across=rand(-CAR_WIDTH/2,CAR_WIDTH/2),a=car.angle+rand(-.9,.9),sp=speed*rand(.3,.85)+rand(60,180);
    scene.fx.push({kind:'panel',x:car.x+ca*along-sa*across,y:car.y+sa*along+ca*across,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,w:rand(8,22),h:rand(5,13),rot:rand(0,TAU),spin:rand(-14,14),color:PAL[v.colors[i%v.colors.length]],t:0,life:rand(.45,.8)})}
-  let m=Math.round(10*particleAmt()),base=Math.atan2(car.y-p.y,car.x-p.x);for(let i=0;i<m;i++){let ang=base+rand(-1.2,1.2),sp=rand(180,380);scene.fx.push({kind:'bit',x:p.x+Math.cos(base)*R,y:p.y+Math.sin(base)*R,vx:Math.cos(ang)*sp/ZOOM,vy:Math.sin(ang)*sp/ZOOM,r:rand(2,4.5)/ZOOM,color:i%3?p.color:'#fff',t:0,life:rand(.25,.45)})}}
+  let m=Math.round(10*particleAmt()),base=Math.atan2(car.y-p.y,car.x-p.x);for(let i=0;i<m;i++){let ang=base+rand(-1.2,1.2),sp=rand(180,380);scene.fx.push({
+   kind:'bit',x:p.x+Math.cos(base)*R,y:p.y+Math.sin(base)*R,vx:Math.cos(ang)*sp/ZOOM,vy:Math.sin(ang)*sp/ZOOM,r:rand(2,4.5)/ZOOM,color:i%3?p.color:'#fff',t:0,
+   life:rand(.25,.45)})}}
  if(scene.rumble)padRumble(p,v.shakeTime*1000+120,v.rumble,.7)}
 // Phase cues: a soft rising whoosh and a faint ring in the player's colour on entering, a falling whoosh on leaving, and
 // a grey pop with a harsh buzz and a light rumble when the meter runs dry. A push through a phaser ripples on them.
@@ -107,11 +123,17 @@ function drawDropIn(x,p){if(!settings.fxRespawn||p.respawn>settings.dropInTime)r
 // Spawn overlay while dead: a countdown ring fills around the spawn; in the warning window the spawn pulses faster and
 // faster while a white ring closes in on it.
 function drawRespawnOverlay(x,p){if(p.alive)return;let s=spawnOf(p),warn=Math.min(settings.respawnWarnTime,settings.respawnDelay),SR=SPAWN_R*ZOOM;x.save();frogFrame(x,s);
- if(settings.fxCountdownRing){let k=clamp(1-p.respawn/settings.respawnDelay,0,1);x.lineCap='round';x.strokeStyle='rgba(21,23,26,.35)';x.lineWidth=9;x.beginPath();x.arc(0,0,SR+11,0,TAU);x.stroke();x.strokeStyle=p.color;x.lineWidth=7;x.beginPath();x.arc(0,0,SR+11,-Math.PI/2,-Math.PI/2+k*TAU);x.stroke()}
- if(settings.fxRespawn&&p.respawn<=warn){let e=warn-p.respawn,beat=.5+.5*Math.cos(TAU*(3*e+5*e*e)),k=e/warn;x.globalAlpha=.25+.5*beat;x.fillStyle=p.color;x.beginPath();x.arc(0,0,SR*(1+.12*beat),0,TAU);x.fill();x.globalAlpha=.9;x.strokeStyle='#fff';x.lineWidth=4;x.beginPath();x.arc(0,0,SR*(1.05+.4*(1-k)),0,TAU);x.stroke()}
+ if(settings.fxCountdownRing){let k=clamp(1-p.respawn/settings.respawnDelay,0,1);x.lineCap='round';x.strokeStyle='rgba(21,23,26,.35)';x.lineWidth=9;
+  x.beginPath();x.arc(0,0,SR+11,0,TAU);x.stroke();x.strokeStyle=p.color;x.lineWidth=7;x.beginPath();x.arc(0,0,SR+11,-Math.PI/2,-Math.PI/2+k*TAU);x.stroke()}
+ if(settings.fxRespawn&&p.respawn<=warn){let e=warn-p.respawn,beat=.5+.5*Math.cos(TAU*(3*e+5*e*e)),k=e/warn;x.globalAlpha=.25+.5*beat;x.fillStyle=p.color;
+  x.beginPath();x.arc(0,0,SR*(1+.12*beat),0,TAU);x.fill();x.globalAlpha=.9;x.strokeStyle='#fff';x.lineWidth=4;x.beginPath();x.arc(0,0,SR*(1.05+.4*(1-k)),0,TAU);
+  x.stroke()}
  x.restore()}
 // Spawn protection: a shimmering bubble in the player's colour, drawn in the player's scaled frame.
-function drawProtectBubble(x,p){let t=performance.now()*.001,R=p.r+11+Math.sin(t*5)*1.5,g=x.createRadialGradient(0,0,R*.4,0,0,R),a=t*2.4;g.addColorStop(0,p.color+'00');g.addColorStop(.75,p.color+'30');g.addColorStop(1,p.color+'70');x.save();x.fillStyle=g;x.beginPath();x.arc(0,0,R,0,TAU);x.fill();x.strokeStyle=p.color;x.lineWidth=2.5;x.stroke();x.strokeStyle='rgba(255,255,255,.85)';x.lineWidth=3;x.lineCap='round';x.beginPath();x.arc(0,0,R-2,a,a+.9);x.stroke();x.beginPath();x.arc(0,0,R-2,a+Math.PI,a+Math.PI+.4);x.stroke();x.restore()}
+function drawProtectBubble(x,p){let t=performance.now()*.001,R=p.r+11+Math.sin(t*5)*1.5,g=x.createRadialGradient(0,0,R*.4,0,0,R),a=t*2.4;g.addColorStop(0,
+ p.color+'00');g.addColorStop(.75,p.color+'30');g.addColorStop(1,p.color+'70');x.save();x.fillStyle=g;x.beginPath();x.arc(0,0,R,0,TAU);x.fill();
+ x.strokeStyle=p.color;x.lineWidth=2.5;x.stroke();x.strokeStyle='rgba(255,255,255,.85)';x.lineWidth=3;x.lineCap='round';x.beginPath();x.arc(0,0,R-2,a,a+.9);
+ x.stroke();x.beginPath();x.arc(0,0,R-2,a+Math.PI,a+Math.PI+.4);x.stroke();x.restore()}
 // Decals and resting remains lie on the ground under the traffic (over is drawn between them: the zone ring);
 // everything else is drawn over the players.
 // Comic bursts lie on top of that ground layer but under the vehicles, players, flying parts and telegraphs.
@@ -132,14 +154,21 @@ function drawFxOver(x,scene,list){
   else if(f.kind==='flash'){x.globalAlpha=.4*(1-k);x.fillStyle='#fff';x.beginPath();x.arc(f.x,f.y,f.r*(.6+.4*k),0,TAU);x.fill()}
   else if(f.kind==='streak'){x.globalAlpha=(1-k)*.45;x.translate(f.x,f.y);x.rotate(f.angle);x.strokeStyle='#fff';x.lineWidth=4;x.lineCap='round';x.beginPath();x.moveTo(-f.len*(1+k),f.off);x.lineTo(-f.len*k*.3,f.off);x.stroke()}
   else if(f.kind==='ring'){x.globalAlpha=1-k;x.strokeStyle=f.color;x.lineWidth=f.width*(1-k*.6);x.beginPath();x.arc(f.x,f.y,f.r0+(f.r1-f.r0)*(1-(1-k)**2),0,TAU);x.stroke()}
-  else if(f.kind==='poof'){let n=7;for(let i=0;i<n;i++){let a=i/n*TAU+.4,d=f.r*(.3+.9*k);x.globalAlpha=(1-k)*.95;x.fillStyle=i%2?'#ffffff':'#e4e0ea';x.strokeStyle='rgba(90,80,100,.5)';x.lineWidth=1.5;x.beginPath();x.arc(f.x+Math.cos(a)*d,f.y+Math.sin(a)*d*.7,f.r*(.42-.22*k),0,TAU);x.fill();x.stroke()}}
+  else if(f.kind==='poof'){let n=7;for(let i=0;i<n;i++){let a=i/n*TAU+.4,d=f.r*(.3+.9*k);x.globalAlpha=(1-k)*.95;x.fillStyle=i%2?'#ffffff':'#e4e0ea';
+   x.strokeStyle='rgba(90,80,100,.5)';x.lineWidth=1.5;x.beginPath();x.arc(f.x+Math.cos(a)*d,f.y+Math.sin(a)*d*.7,f.r*(.42-.22*k),0,TAU);x.fill();x.stroke()}}
   else if(f.kind==='boom'){let e=1-(1-k)**3;x.globalAlpha=(1-k)*.85;x.fillStyle=f.full?'rgba(200,16,46,.55)':'rgba(255,240,200,.7)';x.beginPath();for(let i=0;i<14;i++){let a=i/14*TAU,rr=f.r*e*(i%2?.8:1);x.lineTo(f.x+Math.cos(a)*rr,f.y+Math.sin(a)*rr*.8)}x.closePath();x.fill();
    x.globalAlpha=1-k;x.strokeStyle='#fff';x.lineWidth=8*(1-k)+1;x.beginPath();x.arc(f.x,f.y,f.r*(.3+.9*e),0,TAU);x.stroke();
    }
-  else if(f.kind==='star'){x.globalAlpha=1-k*k;x.translate(f.x,f.y);x.rotate(f.t*8);x.fillStyle=PARRY_GOLD;x.strokeStyle=PAL.ink;x.lineWidth=1.5;x.beginPath();for(let j=0;j<10;j++){let rr=j%2?f.r*.45:f.r,aa=j*Math.PI/5-Math.PI/2;x.lineTo(Math.cos(aa)*rr,Math.sin(aa)*rr)}x.closePath();x.fill();x.stroke()}
-  else if(f.kind==='num'){frogFrame(x,f);x.globalAlpha=k>.7?1-(k-.7)/.3:1;x.translate(0,-PLAYER_R*ZOOM*2.6-k*44);x.scale(settings.comicScale,settings.comicScale);x.font=`900 ${f.big?28:19}px system-ui`;x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.lineWidth=6;x.strokeStyle=PAL.ink;x.strokeText(f.text,0,0);x.fillStyle=f.big?'#ffd23f':'#fff';x.fillText(f.text,0,0)}
+  else if(f.kind==='star'){x.globalAlpha=1-k*k;x.translate(f.x,f.y);x.rotate(f.t*8);x.fillStyle=PARRY_GOLD;x.strokeStyle=PAL.ink;x.lineWidth=1.5;x.beginPath();
+   for(let j=0;j<10;j++){let rr=j%2?f.r*.45:f.r,aa=j*Math.PI/5-Math.PI/2;x.lineTo(Math.cos(aa)*rr,Math.sin(aa)*rr)}x.closePath();x.fill();x.stroke()}
+  else if(f.kind==='num'){frogFrame(x,f);x.globalAlpha=k>.7?1-(k-.7)/.3:1;x.translate(0,-PLAYER_R*ZOOM*2.6-k*44);x.scale(settings.comicScale,
+   settings.comicScale);x.font=`900 ${f.big?28:19}px system-ui`;x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.lineWidth=6;
+   x.strokeStyle=PAL.ink;x.strokeText(f.text,0,0);x.fillStyle=f.big?'#ffd23f':'#fff';x.fillText(f.text,0,0)}
   // Hit and event stamps (BONK!, FREE!, REVERSAL, PARRY!) and death bursts draw under the players (drawBursts).
-  else if(f.kind==='pop'){let p=f.p,R=p.r*ZOOM*PLAYER_VISUAL_SCALE*1.25+13;frogFrame(x,p);x.translate(0,avMid(p.r*ZOOM*PLAYER_VISUAL_SCALE));x.globalAlpha=1-k;x.strokeStyle='#fff';x.lineWidth=4*(1-k)+.5;x.beginPath();x.arc(0,0,R*(1+k*.8),0,TAU);x.stroke();x.strokeStyle=f.color;x.lineWidth=4;x.lineCap='round';for(let i=0;i<10;i++){let a=i/10*TAU+.2,d=R*(1+k*1.4);x.beginPath();x.moveTo(Math.cos(a)*d,Math.sin(a)*d);x.lineTo(Math.cos(a)*(d+10),Math.sin(a)*(d+10));x.stroke()}}
+  else if(f.kind==='pop'){let p=f.p,R=p.r*ZOOM*PLAYER_VISUAL_SCALE*1.25+13;frogFrame(x,p);x.translate(0,avMid(p.r*ZOOM*PLAYER_VISUAL_SCALE));x.globalAlpha=1-k;
+   x.strokeStyle='#fff';x.lineWidth=4*(1-k)+.5;x.beginPath();x.arc(0,0,R*(1+k*.8),0,TAU);x.stroke();x.strokeStyle=f.color;x.lineWidth=4;x.lineCap='round';
+   for(let i=0;i<10;i++){let a=i/10*TAU+.2,d=R*(1+k*1.4);x.beginPath();x.moveTo(Math.cos(a)*d,Math.sin(a)*d);x.lineTo(Math.cos(a)*(d+10),Math.sin(a)*(d+10));
+   x.stroke()}}
   x.restore()}}
 // Preview mock cards in the top-right corner: P1 with its respawn count while dead, P2 with the +KO stamp. The stamp
 // follows the HUD's koStamp keyframes.
@@ -147,7 +176,9 @@ function koStampPose(t){let s=t<.144?2.2-1.32*t/.144:t<.24?.88+.18*(t-.144)/.096
 function drawMiniCard(x,p,cx,cy){let w=112,h=30,dead=!p.alive;x.save();x.globalAlpha=dead?.55:1;x.fillStyle=p.color;x.beginPath();x.roundRect(cx,cy,w,h,7);x.fill();if(p.koT>0){x.globalAlpha=1;x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.roundRect(cx-2,cy-2,w+4,h+4,8);x.stroke()}
  x.fillStyle=PAL.ink;x.beginPath();x.roundRect(cx+6,cy+7,24,16,4);x.fill();x.fillStyle=p.color;x.font='900 11px system-ui';x.textAlign='center';x.textBaseline='middle';x.fillText(p.name.split(' ')[0],cx+18,cy+15.5);
  x.fillStyle=PAL.ink;x.textAlign='left';x.font='900 10px system-ui';x.fillText(dead?`☠ ${p.respawn.toFixed(1)}`:p.name.split(' ')[1].toUpperCase(),cx+36,cy+15.5);x.restore();
- if(p.koT>0){let {s,o}=koStampPose(KO_TIME-p.koT);x.save();x.globalAlpha=o;x.translate(cx+w-4,cy+2);x.rotate(12*Math.PI/180);x.scale(s,s);x.fillStyle=PAL.ink;x.beginPath();x.roundRect(-20,-10,40,20,5);x.fill();x.fillStyle=p.color;x.font='900 13px system-ui';x.textAlign='center';x.textBaseline='middle';x.fillText('+KO',0,1);x.restore()}}
+ if(p.koT>0){let {s,o}=koStampPose(KO_TIME-p.koT);x.save();x.globalAlpha=o;x.translate(cx+w-4,cy+2);x.rotate(12*Math.PI/180);x.scale(s,s);x.fillStyle=PAL.ink;
+  x.beginPath();x.roundRect(-20,-10,40,20,5);x.fill();x.fillStyle=p.color;x.font='900 13px system-ui';x.textAlign='center';x.textBaseline='middle';
+  x.fillText('+KO',0,1);x.restore()}}
 // Settings preview: a scripted loop on a short street. A vehicle hits P1 (pushed off the kerb by P2 when "Pushed by P2"
 // is on), then the splat, countdown, warning, drop-in, landing and protection pop play with the current settings. Sound is
 // off unless its box is ticked, and the preview never rumbles.

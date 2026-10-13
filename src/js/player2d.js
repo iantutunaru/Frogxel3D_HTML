@@ -44,12 +44,21 @@ function avPose(p){if(p.poseOverride)return p.poseOverride;if(p.heldBy)return 'h
 function drawPlayerAvatar(p,x=ctx){if(!p.alive)return;let sq=p.landT>0?landSquash(p.landT/LAND_TIME):0,r=p.r*ZOOM,t=performance.now()*.001,view=avView(p),pose=avPose(p),face=Math.atan2(p.fy,p.fx),mid=avMid(r),kn=norm(p.kx||0,p.ky||0),ph=p.phaseState,ghost=!!ph?.on,alpha=ghostAlpha(ph);
  x.save();x.translate(p.x,p.y);x.scale(1/ZOOM,1/ZOOM);x.scale(PLAYER_VISUAL_SCALE*(1+.35*sq),PLAYER_VISUAL_SCALE*(1-.3*sq));
  x.globalAlpha=alpha;x.fillStyle=PAL.shadow;x.beginPath();x.ellipse(2,AV_FOOT*r+2,r*.8,r*.32,0,0,TAU);x.fill();x.globalAlpha=1;
- if(ghost){x.setLineDash([6,5]);x.lineWidth=5.5;x.strokeStyle=PAL.ink;x.beginPath();x.arc(0,0,r,0,TAU);x.stroke();x.lineWidth=3;x.strokeStyle=p.color;x.stroke();x.setLineDash([])}else{x.lineWidth=5;x.strokeStyle='rgba(15,19,24,.35)';x.beginPath();x.arc(0,0,r,0,TAU);x.stroke();x.lineWidth=2.5;x.strokeStyle=p.color;x.stroke()}
+ if(ghost){x.setLineDash([6,5]);x.lineWidth=5.5;x.strokeStyle=PAL.ink;x.beginPath();x.arc(0,0,r,0,TAU);x.stroke();x.lineWidth=3;x.strokeStyle=p.color;
+  x.stroke();x.setLineDash([])}else{x.lineWidth=5;x.strokeStyle='rgba(15,19,24,.35)';x.beginPath();x.arc(0,0,r,0,TAU);x.stroke();x.lineWidth=2.5;
+  x.strokeStyle=p.color;x.stroke()}
  if(isKnockedBack(p)){x.strokeStyle='#ff9d7a';x.lineWidth=2.5;x.setLineDash([5,5]);x.beginPath();x.arc(0,0,r+12,0,TAU);x.stroke();x.setLineDash([])}
  if(p.protected&&!settings.fxProtectBubble){x.strokeStyle='rgba(255,255,255,.8)';x.lineWidth=2;x.setLineDash([5,4]);x.beginPath();x.arc(0,0,r+9,0,TAU);x.stroke();x.setLineDash([])}
  if(pose==='charge')drawChargeDust(x,p,r,t,false);
- x.save();x.globalAlpha=alpha;x.translate(0,AV_FOOT*r);avDraw(x,{sp:avSpecies(p),color:avatarColor(p),crown:isCrowned(p),dmg:dmgTier(p),hurt:hurtK(p),face:p.horrorT>0?'horror':p.annoyT>0?'annoyed':pose==='charge'?'strain':null,charge:chargePoseK(p),spin:p.spinFx>0?(1-p.spinFx/SPIN_FX)*TAU*(p.avFlip||1):0,view,flip:p.avFlip||1,pose,t,r,walk:clamp(len(p.vx||0,p.vy||0)/settings.moveSpeed,0,1),phase:t*14+p.id*1.7,full:p.chargeT!=null&&chargeStrength(p.chargeT)>=.999,tilt:(pose==='knock'?-kn.x*.3:0)+(p.carGraceT>0?Math.sin(t*28)*.22*p.carGraceT/Math.max(.01,settings.carHitGrace):0),seed:p.id*1.3});x.restore();
- x.save();x.rotate(face);if(!critterHud()){x.globalAlpha=alpha;x.fillStyle='#fff';x.strokeStyle=PAL.ink;x.lineWidth=2;x.lineJoin='round';x.beginPath();x.moveTo(r+8,0);x.lineTo(r-4,-8);x.lineTo(r-4,8);x.closePath();x.fill();x.stroke();x.globalAlpha=1;if(p.chargeT!=null&&settings.pushChargeEnabled)drawChargeArrow(x,r,chargeStrength(p.chargeT))}if(p.pushFlash>0){x.strokeStyle='#fff5b8';x.lineWidth=7;x.beginPath();x.arc(26,0,19,-1.1,1.1);x.stroke()}x.restore();
+ x.save();x.globalAlpha=alpha;x.translate(0,AV_FOOT*r);avDraw(x,{sp:avSpecies(p),color:avatarColor(p),crown:isCrowned(p),dmg:dmgTier(p),hurt:hurtK(p),
+  face:p.horrorT>0?'horror':p.annoyT>0?'annoyed':pose==='charge'?'strain':null,charge:chargePoseK(p),spin:p.spinFx>0?(1-p.spinFx/SPIN_FX)*TAU*(p.avFlip||1):0,
+  view,flip:p.avFlip||1,pose,t,r,walk:clamp(len(p.vx||0,p.vy||0)/settings.moveSpeed,0,1),phase:t*14+p.id*1.7,
+  full:p.chargeT!=null&&chargeStrength(p.chargeT)>=.999,tilt:(pose==='knock'?-kn.x*.3:0)+(p.carGraceT>0?Math.sin(t*28)*.22*p.carGraceT/Math.max(.01,
+  settings.carHitGrace):0),seed:p.id*1.3});x.restore();
+ x.save();x.rotate(face);if(!critterHud()){x.globalAlpha=alpha;x.fillStyle='#fff';x.strokeStyle=PAL.ink;x.lineWidth=2;x.lineJoin='round';x.beginPath();
+  x.moveTo(r+8,0);x.lineTo(r-4,-8);x.lineTo(r-4,8);x.closePath();x.fill();x.stroke();x.globalAlpha=1;
+  if(p.chargeT!=null&&settings.pushChargeEnabled)drawChargeArrow(x,r,chargeStrength(p.chargeT))}if(p.pushFlash>0){x.strokeStyle='#fff5b8';x.lineWidth=7;
+  x.beginPath();x.arc(26,0,19,-1.1,1.1);x.stroke()}x.restore();
  if(critterHud()){if(!guardCue14())drawGuardArc(x,r,p)}else drawPhaseArc(x,r,ph);drawDefenceCues(x,r,p);drawCombatCues(x,r,p);drawHealthBar(x,p,AV_FOOT*r+9,r*1.7);
  x.translate(0,mid);
  if(p.immuneFlash>0){x.strokeStyle=`rgba(255,255,255,${Math.min(1,p.immuneFlash/.15)})`;x.lineWidth=6;x.beginPath();x.arc(0,0,r*1.25+15,0,TAU);x.stroke()}
@@ -70,11 +79,19 @@ function drawChargeDust(x,p,r,t){let full=p.chargeT!=null&&chargeStrength(p.char
 // vehicle's telegraph colour (fxCarThreat).
 function drawParryNotch(x,R,a){x.save();x.rotate(a);x.translate(R,0);x.rotate(Math.PI/4);x.fillStyle=PARRY_GOLD;x.strokeStyle=PAL.ink;x.lineWidth=2;x.fillRect(-4.5,-4.5,9,9);x.strokeRect(-4.5,-4.5,9,9);x.restore()}
 function drawDefenceCues(x,r,p){let b=p.block;x.save();x.lineCap='round';
- if(settings.fxChargeRing&&settings.pushChargeEnabled&&p.chargeT!=null){let u=clamp(p.chargeT/settings.pushChargeTime,0,1),R=r+13,full=u>=1,flash=full&&Math.sin(performance.now()*.03)>0;x.lineWidth=7;x.strokeStyle='rgba(15,19,24,.45)';x.beginPath();x.arc(0,0,R,0,TAU);x.stroke();x.lineWidth=full?5:4;x.strokeStyle=flash?'#fff':p.color;x.beginPath();x.arc(0,0,R,-Math.PI/2,-Math.PI/2+u*TAU);x.stroke()}
- if(b&&p.ability==='block'&&settings.fxParryReady){let R=r+7;if(b.lock>0||guardCooling(b)){if(!critterHud()){let u=guardCooling(b)?1-clamp(b.cool/Math.max(.01,settings.guardCooldown),0,1):1-clamp(b.lock/Math.max(.01,settings.guardBreakTime),0,1);x.lineWidth=5;x.strokeStyle='rgba(21,23,26,.35)';x.beginPath();x.arc(0,0,R,0,TAU);x.stroke();if(u>.001){x.lineWidth=3;x.strokeStyle=PHASE_GREY;x.beginPath();x.arc(0,0,R,-Math.PI/2,-Math.PI/2+u*TAU);x.stroke()}}}else if(parryReady(b)&&!critterHud())drawParryNotch(x,r+17,Math.atan2(p.fy,p.fx))}
+ if(settings.fxChargeRing&&settings.pushChargeEnabled&&p.chargeT!=null){let u=clamp(p.chargeT/settings.pushChargeTime,0,1),R=r+13,full=u>=1,
+  flash=full&&Math.sin(performance.now()*.03)>0;x.lineWidth=7;x.strokeStyle='rgba(15,19,24,.45)';x.beginPath();x.arc(0,0,R,0,TAU);x.stroke();
+  x.lineWidth=full?5:4;x.strokeStyle=flash?'#fff':p.color;x.beginPath();x.arc(0,0,R,-Math.PI/2,-Math.PI/2+u*TAU);x.stroke()}
+ if(b&&p.ability==='block'&&settings.fxParryReady){let R=r+7;if(b.lock>0||guardCooling(b)){if(!critterHud()){let u=guardCooling(b)?1-clamp(b.cool/Math.max(.01,
+  settings.guardCooldown),0,1):1-clamp(b.lock/Math.max(.01,settings.guardBreakTime),0,1);x.lineWidth=5;x.strokeStyle='rgba(21,23,26,.35)';x.beginPath();x.arc(0,
+  0,R,0,TAU);x.stroke();if(u>.001){x.lineWidth=3;x.strokeStyle=PHASE_GREY;x.beginPath();x.arc(0,0,R,-Math.PI/2,-Math.PI/2+u*TAU);x.stroke()}}}
+  else if(parryReady(b)&&!critterHud())drawParryNotch(x,r+17,Math.atan2(p.fy,p.fx))}
  if(settings.fxParryWhiff&&p.whiffFx>0){let k=p.whiffFx/WHIFF_FX;x.globalAlpha=k;x.lineWidth=4;x.strokeStyle=PHASE_GREY;x.beginPath();x.arc(0,0,r*settings.blockBubbleRadius*(1+.15*(1-k)),0,TAU);x.stroke();x.globalAlpha=1}
  if(p.phaseDenyFx>0&&!guardCue14()){x.globalAlpha=p.phaseDenyFx/DENY_FX;x.lineWidth=6;x.strokeStyle=PHASE_GREY;x.beginPath();x.arc(0,0,r+7,0,TAU);x.stroke();x.globalAlpha=1}
- if(settings.fxCarThreat&&p.threat){let k=clamp(1-p.threat.t/settings.carThreatLead,0,1),rgb=TELEGRAPH_RGB[p.threat.type]||TELEGRAPH_RGB.car,R=r+19+3*Math.sin(performance.now()*.02),bx=R*.72,by=-R*.72;x.lineWidth=7;x.strokeStyle='rgba(15,19,24,.5)';x.beginPath();x.arc(0,0,R,0,TAU);x.stroke();x.lineWidth=3+2*k;x.strokeStyle=`rgba(${rgb},${.45+.55*k})`;x.stroke();if(!floor3D){x.font='900 18px system-ui';x.textAlign='center';x.textBaseline='middle';x.lineWidth=4;x.strokeStyle=PAL.ink;x.strokeText('!',bx,by);x.fillStyle=`rgb(${rgb})`;x.fillText('!',bx,by)}}
+ if(settings.fxCarThreat&&p.threat){let k=clamp(1-p.threat.t/settings.carThreatLead,0,1),rgb=TELEGRAPH_RGB[p.threat.type]||TELEGRAPH_RGB.car,
+  R=r+19+3*Math.sin(performance.now()*.02),bx=R*.72,by=-R*.72;x.lineWidth=7;x.strokeStyle='rgba(15,19,24,.5)';x.beginPath();x.arc(0,0,R,0,TAU);x.stroke();
+  x.lineWidth=3+2*k;x.strokeStyle=`rgba(${rgb},${.45+.55*k})`;x.stroke();if(!floor3D){x.font='900 18px system-ui';x.textAlign='center';x.textBaseline='middle';
+  x.lineWidth=4;x.strokeStyle=PAL.ink;x.strokeText('!',bx,by);x.fillStyle=`rgb(${rgb})`;x.fillText('!',bx,by)}}
  x.restore()}
 function drawPlayer(p,x=ctx){drawPlayerAvatar(p,x)}
 // Out-of-bounds cue, in the frog's pixel frame: a ring in the player's colour that blinks with the body (oobBlinkOn)
@@ -92,12 +109,15 @@ function drawOobCue(x,p){if(!p.alive||!(p.oobT>0))return;let r=p.r*ZOOM*PLAYER_V
 // ring itself does.
 function drawCombatCues(x,r,p){let a=p.atk,face=Math.atan2(p.fy,p.fx),W=ZOOM/PLAYER_VISUAL_SCALE,t=performance.now()*.001;x.save();x.lineCap='round';
  if(a&&a.kind!=='grab'){let c=strikeCfg(a.kind),st=attackStage(a),R=(p.r*2+c.reach)*W,half=c.arc/2,heavy=a.kind==='heavy';x.rotate(face);
-  if(st==='startup'&&heavy){let u=clamp(a.t/Math.max(.001,c.startup),0,1),r0=r*1.6;x.beginPath();x.arc(0,0,R,-half,half);x.arc(0,0,r0,half,-half,true);x.closePath();x.globalAlpha=.06+.14*u;x.fillStyle=p.color;x.fill();x.globalAlpha=.25+.45*u;x.setLineDash([6,8]);x.lineWidth=2.5;x.strokeStyle=PAL.ink;x.stroke();x.setLineDash([]);
+  if(st==='startup'&&heavy){let u=clamp(a.t/Math.max(.001,c.startup),0,1),r0=r*1.6;x.beginPath();x.arc(0,0,R,-half,half);x.arc(0,0,r0,half,-half,true);
+   x.closePath();x.globalAlpha=.06+.14*u;x.fillStyle=p.color;x.fill();x.globalAlpha=.25+.45*u;x.setLineDash([6,8]);x.lineWidth=2.5;x.strokeStyle=PAL.ink;
+   x.stroke();x.setLineDash([]);
    x.globalAlpha=.35+.65*u;x.lineWidth=4+4*u;x.strokeStyle=u>.8&&Math.sin(t*60)>0?'#fff':'#ffb347';x.beginPath();x.arc(0,0,r*(2.2-1.05*u),0,TAU);x.stroke()}
   else if(st!=='startup'){let u=st==='active'?0:clamp((a.t-c.startup-c.active)/Math.max(.001,c.recovery),0,1),fade=1-u;if(heavy&&st==='active'){x.globalAlpha=.2;x.fillStyle='#fff';x.beginPath();x.moveTo(0,0);x.arc(0,0,R,-half,half);x.closePath();x.fill()}
    x.globalAlpha=fade*(st==='active'?1:.55);x.lineWidth=(heavy?14:8)*fade+2;x.strokeStyle='#fff';x.beginPath();x.arc(0,0,R*.9,-half,half);x.stroke();x.lineWidth=heavy?5:3;x.strokeStyle=heavy?'#ffb347':p.color;x.beginPath();x.arc(0,0,R*.9,-half*.8,half*.8);x.stroke()}
   x.rotate(-face);x.globalAlpha=1}
- if(a&&a.kind==='grab'&&attackStage(a)!=='recovery'){let u=clamp(a.t/Math.max(.001,grabStartupTime()),0,1),R=r+(p.r+settings.grabReach*u)*W;x.rotate(face);x.fillStyle='#fff';x.strokeStyle=PAL.ink;x.lineWidth=2;for(let sd of [-1,1]){x.beginPath();x.arc(R,sd*r*.45,r*.22,0,TAU);x.fill();x.stroke()}x.rotate(-face)}
+ if(a&&a.kind==='grab'&&attackStage(a)!=='recovery'){let u=clamp(a.t/Math.max(.001,grabStartupTime()),0,1),R=r+(p.r+settings.grabReach*u)*W;x.rotate(face);
+  x.fillStyle='#fff';x.strokeStyle=PAL.ink;x.lineWidth=2;for(let sd of [-1,1]){x.beginPath();x.arc(R,sd*r*.45,r*.22,0,TAU);x.fill();x.stroke()}x.rotate(-face)}
  if(p.holding&&!p.snapHold){let k=clamp(p.holdT/settings.grabHoldTime,0,1);x.lineWidth=5;x.strokeStyle='rgba(15,19,24,.4)';x.beginPath();x.arc(0,0,r+10,0,TAU);x.stroke();x.lineWidth=3;x.strokeStyle='#fff';x.beginPath();x.arc(0,0,r+10,-Math.PI/2,-Math.PI/2+k*TAU);x.stroke()}
  if(p.heldBy&&p.heldBy.snapHold){if(p.canCounter&&p.counterT>0){x.strokeStyle=PARRY_GOLD;x.lineWidth=4;x.beginPath();x.arc(0,0,r+24,0,TAU);x.stroke()}}
  else if(p.heldBy){let k=clamp((p.mash||0)/settings.grabBreakPresses,0,1),R=r+14;x.lineWidth=8;x.strokeStyle='rgba(15,19,24,.55)';x.beginPath();x.arc(0,0,R,0,TAU);x.stroke();x.lineWidth=5;x.strokeStyle=p.color;x.beginPath();x.arc(0,0,R,-Math.PI/2,-Math.PI/2+k*TAU);x.stroke();
@@ -119,7 +139,9 @@ function drawHpRing(x,r,p,t){if(p.hp==null||!p.alive||p.hp>=settings.maxHealth-1
 function hpBarOn(){return critterHud()?settings.hpCue==='bar':settings.fxHealthBars}
 // Health bar (fxHealthBars under the cards HUD, hpCue Health bar On-critter: hpBarOn), only below full: green, yellow
 // below half, red in the danger zone (below hpTier3), with a white chunk that trails each hit (hpLag).
-function drawHealthBar(x,p,y,w){if(!hpBarOn()||p.hp==null||!p.alive||p.hp>=settings.maxHealth-1e-6)return;let k=clamp(p.hp/settings.maxHealth,0,1),lag=clamp((p.hpLag??p.hp)/settings.maxHealth,0,1),h=6;x.save();x.fillStyle='rgba(15,19,24,.8)';x.beginPath();x.roundRect(-w/2-2,y-2,w+4,h+4,4);x.fill();x.fillStyle='#fff';x.fillRect(-w/2,y,w*lag,h);x.fillStyle=lowHp(p)?'#ff3344':k<.5?'#ffc23d':'#5fe08a';x.fillRect(-w/2,y,w*k,h);x.restore()}
+function drawHealthBar(x,p,y,w){if(!hpBarOn()||p.hp==null||!p.alive||p.hp>=settings.maxHealth-1e-6)return;let k=clamp(p.hp/settings.maxHealth,0,1),
+ lag=clamp((p.hpLag??p.hp)/settings.maxHealth,0,1),h=6;x.save();x.fillStyle='rgba(15,19,24,.8)';x.beginPath();x.roundRect(-w/2-2,y-2,w+4,h+4,4);x.fill();
+ x.fillStyle='#fff';x.fillRect(-w/2,y,w*lag,h);x.fillStyle=lowHp(p)?'#ff3344':k<.5?'#ffc23d':'#5fe08a';x.fillRect(-w/2,y,w*k,h);x.restore()}
 // A phaser's body opacity: faint, flickering fainter in the last phaseWarnTime of meter.
 function ghostAlpha(ph){return ph?.on?(phaseWarning(ph)&&Math.floor(performance.now()/70)%2?.12:.45):1}
 // A thin arc around the hitbox shows the phase meter whenever it is not full: white while phasing, faint while
@@ -128,25 +150,38 @@ function ghostAlpha(ph){return ph?.on?(phaseWarning(ph)&&Math.floor(performance.
 // full or is held, locked or cooling (indicatorVisibility always: all the time). White while held or refilling; grey,
 // filling, through a break lockout or a Cooldown-mode cooldown; then a gold ring flashes out as the guard is ready.
 const GUARD_READY_FX=.6;
-function drawGuardArc(x,r,p){let g=guardState(p),phaser=p.ability==='phase',cool=guardCooling(g),lock=g.lock>0,m=cool?1-clamp(g.cool/Math.max(.01,settings.guardCooldown),0,1):lock?1-clamp(g.lock/Math.max(.01,settings.guardBreakTime),0,1):phaser?g.meter:g.stamina,held=phaser?g.on:g.blocking,fx=p.guardReadyFx||0,R=r+7;
+function drawGuardArc(x,r,p){let g=guardState(p),phaser=p.ability==='phase',cool=guardCooling(g),lock=g.lock>0,m=cool?1-clamp(g.cool/Math.max(.01,
+ settings.guardCooldown),0,1):lock?1-clamp(g.lock/Math.max(.01,settings.guardBreakTime),0,1):phaser?g.meter:g.stamina,held=phaser?g.on:g.blocking,
+ fx=p.guardReadyFx||0,R=r+7;
  x.save();x.lineCap='round';
- if(settings.indicatorVisibility==='always'||held||cool||lock||m<.999){x.lineWidth=5;x.strokeStyle='rgba(21,23,26,.35)';x.beginPath();x.arc(0,0,R,0,TAU);x.stroke();if(m>.001){x.lineWidth=3;x.strokeStyle=lock||cool?PHASE_GREY:held||m>=.999?'#fff':'rgba(255,255,255,.7)';x.beginPath();x.arc(0,0,R,-Math.PI/2,-Math.PI/2+m*TAU);x.stroke()}}
+ if(settings.indicatorVisibility==='always'||held||cool||lock||m<.999){x.lineWidth=5;x.strokeStyle='rgba(21,23,26,.35)';x.beginPath();x.arc(0,0,R,0,TAU);
+  x.stroke();if(m>.001){x.lineWidth=3;x.strokeStyle=lock||cool?PHASE_GREY:held||m>=.999?'#fff':'rgba(255,255,255,.7)';x.beginPath();x.arc(0,0,R,-Math.PI/2,
+  -Math.PI/2+m*TAU);x.stroke()}}
  if(fx>0){let k=fx/GUARD_READY_FX;x.globalAlpha=k;x.lineWidth=2+3*k;x.strokeStyle=PARRY_GOLD;x.beginPath();x.arc(0,0,R+(1-k)*12,0,TAU);x.stroke();x.globalAlpha=1}
  x.restore()}
-function drawPhaseArc(x,r,ph){if(!ph||!(ph.on||ph.meter<.999||ph.lock>0||guardCooling(ph)))return;let R=r+7,cool=guardCooling(ph),m=cool?1-clamp(ph.cool/Math.max(.01,settings.guardCooldown),0,1):ph.meter;x.save();x.lineCap='round';x.lineWidth=5;x.strokeStyle='rgba(21,23,26,.35)';x.beginPath();x.arc(0,0,R,0,TAU);x.stroke();if(m>.001){x.lineWidth=3;x.strokeStyle=ph.lock>0||cool?PHASE_GREY:ph.on?'#fff':'rgba(255,255,255,.65)';x.beginPath();x.arc(0,0,R,-Math.PI/2,-Math.PI/2+m*TAU);x.stroke()}x.restore()}
+function drawPhaseArc(x,r,ph){if(!ph||!(ph.on||ph.meter<.999||ph.lock>0||guardCooling(ph)))return;let R=r+7,cool=guardCooling(ph),
+ m=cool?1-clamp(ph.cool/Math.max(.01,settings.guardCooldown),0,1):ph.meter;x.save();x.lineCap='round';x.lineWidth=5;x.strokeStyle='rgba(21,23,26,.35)';
+ x.beginPath();x.arc(0,0,R,0,TAU);x.stroke();if(m>.001){x.lineWidth=3;x.strokeStyle=ph.lock>0||cool?PHASE_GREY:ph.on?'#fff':'rgba(255,255,255,.65)';
+ x.beginPath();x.arc(0,0,R,-Math.PI/2,-Math.PI/2+m*TAU);x.stroke()}x.restore()}
 // Charge: gold grows inside the white nose arrow from its centre until it fills it; at full strength the arrow flashes
 // between gold and white.
-function drawChargeArrow(x,r,s){let m=settings.pushChargeMin,prog=m<1?clamp((s-m)/(1-m),0,1):1,k=.12+.88*prog,full=s>=.999;x.save();x.translate(r,0);x.scale(k,k);x.fillStyle=full&&Math.sin(performance.now()*.03)>0?'#fff':PARRY_GOLD;x.beginPath();x.moveTo(8,0);x.lineTo(-4,-8);x.lineTo(-4,8);x.closePath();x.fill();x.restore();if(full){x.strokeStyle=PAL.ink;x.lineWidth=2;x.beginPath();x.moveTo(r+8,0);x.lineTo(r-4,-8);x.lineTo(r-4,8);x.closePath();x.stroke()}}
+function drawChargeArrow(x,r,s){let m=settings.pushChargeMin,prog=m<1?clamp((s-m)/(1-m),0,1):1,k=.12+.88*prog,full=s>=.999;x.save();x.translate(r,0);x.scale(k,
+ k);x.fillStyle=full&&Math.sin(performance.now()*.03)>0?'#fff':PARRY_GOLD;x.beginPath();x.moveTo(8,0);x.lineTo(-4,-8);x.lineTo(-4,8);x.closePath();x.fill();
+ x.restore();if(full){x.strokeStyle=PAL.ink;x.lineWidth=2;x.beginPath();x.moveTo(r+8,0);x.lineTo(r-4,-8);x.lineTo(r-4,8);x.closePath();x.stroke()}}
 // Lunge aim (debug, off by default): a dotted track in the frog's colour out to where the lunge would end and a ghost
 // ring there, both growing with strength.
-function drawChargeAim(p){if(!p.alive||p.chargeT==null||!(settings.fxLungeAim||settings.debugOverlay))return;let s=chargeStrength(p.chargeT),full=s>=.999,R=p.r*ZOOM*PLAYER_VISUAL_SCALE,D=settings.pushLungeDistance*s*ZOOM,a=Math.atan2(p.fy,p.fx),pulse=full?.5+.5*Math.sin(performance.now()*.025):0,hi=full?`rgba(255,255,255,${.75+.25*pulse})`:p.color;
+function drawChargeAim(p){if(!p.alive||p.chargeT==null||!(settings.fxLungeAim||settings.debugOverlay))return;let s=chargeStrength(p.chargeT),full=s>=.999,
+ R=p.r*ZOOM*PLAYER_VISUAL_SCALE,D=settings.pushLungeDistance*s*ZOOM,a=Math.atan2(p.fy,p.fx),pulse=full?.5+.5*Math.sin(performance.now()*.025):0,
+ hi=full?`rgba(255,255,255,${.75+.25*pulse})`:p.color;
  ctx.save();frogFrame(ctx,p);ctx.rotate(a);ctx.lineCap='round';
  ctx.setLineDash([2,12]);ctx.lineWidth=8;ctx.strokeStyle=PAL.ink;ctx.beginPath();ctx.moveTo(R+10,0);ctx.lineTo(R+D,0);ctx.stroke();ctx.lineWidth=5;ctx.strokeStyle=hi;ctx.stroke();ctx.setLineDash([]);
  ctx.globalAlpha=.55+.35*s;ctx.lineWidth=7;ctx.strokeStyle=PAL.ink;ctx.beginPath();ctx.arc(D,0,R,0,TAU);ctx.stroke();ctx.lineWidth=4;ctx.strokeStyle=hi;ctx.stroke();ctx.globalAlpha=1;
  ctx.restore()}
 // Parry stun: three stars circling over the frog. The time left shows on the HUD card's STUNNED chip.
 function drawStun(x,r){let t=performance.now()*.001;x.save();
- for(let i=0;i<3;i++){let a=t*5+i*TAU/3,sx=Math.cos(a)*r*.95,sy=-r-10+Math.sin(a)*r*.32,sz=Math.sin(a)>0?7:5;x.save();x.translate(sx,sy);x.rotate(t*4);x.fillStyle=PARRY_GOLD;x.strokeStyle=PAL.ink;x.lineWidth=1.8;x.lineJoin='round';x.beginPath();for(let j=0;j<10;j++){let rr=j%2?sz*.45:sz,aa=j*Math.PI/5-Math.PI/2;x.lineTo(Math.cos(aa)*rr,Math.sin(aa)*rr)}x.closePath();x.fill();x.stroke();x.restore()}x.restore()}
+ for(let i=0;i<3;i++){let a=t*5+i*TAU/3,sx=Math.cos(a)*r*.95,sy=-r-10+Math.sin(a)*r*.32,sz=Math.sin(a)>0?7:5;x.save();x.translate(sx,sy);x.rotate(t*4);
+  x.fillStyle=PARRY_GOLD;x.strokeStyle=PAL.ink;x.lineWidth=1.8;x.lineJoin='round';x.beginPath();for(let j=0;j<10;j++){let rr=j%2?sz*.45:sz,
+  aa=j*Math.PI/5-Math.PI/2;x.lineTo(Math.cos(aa)*rr,Math.sin(aa)*rr)}x.closePath();x.fill();x.stroke();x.restore()}x.restore()}
 // Remains. Presentation only: no piece, drop or decal ever feeds back into the simulation. A scene keeps its
 // remains (ragdolls, halves, severed parts, eyeballs, guts), its blood drops in flight and its floor decals (pools,
 // splats, smears, footprints). Pieces live in world units on the ground plane (x, y) with a fake height z for arcs and

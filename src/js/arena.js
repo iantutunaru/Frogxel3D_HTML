@@ -148,7 +148,9 @@ function flagColH(){return Math.round(2.75*PLAYER_R*PLAYER_VISUAL_SCALE)}
 function flagLow(){return Math.max(flagColH()+8,3.2*PLAYER_R*PLAYER_VISUAL_SCALE*settings.critterScale+10)}
 function flagPoleTop(){return Math.max(2*FACADE_U*buildingUnit(),flagColH()+170)}
 function placeObstacles(){obstacles=streetProps();hiddenObstacles=0;for(let piece of OBSTACLE_LAYOUT){let cls=OBSTACLE_CLASSES[piece.cls];if(!settings[cls.setting])continue;let v0=obstacleV(piece),v1=obstacleV(piece,piece.d1??piece.d),u1=piece.u1??piece.u0,onAxis=piece.u0===0&&u1===0;
- for(let su of onAxis?[1]:[1,-1])for(let sv of piece.south?[-1]:[1,-1]){let a=roadPoint(piece.u0*su,v0*sv),b=roadPoint(u1*su,v1*sv),ob={kind:piece.kind,cls:piece.cls,bit:cls.bit,r:piece.r,v:Math.min(Math.abs(v0),Math.abs(v1))*sv,ax:a.x,ay:a.y,bx:b.x,by:b.y};if(obstacleFits(ob))obstacles.push(ob);else hiddenObstacles++}}}
+ for(let su of onAxis?[1]:[1,-1])for(let sv of piece.south?[-1]:[1,-1]){let a=roadPoint(piece.u0*su,v0*sv),b=roadPoint(u1*su,v1*sv),ob={kind:piece.kind,
+  cls:piece.cls,bit:cls.bit,r:piece.r,v:Math.min(Math.abs(v0),Math.abs(v1))*sv,ax:a.x,ay:a.y,bx:b.x,by:b.y};if(obstacleFits(ob))obstacles.push(ob);
+  else hiddenObstacles++}}}
 // Each plaza ends at a building row FENCE_D out from the kerb (the fence's line, drawBuildings): a permanent boundary
 // for walking, knockback and lunges, whatever the furniture settings. The strip behind it is rooftops under the HUD.
 const FENCE_D=190;
@@ -174,6 +176,10 @@ function placeLayout(){if(bootOn){bootLayout();return}placeRoad();let changed=ap
 function obstacleContact(o,r,ob){let dx=ob.bx-ob.ax,dy=ob.by-ob.ay,l2=dx*dx+dy*dy,t=l2?clamp(((o.x-ob.ax)*dx+(o.y-ob.ay)*dy)/l2,0,1):0,ex=o.x-ob.ax-dx*t,ey=o.y-ob.ay-dy*t,d=len(ex,ey),min=r+ob.r;if(d>=min)return null;return d>.001?{over:min-d,nx:ex/d,ny:ey/d}:{over:min,nx:0,ny:-1}}
 function overlapsObstacle(o,r,mask){return obstacles.some(ob=>ob.bit&mask&&obstacleContact(o,r,ob))}
 // Push a circle out of every obstacle in mask. Returns the last contact (normal away from the obstacle), or null.
-function pushOutOfObstacles(o,r,mask){let hit=null;for(let pass=0;pass<3;pass++){let moved=false;for(let ob of obstacles){if(!(ob.bit&mask))continue;let c=obstacleContact(o,r,ob);if(!c)continue;o.x+=c.nx*(c.over+COLLISION_EPS);o.y+=c.ny*(c.over+COLLISION_EPS);hit={nx:c.nx,ny:c.ny,ob};moved=true}if(!moved)break}return hit}
+function pushOutOfObstacles(o,r,mask){let hit=null;for(let pass=0;pass<3;pass++){let moved=false;for(let ob of obstacles){if(!(ob.bit&mask))continue;
+ let c=obstacleContact(o,r,ob);if(!c)continue;o.x+=c.nx*(c.over+COLLISION_EPS);o.y+=c.ny*(c.over+COLLISION_EPS);hit={nx:c.nx,ny:c.ny,ob};moved=true}
+ if(!moved)break}return hit}
 // A lunge that ends over a Hurdle lands at the nearest clear spot along the lunge line, trying ahead before behind.
-function landClearOfHurdle(p){let r=playerWallRadius(p),m=playerWallMargin(p)+r;for(let s=2;s<=260;s+=2)for(let dir of [1,-1]){let q={x:p.x+p.fx*s*dir,y:p.y+p.fy*s*dir};if(q.x<m-sideReach()||q.y<m||q.x>W-m+sideReach()||q.y>H-m||walls.some(w=>pointRect(q.x,q.y,r,w)))continue;if(!overlapsObstacle(q,r,BLOCK_WALK)){p.x=q.x;p.y=q.y;return}}}
+function landClearOfHurdle(p){let r=playerWallRadius(p),m=playerWallMargin(p)+r;for(let s=2;s<=260;s+=2)for(let dir of [1,-1]){let q={x:p.x+p.fx*s*dir,
+ y:p.y+p.fy*s*dir};if(q.x<m-sideReach()||q.y<m||q.x>W-m+sideReach()||q.y>H-m||walls.some(w=>pointRect(q.x,q.y,r,w)))continue;if(!overlapsObstacle(q,r,
+ BLOCK_WALK)){p.x=q.x;p.y=q.y;return}}}

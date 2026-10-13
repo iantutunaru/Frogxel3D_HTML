@@ -7,7 +7,8 @@
 // Same program means: the script's syntax tree is identical (so changed comments, whitespace and line breaks pass, but
 // a line break that changes automatic semicolon insertion does not); the CSS is identical once comments are dropped
 // and whitespace is collapsed (and dropped next to { } ;); the markup is identical once HTML comments are dropped and
-// whitespace is collapsed. Uses the shared build (no --dev, no experiments).
+// whitespace is collapsed. Whitespace between tags in template text is ignored where the second tag is block-level,
+// table or SVG markup (see BLOCK_GAP). Uses the shared build (no --dev, no experiments).
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -34,7 +35,10 @@ function split(html) {
 
 const STRIP = new Set(['range', 'loc', 'start', 'end']);
 const tree = code => espree.parse(code, { ecmaVersion: 'latest', sourceType: 'script', range: true, loc: true });
-const shape = node => JSON.stringify(node, (k, v) => (STRIP.has(k) ? undefined : v));
+// Template text may break between tags where the second is block-level, table or SVG markup (as tools/reflow.mjs does).
+const BLOCK_GAP = /(>)\s+(?=<\/?(table|thead|tbody|tr|th|td|h[1-6]|div|p|ul|ol|li|section|svg|g|defs|path|circle|rect|ellipse|polygon|polyline|line|text|tspan)[\s>/])/g;
+const shape = node => JSON.stringify(node, (k, v) => (STRIP.has(k) ? undefined
+  : (k === 'raw' || k === 'cooked') && typeof v === 'string' ? v.replace(BLOCK_GAP, '$1') : v));
 
 function firstDiff(a, b) {
   let i = 0;

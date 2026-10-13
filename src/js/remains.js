@@ -26,9 +26,15 @@ function drawRemainBody(x,pc,r){let pl=avPal(pc.color),st={face:'dead',view:'fro
  x.restore()}
 // Plays each kind of piece at its spot. The caller has translated to (x, y − z) and rotated by a.
 function drawPiece(x,pc){if(sprite3D(x)&&(pc.kind==='part'||pc.kind==='body'&&!(pc.stand>0)))return drawPiece3D(x,pc);let r=pc.r,full=pc.full;
- if(pc.kind==='crown'){x.save();x.translate(0,r*.25);drawCrown(x,r*.72);if(pc.cracks){x.save();x.strokeStyle='#5a3a10';x.lineWidth=Math.max(1,r*.035);x.lineCap='round';for(let i=0;i<pc.cracks;i++){let cx=(i-1)*r*.14;x.beginPath();x.moveTo(cx,-r*.32);x.lineTo(cx+r*.05,-r*.2);x.lineTo(cx-r*.03,-r*.1);x.lineTo(cx+r*.04,0);x.stroke()}x.restore()}if(pc.z<=0){let tw=(Math.sin(pc.t*5+pc.x)+1)/2;x.rotate(-pc.a);x.globalAlpha=.5+.5*tw;x.fillStyle='#fffbe0';x.beginPath();for(let j=0;j<8;j++){let rr=j%2?r*.05:r*.2*(.6+.4*tw),aa=j*Math.PI/4;x.lineTo(r*.42+Math.cos(aa)*rr,-r*.55+Math.sin(aa)*rr)}x.closePath();x.fill()}x.restore();return}
+ if(pc.kind==='crown'){x.save();x.translate(0,r*.25);drawCrown(x,r*.72);if(pc.cracks){x.save();x.strokeStyle='#5a3a10';x.lineWidth=Math.max(1,r*.035);
+  x.lineCap='round';for(let i=0;i<pc.cracks;i++){let cx=(i-1)*r*.14;x.beginPath();x.moveTo(cx,-r*.32);x.lineTo(cx+r*.05,-r*.2);x.lineTo(cx-r*.03,-r*.1);
+  x.lineTo(cx+r*.04,0);x.stroke()}x.restore()}if(pc.z<=0){let tw=(Math.sin(pc.t*5+pc.x)+1)/2;x.rotate(-pc.a);x.globalAlpha=.5+.5*tw;x.fillStyle='#fffbe0';
+  x.beginPath();for(let j=0;j<8;j++){let rr=j%2?r*.05:r*.2*(.6+.4*tw),aa=j*Math.PI/4;x.lineTo(r*.42+Math.cos(aa)*rr,-r*.55+Math.sin(aa)*rr)}x.closePath();
+  x.fill()}x.restore();return}
  if(pc.kind==='body'){if(pc.stand>0){x.rotate(-pc.a);x.translate(0,AV_FOOT*r);avDraw(x,{sp:pc.sp,color:pc.color,view:'front',pose:'knock',t:pc.t,r,hide:pc.hide,walk:1,phase:pc.t*14});drawStump(x,[0,-1.08,.24,.08],r,full);return}drawRemainBody(x,pc,r);return}
- if(pc.kind==='eye'){let sp=len(pc.vx,pc.vy),ta=sp>20?Math.atan2(pc.vy,pc.vx)-pc.a:Math.PI/2;x.save();x.lineCap='round';x.strokeStyle=full?GORE_DARK:'#d98c9c';x.lineWidth=.08*r;x.beginPath();x.moveTo(0,0);x.lineTo(-Math.cos(ta)*.38*r,-Math.sin(ta)*.38*r);x.stroke();x.strokeStyle=full?GORE_PINK:'#ffc9d3';x.lineWidth=.045*r;x.stroke();
+ if(pc.kind==='eye'){let sp=len(pc.vx,pc.vy),ta=sp>20?Math.atan2(pc.vy,pc.vx)-pc.a:Math.PI/2;x.save();x.lineCap='round';x.strokeStyle=full?GORE_DARK:'#d98c9c';
+  x.lineWidth=.08*r;x.beginPath();x.moveTo(0,0);x.lineTo(-Math.cos(ta)*.38*r,-Math.sin(ta)*.38*r);x.stroke();x.strokeStyle=full?GORE_PINK:'#ffc9d3';
+  x.lineWidth=.045*r;x.stroke();
   x.fillStyle='#fff';x.strokeStyle='#1a1418';x.lineWidth=.03*r;x.beginPath();x.arc(0,0,.17*r,0,TAU);x.fill();x.stroke();x.fillStyle='#1a1418';x.beginPath();x.arc(.05*r,.02*r,.07*r,0,TAU);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(.07*r,-.01*r,.025*r,0,TAU);x.fill();x.restore();return}
  if(pc.kind==='gut'){drawGut(x,pc.seed,r);return}
  let d=rmPart(pc.sp,pc.g);x.save();x.translate(-d.c[0]*r,-d.c[1]*r);avLayer(x,d.shapes,avPal(pc.color),r,pc.g==='head'?{face:'horror',view:'front'}:null,pc.t);if(pc.g==='head')avFaceMouth(x,pc.sp,'front','horror',r);for(let st of d.stumps)drawStump(x,st,r,full);x.restore()}
@@ -43,7 +49,9 @@ const DECAL_EVICT=['splat','print','smear','gut','pool'];
 function addDecal(scene,d){d.t=0;d.life??=settings.poolFade;let L=scene.decals;L.push(d);while(L.length>decalCap()){let i=-1;for(let k of DECAL_EVICT)if((i=L.findIndex(q=>q.kind===k))>=0)break;L.splice(Math.max(0,i),1)}return d}
 function blob(n=12,lo=.75,hi=1.2){return Array.from({length:n},()=>rand(lo,hi))}
 function addPool(scene,x,y,size,grow=.7){if(!goreFull())return;addDecal(scene,{kind:'pool',x,y,r:size,blob:blob(14),grow,a:rand(0,TAU)})}
-function spray(scene,x,y,z,n,dir,speed,up=[120,320],spread=1.2){if(!goreFull())return;n=Math.round(n*particleAmt());for(let i=0;i<n&&scene.drops.length<dropCap();i++){let a=(dir??rand(0,TAU))+rand(-spread,spread),s=rand(.3,1)*speed;scene.drops.push({x,y,z,vx:Math.cos(a)*s,vy:Math.sin(a)*s,vz:rand(...up),r:rand(2.2,5.5)})}}
+function spray(scene,x,y,z,n,dir,speed,up=[120,320],spread=1.2){if(!goreFull())return;n=Math.round(n*particleAmt());for(let i=0;
+ i<n&&scene.drops.length<dropCap();i++){let a=(dir??rand(0,TAU))+rand(-spread,spread),s=rand(.3,1)*speed;scene.drops.push({x,y,z,vx:Math.cos(a)*s,
+ vy:Math.sin(a)*s,vz:rand(...up),r:rand(2.2,5.5)})}}
 // The world position of a point given in a piece's own avatar units (body pieces centre on RM_CENTER).
 function pieceWorld(pc,ax,ay){let r=pc.r,lx=ax*r,ly=(pc.kind==='part'?ay:ay-RM_CENTER)*r,c=Math.cos(pc.a),s=Math.sin(pc.a);return{x:pc.x+lx*c-ly*s,y:pc.y-pc.z+lx*s+ly*c}}
 // A death becomes remains by style. dir is the direction it was flung (radians). Cartoon swaps blood for stars and
@@ -60,7 +68,9 @@ function spawnRemains(scene,p,style,dir){let apart=!['light','throw','heavy','oo
  if(style==='oob'){scene.fx.push({kind:'poof',x,y:y-r,r:r*1.8,t:0,life:.7});addPiece(scene,{...base,kind:'body',flop:flop(),vx:cx*90,vy:cy*90,vz:420,va:side*rand(5,8),smear:false,bleed:0})}
  else if(style==='light'||style==='throw'||style==='part'){let s=style==='throw'?460:280;addPiece(scene,{...base,kind:'body',flop:flop(),vx:cx*s,vy:cy*s,vz:style==='throw'?200:300,va:side*rand(7,11),smear:true,bleed:full?.5:0});spray(scene,x,y,r,6,dir,180)}
  else if(style==='heavy'){
-  p.deathVariant=Math.random()<.65?'head':'eye';if(p.deathVariant==='head'){apart=true;part('head',fling(rand(160,260),dir+rand(-.6,.6)),rand(480,600),{bleed:full?1.4:0});addPiece(scene,{...base,kind:'body',hide:new Set(['head']),flop:flop(),stand:.75,vx:cx*45,vy:cy*45,bleed:full?2:0,bleedAt:[0,-1.08],fountain:true,smear:true});addPool(scene,x+cx*30,y+cy*30,r*1.1,1.6)}
+  p.deathVariant=Math.random()<.65?'head':'eye';if(p.deathVariant==='head'){apart=true;part('head',fling(rand(160,260),dir+rand(-.6,.6)),rand(480,600),{
+   bleed:full?1.4:0});addPiece(scene,{...base,kind:'body',hide:new Set(['head']),flop:flop(),stand:.75,vx:cx*45,vy:cy*45,bleed:full?2:0,bleedAt:[0,-1.08],
+   fountain:true,smear:true});addPool(scene,x+cx*30,y+cy*30,r*1.1,1.6)}
   else{eye(fling(rand(260,380),dir+rand(-.5,.5)),rand(380,480));addPiece(scene,{...base,kind:'body',flop:flop(),vx:cx*340,vy:cy*340,vz:280,va:side*rand(8,12),smear:true,bleed:full?.6:0})}
   spray(scene,x,y,r*1.6,14,dir,260,[200,420])}
  else if(style==='car'||style==='sport'){let s=style==='sport'?720:520;
@@ -85,7 +95,9 @@ function stepRemains(scene,dt,list){let bx=boundsOf(list[0]||{}),fr=settings.gro
  for(let pc of scene.remains){if(pc.held)continue;pc.t+=dt;
   if(pc.stand>0){pc.stand-=dt;pc.x+=pc.vx*dt;pc.y+=pc.vy*dt;if(pc.bleed>0&&pc.fountain)emitBleed(scene,pc,dt,true);if(pc.stand<=0){pc.vz=160;pc.va=(Math.random()<.5?-1:1)*7;pc.vx*=2;pc.vy*=2}continue}
   let grounded=pc.z<=0&&pc.vz<=0;
-  if(!grounded){pc.vz-=GORE_GRAV*dt;pc.z+=pc.vz*dt;if(pc.z<=0){pc.z=0;pc.armed=false;if(pc.vz<-90){pc.vz=-pc.vz*bo;pc.va*=.6;if(pc.flop)for(let g of RM_FLOPS)pc.flop[g].w+=rand(-9,9);if(pc.kind==='gut'){gutLand(scene,pc);continue}if(pc.full&&pc.bleed>0)addDecal(scene,{kind:'splat',x:pc.x,y:pc.y,r:pc.r*.35,blob:blob(9),a:rand(0,TAU)})}else pc.vz=0}}
+  if(!grounded){pc.vz-=GORE_GRAV*dt;pc.z+=pc.vz*dt;if(pc.z<=0){pc.z=0;pc.armed=false;if(pc.vz<-90){pc.vz=-pc.vz*bo;pc.va*=.6;
+   if(pc.flop)for(let g of RM_FLOPS)pc.flop[g].w+=rand(-9,9);if(pc.kind==='gut'){gutLand(scene,pc);continue}if(pc.full&&pc.bleed>0)addDecal(scene,{kind:'splat',
+   x:pc.x,y:pc.y,r:pc.r*.35,blob:blob(9),a:rand(0,TAU)})}else pc.vz=0}}
   let d=Math.exp(-(pc.z>0?.4:fr)*dt);pc.vx*=d;pc.vy*=d;pc.x+=pc.vx*dt;pc.y+=pc.vy*dt;pc.va*=Math.exp(-(pc.z>0?.3:fr*1.5)*dt);pc.a+=pc.va*dt;
   if(pc.x<0||pc.x>bx.w){pc.x=clamp(pc.x,0,bx.w);pc.vx*=-.5}if(pc.y<0||pc.y>bx.h){pc.y=clamp(pc.y,0,bx.h);pc.vy*=-.5}
   // In 3D the building fronts are walls too, so remains bounce off them and settle on the play side.
@@ -104,13 +116,17 @@ function stepRemains(scene,dt,list){let bx=boundsOf(list[0]||{}),fr=settings.gro
   for(let d of scene.decals)if(d.kind==='pool'&&decalAlpha(d)>.35&&len(p.x-d.x,p.y-d.y)<d.r*.85){p.bloodSteps=PRINT_COUNT;break}
   if(p.bloodSteps>0&&moved>0){p.stepDist=(p.stepDist||0)+moved;if(p.stepDist>=PRINT_STEP){p.stepDist=0;p.stepSide=-(p.stepSide||1);let a=Math.atan2(my,mx),o=p.r*.28*p.stepSide;
    addDecal(scene,{kind:'print',x:p.x-Math.sin(a)*o,y:p.y+Math.cos(a)*o+p.r*.3,r:p.r*.2,a,ink:p.bloodSteps/PRINT_COUNT,life:settings.footprintFade});p.bloodSteps--}}}}
-function emitBleed(scene,pc,dt,fountain){if(!pc.full)return;pc.bleedAcc=(pc.bleedAcc||0)+dt*(fountain?45:22);while(pc.bleedAcc>=1){pc.bleedAcc--;let d=pc.kind==='part'&&rmPart(pc.sp,pc.g),w=pc.bleedAt?pieceWorld(pc,...pc.bleedAt):d?pieceWorld(pc,d.stumps[0][0]-d.c[0],d.stumps[0][1]-d.c[1]):{x:pc.x,y:pc.y-pc.z};
+function emitBleed(scene,pc,dt,fountain){if(!pc.full)return;pc.bleedAcc=(pc.bleedAcc||0)+dt*(fountain?45:22);while(pc.bleedAcc>=1){pc.bleedAcc--;
+ let d=pc.kind==='part'&&rmPart(pc.sp,pc.g),w=pc.bleedAt?pieceWorld(pc,...pc.bleedAt):d?pieceWorld(pc,d.stumps[0][0]-d.c[0],d.stumps[0][1]-d.c[1]):{x:pc.x,
+ y:pc.y-pc.z};
   if(scene.drops.length<dropCap()){let a=rand(0,TAU),s=rand(20,fountain?90:60);scene.drops.push({x:w.x,y:w.y+pc.z,z:pc.z+(fountain?pc.r*.75:pc.r*.3),vx:Math.cos(a)*s+pc.vx*.5,vy:Math.sin(a)*s+pc.vy*.5,vz:fountain?rand(280,460):rand(40,160),r:rand(2,4.5)})}}}
 function gutLand(scene,pc){pc.t=pc.life;pc.gone=true;addDecal(scene,{kind:'gut',x:pc.x,y:pc.y,r:pc.r,seed:pc.seed,a:pc.a,life:settings.partLife});addDecal(scene,{kind:'splat',x:pc.x,y:pc.y,r:pc.r*.3,blob:blob(9),a:rand(0,TAU)})}
 // Decals hold full strength for their first 35%, then fade; a pool grows in over grow seconds; footprints fade linearly.
 function decalAlpha(d){return d.kind==='print'?(1-d.t/d.life)*(.35+.5*d.ink):d.t<d.life*.35?1:1-(d.t-d.life*.35)/(d.life*.65)}
 function drawDecals(x,scene){for(let d of scene.decals){let a=decalAlpha(d);if(a<=0)continue;x.save();x.globalAlpha=a;x.translate(d.x,d.y);x.rotate(d.a||0);
-  if(d.kind==='pool'||d.kind==='splat'){let k=d.grow?clamp(d.t/d.grow,0,1):1,s=d.r*(.35+.65*Math.sqrt(k)),n=d.blob.length;x.fillStyle=GORE_RED;x.beginPath();for(let i=0;i<n;i++){let an=i/n*TAU,rr=s*d.blob[i];x.lineTo(Math.cos(an)*rr,Math.sin(an)*rr*.8)}x.closePath();x.fill();if(d.kind==='pool'){x.fillStyle='rgba(255,255,255,.18)';x.beginPath();x.ellipse(-s*.25,-s*.22,s*.3,s*.1,-.3,0,TAU);x.fill()}}
+  if(d.kind==='pool'||d.kind==='splat'){let k=d.grow?clamp(d.t/d.grow,0,1):1,s=d.r*(.35+.65*Math.sqrt(k)),n=d.blob.length;x.fillStyle=GORE_RED;x.beginPath();
+   for(let i=0;i<n;i++){let an=i/n*TAU,rr=s*d.blob[i];x.lineTo(Math.cos(an)*rr,Math.sin(an)*rr*.8)}x.closePath();x.fill();if(d.kind==='pool'){
+   x.fillStyle='rgba(255,255,255,.18)';x.beginPath();x.ellipse(-s*.25,-s*.22,s*.3,s*.1,-.3,0,TAU);x.fill()}}
   else if(d.kind==='smear'){x.fillStyle=GORE_RED;x.globalAlpha=a*.85;x.beginPath();x.ellipse(0,0,d.r*d.stretch,d.r*.55,0,0,TAU);x.fill()}
   else if(d.kind==='print'){x.fillStyle=GORE_RED;x.beginPath();x.ellipse(0,0,d.r,d.r*.7,0,0,TAU);x.fill();for(let i=-1;i<=1;i++){x.beginPath();x.arc(d.r*1.05,i*d.r*.55,d.r*.28,0,TAU);x.fill()}}
   else if(d.kind==='gut')drawGut(x,d.seed,d.r);
@@ -128,9 +144,13 @@ function drawRemains(x,scene,air){for(let pc of scene.remains){let up=pc.z>2||pc
 // parts don't age. With partPickRefresh (on by default), picking one up restarts its lifetime.
 const PICK_KINDS=new Set(['part','eye','crown']),BONK_TIME=.9,KICK_GAP=.15;
 function kickable(pc){return!pc.held&&!(pc.stand>0)&&pc.kind!=='gut'}
-function tryPickPart(p){let best=null,bd=Infinity,reach=p.r+settings.grabReach;for(let pc of gameScene.remains){if(!PICK_KINDS.has(pc.kind)||!pc.pick||pc.held||pc.z>p.r*1.5)continue;let dx=pc.x-p.x,dy=pc.y-p.y,d=len(dx,dy);if(d-pc.r*.5>reach+p.r)continue;if(d>p.r&&(dx*p.fx+dy*p.fy)/d<.2)continue;if(d<bd){bd=d;best=pc}}
+function tryPickPart(p){let best=null,bd=Infinity,reach=p.r+settings.grabReach;for(let pc of gameScene.remains){
+ if(!PICK_KINDS.has(pc.kind)||!pc.pick||pc.held||pc.z>p.r*1.5)continue;let dx=pc.x-p.x,dy=pc.y-p.y,d=len(dx,dy);if(d-pc.r*.5>reach+p.r)continue;
+ if(d>p.r&&(dx*p.fx+dy*p.fy)/d<.2)continue;if(d<bd){bd=d;best=pc}}
  if(!best)return false;if(settings.partPickRefresh&&best.kind!=='crown')best.t=0;best.held=p;best.vx=best.vy=best.vz=0;best.thrownBy=null;p.carry=best;p.atk=null;logEv('pickPart',p,{part:best.kind});pickFeedback(p);return true}
-function throwPart(p){let pc=p.carry;if(!pc)return;p.carry=null;pc.held=null;let v=settings.throwSpeed;pc.vx=p.fx*v;pc.vy=p.fy*v;pc.vz=200;pc.va=(Math.random()<.5?-1:1)*rand(12,18);pc.thrownBy=p;pc.flyT=BONK_TIME;pc.armed=true;logEv('partThrow',p,{part:pc.kind});p.stats.partsThrown++;p.throwFxT=THROW_FX;partThrowFeedback(p)}
+function throwPart(p){let pc=p.carry;if(!pc)return;p.carry=null;pc.held=null;let v=settings.throwSpeed;pc.vx=p.fx*v;pc.vy=p.fy*v;pc.vz=200;
+ pc.va=(Math.random()<.5?-1:1)*rand(12,18);pc.thrownBy=p;pc.flyT=BONK_TIME;pc.armed=true;logEv('partThrow',p,{part:pc.kind});p.stats.partsThrown++;
+ p.throwFxT=THROW_FX;partThrowFeedback(p)}
 function dropCarry(p){let pc=p.carry;if(!pc)return;p.carry=null;pc.held=null;pc.vx=rand(-60,60);pc.vy=rand(-60,60);pc.vz=80}
 // The paw: in front of the body at shoulder height, a little to the facing side.
 function carrySpot(p){let r=p.r*PLAYER_VISUAL_SCALE;return{x:p.x+p.fx*r*.75,y:p.y+p.fy*r*.35,z:r*.95}}
@@ -139,11 +159,16 @@ function stepInteraction(scene,dt){if(scene!==gameScene)return;let R=PLAYER_VISU
   if(!kickable(pc))continue;pc.kickT=Math.max(0,(pc.kickT||0)-dt);
   for(let p of players){if(!p.alive||isPhasing(p))continue;let dx=pc.x-p.x,dy=pc.y-p.y,d=len(dx,dy)||1;
    if(pc.thrownBy&&pc.flyT>0&&p!==pc.thrownBy&&pc.z<p.r*R*2.6&&d<p.r+pc.r*.45){if(pc.armed&&PICK_KINDS.has(pc.kind)&&!snapLocked(p))partHit(scene,pc,p,dx/d,dy/d);else if(!p.protected)bonk(pc,p,dx/d,dy/d);if(pc.gone)break;continue}
-   if(pc.kickT<=0&&pc.thrownBy!==p&&pc.z<p.r*R&&d<p.r+pc.r*.45){let sp=len(p.vx||0,p.vy||0)+len(p.kx||0,p.ky||0)*.5,k=settings.kickStrength+sp*.6;pc.vx=dx/d*k;pc.vy=dy/d*k;pc.vz=Math.max(pc.vz,110+sp*.25);pc.va+=rand(-10,10);pc.kickT=KICK_GAP;if(pc.flop)for(let g of RM_FLOPS)pc.flop[g].w+=rand(-8,8);kickFeedback(pc)}}
+   if(pc.kickT<=0&&pc.thrownBy!==p&&pc.z<p.r*R&&d<p.r+pc.r*.45){let sp=len(p.vx||0,p.vy||0)+len(p.kx||0,p.ky||0)*.5,k=settings.kickStrength+sp*.6;pc.vx=dx/d*k;
+    pc.vy=dy/d*k;pc.vz=Math.max(pc.vz,110+sp*.25);pc.va+=rand(-10,10);pc.kickT=KICK_GAP;if(pc.flop)for(let g of RM_FLOPS)pc.flop[g].w+=rand(-8,8);kickFeedback(pc)}}
   if(pc.gone)continue;if(pc.flyT>0)pc.flyT-=dt;else{pc.thrownBy=null;pc.armed=false}
   for(let a of players){let k=a.atk;if(!a.alive||!k||k.kind==='grab'||attackStage(k)!=='active')continue;let c=strikeCfg(k.kind);if((k.punted??=new Set()).has(pc))continue;
-   if(inArc(a,{x:pc.x,y:pc.y,r:pc.r*.5},c.arc,c.reach)){k.punted.add(pc);let s=settings.puntStrength*(k.kind==='heavy'?1.6:1);pc.vx=a.fx*s;pc.vy=a.fy*s;pc.vz=s*.45;if(PICK_KINDS.has(pc.kind)){pc.thrownBy=a;pc.flyT=BONK_TIME;pc.armed=true}pc.va=(Math.random()<.5?-1:1)*rand(10,16);if(pc.flop)for(let g of RM_FLOPS)pc.flop[g].w+=rand(-12,12);kickFeedback(pc,true)}}
-  if(pc.z<pc.r*1.2)for(let car of cars)if(carOverlaps({x:pc.x,y:pc.y,r:pc.r*.5},car)&&!(pc.carHit?.has(car))){(pc.carHit??=new Set()).add(car);let sp=car.speed*rand(1.1,1.5),side=rand(-.5,.5);pc.vx=Math.cos(car.angle+side)*sp;pc.vy=Math.sin(car.angle+side)*sp;pc.vz=rand(260,420);pc.va=rand(-18,18);if(pc.flop)for(let g of RM_FLOPS)pc.flop[g].w+=rand(-14,14);if(pc.full)spray(scene,pc.x,pc.y,pc.r*.5,6,car.angle,sp*.5);kickFeedback(pc,true)}}}
+   if(inArc(a,{x:pc.x,y:pc.y,r:pc.r*.5},c.arc,c.reach)){k.punted.add(pc);let s=settings.puntStrength*(k.kind==='heavy'?1.6:1);pc.vx=a.fx*s;pc.vy=a.fy*s;
+    pc.vz=s*.45;if(PICK_KINDS.has(pc.kind)){pc.thrownBy=a;pc.flyT=BONK_TIME;pc.armed=true}pc.va=(Math.random()<.5?-1:1)*rand(10,16);
+    if(pc.flop)for(let g of RM_FLOPS)pc.flop[g].w+=rand(-12,12);kickFeedback(pc,true)}}
+  if(pc.z<pc.r*1.2)for(let car of cars)if(carOverlaps({x:pc.x,y:pc.y,r:pc.r*.5},car)&&!(pc.carHit?.has(car))){(pc.carHit??=new Set()).add(car);
+   let sp=car.speed*rand(1.1,1.5),side=rand(-.5,.5);pc.vx=Math.cos(car.angle+side)*sp;pc.vy=Math.sin(car.angle+side)*sp;pc.vz=rand(260,420);pc.va=rand(-18,18);
+   if(pc.flop)for(let g of RM_FLOPS)pc.flop[g].w+=rand(-14,14);if(pc.full)spray(scene,pc.x,pc.y,pc.r*.5,6,car.angle,sp*.5);kickFeedback(pc,true)}}}
 function bonk(pc,q,nx,ny){let a=pc.thrownBy;pc.thrownBy=null;pc.flyT=0;pc.armed=false;pc.vx=nx*Math.abs(pc.vx)*.35+rand(-40,40);pc.vy=ny*Math.abs(pc.vy)*.35+rand(-40,40);pc.vz=220;pc.va*=-1;
  q.annoyT=ANNOY_TIME;if(a){a.stats.bonksLanded++}q.stats.bonksTaken++;bonkFeedback(q)}
 // Damaging parts. A part, eyeball or crown that was thrown or punted hurts until its first bounce (armed),
@@ -165,7 +190,9 @@ function partHit(scene,pc,q,nx,ny){let a=pc.thrownBy,crown=pc.kind==='crown',sp=
 // A player hit wears the part out: anything but the crown shatters; the crown cracks and breaks on its last hit.
 function partWear(scene,pc,nx,ny){if(pc.kind==='crown'){pc.cracks=(pc.cracks||0)+1;if(pc.cracks<settings.crownDurability){pc.vx=nx*Math.abs(pc.vx)*.35+rand(-40,40);pc.vy=ny*Math.abs(pc.vy)*.35+rand(-40,40);pc.vz=240;pc.va*=-1;beep(1480,.05,'square',.03);noise(.06,.04,4200,0,'highpass');return}
   crownShatter(scene,pc);return}
- pc.gone=true;pc.t=pc.life;poofPiece(scene,pc);if(settings.fxParticles){let n=Math.round(8*particleAmt());for(let i=0;i<n;i++){let an=rand(0,TAU),s=rand(120,320);scene.fx.push({kind:'bit',x:pc.x,y:pc.y,vx:Math.cos(an)*s/ZOOM,vy:Math.sin(an)*s/ZOOM,r:rand(2,4)/ZOOM,color:i%2?'#fff':pc.color||'#ffd6e0',t:0,life:rand(.25,.45)})}}
+ pc.gone=true;pc.t=pc.life;poofPiece(scene,pc);if(settings.fxParticles){let n=Math.round(8*particleAmt());for(let i=0;i<n;i++){let an=rand(0,TAU),s=rand(120,
+  320);scene.fx.push({kind:'bit',x:pc.x,y:pc.y,vx:Math.cos(an)*s/ZOOM,vy:Math.sin(an)*s/ZOOM,r:rand(2,4)/ZOOM,color:i%2?'#fff':pc.color||'#ffd6e0',t:0,
+  life:rand(.25,.45)})}}
  noise(.08,.05,1400,0,'bandpass')}
 function crownShatter(scene,pc){pc.gone=true;pc.t=pc.life;scene.fx.push({kind:'stamp',x:pc.x,y:pc.y,text:'CROWN BUSTED!',color:'#ffd23f',t:0,life:1});
  for(let i=0;i<14;i++){let an=i/14*TAU+rand(-.2,.2),s=rand(160,380);scene.fx.push({kind:'bit',x:pc.x,y:pc.y,vx:Math.cos(an)*s/ZOOM,vy:Math.sin(an)*s/ZOOM,r:rand(3,6)/ZOOM,color:i%3?'#ffcf3f':'#fff3b0',t:0,life:rand(.4,.7)})}
@@ -178,7 +205,8 @@ function partHitFeedback(scene,q,crown){voiceBlip(q,'ow');if(crown){beep(1175,.0
 // JSON.
 const IRIS_TIME=.9,ROUND_END_BEAT=1.8;
 // Death bursts: a short word and a small cause tag in a comic burst at the death spot (neutral cream).
-const DEATH_COMIC={part:['LITTERED!','HIT BY A PART'],car:['SPLAT!','TAXI'],sport:['VROOM-SPLAT!','SPORTS CAR'],truck:['DING-DONG!','ICE-CREAM TRUCK'],phase:['WHOOPS!','PHASED INTO TRAFFIC'],light:['SLAP!','SLAPPED SILLY'],heavy:['BONK!','HEAD OFF'],throw:['YEET!','THROWN'],oob:['KA-POOF!','OUT OF BOUNDS']};
+const DEATH_COMIC={part:['LITTERED!','HIT BY A PART'],car:['SPLAT!','TAXI'],sport:['VROOM-SPLAT!','SPORTS CAR'],truck:['DING-DONG!','ICE-CREAM TRUCK'],
+ phase:['WHOOPS!','PHASED INTO TRAFFIC'],light:['SLAP!','SLAPPED SILLY'],heavy:['BONK!','HEAD OFF'],throw:['YEET!','THROWN'],oob:['KA-POOF!','OUT OF BOUNDS']};
 // Election Day morals, keyed by the round's most common death.
 const MORALS={
  car:['Look both ways before crossing the campaign trail!','A taxi always wins the popular vote!','You cannot run for office if you cannot run from taxis!'],
@@ -193,7 +221,8 @@ const MORALS={
  none:['A clean election! How boring!','Nobody got hurt! Suspiciously peaceful polls!','Everyone made it home! Somebody demand a recount!']};
 let roundDeaths={},roundEndAt=0;
 function pickMoral(){let best='none',n=0;for(let [k,v] of Object.entries(roundDeaths))if(v>n){n=v;best=k}let pool=MORALS[best]||MORALS.none;return pool[Math.floor(Math.random()*pool.length)]}
-function deathComic(scene,p,style){let [word,tag]=DEATH_COMIC[style]||['OOPS!',''];if(style==='heavy'&&p.deathVariant==='eye')tag='LOST AN EYE';scene.fx.push({kind:'comic',tier:'death',x:p.x,y:p.y-p.r*2.4,word,tag,fill:COMIC_FILL,ink:COMIC_WORD,seed:Math.random()*99,tilt:rand(-.16,.08),bounds:p.bounds,t:0,life:1.2})}
+function deathComic(scene,p,style){let [word,tag]=DEATH_COMIC[style]||['OOPS!',''];if(style==='heavy'&&p.deathVariant==='eye')tag='LOST AN EYE';scene.fx.push({
+ kind:'comic',tier:'death',x:p.x,y:p.y-p.r*2.4,word,tag,fill:COMIC_FILL,ink:COMIC_WORD,seed:Math.random()*99,tilt:rand(-.16,.08),bounds:p.bounds,t:0,life:1.2})}
 // Comic burst: a spiky star with an offset shadow, halftone dots and speed ticks, a tilted chunky word with a drop
 // shadow and, for deaths, a cause tag underneath. Drawn at the origin of x in its own pixel units; R is the burst's
 // half-height and k (0–1) its age, driving the pop-in, the wobble, the drift up and the fade. o: {word, tag, fill, ink
@@ -220,7 +249,8 @@ function comicArtHTF(x,o,R){let rnd=i=>{let v=Math.sin((o.seed||0)*12.9898+i*78.
  x.save();cloud();x.clip();x.fillStyle='rgba(255,255,255,.6)';x.beginPath();x.ellipse(-R*.5,-R*.48,R*.5,R*.2,-.3,0,TAU);x.fill();x.restore();
  let fs=R*.7;x.font=`900 ${fs}px "Arial Black","Segoe UI Black",system-ui,sans-serif`;let w=x.measureText(o.word).width,max=R*2.05;if(w>max)fs*=max/w;x.font=`900 ${fs}px "Arial Black","Segoe UI Black",system-ui,sans-serif`;
  x.save();x.rotate((o.tilt||0)-.06);x.textAlign='center';x.textBaseline='middle';x.fillStyle=ink;x.fillText(o.word,fs*.08,fs*.12);x.lineWidth=fs*.24;x.strokeText(o.word,0,0);x.fillStyle=o.ink;x.fillText(o.word,0,0);x.restore();
- if(o.tag){let ts=Math.max(R*.24,15);x.font=`900 ${ts}px system-ui,sans-serif`;let tw=x.measureText(o.tag).width+ts*1.2,ty=R*1.12;x.fillStyle=ink;x.beginPath();x.roundRect(-tw/2,ty,tw,ts*1.55,ts*.5);x.fill();x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.fillText(o.tag,0,ty+ts*.82)}
+ if(o.tag){let ts=Math.max(R*.24,15);x.font=`900 ${ts}px system-ui,sans-serif`;let tw=x.measureText(o.tag).width+ts*1.2,ty=R*1.12;x.fillStyle=ink;x.beginPath();
+  x.roundRect(-tw/2,ty,tw,ts*1.55,ts*.5);x.fill();x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.fillText(o.tag,0,ty+ts*.82)}
  x.restore()}
 // Audio. Squeaky gibberish voice blips pitched per species (voiceBlips), squelches and crunches on every death,
 // and a soft happy guitar loop (music, musicVolume): a plucked nylon-string strum (Karplus–Strong buffers) in a

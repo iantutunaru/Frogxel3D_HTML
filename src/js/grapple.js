@@ -7,7 +7,9 @@ function tryGrab(g){let {best,refused}=grabTarget(g);if(refused&&g.atk)g.atk.ref
 const SNAP_HITSTOP=.06;
 function snapConnectFeedback(g,v){gameScene.fx.push({kind:'stamp',x:v.x,y:v.y,text:'GRAB!',color:g.color,t:0,life:.6});gameScene.hitStop=Math.max(gameScene.hitStop||0,SNAP_HITSTOP)}
 function grabMissed(p,a){let q=a.refused;if(q&&q.alive&&!grabNone()){q.immuneFlash=.3;p.stats.grabRefused++;beep(150,.07,'triangle')}if(!grabNone())p.stats.grabMisses++;logEv('grabMiss',p,q?{refused:q.id}:undefined);grabMissFeedback(p)}
-function grabClash(a,b){let n=norm(b.x-a.x,b.y-a.y);for(let [p,s] of [[a,-1],[b,1]]){p.atk=null;p.stats.grabClashes++;p.kx=n.x*s*CLASH_KNOCK;p.ky=n.y*s*CLASH_KNOCK;p.knockActive=true;p.pushedBy=null;p.knockKind='break';p.thrown=false;p.slamCounted=false;p.grabImmuneT=Math.max(p.grabImmuneT,settings.grabImmunity)}
+function grabClash(a,b){let n=norm(b.x-a.x,b.y-a.y);for(let [p,s] of [[a,-1],[b,1]]){p.atk=null;p.stats.grabClashes++;p.kx=n.x*s*CLASH_KNOCK;
+ p.ky=n.y*s*CLASH_KNOCK;p.knockActive=true;p.pushedBy=null;p.knockKind='break';p.thrown=false;p.slamCounted=false;p.grabImmuneT=Math.max(p.grabImmuneT,
+ settings.grabImmunity)}
  logEv('grabClash',a,{q:b.id});gameScene.fx.push({kind:'stamp',x:(a.x+b.x)/2,y:(a.y+b.y)/2,text:'CLASH!',color:'#fff3c4',t:0,life:.8});beep(880,.05,'square',.04);beep(660,.08,'square',.035,.04);padRumble(a,90,.4,.4);padRumble(b,90,.4,.4)}
 // Snap: both sides of a wind-up are untouchable by strikes, pushes, grabs, parts and bowling (cars still hit).
 function snapLocked(p){return !!(p.holding?p.snapHold:p.heldBy&&p.heldBy.snapHold)}
@@ -20,7 +22,9 @@ function seize(g,v,counterable,counted){dropCarry(v);if(v.stunT>0)g.stats.parryP
 // Ends a grapple with no knockback (a timeout drop, a death, a throw or a break applies its own). Both sides get
 // grabImmunity so the grab can't chain straight back.
 // Snap: the victim's immunity is snapImmunity, counted again from landing (immuneOnLand).
-function releaseGrab(g){let v=g.holding;if(!v)return;let snap=g.snapHold;g.holding=null;g.snapHold=false;g.grabDash=null;v.heldBy=null;g.holdT=0;v.mash=0;v.counterT=0;v.canCounter=false;v.grabImmuneT=snap?settings.snapImmunity:settings.grabImmunity;v.immuneOnLand=snap;g.grabImmuneT=Math.max(g.grabImmuneT,settings.grabImmunity)}
+function releaseGrab(g){let v=g.holding;if(!v)return;let snap=g.snapHold;g.holding=null;g.snapHold=false;g.grabDash=null;v.heldBy=null;g.holdT=0;v.mash=0;
+ v.counterT=0;v.canCounter=false;v.grabImmuneT=snap?settings.snapImmunity:settings.grabImmunity;v.immuneOnLand=snap;g.grabImmuneT=Math.max(g.grabImmuneT,
+ settings.grabImmunity)}
 function breakGrapple(p){let g=grapple(p);if(g)releaseGrab(g.g)}
 // The victim hangs in front of the grabber. When a wall or obstacle stops the victim, the grabber is held back by the
 // same amount, so the pair stops together.
@@ -48,7 +52,9 @@ function moveGrabDash(g,dt){let d=g.grabDash,step=Math.min(dt,d.t),speed=setting
 // A throw: throwForce (the 'x39.08' damage tune: the full push force) along the grabber's facing, plus throwDamage. It
 // spends no push charge, and the thrown player steers at throwSteerScale. The thrower is credited for anything the
 // throw causes.
-function throwVictim(g){let v=g.holding,F=throwForceNow();releaseGrab(g);v.stats.timesThrown++;v.trail=[];v.trailColor=g.color;v.kx=g.fx*F;v.ky=g.fy*F;v.knockActive=true;v.pushedBy=[g];v.knockKind='throw';v.thrown=true;v.impactDone=false;v.slamCounted=false;g.stats.throws++;logEv('throw',g,{q:v.id});g.throwFxT=THROW_FX;markHit(v,[g],'throw');throwFeedback(g,v);applyDamage(v,throwDmg(),'throw',g)}
+function throwVictim(g){let v=g.holding,F=throwForceNow();releaseGrab(g);v.stats.timesThrown++;v.trail=[];v.trailColor=g.color;v.kx=g.fx*F;v.ky=g.fy*F;
+ v.knockActive=true;v.pushedBy=[g];v.knockKind='throw';v.thrown=true;v.impactDone=false;v.slamCounted=false;g.stats.throws++;logEv('throw',g,{q:v.id});
+ g.throwFxT=THROW_FX;markHit(v,[g],'throw');throwFeedback(g,v);applyDamage(v,throwDmg(),'throw',g)}
 // C3 throw impact: a thrown player still in flight who hits a wall, building, obstacle or car takes
 // throwImpactDamage, once per throw, credited to the thrower (pumped buffs apply). With throwBowling a player they fly
 // into takes it too and is knocked on along the flight (a shield absorbs it like a push; a phaser is passed through).
@@ -70,7 +76,9 @@ function heldStep(v,i,dt){v.stats.timeHeld+=dt;v.stats.timeHeldOrThrown+=dt;v.co
  if(i.grab&&v.canCounter&&v.counterT>0){counterGrab(v);return}
  if(i.mash&&!v.heldBy.snapHold){v.mash++;v.mashFx=MASH_FX;mashFeedback(v);if(v.mash>=settings.grabBreakPresses)breakFree(v)}}
 function counterGrab(v){let g=v.heldBy;releaseGrab(g);v.grabImmuneT=0;g.grabImmuneT=0;v.immuneOnLand=false;seize(v,g,false,false);v.stats.counters++;g.stats.timesCountered++;counterFeedback(v,g)}
-function breakFree(v){let g=v.heldBy;releaseGrab(g);v.stats.grabBreaks++;logEv('grabBreak',v,{q:g.id});let n=norm(v.x-g.x,v.y-g.y);for(let [p,s] of [[v,1],[g,-1]]){p.kx=n.x*s*BREAK_KNOCK;p.ky=n.y*s*BREAK_KNOCK;p.knockActive=true;p.pushedBy=null;p.knockKind='break';p.thrown=false;p.slamCounted=false}breakFeedback(v,g)}
+function breakFree(v){let g=v.heldBy;releaseGrab(g);v.stats.grabBreaks++;logEv('grabBreak',v,{q:g.id});let n=norm(v.x-g.x,v.y-g.y);for(let [p,s] of [[v,1],[g,
+ -1]]){p.kx=n.x*s*BREAK_KNOCK;p.ky=n.y*s*BREAK_KNOCK;p.knockActive=true;p.pushedBy=null;p.knockKind='break';p.thrown=false;p.slamCounted=false}breakFeedback(v,
+ g)}
 // Striking or pushing either member of a grapple frees the victim and knocks the other member away from the hit one;
 // an outsider who does it scores a rescue.
 function rescueFrom(target,by,dir){let gp=grapple(target);if(!gp)return;let other=target===gp.g?gp.v:gp.g;releaseGrab(gp.g);logEv('rescue',gp.v,{by:by.map(a=>a.id)});for(let a of by)if(a!==gp.g&&a!==gp.v)a.stats.thirdPartyRescues++;

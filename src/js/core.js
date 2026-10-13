@@ -9,16 +9,24 @@ const names=['P1 Azure','P2 Ember','P3 Moss','P4 Violet'];
 // applyBinds rebuilds keysets (the shape every reader uses: move, push, ability, light, heavy, grab, keys, glyphs, label)
 // from it. Bindings travel in the settings JSON as keyBindings and reset with the defaults and on every reload.
 const KEY_ACTIONS=['up','down','left','right','push','ability','light','heavy','grab','taunt'];
-const DEFAULT_BINDS=Object.freeze([Object.freeze({up:'KeyW',down:'KeyS',left:'KeyA',right:'KeyD',push:'KeyF',ability:'KeyH',light:'KeyG',heavy:'KeyT',grab:'KeyR',taunt:'KeyY'}),Object.freeze({up:'ArrowUp',down:'ArrowDown',left:'ArrowLeft',right:'ArrowRight',push:'Slash',ability:'Comma',light:'Period',heavy:'Semicolon',grab:'KeyL',taunt:'KeyK'})]);
+const DEFAULT_BINDS=Object.freeze([Object.freeze({up:'KeyW',down:'KeyS',left:'KeyA',right:'KeyD',push:'KeyF',ability:'KeyH',light:'KeyG',heavy:'KeyT',
+ grab:'KeyR',taunt:'KeyY'}),Object.freeze({up:'ArrowUp',down:'ArrowDown',left:'ArrowLeft',right:'ArrowRight',push:'Slash',ability:'Comma',light:'Period',
+ heavy:'Semicolon',grab:'KeyL',taunt:'KeyK'})]);
 // Menu and system keys never bind: Esc, Enter, Tab, F2, F3, the F7–F9 log markers, the music volume keys and the OS
 // keys.
 const RESERVED_KEYS=new Set(['Escape','Enter','NumpadEnter','Tab','F2','F3','F7','F8','F9','Minus','Equal','NumpadSubtract','NumpadAdd','MetaLeft','MetaRight','ContextMenu']);
-const KEY_GLYPH={Slash:'/',Comma:',',Period:'.',Semicolon:';',Quote:"'",BracketLeft:'[',BracketRight:']',Backslash:'\\',IntlBackslash:'\\',Backquote:'`',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Space:'Space',Backspace:'Backspace',ShiftLeft:'L-Shift',ShiftRight:'R-Shift',ControlLeft:'L-Ctrl',ControlRight:'R-Ctrl',AltLeft:'L-Alt',AltRight:'R-Alt',CapsLock:'Caps',Delete:'Del',Insert:'Ins',PageUp:'PgUp',PageDown:'PgDn',NumpadDecimal:'Num .',NumpadMultiply:'Num *',NumpadDivide:'Num /'};
+const KEY_GLYPH={Slash:'/',Comma:',',Period:'.',Semicolon:';',Quote:"'",BracketLeft:'[',BracketRight:']',Backslash:'\\',IntlBackslash:'\\',Backquote:'`',
+ ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Space:'Space',Backspace:'Backspace',ShiftLeft:'L-Shift',ShiftRight:'R-Shift',ControlLeft:'L-Ctrl',
+ ControlRight:'R-Ctrl',AltLeft:'L-Alt',AltRight:'R-Alt',CapsLock:'Caps',Delete:'Del',Insert:'Ins',PageUp:'PgUp',PageDown:'PgDn',NumpadDecimal:'Num .',
+ NumpadMultiply:'Num *',NumpadDivide:'Num /'};
 function keyGlyph(code){return KEY_GLYPH[code]??code.replace(/^Key|^Digit/,'').replace(/^Numpad(\d)$/,'Num $1')}
 let keyBinds=DEFAULT_BINDS.map(b=>({...b}));
 const keysets=[{},{}];
 function moveName(b){let g=[b.up,b.left,b.down,b.right];if(g.join()==='KeyW,KeyA,KeyS,KeyD')return 'WASD';if(g.join()==='ArrowUp,ArrowLeft,ArrowDown,ArrowRight')return 'Arrows';return g.map(keyGlyph).join('')}
-function applyBinds(){keysets.forEach((k,i)=>{let b=keyBinds[i],G=c=>keyGlyph(c);Object.assign(k,{label:`Keyboard ${i+1} · ${moveName(b)}`,short:`Keyboard ${i+1}`,keys:[b.up,b.down,b.left,b.right],move:{up:b.up,down:b.down,left:b.left,right:b.right},push:b.push,ability:b.ability,light:b.light,heavy:b.heavy,grab:b.grab,taunt:b.taunt,glyphs:{move:[G(b.up),G(b.left),G(b.down),G(b.right)],push:[G(b.push)],ability:[G(b.ability)],fight:[G(b.light),G(b.heavy),G(b.grab)],light:[G(b.light)],grab:[G(b.grab)],taunt:[G(b.taunt)]}})})}
+function applyBinds(){keysets.forEach((k,i)=>{let b=keyBinds[i],G=c=>keyGlyph(c);Object.assign(k,{label:`Keyboard ${i+1} · ${moveName(b)}`,
+ short:`Keyboard ${i+1}`,keys:[b.up,b.down,b.left,b.right],move:{up:b.up,down:b.down,left:b.left,right:b.right},push:b.push,ability:b.ability,light:b.light,
+ heavy:b.heavy,grab:b.grab,taunt:b.taunt,glyphs:{move:[G(b.up),G(b.left),G(b.down),G(b.right)],push:[G(b.push)],ability:[G(b.ability)],fight:[G(b.light),
+ G(b.heavy),G(b.grab)],light:[G(b.light)],grab:[G(b.grab)],taunt:[G(b.taunt)]}})})}
 applyBinds();
 // Which scheme and action a key is bound to, or null.
 function boundTo(code){for(let i=0;i<2;i++)for(let a of KEY_ACTIONS)if(keyBinds[i][a]===code)return{set:i,action:a};return null}
@@ -26,7 +34,9 @@ function bindingsJSON(){return{keyboard1:{...keyBinds[0]},keyboard2:{...keyBinds
 // Imported bindings: either scheme may be missing (kept as is); a bad code, a reserved key or a key bound twice refuses
 // the whole set.
 function validateBinds(o){if(!o||typeof o!=='object'||Array.isArray(o))return{ok:false,why:'keyBindings is not an object'};let next=keyBinds.map(b=>({...b}));
- for(let i=0;i<2;i++){let src=o[`keyboard${i+1}`];if(src==null)continue;if(typeof src!=='object')return{ok:false,why:`keyboard${i+1} is not an object`};for(let a of KEY_ACTIONS){let v=src[a];if(v===undefined)continue;if(typeof v!=='string'||!v)return{ok:false,why:`keyboard${i+1}.${a} is not a key code`};if(RESERVED_KEYS.has(v))return{ok:false,why:`${v} is reserved`};next[i][a]=v}}
+ for(let i=0;i<2;i++){let src=o[`keyboard${i+1}`];if(src==null)continue;if(typeof src!=='object')return{ok:false,why:`keyboard${i+1} is not an object`};
+  for(let a of KEY_ACTIONS){let v=src[a];if(v===undefined)continue;if(typeof v!=='string'||!v)return{ok:false,why:`keyboard${i+1}.${a} is not a key code`};
+  if(RESERVED_KEYS.has(v))return{ok:false,why:`${v} is reserved`};next[i][a]=v}}
  let seen=new Set();for(let b of next)for(let a of KEY_ACTIONS){if(seen.has(b[a]))return{ok:false,why:`${b[a]} is bound twice`};seen.add(b[a])}return{ok:true,binds:next}}
 // Standard gamepad mapping: A is button 0, B is 1, R1 (right bumper) is 5, R2 (right trigger, analogue) is 7, and the
 // D-pad's left and right are 14 and 15. Each player's ability is held on R1 or R2 (blockPadButton / phasePadButton: 0 R1,
@@ -48,19 +58,30 @@ function tauntRewardsOn(){return settings.tauntStamina>0||settings.tauntDamageBu
 // last lunge and pushMinGap; charges keeps them.
 // Anti-spam: under Animation a push also waits pushCooldown from firing (0 turns it off). parryWhiffScope all charges
 // parryWhiffCost for a missed tap in every guard mode; x39.08 charges it only in the 'x39.08' guard mode.
-const HUD_STYLES=['critter','cards'],HUD_INFO={critter:'On-critter',cards:'X39.09 cards'},INDICATOR_MODES=['contextual','always'],HP_CUES=['body','ring','bar'],HP_CUE_INFO={body:'Body only',ring:'Floor HP ring',bar:'Health bar'},PUSH_LIMITS=['animation','charges'],PUSH_LIMIT_INFO={animation:'Animation',charges:'Charges'};
+const HUD_STYLES=['critter','cards'],HUD_INFO={critter:'On-critter',cards:'X39.09 cards'},INDICATOR_MODES=['contextual','always'],HP_CUES=['body','ring','bar'],
+ HP_CUE_INFO={body:'Body only',ring:'Floor HP ring',bar:'Health bar'},PUSH_LIMITS=['animation','charges'],PUSH_LIMIT_INFO={animation:'Animation',
+ charges:'Charges'};
 // How the On-critter HUD shows health besides the body (hpCue).
 // How the On-critter HUD shows the guard (guardCue). 'x39.13' uses the floor guard arc, ready flash and parry chime.
-const GUARD_CUES=['x39.14','x39.13'],GUARD_CUE_INFO={'x39.14':'X39.14 icon','x39.13':'X39.13 arc'},GUARD_CUE_DESC={'x39.14':"An icon over the head shows the meter while it isn't full: a shield (Block) or a ghost (Phase), grey while it can't be used, white while it can, cracked while a Block couldn't take a push. Broken critters look dazed under pale stars; Exhausted ones go pale, sweat and leak wisps. Ready pops gold with a chime once a lockout is over (Block: once the crack heals); Full sparkles with a soft tick.",'x39.13':"X39.13's guard: the floor arc round the feet, its gold flash and chime when a lockout ends, and Block's parry-ready chime. No icon or Broken/Exhausted looks."};
-const HP_CUE_DESC={body:'C8 as X39.10 had it: the body alone shows health (darkening, droop and the injury tiers), with a red ring pulsing round the feet in the danger zone.',ring:"A ring round the critter's floor disc, outside the guard arc, only once hurt: what's left in the slot colour, draining clockwise from the side nearest the camera, each hit's bite flashing white, red and pulsing in the danger zone.",bar:"X39.09's health bar under the critter, only once hurt: green, yellow below half, red in the danger zone."};
-const HUD_DESC={critter:"C8: no cards. HP shows on the critter's body (darkening, droop and injury tiers) and by the HP cue, the guard by the Guard cue (an icon over the head, or X39.13's floor arc), and a megaphone pops when a taunt reward is ready again. Each player's campaign billboard shows their vote % and a lamp per round needed, lit in their colour for each round won; the town hall's clock keeps time, and the crossing lights' red figure warns of rushes.",cards:'X39.09: the player cards, the clock block and the health bar under the critter.'},
+const GUARD_CUES=['x39.14','x39.13'],GUARD_CUE_INFO={'x39.14':'X39.14 icon','x39.13':'X39.13 arc'},GUARD_CUE_DESC={
+ 'x39.14':"An icon over the head shows the meter while it isn't full: a shield (Block) or a ghost (Phase), grey while it can't be used, white while it can, cracked while a Block couldn't take a push. Broken critters look dazed under pale stars; Exhausted ones go pale, sweat and leak wisps. Ready pops gold with a chime once a lockout is over (Block: once the crack heals); Full sparkles with a soft tick.",
+ 'x39.13':"X39.13's guard: the floor arc round the feet, its gold flash and chime when a lockout ends, and Block's parry-ready chime. No icon or Broken/Exhausted looks."}
+ ;
+const HP_CUE_DESC={body:'C8 as X39.10 had it: the body alone shows health (darkening, droop and the injury tiers), with a red ring pulsing round the feet in the danger zone.',
+ ring:"A ring round the critter's floor disc, outside the guard arc, only once hurt: what's left in the slot colour, draining clockwise from the side nearest the camera, each hit's bite flashing white, red and pulsing in the danger zone.",
+ bar:"X39.09's health bar under the critter, only once hurt: green, yellow below half, red in the danger zone."};
+const HUD_DESC={critter:"C8: no cards. HP shows on the critter's body (darkening, droop and injury tiers) and by the HP cue, the guard by the Guard cue (an icon over the head, or X39.13's floor arc), and a megaphone pops when a taunt reward is ready again. Each player's campaign billboard shows their vote % and a lamp per round needed, lit in their colour for each round won; the town hall's clock keeps time, and the crossing lights' red figure warns of rushes.",
+ cards:'X39.09: the player cards, the clock block and the health bar under the critter.'},
  PUSH_LIMIT_DESC={animation:'X39.10: no charges. A new Push/Dash starts once the last lunge ends and the cooldown (X39.11) and minimum gap have passed. A release during the cooldown fires as soon as it ends.',charges:'X39.09: each Push/Dash spends a charge; charges refill one at a time.'};
 function critterHud(){return settings.hudStyle==='critter'}
 function pushCharged(){return settings.pushLimit==='charges'}
 // The wait after firing before the next push: Charges uses pushMinGap alone; Animation adds pushCooldown.
 function pushGap(){return pushCharged()?settings.pushMinGap:Math.max(settings.pushMinGap,settings.pushCooldown)}
-const WHIFF_SCOPES=['all','x39.08'],WHIFF_SCOPE_DESC={all:'X39.11: a missed parry tap costs stamina in every guard mode, so mashing Block empties the guard by about the 5th or 6th tap. Raising stays free outside X39.08.',"x39.08":'X39.10: a missed tap costs stamina only in X39.08 guard mode; in Continuous and Cooldown mashing is free apart from the hold drain.'};
-function grabRuleText(){let g=settings.grabGuardOnly?' a guarding, Broken or stunned critter':'';return grabSnapOn()?`grab${g} to throw them at once: aim with the stick${settings.snapCounter?' · grabbed? Grab at once to counter':''}`:grabNone()?'no grabbing critters':`grab${g}, again to throw${settings.grabDashScale>0?' · Push/Dash with them':''} · mash to break free`}
+const WHIFF_SCOPES=['all','x39.08'],WHIFF_SCOPE_DESC={
+ all:'X39.11: a missed parry tap costs stamina in every guard mode, so mashing Block empties the guard by about the 5th or 6th tap. Raising stays free outside X39.08.',
+ "x39.08":'X39.10: a missed tap costs stamina only in X39.08 guard mode; in Continuous and Cooldown mashing is free apart from the hold drain.'};
+function grabRuleText(){let g=settings.grabGuardOnly?' a guarding, Broken or stunned critter':'';
+ return grabSnapOn()?`grab${g} to throw them at once: aim with the stick${settings.snapCounter?' · grabbed? Grab at once to counter':''}`:grabNone()?'no grabbing critters':`grab${g}, again to throw${settings.grabDashScale>0?' · Push/Dash with them':''} · mash to break free`}
 function fightRuleText(){let m=settings.attackMode,atk=m==='tap'?'Tap to slap · hold to bonk':m==='heavy'?'Bonk':'Light · heavy';return `${atk} · ${grabRuleText()} · grab a body part and throw it: it hurts and breaks · the crown takes 3 hits`}
 function optLineHTML(){return `Shield vs cars: <b>${shieldsCars()?'Destroy':'None'}</b> · Attack: <b>${ATTACK_INFO[settings.attackMode]}</b> · Taunts: <b>${settings.tauntLevel<=0?'Off':tauntRewardsOn()?'Pumped':'No reward'}</b> · Guard: <b>${GUARD_INFO[settings.guardRecharge]}</b> · Bowling: <b>${settings.throwBowling?'On':'Off'}</b> · Damage: <b>${damageC3()?'C3':'X39.08'}</b> · Podium: <b>${settings.medianWidth>0?'On':'Off'}</b> · HUD: <b>${HUD_INFO[settings.hudStyle]}</b> · Push/Dash: <b>${PUSH_LIMIT_INFO[settings.pushLimit]}${pushCharged()?'':settings.pushCooldown>0?` · ${settings.pushCooldown}s`:' · no cooldown'}</b> · Missed parry: <b>${settings.mashParry&&whiffCost()>0?`−${Math.round(whiffCost()*100)}%`:'free'}</b>`}
 function renderOptLine(){let el=$('#optLine');if(el)el.innerHTML=optLineHTML()}
@@ -88,7 +109,9 @@ const GRAB_INFO={current:{label:'Current',desc:'X39.14 grapple: hold, drag, mash
 function grabSnapOn(){return settings.grabMode==='snap'}
 function grabNone(){return settings.grabMode==='none'}
 function grabLabel(){return GRAB_INFO[settings.grabMode].label}
-const GRAB_MODE_DESC={snap:'X39.15 Snap: a slower start-up that a hit can stop, then a grab that connects (GRAB!) freezes both critters for the wind-up while the grabber aims with the stick (default: their facing), then throws by itself. Neither can be hit meanwhile; cars still hit. No hold, drag, mash or grab dash. The grab stays live briefly after start-up, two grabs on each other clash, and the thrown critter is immune to grabs for a while after landing.',current:'X39.14 unchanged: grab, hold and drag for up to the hold time, Grab again to throw, Push to grab dash; the victim mashes out or counters, and any hit on either frees them.',none:'X39.15 None: Grab never seizes a critter. It still picks up and throws parts and the crown, with no miss recovery.'};
+const GRAB_MODE_DESC={snap:'X39.15 Snap: a slower start-up that a hit can stop, then a grab that connects (GRAB!) freezes both critters for the wind-up while the grabber aims with the stick (default: their facing), then throws by itself. Neither can be hit meanwhile; cars still hit. No hold, drag, mash or grab dash. The grab stays live briefly after start-up, two grabs on each other clash, and the thrown critter is immune to grabs for a while after landing.',
+ current:'X39.14 unchanged: grab, hold and drag for up to the hold time, Grab again to throw, Push to grab dash; the victim mashes out or counters, and any hit on either frees them.',
+ none:'X39.15 None: Grab never seizes a critter. It still picks up and throws parts and the crown, with no miss recovery.'};
 function classicTraffic(){return settings.trafficMode==='classic'}
 function wavesOn(){return settings.trafficMode==='waves'||settings.trafficMode==='random'}
 function trafficLabel(){return TRAFFIC_INFO[settings.trafficMode].label}
@@ -106,7 +129,21 @@ const WAVE_PATTERNS=freezeDeep([
  {id:'convoy',name:'Convoy',tier:3,on:true,cars:[WV('outer','truck'),WV('middle','car'),WV('middle','car')]},
  {id:'roadblock',name:'Rolling roadblock',tier:3,on:true,cars:[WV('outer','truck',0,0),WV('outer','truck',0,1),WV('middle','car',1,0),WV('middle','car',1,1)]}]);
  const BUILD=Object.freeze({id:'X39.17',build:'39',version:'0.28.0+X39.17',name:'39.17: Bootcamp Lobby'});
- const DEFAULTS=Object.freeze({lobbyCountdown:3,lobbyInstructorReturn:5,lobbyDummyReturn:5,lobbyTipRadius:120,lobbyTipTime:4,lobbyForceStart:false,lobbyForceDelay:20,tutorialBubbles:false,resumeDelay:0,debugOverlay:false,fxLungeAim:false,screenShake:true,roundWins:2,roundTimeLimit:0,respawnDelay:2,zoneRadius:90,zoneFillTime:20,zoneDrainRate:0,moveSpeed:255,acceleration:1040,iceFriction:1.5,pushForce:2000,pushMomentumScale:.42,pushRecovery:1.1,pushCharges:2,pushMinGap:.2,pushChargeEnabled:true,pushChargeMin:.35,pushChargeTime:.8,pushChargeCurve:8,pushChargeMoveScale:.6,fxChargeRing:false,pushChargeSteps:true,pushStepMidTime:.35,pushStepMidStrength:.65,chargePoseScale:1.5,fxChargeFlash:true,pushMaxHold:0,pushMaxHoldAction:'fire',pushLungeDistance:300,pushLungeDuration:.25,knockbackStopSpeed:5,knockbackSteerRate:120,guardRecharge:'continuous',guardDuration:2,guardRegenTime:3,guardRegenDelay:.4,guardBreakTime:2,guardCooldown:3,phaseDrainScale:1,blockStartCost:.1,blockHitCost:.45,blockSlideFriction:3,blockMotionScale:.4,blockBubbleRadius:1.8,blockBubbleMinScale:.45,parryWindow:.15,parryCooldown:0,parryStunTime:.8,parryStaminaDrain:.3,mashParry:true,parryWhiffCost:.15,fxParryReady:true,fxParryWhiff:true,blockMoveScale:.5,blockVsCars:'destroy',blockCarCost:.35,blockCarTrucks:true,blockPadButton:0,phaseMoveScale:1,phaseDuringKnockback:false,phaseWarnTime:.25,phaseSafeExit:true,phaseMinEnter:.15,phasePadButton:0,taxiSpeed:190,truckSpeed:130,sportSpeed:340,carSpawnInterval:3.2,carSpawnJitter:0,carTelegraphLead:.6,fxCarThreat:true,carThreatLead:.5,truckChance:20,sportSpawnMultiplier:1,trafficMode:'waves',carSpeed:260,sportCarSpeed:2.4,carDamage:80,carHitForce:10,firstRushDelay:5,rushDuration:6,lullDuration:8,rushWarnTime:1.5,waveCarGap:.45,patternBeat:.5,rushPatternGap:.8,escalateEvery:1,lullTrickle:0,wavePatterns:WAVE_PATTERNS,solidObstacles:true,lowWallObstacles:true,hurdleObstacles:true,medianWidth:200,sideEdges:1,oobDepth:100,oobKillTime:3,worldZoom:1.35,playerSize:2,fxParticles:true,particleAmount:1,fxAudio:true,hitStopMs:70,shakeIntensity:1,fxKillCredit:true,fxCountdownRing:true,fxRespawn:true,respawnWarnTime:.6,dropInTime:.3,fxProtectBubble:true,fxCardFeedback:true,rumble:true,rumbleIntensity:1,
+ const DEFAULTS=Object.freeze({lobbyCountdown:3,lobbyInstructorReturn:5,lobbyDummyReturn:5,lobbyTipRadius:120,lobbyTipTime:4,lobbyForceStart:false,
+  lobbyForceDelay:20,tutorialBubbles:false,resumeDelay:0,debugOverlay:false,fxLungeAim:false,screenShake:true,roundWins:2,roundTimeLimit:0,respawnDelay:2,
+  zoneRadius:90,zoneFillTime:20,zoneDrainRate:0,moveSpeed:255,acceleration:1040,iceFriction:1.5,pushForce:2000,pushMomentumScale:.42,pushRecovery:1.1,
+  pushCharges:2,pushMinGap:.2,pushChargeEnabled:true,pushChargeMin:.35,pushChargeTime:.8,pushChargeCurve:8,pushChargeMoveScale:.6,fxChargeRing:false,
+  pushChargeSteps:true,pushStepMidTime:.35,pushStepMidStrength:.65,chargePoseScale:1.5,fxChargeFlash:true,pushMaxHold:0,pushMaxHoldAction:'fire',
+  pushLungeDistance:300,pushLungeDuration:.25,knockbackStopSpeed:5,knockbackSteerRate:120,guardRecharge:'continuous',guardDuration:2,guardRegenTime:3,
+  guardRegenDelay:.4,guardBreakTime:2,guardCooldown:3,phaseDrainScale:1,blockStartCost:.1,blockHitCost:.45,blockSlideFriction:3,blockMotionScale:.4,
+  blockBubbleRadius:1.8,blockBubbleMinScale:.45,parryWindow:.15,parryCooldown:0,parryStunTime:.8,parryStaminaDrain:.3,mashParry:true,parryWhiffCost:.15,
+  fxParryReady:true,fxParryWhiff:true,blockMoveScale:.5,blockVsCars:'destroy',blockCarCost:.35,blockCarTrucks:true,blockPadButton:0,phaseMoveScale:1,
+  phaseDuringKnockback:false,phaseWarnTime:.25,phaseSafeExit:true,phaseMinEnter:.15,phasePadButton:0,taxiSpeed:190,truckSpeed:130,sportSpeed:340,
+  carSpawnInterval:3.2,carSpawnJitter:0,carTelegraphLead:.6,fxCarThreat:true,carThreatLead:.5,truckChance:20,sportSpawnMultiplier:1,trafficMode:'waves',
+  carSpeed:260,sportCarSpeed:2.4,carDamage:80,carHitForce:10,firstRushDelay:5,rushDuration:6,lullDuration:8,rushWarnTime:1.5,waveCarGap:.45,patternBeat:.5,
+  rushPatternGap:.8,escalateEvery:1,lullTrickle:0,wavePatterns:WAVE_PATTERNS,solidObstacles:true,lowWallObstacles:true,hurdleObstacles:true,medianWidth:200,
+  sideEdges:1,oobDepth:100,oobKillTime:3,worldZoom:1.35,playerSize:2,fxParticles:true,particleAmount:1,fxAudio:true,hitStopMs:70,shakeIntensity:1,
+  fxKillCredit:true,fxCountdownRing:true,fxRespawn:true,respawnWarnTime:.6,dropInTime:.3,fxProtectBubble:true,fxCardFeedback:true,rumble:true,rumbleIntensity:1,
   maxHealth:200,killCreditTime:3,healthRegen:0,healthRegenDelay:4,slamDamage:0,carsLethal:false,taxiDamage:40,truckDamage:100,sportDamage:70,carHitThrow:25,carHitGrace:.8,
   lightDamage:34,lightStartup:.07,lightActive:.08,lightRecovery:.18,lightArc:110,lightReach:75,lightKnockback:250,lightFlinch:.15,lightMoveScale:.5,
   heavyDamage:50,heavyStartup:.4,heavyActive:.1,heavyRecovery:.45,heavyArc:140,heavyReach:110,heavyStep:60,heavyKnockback:1000,heavyFlinch:.35,heavyTurnRate:180,
@@ -115,7 +152,10 @@ const WAVE_PATTERNS=freezeDeep([
   grabMode:'snap',grabGuardOnly:false,snapStartup:.2,snapActive:.1,snapWindup:.4,snapCounter:false,snapImmunity:1,fxThrowArrow:true,fxThrowTrail:true,
   sharedStamina:true,staminaLightCost:.1,staminaHeavyCost:.3,staminaGrabCost:.2,
   fxDamageFlash:true,fxHealthBars:true,fxDamageLook:true,fxDamageNumbers:false,comicScale:1.3,
-  goreLevel:2,partLife:6,partPickRefresh:true,poolFade:12,footprints:true,footprintFade:4,maxParts:48,ragdollBounce:.35,groundFriction:3.5,kickStrength:240,puntStrength:520,throwSpeed:720,partDamage:20,crownDamage:30,crownDurability:3,partHitFlinch:.15,partHitKnockback:250,tauntLevel:2,tauntDuration:.8,tauntMoveSlow:0,tauntStamina:.4,tauntDamageBuff:.5,tauntDefenceBuff:0,tauntBuffTime:4,tauntRewardCooldown:6,introCard:false,reactions:true,reactionRadius:180,irisOut:true,moralCard:true,voiceBlips:true,music:true,musicVolume:.15,musicDuck:.65,masterVolume:1,sfxVolume:1,voiceVolume:1,
+  goreLevel:2,partLife:6,partPickRefresh:true,poolFade:12,footprints:true,footprintFade:4,maxParts:48,ragdollBounce:.35,groundFriction:3.5,kickStrength:240,
+   puntStrength:520,throwSpeed:720,partDamage:20,crownDamage:30,crownDurability:3,partHitFlinch:.15,partHitKnockback:250,tauntLevel:2,tauntDuration:.8,
+   tauntMoveSlow:0,tauntStamina:.4,tauntDamageBuff:.5,tauntDefenceBuff:0,tauntBuffTime:4,tauntRewardCooldown:6,introCard:false,reactions:true,
+   reactionRadius:180,irisOut:true,moralCard:true,voiceBlips:true,music:true,musicVolume:.15,musicDuck:.65,masterVolume:1,sfxVolume:1,voiceVolume:1,
   quality:'auto',lowLatencyCanvas:false,perfOverlay:false,autoLatePct:10,autoWindow:3,
   shadows:true,outlines:true,outlineWidth:2.5,critterScale:1,nameTags:true,lowRenderScale:.75,cameraPitch:55,cameraFov:26,cameraMargin:0,cameraZoom:1.25,
   hudStyle:'critter',indicatorVisibility:'contextual',pushLimit:'animation',hpCue:'ring',hpTier1:90,hpTier2:60,hpTier3:30,hurtDarken:30,hurtDroop:1,

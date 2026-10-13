@@ -41,11 +41,19 @@ function olOf(c){return mixc(c,OL_INK,.55)}
 // the chunky cartoon shape most props use. grow is how much each axis of an outline hull grows per unit of width.
 const SHAPE=(()=>{
  const box={p:[],n:[],i:[],grow:[2,2,2]};
- for(let [n,u,v] of [[[1,0,0],[0,1,0],[0,0,1]],[[-1,0,0],[0,0,1],[0,1,0]],[[0,1,0],[0,0,1],[1,0,0]],[[0,-1,0],[1,0,0],[0,0,1]],[[0,0,1],[1,0,0],[0,1,0]],[[0,0,-1],[0,1,0],[1,0,0]]]){let b=box.p.length/3;for(let [su,sv] of [[-1,-1],[1,-1],[1,1],[-1,1]]){for(let k=0;k<3;k++)box.p.push((n[k]+u[k]*su+v[k]*sv)*.5);box.n.push(...n)}box.i.push(b,b+1,b+2,b,b+2,b+3)}
- function sphere(S,R){let g={p:[],n:[],i:[],grow:[1,1,1]};for(let i=0;i<=R;i++){let th=i/R*Math.PI;for(let j=0;j<=S;j++){let ph=j/S*TAU,x=Math.sin(th)*Math.cos(ph),y=Math.cos(th),z=Math.sin(th)*Math.sin(ph);g.p.push(x,y,z);g.n.push(x,y,z)}}for(let i=0;i<R;i++)for(let j=0;j<S;j++){let a=i*(S+1)+j,b=a+S+1,c=b+1,d=a+1;g.i.push(a,d,c,a,c,b)}return g}
- function rbox(S,R,e){let g={p:[],n:[],i:[],grow:[2,2,2]},sp=(v,m)=>Math.sign(v)*Math.abs(v)**m;for(let i=0;i<=R;i++){let v=-Math.PI/2+i/R*Math.PI,cv=Math.cos(v),sv=Math.sin(v);for(let j=0;j<=S;j++){let u=-Math.PI+j/S*TAU,cu=Math.cos(u),su=Math.sin(u);g.p.push(sp(cv,e)*sp(cu,e)*.5,sp(sv,e)*.5,sp(cv,e)*sp(su,e)*.5);g.n.push(...nrm3([sp(cv,2-e)*sp(cu,2-e),sp(sv,2-e),sp(cv,2-e)*sp(su,2-e)]))}}
+ for(let [n,u,v] of [[[1,0,0],[0,1,0],[0,0,1]],[[-1,0,0],[0,0,1],[0,1,0]],[[0,1,0],[0,0,1],[1,0,0]],[[0,-1,0],[1,0,0],[0,0,1]],[[0,0,1],[1,0,0],[0,1,0]],[[0,0,
+  -1],[0,1,0],[1,0,0]]]){let b=box.p.length/3;for(let [su,sv] of [[-1,-1],[1,-1],[1,1],[-1,1]]){for(let k=0;k<3;k++)box.p.push((n[k]+u[k]*su+v[k]*sv)*.5);
+  box.n.push(...n)}box.i.push(b,b+1,b+2,b,b+2,b+3)}
+ function sphere(S,R){let g={p:[],n:[],i:[],grow:[1,1,1]};for(let i=0;i<=R;i++){let th=i/R*Math.PI;for(let j=0;j<=S;j++){let ph=j/S*TAU,
+  x=Math.sin(th)*Math.cos(ph),y=Math.cos(th),z=Math.sin(th)*Math.sin(ph);g.p.push(x,y,z);g.n.push(x,y,z)}}for(let i=0;i<R;i++)for(let j=0;j<S;j++){
+  let a=i*(S+1)+j,b=a+S+1,c=b+1,d=a+1;g.i.push(a,d,c,a,c,b)}return g}
+ function rbox(S,R,e){let g={p:[],n:[],i:[],grow:[2,2,2]},sp=(v,m)=>Math.sign(v)*Math.abs(v)**m;for(let i=0;i<=R;i++){let v=-Math.PI/2+i/R*Math.PI,
+  cv=Math.cos(v),sv=Math.sin(v);for(let j=0;j<=S;j++){let u=-Math.PI+j/S*TAU,cu=Math.cos(u),su=Math.sin(u);g.p.push(sp(cv,e)*sp(cu,e)*.5,sp(sv,e)*.5,sp(cv,
+  e)*sp(su,e)*.5);g.n.push(...nrm3([sp(cv,2-e)*sp(cu,2-e),sp(sv,2-e),sp(cv,2-e)*sp(su,2-e)]))}}
   for(let i=0;i<R;i++)for(let j=0;j<S;j++){let a=i*(S+1)+j,b=a+S+1,c=b+1,d=a+1;g.i.push(a,c,d,a,b,c)}return g}
- function cyl(S,caps,top=1){let g={p:[],n:[],i:[],grow:[1,2,1]},ny=(1-top)/Math.hypot(1-top,1),k=1/Math.hypot(1-top,1);for(let j=0;j<=S;j++){let ph=j/S*TAU,c=Math.cos(ph),s=Math.sin(ph);g.p.push(c*top,.5,s*top,c,-.5,s);g.n.push(c*k,ny,s*k,c*k,ny,s*k)}for(let j=0;j<S;j++){let a=j*2,b=a+1,c=a+3,d=a+2;g.i.push(a,d,c,a,c,b)}
+ function cyl(S,caps,top=1){let g={p:[],n:[],i:[],grow:[1,2,1]},ny=(1-top)/Math.hypot(1-top,1),k=1/Math.hypot(1-top,1);for(let j=0;j<=S;j++){let ph=j/S*TAU,
+  c=Math.cos(ph),s=Math.sin(ph);g.p.push(c*top,.5,s*top,c,-.5,s);g.n.push(c*k,ny,s*k,c*k,ny,s*k)}for(let j=0;j<S;j++){let a=j*2,b=a+1,c=a+3,d=a+2;g.i.push(a,d,
+  c,a,c,b)}
   if(caps)for(let [y,n,r] of top>0?[[.5,1,top],[-.5,-1,1]]:[[-.5,-1,1]]){let b=g.p.length/3;g.p.push(0,y,0);g.n.push(0,n,0);for(let j=0;j<=S;j++){let ph=j/S*TAU;g.p.push(Math.cos(ph)*r,y,Math.sin(ph)*r);g.n.push(0,n,0)}for(let j=0;j<S;j++)n>0?g.i.push(b,b+j+2,b+j+1):g.i.push(b,b+j+1,b+j+2)}return g}
  // A convex side profile (x, y) extruded across z, its half-width hw(y); faces flat-shaded and wound outward.
  function prism(profile,hw,d){let g={p:[],n:[],i:[],grow:d.map(v=>2/v)},C=[0,0,0];for(let [x,y] of profile){C[0]+=x/profile.length;C[1]+=y/profile.length}
@@ -58,22 +66,33 @@ const SHAPE=(()=>{
   for(let i=0;i<pts.length;i++){let [ax,az]=pts[i],[bx,bz]=pts[(i+1)%pts.length];add([0,.5,0],[ax,.5,az],[bx,.5,bz]);add([0,-.5,0],[ax,-.5,az],[bx,-.5,bz]);add([ax,.5,az],[bx,.5,bz],[bx,-.5,bz]);add([ax,.5,az],[bx,-.5,bz],[ax,-.5,az])}return g}
  // Skin shapes carry texture coordinates: u runs round from the back (the seam) through the front (+x, u = .5), v from
  // the top down (the cone: from its base up).
- function skinSphere(S,R){let g={p:[],n:[],i:[],uv:[],grow:[1,1,1]};for(let i=0;i<=R;i++){let th=i/R*Math.PI;for(let j=0;j<=S;j++){let ph=(j/S-.5)*TAU,x=Math.sin(th)*Math.cos(ph),y=Math.cos(th),z=Math.sin(th)*Math.sin(ph);g.p.push(x,y,z);g.n.push(x,y,z);g.uv.push(j/S,i/R)}}for(let i=0;i<R;i++)for(let j=0;j<S;j++){let a=i*(S+1)+j,b=a+S+1,c=b+1,d=a+1;g.i.push(a,d,c,a,c,b)}return g}
+ function skinSphere(S,R){let g={p:[],n:[],i:[],uv:[],grow:[1,1,1]};for(let i=0;i<=R;i++){let th=i/R*Math.PI;for(let j=0;j<=S;j++){let ph=(j/S-.5)*TAU,
+  x=Math.sin(th)*Math.cos(ph),y=Math.cos(th),z=Math.sin(th)*Math.sin(ph);g.p.push(x,y,z);g.n.push(x,y,z);g.uv.push(j/S,i/R)}}for(let i=0;i<R;i++)for(let j=0;
+  j<S;j++){let a=i*(S+1)+j,b=a+S+1,c=b+1,d=a+1;g.i.push(a,d,c,a,c,b)}return g}
  function skinCone(S,R){let g={p:[],n:[],i:[],uv:[],grow:[1,2,1]},k=1/Math.hypot(1,1);for(let i=0;i<=R;i++){let v=i/R,r=1-v;for(let j=0;j<=S;j++){let ph=(j/S-.5)*TAU,c=Math.cos(ph),s=Math.sin(ph);g.p.push(c*r,v-.5,s*r);g.n.push(c*k,k,s*k);g.uv.push(j/S,v)}}
-  for(let i=0;i<R;i++)for(let j=0;j<S;j++){let a=i*(S+1)+j,b=a+S+1,c=b+1,d=a+1;g.i.push(a,c,d,a,b,c)}let b0=g.p.length/3;g.p.push(0,-.5,0);g.n.push(0,-1,0);g.uv.push(0,0);for(let j=0;j<=S;j++){let ph=(j/S-.5)*TAU;g.p.push(Math.cos(ph),-.5,Math.sin(ph));g.n.push(0,-1,0);g.uv.push(0,0)}for(let j=0;j<S;j++)g.i.push(b0,b0+j+1,b0+j+2);return g}
- return{box,rbox:rbox(20,12,.3),rboxS:rbox(12,6,.3),dot:cyl(8,true),star:star(5,.45),skin:skinSphere(40,26),skinCone:skinCone(24,8),ramp:prism([[-.5,-.5],[.5,-.5],[.5,.5]],()=>.5,[1,1,1]),sphere:sphere(18,12),ball:sphere(9,6),cyl:cyl(16,true),tube:cyl(40,false),cone:cyl(14,true,0),frustum:cyl(14,true,.55),gable:prism([[-.5,-.5],[.5,-.5],[0,.5]],()=>.5,[1,1,1])}})();
+  for(let i=0;i<R;i++)for(let j=0;j<S;j++){let a=i*(S+1)+j,b=a+S+1,c=b+1,d=a+1;g.i.push(a,c,d,a,b,c)}let b0=g.p.length/3;g.p.push(0,-.5,0);g.n.push(0,-1,0);
+   g.uv.push(0,0);for(let j=0;j<=S;j++){let ph=(j/S-.5)*TAU;g.p.push(Math.cos(ph),-.5,Math.sin(ph));g.n.push(0,-1,0);g.uv.push(0,0)}for(let j=0;j<S;
+   j++)g.i.push(b0,b0+j+1,b0+j+2);return g}
+ return{box,rbox:rbox(20,12,.3),rboxS:rbox(12,6,.3),dot:cyl(8,true),star:star(5,.45),skin:skinSphere(40,26),skinCone:skinCone(24,8),ramp:prism([[-.5,-.5],[.5,
+  -.5],[.5,.5]],()=>.5,[1,1,1]),sphere:sphere(18,12),ball:sphere(9,6),cyl:cyl(16,true),tube:cyl(40,false),cone:cyl(14,true,0),frustum:cyl(14,true,.55),
+  gable:prism([[-.5,-.5],[.5,-.5],[0,.5]],()=>.5,[1,1,1])}})();
 const SHAPE_KEY=new Map(Object.entries(SHAPE).map(([k,v])=>[v,k]));
 // CPU geometry: positions, normals, colours and ground UVs. geoAdd bakes a shape through a matrix; normals use the
 // cofactor of the matrix so non-uniform scales keep them perpendicular.
 function geo(){return{p:[],n:[],c:[],uv:[],i:[]}}
 function geoAdd(g,sh,m,col,uvf){let b=g.p.length/3,c0=[m[0],m[1],m[2]],c1=[m[4],m[5],m[6]],c2=[m[8],m[9],m[10]],n0=cross3(c1,c2),n1=cross3(c2,c0),n2=cross3(c0,c1),sg=Math.sign(dot3(c0,n0))||1;
- for(let k=0;k<sh.p.length;k+=3){let x=sh.p[k],y=sh.p[k+1],z=sh.p[k+2],wx=m[0]*x+m[4]*y+m[8]*z+m[12],wy=m[1]*x+m[5]*y+m[9]*z+m[13],wz=m[2]*x+m[6]*y+m[10]*z+m[14],a=sh.n[k],bb=sh.n[k+1],c=sh.n[k+2],nx=(n0[0]*a+n1[0]*bb+n2[0]*c)*sg,ny=(n0[1]*a+n1[1]*bb+n2[1]*c)*sg,nz=(n0[2]*a+n1[2]*bb+n2[2]*c)*sg,l=Math.hypot(nx,ny,nz)||1;
+ for(let k=0;k<sh.p.length;k+=3){let x=sh.p[k],y=sh.p[k+1],z=sh.p[k+2],wx=m[0]*x+m[4]*y+m[8]*z+m[12],wy=m[1]*x+m[5]*y+m[9]*z+m[13],
+  wz=m[2]*x+m[6]*y+m[10]*z+m[14],a=sh.n[k],bb=sh.n[k+1],c=sh.n[k+2],nx=(n0[0]*a+n1[0]*bb+n2[0]*c)*sg,ny=(n0[1]*a+n1[1]*bb+n2[1]*c)*sg,
+  nz=(n0[2]*a+n1[2]*bb+n2[2]*c)*sg,l=Math.hypot(nx,ny,nz)||1;
   g.p.push(wx,wy,wz);g.n.push(nx/l,ny/l,nz/l);g.c.push(col[0],col[1],col[2]);if(uvf){let uv=uvf(wx,wz);g.uv.push(uv[0],uv[1])}else if(sh.uv)g.uv.push(sh.uv[k/3*2],sh.uv[k/3*2+1]);else g.uv.push(0,0)}
  if(sg<0)for(let k=0;k<sh.i.length;k+=3)g.i.push(b+sh.i[k],b+sh.i[k+2],b+sh.i[k+1]);else for(let k of sh.i)g.i.push(b+k)}
 // Bakes one part and, when ow>0, its outline hull in the part's darker shade into a second geometry.
 // hd (optional) gives the hull's own size from the outline width.
 function bake(g,hull,sh,m,d,col,ow=1,hd){geoAdd(g,sh,M4.mul(m,M4.s(d[0],d[1],d[2])),col);if(ow>0&&hull){let q=hd?hd(ow):[d[0]+sh.grow[0]*ow,d[1]+sh.grow[1]*ow,d[2]+sh.grow[2]*ow];geoAdd(hull,sh,M4.mul(m,M4.s(q[0],q[1],q[2])),olOf(col))}}
-function upload(g){let vao=gl.createVertexArray(),bufs=[];gl.bindVertexArray(vao);for(let [data,loc,size] of [[g.p,0,3],[g.n,1,3],[g.c,2,3],[g.uv,3,2]]){let b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,size,gl.FLOAT,false,0,0);bufs.push(b)}let ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(g.i),gl.STATIC_DRAW);bufs.push(ib);gl.bindVertexArray(null);return{vao,count:g.i.length,bufs}}
+function upload(g){let vao=gl.createVertexArray(),bufs=[];gl.bindVertexArray(vao);for(let [data,loc,size] of [[g.p,0,3],[g.n,1,3],[g.c,2,3],[g.uv,3,2]]){
+ let b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);gl.enableVertexAttribArray(loc);
+ gl.vertexAttribPointer(loc,size,gl.FLOAT,false,0,0);bufs.push(b)}let ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);
+ gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(g.i),gl.STATIC_DRAW);bufs.push(ib);gl.bindVertexArray(null);return{vao,count:g.i.length,bufs}}
 function freeMesh(m){if(!m)return;gl.deleteVertexArray(m.vao);for(let b of m.bufs)gl.deleteBuffer(b)}
 function shapeMesh(sh){let g=geo();geoAdd(g,sh,M4.id(),[1,1,1]);return upload(g)}
 // A flat quad from (x0,z0) to (x1,z1) at height y; uv is the world rectangle its texture spans (the quad by default).
@@ -126,13 +145,22 @@ const SHADOW_VS=`#version 300 es
 layout(location=0)in vec3 aPos;uniform mat4 uLightVP,uModel;void main(){gl_Position=uLightVP*uModel*vec4(aPos,1.);}`;
 const SHADOW_FS=`#version 300 es
 precision mediump float;void main(){}`;
-function program(vs,fs){let p=gl.createProgram();for(let [type,src] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){let s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));gl.attachShader(p,s)}gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));let u={},n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);for(let i=0;i<n;i++){let info=gl.getActiveUniform(p,i);u[info.name]=gl.getUniformLocation(p,info.name)}return{p,u}}
+function program(vs,fs){let p=gl.createProgram();for(let [type,src] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){let s=gl.createShader(type);
+ gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));gl.attachShader(p,s)}
+ gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));let u={},n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);
+ for(let i=0;i<n;i++){let info=gl.getActiveUniform(p,i);u[info.name]=gl.getUniformLocation(p,info.name)}return{p,u}}
 function makeTex(src,mip){let t=gl.createTexture();uploadTex(t,src,mip);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
- if(mip){gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);if(R3.aniso)gl.texParameterf(gl.TEXTURE_2D,R3.aniso.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(8,gl.getParameter(R3.aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)))}else gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);return t}
+ if(mip){gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);if(R3.aniso)gl.texParameterf(gl.TEXTURE_2D,
+  R3.aniso.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(8,gl.getParameter(R3.aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)))}else gl.texParameteri(gl.TEXTURE_2D,
+  gl.TEXTURE_MIN_FILTER,gl.LINEAR);return t}
 // Re-uploads a canvas into a texture, reallocating only when its size changed.
-function uploadTex(t,src,mip){gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);if(t.w===src.width&&t.h===src.height)gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,src);else{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);t.w=src.width;t.h=src.height}if(mip)gl.generateMipmap(gl.TEXTURE_2D)}
+function uploadTex(t,src,mip){gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
+ if(t.w===src.width&&t.h===src.height)gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,src);else{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,
+ gl.UNSIGNED_BYTE,src);t.w=src.width;t.h=src.height}if(mip)gl.generateMipmap(gl.TEXTURE_2D)}
 // A size×size depth texture (compared on lookup) and its framebuffer: one shadow map.
-function depthTarget(size){let tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,size,size);for(let [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE],[gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL]])gl.texParameteri(gl.TEXTURE_2D,k,v);
+function depthTarget(size){let tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,size,size);
+ for(let [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,
+ gl.CLAMP_TO_EDGE],[gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE],[gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL]])gl.texParameteri(gl.TEXTURE_2D,k,v);
  let fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,tex,0);gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);gl.bindFramebuffer(gl.FRAMEBUFFER,null);return{tex,fb}}
 // The current context's shadow maps of one size: the frame's (dyn) and, once statics are drawn, the statics' own (st),
 // with the statics mesh and light it was drawn for.
@@ -147,7 +175,9 @@ function createGL(canvas,opts,shadowSize){let g=canvas.getContext('webgl2',opts)
 // the lit band; shadows fall east, as the 2D shadows fell right. The shade band is a cool lilac, never grey.
 const SUN=nrm3([-.55,1,.2]),LIT=[1.03,1.01,.98],SHADE=[.73,.67,.9],SHADOW_SIZE=2048;
 // The sun's orthographic view over a box, for the shadow map.
-function lightFor(x0,x1,z0,z1,h,sun=SUN,y0=0){let C=[(x0+x1)/2,0,(z0+z1)/2],lv=M4.look(add3(C,sun.map(v=>v*3000)),C,[0,1,0]),lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(let x of [x0,x1])for(let y of [y0,h])for(let z of [z0,z1]){let q=M4.ap(lv,x,y,z);for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],q[k]);hi[k]=Math.max(hi[k],q[k])}}return M4.mul(M4.ortho(lo[0],hi[0],lo[1],hi[1],-hi[2]-50,-lo[2]+50),lv)}
+function lightFor(x0,x1,z0,z1,h,sun=SUN,y0=0){let C=[(x0+x1)/2,0,(z0+z1)/2],lv=M4.look(add3(C,sun.map(v=>v*3000)),C,[0,1,0]),lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,
+ -1e9];for(let x of [x0,x1])for(let y of [y0,h])for(let z of [z0,z1]){let q=M4.ap(lv,x,y,z);for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],q[k]);
+ hi[k]=Math.max(hi[k],q[k])}}return M4.mul(M4.ortho(lo[0],hi[0],lo[1],hi[1],-hi[2]-50,-lo[2]+50),lv)}
 
 // ---------- Draw lists ----------
 // Entries: mesh, model matrix, colour, outline matrix (mo, in the part's darker shade unless ink overrides it), pass ('o'
@@ -166,7 +196,9 @@ function PM(list,mesh,meshO,m,mo,col,o={}){let c4=col.length===4?col:[col[0],col
 // Tails, nerves and bandages change shape every frame, so their geometry streams through a small pool of buffers on the
 // current context, reused from the start once a scene has been drawn.
 function dynMesh(g){let i=R3.dynI++%512,m=R3.dyn[i];
- if(!m){m=R3.dyn[i]={vao:gl.createVertexArray(),bufs:[]};gl.bindVertexArray(m.vao);for(let [loc,size] of [[0,3],[1,3],[2,3],[3,2]]){let b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,size,gl.FLOAT,false,0,0);m.bufs.push(b)}m.bufs.push(gl.createBuffer())}
+ if(!m){m=R3.dyn[i]={vao:gl.createVertexArray(),bufs:[]};gl.bindVertexArray(m.vao);for(let [loc,size] of [[0,3],[1,3],[2,3],[3,2]]){let b=gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,size,gl.FLOAT,false,0,0);m.bufs.push(b)}
+  m.bufs.push(gl.createBuffer())}
  gl.bindVertexArray(m.vao);[g.p,g.n,g.c,g.uv].forEach((d,k)=>{gl.bindBuffer(gl.ARRAY_BUFFER,m.bufs[k]);gl.bufferData(gl.ARRAY_BUFFER,d instanceof Float32Array?d:new Float32Array(d),gl.DYNAMIC_DRAW)});
  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,m.bufs[4]);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,g.i instanceof Uint32Array?g.i:new Uint32Array(g.i),gl.DYNAMIC_DRAW);gl.bindVertexArray(null);m.count=g.i.length;return m}
 // A smooth tapered tube along a Catmull–Rom curve through pts with radius rs[i] at each, rounded at both ends; u runs

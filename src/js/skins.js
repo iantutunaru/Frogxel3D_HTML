@@ -29,7 +29,9 @@ function rasterSphere(w,h,marks){let d=new Uint8Array(w*h*4);
  return{w,h,d}}
 // Marks on a part given by its own map from a texel to avatar coordinates (null off the painted side); upt is avatar
 // units per texel.
-function rasterUV(w,h,map,upt,marks){let d=new Uint8Array(w*h*4),sp=upt*SKIN_SPREAD;for(let j=0;j<h;j++)for(let i=0;i<w;i++){let q=map((i+.5)/w,(j+.5)/h);if(!q)continue;for(let m of marks){let v=.5-m.f(q[0],q[1])/sp;if(v<=0)continue;let o=(j*w+i)*4+m.ch,val=Math.min(255,Math.round(v*255));if(val>d[o])d[o]=val}}return{w,h,d}}
+function rasterUV(w,h,map,upt,marks){let d=new Uint8Array(w*h*4),sp=upt*SKIN_SPREAD;for(let j=0;j<h;j++)for(let i=0;i<w;i++){let q=map((i+.5)/w,(j+.5)/h);
+ if(!q)continue;for(let m of marks){let v=.5-m.f(q[0],q[1])/sp;if(v<=0)continue;let o=(j*w+i)*4+m.ch,val=Math.min(255,Math.round(v*255));if(val>d[o])d[o]=val}}
+ return{w,h,d}}
 function skinMerge(a,b){let d=a.d.slice();for(let i=0;i<d.length;i++)if(b.d[i]>d[i])d[i]=b.d[i];return{w:a.w,h:a.h,d}}
 // The 2D torso ellipses ([cx, cy, rx, ry]) and belly channel, as avBuild draws them.
 const TORSO2={rat:[0,-.55,.56,.52,0],cat:[0,-.55,.56,.52,0],frog:[0,-.55,.62,.5,0],penguin:[0,-.6,.62,.58,3]};
@@ -47,7 +49,8 @@ function skinBuild(key){let [k,sp,a3,a4,a5]=key.split(':');
    else if(sp==='cat'){mk(3,0,-1.24,.22,SDF.ell(0,-1.24,.17,.13));for(let m of [-1,1]){mk(3,m*.13,-1.36,.26,SDF.ell(m*.13,-1.36,.21,.15));for(let [dx,dy] of [[.38,-1.42],[.46,-1.36],[.38,-1.3]])mk(1,m*dx,dy,.04,SDF.ell(m*dx,dy,.024,.024))}
     for(let back of [false,true])for(let [p,w] of [[[[0,-2.22],[0,-2.06]],.06],[[[-.15,-2.2],[-.12,-2.08]],.05],[[[.15,-2.2],[.12,-2.08]],.05]])mk(1,(p[0][0]+p[1][0])/2,-2.14,.14,SDF.line(p,w),back);
     for(let m of [-1,1])mk(1,m*.31,-1.635,.16,SDF.line([[m*.42,-1.65],[m*.2,-1.62]],.07),true)}
-   else if(sp==='frog'){mk(0,0,-1.04,.48,SDF.ell(0,-1.04,.44,.16));for(let m of [-1,1]){mk(1,m*.1,-1.55,.05,SDF.ell(m*.1,-1.55,.03,.022));mk(2,m*.6,-1.36,.14,SDF.ell(m*.6,-1.36,.11,.07))}for(let [x,y,rx,ry] of [[-.25,-1.5,.12,.1],[.3,-1.35,.1,.08],[.05,-1.75,.1,.08]])mk(1,x,y,rx+.03,SDF.ell(x,y,rx,ry),true)}
+   else if(sp==='frog'){mk(0,0,-1.04,.48,SDF.ell(0,-1.04,.44,.16));for(let m of [-1,1]){mk(1,m*.1,-1.55,.05,SDF.ell(m*.1,-1.55,.03,.022));mk(2,m*.6,-1.36,.14,
+    SDF.ell(m*.6,-1.36,.11,.07))}for(let [x,y,rx,ry] of [[-.25,-1.5,.12,.1],[.3,-1.35,.1,.08],[.05,-1.75,.1,.08]])mk(1,x,y,rx+.03,SDF.ell(x,y,rx,ry),true)}
    else{let f=SDF.union(SDF.ell(-.24,-1.34,.3,.15),SDF.ell(.24,-1.34,.3,.15),SDF.ell(0,-1.24,.34,.2));mk(3,0,-1.3,.6,f);for(let m of [-1,1])mk(2,m*.5,-1.36,.12,SDF.ell(m*.5,-1.36,.1,.06))}}
   else if(k==='hM'){let face=a3,[mx,my]=fc.mouth;
    if(face==='n'){let L={rat:[[[-.13,-1.3],[0,-1.25],[.13,-1.3]],.035],cat:[[[-.15,-1.32],[-.07,-1.29],[0,-1.34],[.07,-1.29],[.15,-1.32]],.03],frog:[[[-.5,-1.38],[-.25,-1.2],[0,-1.16],[.25,-1.2],[.5,-1.38]],.045]}[sp];if(L)mk(0,0,-1.27,sp==='frog'?.56:.2,SDF.line(...L))}
@@ -58,7 +61,9 @@ function skinBuild(key){let [k,sp,a3,a4,a5]=key.split(':');
    else if(face==='dead')mk(0,mx,my,.17,SDF.line([[mx-.14,my],[mx+.14,my]],.04));
    // Smug: a one-sided grin, its right corner hitched up, with a tooth (the fill, white for this face) under it; the
    // mouse and cat show their own teeth instead, and the toad's grin is as wide as its mouth.
-   else if(face==='smug'){let w=sp==='frog'?.38:.14,c=qcurve([mx-w,my-.01],[mx+w*.1,my+.07],[mx+w,my-.1]);if(sp==='frog')mk(3,mx+w*.62,my+.04,.08,SDF.ell(mx+w*.62,my+.035,.045,.05));mk(0,mx,my-.02,w+.08,SDF.line(c,sp==='frog'?.045:.035));mk(0,mx+w,my-.1,.06,SDF.line([[mx+w-.02,my-.13],[mx+w+.03,my-.08]],.03))}}
+   else if(face==='smug'){let w=sp==='frog'?.38:.14,c=qcurve([mx-w,my-.01],[mx+w*.1,my+.07],[mx+w,my-.1]);if(sp==='frog')mk(3,mx+w*.62,my+.04,.08,
+    SDF.ell(mx+w*.62,my+.035,.045,.05));mk(0,mx,my-.02,w+.08,SDF.line(c,sp==='frog'?.045:.035));mk(0,mx+w,my-.1,.06,SDF.line([[mx+w-.02,my-.13],[mx+w+.03,
+    my-.08]],.03))}}
   else{let tier=+a3,full=a4==='1',[nx,ny]=fc.nose,[ex,ey]=fc.ear,pen=sp==='penguin';if(pen)ny=-1.22;
    if(tier&&full){mk(1,nx,ny+.05,.07,SDF.ell(nx,ny+.05,.05,.04));for(let [dx,l] of [[-.02,.22],[.04,.14]])mk(1,nx+dx,ny+.05+l/2,l/2+.05,SDF.line([[nx+dx,ny+.05],[nx+dx,ny+.05+l]],.05))}
    if(tier>=2){
@@ -67,7 +72,10 @@ function skinBuild(key){let [k,sp,a3,a4,a5]=key.split(':');
   return rasterSphere(512,256,M)}
  if(k==='pA'){let c=sp==='cat',M=[];if(c)M.push(sphMark(2,[1,0,0],0,0,1,1,.5,SDF.ell(0,.18,.36,.28)));for(let [x,y] of c?[[-.34,-.3],[0,-.44],[.34,-.3]]:[[-.36,-.36],[0,-.5],[.36,-.36]])M.push(sphMark(c?2:0,[1,0,0],0,0,1,1,.22,SDF.ell(x,y,c?.12:.14,c?.11:.14)));return rasterSphere(128,64,M)}
  if(k==='tA'||k==='tB'){let T=TORSO2[sp],M=[],mk=(ch,x,y,r,f,back)=>M.push(sphMark(ch,skinFront(x,y,T,back),x,y,T[2],T[3],r,f));
-  if(k==='tA'){mk(sp==='cat'?3:T[4],0,T[1]+.05,.45,SDF.ell(0,T[1]+.05,T[2]*.64,T[3]*.72));if(sp==='cat')for(let y of [-.9,-.68,-.46])mk(1,0,y,.34,SDF.line([[-.3,y+.03],[0,y-.02],[.3,y+.03]],.07),true);if(sp==='frog')for(let [x,y,r] of [[-.3,-.85,.09],[.05,-.7,.07],[.28,-.9,.06],[-.1,-.4,.08],[.3,-.5,.07]])mk(1,x,y,r+.03,SDF.ell(x,y,r,r*.8),true);if(sp==='frog')for(let [x,y,rx,ry] of [[-.2,-.6,.1,.08],[.25,-.45,.08,.06]])mk(1,x,y,rx+.03,SDF.ell(x,y,rx,ry),true)}
+  if(k==='tA'){mk(sp==='cat'?3:T[4],0,T[1]+.05,.45,SDF.ell(0,T[1]+.05,T[2]*.64,T[3]*.72));if(sp==='cat')for(let y of [-.9,-.68,-.46])mk(1,0,y,.34,
+   SDF.line([[-.3,y+.03],[0,y-.02],[.3,y+.03]],.07),true);if(sp==='frog')for(let [x,y,r] of [[-.3,-.85,.09],[.05,-.7,.07],[.28,-.9,.06],[-.1,-.4,.08],[.3,-.5,
+   .07]])mk(1,x,y,r+.03,SDF.ell(x,y,r,r*.8),true);if(sp==='frog')for(let [x,y,rx,ry] of [[-.2,-.6,.1,.08],[.25,-.45,.08,.06]])mk(1,x,y,rx+.03,SDF.ell(x,y,rx,
+   ry),true)}
   else{let full=a3==='1',w=full?.035:.045;for(let [sx,sy,a] of [[.3,-.85,.5],[-.32,-.55,-.4],[.1,-1.0,.2]]){let c=Math.cos(a),s=Math.sin(a),R=(x,y)=>[sx+x*c-y*s,sy+x*s+y*c];mk(full?1:0,sx,sy,.14,SDF.union(SDF.line([R(-.09,0),R(.09,0)],w),SDF.line([R(-.06,.05),R(.07,.05)],w)))}}
   return rasterSphere(256,128,M)}
  // Ears in their own units (the ear's radius is 1): the rat's a flat disc, the cat's a cone seen from the front.
@@ -87,12 +95,17 @@ function skinGet(key){let s=skinData.get(key);if(!s){let t0=performance.now();sk
 // Every skin a match can show for the species in play (each face at every injury tier, at the current gore level, and
 // the ears, torso, tail, lid and bandage) is built in idle slices from the match start, so none is built in the middle
 // of play.
-function skinPrewarm(){let g=goreFull()?1:0,keys=['tail','lid','band',`bB:${g}`];for(let sp of new Set(players.map(p=>p.sp))){keys.push('hA:'+sp,'tA:'+sp,`tB:${sp}:${g}`);if(sp==='rat'||sp==='cat')keys.push('eA:'+sp,`eB:${sp}:${g}`);for(let f of ['n','horror','annoyed','strain','dead','smug'])for(let tier=0;tier<4;tier++)keys.push(`hB:${sp}:${f}:${tier}:${g}`)}
+function skinPrewarm(){let g=goreFull()?1:0,keys=['tail','lid','band',`bB:${g}`];for(let sp of new Set(players.map(p=>p.sp))){keys.push('hA:'+sp,'tA:'+sp,
+ `tB:${sp}:${g}`);if(sp==='rat'||sp==='cat')keys.push('eA:'+sp,`eB:${sp}:${g}`);for(let f of ['n','horror','annoyed','strain','dead','smug'])for(let tier=0;
+ tier<4;tier++)keys.push(`hB:${sp}:${f}:${tier}:${g}`)}
  keys=keys.filter(k=>!skinData.has(k));let step=()=>{let t0=performance.now();skinWarming=true;try{while(keys.length&&performance.now()-t0<6)skinGet(keys.shift())}finally{skinWarming=false}if(keys.length)setTimeout(step,20)};if(keys.length)setTimeout(step,0)}
 // Builds the always-seen skins' pixels in idle time after load, so a match's first frames don't pay for them.
-function skinWarm(){let keys=['tail','eA:rat','eA:cat'];for(let sp of AV_SPECIES)keys.push('hA:'+sp,'tA:'+sp,`hB:${sp}:n:0:0`,`hB:${sp}:n:0:1`);let step=()=>{let t0=performance.now();while(keys.length&&performance.now()-t0<8)skinGet(keys.shift());if(keys.length)setTimeout(step,30)};setTimeout(step,300)}
+function skinWarm(){let keys=['tail','eA:rat','eA:cat'];for(let sp of AV_SPECIES)keys.push('hA:'+sp,'tA:'+sp,`hB:${sp}:n:0:0`,`hB:${sp}:n:0:1`);let step=()=>{
+ let t0=performance.now();while(keys.length&&performance.now()-t0<8)skinGet(keys.shift());if(keys.length)setTimeout(step,30)};setTimeout(step,300)}
 // The texture for a key on the current context (none: the blank one), the least recently used dropped past 128.
-function skinTex(key){if(!key)return R3.blank;let t=R3.skin.get(key);if(t){R3.skin.delete(key);R3.skin.set(key,t);return t}let s=skinGet(key);t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,s.w,s.h,0,gl.RGBA,gl.UNSIGNED_BYTE,s.d);gl.generateMipmap(gl.TEXTURE_2D);
+function skinTex(key){if(!key)return R3.blank;let t=R3.skin.get(key);if(t){R3.skin.delete(key);R3.skin.set(key,t);return t}let s=skinGet(key);
+ t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,s.w,s.h,0,gl.RGBA,
+ gl.UNSIGNED_BYTE,s.d);gl.generateMipmap(gl.TEXTURE_2D);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
  R3.skin.set(key,t);if(R3.skin.size>128){let [k0,t0]=R3.skin.entries().next().value;R3.skin.delete(k0);gl.deleteTexture(t0)}return t}
 function skinOf(s){return{a:skinTex(s.a),b:skinTex(s.b),roles:s.roles}}
@@ -103,7 +116,8 @@ const crRoleCache=new Map();
 function crRoles(color,kind,face,full){let key=color+kind+face+full,r=crRoleCache.get(key);if(r)return r;if(crRoleCache.size>600)crRoleCache.clear();let pl=crPal(color),b=pl.b;
  if(kind==='lid')r=[...mixc(rgb('#9b6bb5'),[1,1,1],.35),...rgb('#3e2450'),...new Array(18).fill(0)];
  else if(kind==='band')r=[...new Array(12).fill(0),...rgb('#b9ab93'),...mixc([1,.98,.94],rgb(GORE_RED),.7),0,0,0,0,0,0];
- else r=[...pl.l,...pl.d,...pl.p,...pl.w,...(kind==='torso'?mixc(b,pl.k,.55):kind==='ear'&&full?rgb(GORE_DARK):pl.k),...rgb(GORE_RED),...(full?mixc(b,[110/255,40/255,120/255],.8):mixc(b,[88/255,52/255,120/255],.85)),...(face==='strain'?mixc(b,rgb('#ff8caa'),.75):face==='smug'?[1,1,1]:rgb('#5a1020'))];
+ else r=[...pl.l,...pl.d,...pl.p,...pl.w,...(kind==='torso'?mixc(b,pl.k,.55):kind==='ear'&&full?rgb(GORE_DARK):pl.k),...rgb(GORE_RED),...(full?mixc(b,[110/255,
+  40/255,120/255],.8):mixc(b,[88/255,52/255,120/255],.85)),...(face==='strain'?mixc(b,rgb('#ff8caa'),.75):face==='smug'?[1,1,1]:rgb('#5a1020'))];
  r=new Float32Array(r);crRoleCache.set(key,r);return r}
 // World outline width in world units (outlineWidth); 0 when outlines are off.
 function INKW(){return settings.outlines?settings.outlineWidth:0}

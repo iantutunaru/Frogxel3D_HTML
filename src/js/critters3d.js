@@ -159,7 +159,9 @@ function critter3D(list,o){let R=o.R,pl=crPal(o.color),sp=o.sp,t=o.t,pose=o.pose
  for(let s of [-1,1]){let E=at(Hm,ex,ey,s*ez,M4.ry(-s*.22)),bz=tier>=2&&s>0&&!o.solid;add(SHAPE.sphere,E,er,pl.w,bz?{flat:true,ink:bruiseC,owAbs:ow*.8+.075,pull:.3*R}:{flat:true,ink:pl.eyeOl,ow:.8});
   if(tier>=3&&gf&&s<0){add(SHAPE.skin,at(E,.01,0,0),[er[0]*1.12,er[1]*1.06,er[2]*1.12],rgb('#9b6bb5'),{ink:rgb('#5e3a75'),ow:.5,skin:{a:'lid',r:'lid'}});continue}
   let px=er[0]-.01,py=face==='tired'?-.06:0,pz=-s*.04,pr=face==='horror'?.4:1;if(dizzy){let a=t*9*s;py=Math.cos(a)*.08;pz+=Math.sin(a)*.08}if(o.look){pz-=o.look[0]*.08;py-=o.look[1]*.08}
-  if(face==='blink'||face==='happy'){add(SHAPE.sphere,at(E,.01,0,0),[er[0]+.015,er[1]+.015,er[2]+.015],lidC,{ow:.5});if(face==='blink')add(SHAPE.box,at(E,er[0]+.02,-.03,0),[.02,.035,er[2]*1.3],pl.k,{flat:true,ow:0});else for(let k of [-1,1])add(SHAPE.box,at(E,er[0]+.02,.02,k*.07,M4.rx(k*.7)),[.02,.04,er[2]*.75],pl.k,{flat:true,ow:0})}
+  if(face==='blink'||face==='happy'){add(SHAPE.sphere,at(E,.01,0,0),[er[0]+.015,er[1]+.015,er[2]+.015],lidC,{ow:.5});if(face==='blink')add(SHAPE.box,at(E,
+   er[0]+.02,-.03,0),[.02,.035,er[2]*1.3],pl.k,{flat:true,ow:0});else for(let k of [-1,1])add(SHAPE.box,at(E,er[0]+.02,.02,k*.07,M4.rx(k*.7)),[.02,.04,
+   er[2]*.75],pl.k,{flat:true,ow:0})}
   else if(face==='dead')for(let k of [-1,1])add(SHAPE.box,at(E,er[0]+.01,0,0,M4.rx(k*.78)),[.03,.05,er[1]*1.15],pl.k,{flat:true,ow:0});
   else if(face==='strain'){add(SHAPE.sphere,at(E,.01,0,0),[er[0]+.015,er[1]+.015,er[2]+.015],lidC,{ow:.5});add(SHAPE.box,at(E,er[0]+.02,0,0,M4.rx(s*.35)),[.02,.04,er[2]*1.4],pl.k,{flat:true,ow:0})}
   else{add(SHAPE.sphere,at(E,px,py,pz),[.05,.12*pr,.09*pr],pl.k,{flat:true,ow:0});if(face!=='horror')add(SHAPE.ball,at(E,px+.02,py+.08,pz-s*.04),[.03,.03,.03],pl.w,{flat:true,ow:0});
@@ -173,9 +175,13 @@ function critter3D(list,o){let R=o.R,pl=crPal(o.color),sp=o.sp,t=o.t,pose=o.pose
  if(peng){let tongue=face==='dead'||face==='tired'||rasp,open=tongue||face==='horror'||face==='strain',cross=face==='annoyed';
   add(SHAPE.sphere,at(Hm,.86,1.76,0,M4.rz(cross?-.32:smug?.02:-.12)),[.25,.085,.25],pl.o,{ow:.45});add(SHAPE.sphere,at(Hm,.82,open?1.6:cross?1.7:1.68,0,M4.rz(open?-.55:-.2)),[.19,.06,.19],mixc(pl.o,[.6,.2,.1],.25),{ow:.45});
   if(tongue)add(SHAPE.sphere,at(Hm,.98,1.64,0,M4.rz(-.4)),[.15,.05,.1],rgb('#ff6f8e'),{ow:.5})}
- else if(sp==='rat'){let tip=1.13,N=M4.ch(Hm,M4.t(tip-.03,1.78,0));add(SHAPE.sphere,at(Hm,.74,1.72,0,M4.rz(-.08)),[.38,.21,.25],pl.l,{ow:.8});for(let s of [-1,1])for(let i=0;i<3;i++)add(SHAPE.box,at(Hm,tip-.2,1.74+(i-1)*.06,s*.42,M4.rx(-s*((i-1)*.22+wt))),[.012,.012,.38],pl.k,{flat:true,ow:0});for(let s of [-1,1])add(SHAPE.ball,M4.mul(N,M4.t(0,.02,s*.045)),[.062,.062,.05],pl.n,{ow:0});add(SHAPE.cone,M4.ch(N,M4.t(0,-.05,0),M4.rx(Math.PI)),[.05,.11,.085],pl.n,{ow:0});
+ else if(sp==='rat'){let tip=1.13,N=M4.ch(Hm,M4.t(tip-.03,1.78,0));add(SHAPE.sphere,at(Hm,.74,1.72,0,M4.rz(-.08)),[.38,.21,.25],pl.l,{ow:.8});for(let s of [-1,
+  1])for(let i=0;i<3;i++)add(SHAPE.box,at(Hm,tip-.2,1.74+(i-1)*.06,s*.42,M4.rx(-s*((i-1)*.22+wt))),[.012,.012,.38],pl.k,{flat:true,ow:0});for(let s of [-1,
+  1])add(SHAPE.ball,M4.mul(N,M4.t(0,.02,s*.045)),[.062,.062,.05],pl.n,{ow:0});add(SHAPE.cone,M4.ch(N,M4.t(0,-.05,0),M4.rx(Math.PI)),[.05,.11,.085],pl.n,{ow:0});
   if(normal||smug)for(let s of [-1,1])add(SHAPE.rbox,at(Hm,tip-.14,1.53,s*.05),[.05,.15,.095],pl.w,{flat:true,ow:.35,ink:pl.eyeOl})}
- else if(sp==='cat'){for(let s of [-1,1])for(let i=0;i<3;i++)add(SHAPE.box,at(Hm,.66,1.66+(i-1)*.06,s*.6,M4.rx(-s*(i-1)*.2)),[.012,.012,.42],pl.k,{flat:true,ow:0});add(SHAPE.cone,onFace(0,-1.45,.03,M4.rx(Math.PI)),[.05,.09,.09],pl.n,{ow:.3});if(normal||smug)add(SHAPE.cone,onFace(.07,-1.27,.012,M4.rx(Math.PI)),[.02,.08,.035],pl.w,{flat:true,ow:.3,ink:pl.eyeOl})}
+ else if(sp==='cat'){for(let s of [-1,1])for(let i=0;i<3;i++)add(SHAPE.box,at(Hm,.66,1.66+(i-1)*.06,s*.6,M4.rx(-s*(i-1)*.2)),[.012,.012,.42],pl.k,{flat:true,
+  ow:0});add(SHAPE.cone,onFace(0,-1.45,.03,M4.rx(Math.PI)),[.05,.09,.09],pl.n,{ow:.3});if(normal||smug)add(SHAPE.cone,onFace(.07,-1.27,.012,M4.rx(Math.PI)),
+  [.02,.08,.035],pl.w,{flat:true,ow:.3,ink:pl.eyeOl})}
  if(tongue){if(rat){add(SHAPE.sphere,at(Hm,1.05,1.4,0),[.07,.035,.09],rgb('#5a1020'),{ow:.4});add(SHAPE.sphere,at(Hm,1.12,1.33,0,M4.rz(-1.0)),[.11,.045,.085],rgb('#ff6f8e'),{ow:.5})}
   else add(SHAPE.sphere,M4.mul(onFace(fc.mouth[0],fc.mouth[1]+.02,.02),M4.ch(M4.t(.07,-.05,0),M4.rz(-.6))),[.11,.045,.085],rgb('#ff6f8e'),{ow:.5})}
  // The raspberry's tongue (the penguin's comes out of its beak).
@@ -184,12 +190,15 @@ function critter3D(list,o){let R=o.R,pl=crPal(o.color),sp=o.sp,t=o.t,pose=o.pose
  if(smug&&pk>.3){let g=Math.pow(Math.max(0,Math.sin(t*4.2)),10),G0=peng?at(Hm,1.06,1.8,.12):rat?at(Hm,1.08,1.5,.1):isCat?onFace(.13,-1.24,.06):onFace(fc.mouth[0]+.36,fc.mouth[1]-.04,.06);
   if(g>.05)for(let a of [0,Math.PI/2])add(SHAPE.box,M4.mul(G0,M4.rx(a+.4)),[.012,.13*g,.026*g+.006],[1,1,1],{flat:true,ow:0,cast:false})}
  // Pumped embers: sparks rising round the body, in the root frame so they never lean with it.
- if(pu){G='torso';let ek=pu.e!=null?pu.e:.4+.6*pk;for(let i=0;i<6;i++){let u=(t*1.15+i/6)%1,a=i*TAU/6+t*.9,rr=.9+.12*Math.sin(i*2.1),k=.12*(1-u)*Math.min(1,u*6)*ek;if(k>.01)add(SHAPE.ball,M4.mul(root,M4.t(Math.cos(a)*rr,.35+u*2.7,Math.sin(a)*rr)),[k,k*1.4,k],PUMP_SPARK[i%3],{ow:0,cast:false,flat:true})}}
+ if(pu){G='torso';let ek=pu.e!=null?pu.e:.4+.6*pk;for(let i=0;i<6;i++){let u=(t*1.15+i/6)%1,a=i*TAU/6+t*.9,rr=.9+.12*Math.sin(i*2.1),k=.12*(1-u)*Math.min(1,
+  u*6)*ek;if(k>.01)add(SHAPE.ball,M4.mul(root,M4.t(Math.cos(a)*rr,.35+u*2.7,Math.sin(a)*rr)),[k,k*1.4,k],PUMP_SPARK[i%3],{ow:0,cast:false,flat:true})}}
  // Injuries by health tier and gore level: the scratches, nosebleed, bruise, torn ear and seep are painted; the
  // plaster, bandage and its knot, the lids above, the falling drips and the sweat are meshes.
  if(tier){let drop=(x2,y2,p0,c,r=.045)=>{let u=(t*1.2+p0)%1,s=surf(x2,y2,.04),k=r*(1-u*.5);add(SHAPE.ball,at(Hm,s.p[0]+.05*u,s.p[1]-u*.38,s.p[2]),[k*1.1,k*1.3,k*1.1],c,{ow:0,cast:false})};
   if(gf){let [nx,ny]=fc.nose;if(peng)ny=-1.22;drop(nx-.02,ny+.27,0,rgb(GORE_RED));drop(nx+.04,ny+.19,.5,rgb(GORE_RED));if(tier>=2&&!frog){let [ex2,ey2]=fc.ear;drop(ex2-.12,ey2+.5,.3,rgb(GORE_RED))}
-   if(tier>=3){let bc=-(fc.band-H2[1])/H2[3]+(frog?0:.13),bh=(frog?.11:.09)/H2[3],B=M4.ch(Hm,M4.t(...HC),M4.rz(.12)),cream=[1,.98,.94],ink=rgb('#b9ab93'),hk=ow*.5,[g,h]=meshCached('b'+[...HR,bc,bh,hk].map(v=>v.toFixed(4)).join(),()=>[bandGeo(HR,bc-bh,bc+bh,.04),hk>0?bandGeo(HR,bc-bh-hk/HR[1],bc+bh+hk/HR[1],.04+hk):null]);
+   if(tier>=3){let bc=-(fc.band-H2[1])/H2[3]+(frog?0:.13),bh=(frog?.11:.09)/H2[3],B=M4.ch(Hm,M4.t(...HC),M4.rz(.12)),cream=[1,.98,.94],ink=rgb('#b9ab93'),
+    hk=ow*.5,[g,h]=meshCached('b'+[...HR,bc,bh,hk].map(v=>v.toFixed(4)).join(),()=>[bandGeo(HR,bc-bh,bc+bh,.04),hk>0?bandGeo(HR,bc-bh-hk/HR[1],bc+bh+hk/HR[1],
+    .04+hk):null]);
     if(show('head'))PM(list,g,h,B,h?B:null,col(cream),{pass,sil:o.sil,cast:!ghost,mode:o.solid?1:0,ink:o.solid?o.solidInk:ink,wob:o.wob,skin:o.solid?null:{a:'band',b:null,roles:crRoles(o.color,'band')}});
     let kz=-(HR[2]*Math.sqrt(Math.max(0,1-bc*bc))+.05);for(let k of [-1,1])add(SHAPE.sphere,M4.ch(B,M4.t(-.06,bc*HR[1]+k*.04,kz-.06),M4.rx(k*.7-.2)),[.05,.065,.14],cream,{ink,ow:.5})}}
   else{let [ex2,ey2]=fc.ear,P0=onFace(ex2*.5,ey2+.2,.02);for(let a of [0,Math.PI/2])add(SHAPE.rbox,M4.mul(P0,M4.rx(.6+a)),[.03,.11,.33],rgb('#f3d9b1'),{ink:pl.k,ow:.4});
@@ -203,7 +212,9 @@ function critter3D(list,o){let R=o.R,pl=crPal(o.color),sp=o.sp,t=o.t,pose=o.pose
  if(o.only&&CR_JOINT[o.only])stump(frames[o.only],o.only,true);
  if(o.only==='torso')for(let g of ['head','armL','armR','legL','legR'])stump(Bm,g,false)}
 // A gold crown with three points, pearls and a ruby, its base on the frame C's origin (figure units).
-function crown3D(add,C){let gold=rgb('#ffcf3f');add(SHAPE.frustum,C,[.32,.2,.32],gold);for(let k=0;k<3;k++){let a=k/3*TAU;add(SHAPE.cone,M4.mul(C,M4.t(Math.cos(a)*.22,.17,Math.sin(a)*.22)),[.08,.16,.08],gold);add(SHAPE.ball,M4.mul(C,M4.t(Math.cos(a)*.22,.27,Math.sin(a)*.22)),[.035,.035,.035],rgb('#fff3b0'),{ow:0})}add(SHAPE.ball,M4.mul(C,M4.t(.3,0,0)),[.05,.05,.05],rgb('#ff5c7c'),{ow:0})}
+function crown3D(add,C){let gold=rgb('#ffcf3f');add(SHAPE.frustum,C,[.32,.2,.32],gold);for(let k=0;k<3;k++){let a=k/3*TAU;add(SHAPE.cone,M4.mul(C,
+ M4.t(Math.cos(a)*.22,.17,Math.sin(a)*.22)),[.08,.16,.08],gold);add(SHAPE.ball,M4.mul(C,M4.t(Math.cos(a)*.22,.27,Math.sin(a)*.22)),[.035,.035,.035],
+ rgb('#fff3b0'),{ow:0})}add(SHAPE.ball,M4.mul(C,M4.t(.3,0,0)),[.05,.05,.05],rgb('#ff5c7c'),{ow:0})}
 // A live player: pose, facing (turned smoothly toward the sim's facing), knockback tilt, spin, landing squash, the
 // phase ghost and the damage tint all come from the same state the 2D avatar reads. The round's winner cheers through
 // the round-end beat, turned to the camera, hopping with its arms up and happy eyes.
@@ -221,7 +232,10 @@ function playerCritter(list,p,t,dt){let cheer=phase==='roundEnd'&&p===roundWinne
  p.gait3=(p.gait3??p.id*1.7)+dt*14*(.45+.55*walk);
  let ck=p.carry?carryKind(p.carry):null,out=ck||tt?{}:null,yaw3=p.yaw3+(p.spinFx>0?(1-p.spinFx/SPIN_FX)*TAU*(p.avFlip||1):0);
  critter3D(list,{sp:avSpecies(p),color:avatarColor(p),x:p.x,z:p.y,yaw:yaw3,R:crR(p),pose,t,walk,phase:p.gait3,
-  charge:chargePoseK(p),full:p.chargeT!=null&&chargeStrength(p.chargeT)>=.999,face:p.faceFix?p.faceFix:cheer?'happy':tt?(tt.rude&&tt.kind!=='butt'?'annoyed':'happy'):p.horrorT>0?'horror':exhaustedLook(p)?'tired':p.pumpT>0?'smug':p.annoyT>0?'annoyed':pose==='charge'?'strain':null,pumped:p.pumpT>0?{k:clamp(p.pumpT/PUMP_EASE,0,1),age:settings.tauntBuffTime-p.pumpT,e:critterHud()?clamp(p.pumpT/PUMP_EMBER_EASE,0,1):null}:null,taunt:tt?{kind:tt.kind,k:tt.t/tt.dur,rude:tt.rude}:null,y:(cheer?Math.abs(Math.sin(t*6))*crR(p)*.35:0)+kerbLift(p.x,p.y),
+  charge:chargePoseK(p),full:p.chargeT!=null&&chargeStrength(p.chargeT)>=.999,
+   face:p.faceFix?p.faceFix:cheer?'happy':tt?(tt.rude&&tt.kind!=='butt'?'annoyed':'happy'):p.horrorT>0?'horror':exhaustedLook(p)?'tired':p.pumpT>0?'smug':p.annoyT>0?'annoyed':pose==='charge'?'strain':null,
+   pumped:p.pumpT>0?{k:clamp(p.pumpT/PUMP_EASE,0,1),age:settings.tauntBuffTime-p.pumpT,e:critterHud()?clamp(p.pumpT/PUMP_EMBER_EASE,0,1):null}:null,taunt:tt?{
+   kind:tt.kind,k:tt.t/tt.dur,rude:tt.rude}:null,y:(cheer?Math.abs(Math.sin(t*6))*crR(p)*.35:0)+kerbLift(p.x,p.y),
   crown:isCrowned(p),hurt:hurtK(p),alpha:ghostAlpha(ph),wob:ph?.on?2.2:0,sway:{ta:q.ta,tb:q.tb,ea:q.ea},sil:rgb(p.color),tilt,squash:p.landT>0?landSquash(p.landT/LAND_TIME):readyShake(p),dmg:dmgTier(p),seed:p.id,carry:ck,out,dazed:brokenLook(p)});
  p.c3=ck?{Bm:out.Bm,hands:out.hands,R:crR(p),yaw:yaw3,kind:ck}:null;
  // Where the censor mosaic sits in the world: the taunting hand, or the rump.

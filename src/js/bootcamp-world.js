@@ -18,14 +18,18 @@ function drawBootFloor(x,X0,X1,Y0,Y1){let C=BOOT_COL;
   x.save();shape(0);x.clip();x.fillStyle='rgba(180,150,100,.14)';for(let [u,v,ra,rb] of [[1032,571,163,92],[489,560,120,70],[1385,679,108,70],[330,330,141,82],[900,60,160,70],[1180,1000,150,70]]){let p=bootP(u,v);x.beginPath();x.ellipse(p.x,p.y,bootU(ra),bootU(rb),0,0,TAU);x.fill()}
    x.translate(W/2,H/2);blotches(x,a.x-W/2,a.y-H/2,b.x-W/2,b.y-H/2,120,40,110,'rgba(255,250,235,.09)','rgba(120,90,50,.07)',.5,77);x.translate(-W/2,-H/2);
    for(let i=0;i<900;i++){let px=a.x+previewRand(i*5.3+2)*(b.x-a.x),py=a.y+previewRand(i*2.9+7)*(b.y-a.y);x.fillStyle=i%3?'rgba(140,110,70,.22)':'rgba(255,250,235,.5)';x.beginPath();x.ellipse(px,py,1.6+previewRand(i)*1.8,1.2+previewRand(i+1),0,0,TAU);x.fill()}
-   x.lineCap='round';for(let i=0;i<260;i++){let t=previewRand(i*1.3),side=i%4,px,py;if(side===0){px=a.x+t*(b.x-a.x);py=a.y+6+previewRand(i+3)*24}else if(side===1){px=a.x+t*(b.x-a.x);py=b.y-6-previewRand(i+3)*24}else if(side===2){px=a.x+6+previewRand(i+3)*24;py=a.y+t*(b.y-a.y)}else{px=b.x-6-previewRand(i+3)*24;py=a.y+t*(b.y-a.y)}
+   x.lineCap='round';for(let i=0;i<260;i++){let t=previewRand(i*1.3),side=i%4,px,py;if(side===0){px=a.x+t*(b.x-a.x);py=a.y+6+previewRand(i+3)*24}
+    else if(side===1){px=a.x+t*(b.x-a.x);py=b.y-6-previewRand(i+3)*24}else if(side===2){px=a.x+6+previewRand(i+3)*24;py=a.y+t*(b.y-a.y)}else{
+    px=b.x-6-previewRand(i+3)*24;py=a.y+t*(b.y-a.y)}
     x.strokeStyle='rgba(110,170,90,.55)';x.lineWidth=1.6;for(let k=-1;k<=1;k++){x.beginPath();x.moveTo(px+k*2,py);x.lineTo(px+k*3.5,py-5-previewRand(i+k)*3);x.stroke()}}
   x.restore()}
  // The road from the west through the gate, a smooth feathered spline with ruts, easing into a soft apron.
  {let pts=BOOT.road.map(q=>bootP(...q)),spline=()=>{x.beginPath();x.moveTo(pts[0].x,pts[0].y);for(let i=1;i<pts.length-1;i++){let m={x:(pts[i].x+pts[i+1].x)/2,y:(pts[i].y+pts[i+1].y)/2};x.quadraticCurveTo(pts[i].x,pts[i].y,m.x,m.y)}let e=pts.at(-1);x.lineTo(e.x,e.y)};
   x.save();x.lineCap='round';x.lineJoin='round';for(let [w,col] of [[96,'rgba(214,190,140,.18)'],[78,'rgba(214,190,140,.3)'],[62,'rgba(214,190,140,.5)'],[48,'rgba(220,198,154,.85)']]){x.strokeStyle=col;x.lineWidth=w;spline();x.stroke()}
   x.setLineDash([26,10]);x.strokeStyle='rgba(150,118,80,.22)';x.lineWidth=5;for(let off of [-12,12]){x.save();x.translate(off*.4,off*.6);spline();x.stroke();x.restore()}x.restore();
-  for(let [u,v,r,al] of [[230,250,190,.55],[330,300,170,.45],[150,170,130,.4]]){let p=bootP(u,v),R=bootU(r),g=x.createRadialGradient(p.x,p.y,0,p.x,p.y,R);g.addColorStop(0,`rgba(214,190,140,${al})`);g.addColorStop(.6,`rgba(214,190,140,${al*.6})`);g.addColorStop(1,'rgba(214,190,140,0)');x.fillStyle=g;x.fillRect(p.x-R,p.y-R,2*R,2*R)}}
+  for(let [u,v,r,al] of [[230,250,190,.55],[330,300,170,.45],[150,170,130,.4]]){let p=bootP(u,v),R=bootU(r),g=x.createRadialGradient(p.x,p.y,0,p.x,p.y,R);
+   g.addColorStop(0,`rgba(214,190,140,${al})`);g.addColorStop(.6,`rgba(214,190,140,${al*.6})`);g.addColorStop(1,'rgba(214,190,140,0)');x.fillStyle=g;
+   x.fillRect(p.x-R,p.y-R,2*R,2*R)}}
  // The worn course path: a trodden band with a dotted centre and footprints.
  x.save();x.lineCap='round';x.lineJoin='round';x.strokeStyle='rgba(196,170,120,.4)';x.lineWidth=46;bootPoly(x,BOOT.path);x.stroke();x.strokeStyle='rgba(196,170,120,.5)';x.lineWidth=34;x.stroke();x.strokeStyle='rgba(150,118,80,.32)';x.lineWidth=3;x.setLineDash([4,12]);x.stroke();x.restore();
  // Door spots: a cream disc with a gold rim where a player stands to use a building (Y).
@@ -38,9 +42,13 @@ function drawBootFloor(x,X0,X1,Y0,Y1){let C=BOOT_COL;
   x.fillStyle='rgba(255,255,255,.08)';for(let y=a.y;y<c.y;y+=12)x.fillRect(a.x,y,c.x-a.x,5);x.fillStyle='rgba(255,250,240,.9)';for(let i=1;i<3;i++)x.fillRect(a.x+(c.x-a.x)*i/3-2,a.y,4,c.y-a.y);
   for(let [v,t] of b.marks){let q=bootP(b.u1,v);x.fillStyle='rgba(255,250,240,.9)';for(let u of b.bags){let m=bootP(u,v);x.fillRect(m.x-24,m.y-3,48,6)}bootText(x,t,q.x+30,q.y,14,'rgba(150,110,80,.8)')}}
  // 2 Sand ring: raked sand.
- {let g=BOOT.ring,a=bootP(g.u0,g.v0),c=bootP(g.u1,g.v1);x.fillStyle='#d9bf86';x.fillRect(a.x-6,a.y-6,c.x-a.x+12,c.y-a.y+12);x.fillStyle=C.ringFloor;x.fillRect(a.x,a.y,c.x-a.x,c.y-a.y);x.strokeStyle='rgba(160,120,70,.2)';x.lineWidth=2;for(let r=14;r<(c.x-a.x)/2;r+=14){x.beginPath();x.arc((a.x+c.x)/2,(a.y+c.y)/2,r,0,TAU);x.stroke()}}
+ {let g=BOOT.ring,a=bootP(g.u0,g.v0),c=bootP(g.u1,g.v1);x.fillStyle='#d9bf86';x.fillRect(a.x-6,a.y-6,c.x-a.x+12,c.y-a.y+12);x.fillStyle=C.ringFloor;
+  x.fillRect(a.x,a.y,c.x-a.x,c.y-a.y);x.strokeStyle='rgba(160,120,70,.2)';x.lineWidth=2;for(let r=14;r<(c.x-a.x)/2;r+=14){x.beginPath();x.arc((a.x+c.x)/2,
+  (a.y+c.y)/2,r,0,TAU);x.stroke()}}
  // 3 Grenade range: a white throw line behind the sandbag wall, distance dashes east, scorch marks by the cutouts.
- {let R0=BOOT,a=bootP(R0.line,R0.lineV[0]),b=bootP(R0.line,R0.lineV[1]);x.save();x.strokeStyle='rgba(255,250,240,.9)';x.lineWidth=6;x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke();x.strokeStyle='rgba(255,250,240,.45)';x.lineWidth=3;x.setLineDash([14,12]);for(let v of R0.dashes){let p=bootP(R0.line+20,v),q=bootP(1540,v);x.beginPath();x.moveTo(p.x,p.y);x.lineTo(q.x,q.y);x.stroke()}x.restore();
+ {let R0=BOOT,a=bootP(R0.line,R0.lineV[0]),b=bootP(R0.line,R0.lineV[1]);x.save();x.strokeStyle='rgba(255,250,240,.9)';x.lineWidth=6;x.beginPath();x.moveTo(a.x,
+  a.y);x.lineTo(b.x,b.y);x.stroke();x.strokeStyle='rgba(255,250,240,.45)';x.lineWidth=3;x.setLineDash([14,12]);for(let v of R0.dashes){let p=bootP(R0.line+20,
+  v),q=bootP(1540,v);x.beginPath();x.moveTo(p.x,p.y);x.lineTo(q.x,q.y);x.stroke()}x.restore();
   for(let t of R0.targets){let p=bootP(t[0]+40,t[1]+10);x.fillStyle='rgba(90,70,60,.12)';x.beginPath();x.ellipse(p.x,p.y,30,18,0,0,TAU);x.fill()}}
  // 4 The Hill: grass round the mound (the mound and the Seal are geometry).
  {let h=BOOT.hill,c=bootP(h.u,h.v);x.fillStyle='rgba(120,170,100,.35)';x.beginPath();x.arc(c.x,c.y,bootU(h.R)+12,0,TAU);x.fill()}
@@ -55,7 +63,9 @@ function drawBootFloor(x,X0,X1,Y0,Y1){let C=BOOT_COL;
  // The campfire's trampled, ashy ring.
  {let p=bootP(...BOOT.campfire),g=x.createRadialGradient(p.x,p.y,0,p.x,p.y,50);g.addColorStop(0,'rgba(90,70,60,.4)');g.addColorStop(1,'rgba(90,70,60,0)');x.fillStyle=g;x.fillRect(p.x-50,p.y-50,100,100)}
  // Instructor spots: a gold ring round a star.
- for(let s of BOOT.posts){let p=bootP(s.u,s.v);x.lineWidth=5;x.strokeStyle='rgba(214,170,40,.7)';x.beginPath();x.arc(p.x,p.y,30,0,TAU);x.stroke();x.fillStyle='rgba(214,170,40,.5)';x.beginPath();for(let k=0;k<10;k++){let rr=k%2?6:15,aa=-Math.PI/2+k*Math.PI/5;x.lineTo(p.x+Math.cos(aa)*rr,p.y+Math.sin(aa)*rr)}x.closePath();x.fill()}}
+ for(let s of BOOT.posts){let p=bootP(s.u,s.v);x.lineWidth=5;x.strokeStyle='rgba(214,170,40,.7)';x.beginPath();x.arc(p.x,p.y,30,0,TAU);x.stroke();
+  x.fillStyle='rgba(214,170,40,.5)';x.beginPath();for(let k=0;k<10;k++){let rr=k%2?6:15,aa=-Math.PI/2+k*Math.PI/5;x.lineTo(p.x+Math.cos(aa)*rr,
+  p.y+Math.sin(aa)*rr)}x.closePath();x.fill()}}
 
 // ---------- Bootcamp 3D ----------
 // The camp's static art, baked with the statics (buildWorld3D), in the map's storybook palette: sage canvas tents with
@@ -83,8 +93,12 @@ function bootWorld3D(B,box){let T=M4.t,P0=(u,v)=>bootP(u,v),smoke=[],md=(i,n)=>(
    for(let s of [-1,1])for(let k of [-1,0,1]){if(s>0&&k===0)continue;let z=k*L*.36,p=[s*(w/2+2),hw,z],q=[s*(w/2+24),0,z];rodF(F,p,q,.6,BA.rope,0);Bf(F,SHAPE.box,s*(w/2+24),2,z,[3,4,3],BA.peg,.3)}
    return{F,w,L,h,hw}},
   tree=(x,z,s,i)=>{let h=(130+previewRand(i*1.7)*70)*s;if(previewRand(i*2.3)<.32){let c=BA.pine[md(i,3)];B(SHAPE.cyl,T(x,h*.1,z),[5*s,h*.2,5*s],'#8c6a9e',.6);for(let k=0;k<3;k++)B(SHAPE.cone,T(x,h*(.32+k*.2),z),[(34-k*8)*s,h*.36,(34-k*8)*s],k%2?mixc(rgb(c),[1,1,1],.12):c,.6)}
-   else{let c=BA.leaf[md(i,5)],lo=mixc(rgb(c),rgb('#5b4d73'),.14),hi=mixc(rgb(c),[1,1,1],.35);B(SHAPE.frustum,T(x,h*.38,z),[6*s,h*.76,6*s],'#8c6a9e',.7);B(SHAPE.sphere,T(x,h*.86,z),[34*s,28*s,34*s],c,.7);B(SHAPE.sphere,T(x+20*s,h*.74,z+8*s),[19*s,15*s,19*s],lo,.6);B(SHAPE.sphere,T(x-19*s,h*.76,z-8*s),[20*s,15*s,20*s],lo,.6);B(SHAPE.sphere,T(x-5*s,h*1.02,z),[19*s,15*s,19*s],c,.6);B(SHAPE.sphere,T(x-9*s,h*.94,z+20*s),[9*s,7*s,6*s],hi,0)}},
-  bush=(x,z,s,i)=>{let c=BA.bush[md(i,3)];B(SHAPE.sphere,T(x,10*s,z),[(22+previewRand(i)*8)*s,15*s,(18+previewRand(i+2)*6)*s],c,.5);B(SHAPE.sphere,T(x+12*s,8*s,z+4*s),[13*s,11*s,12*s],mixc(rgb(c),[1,1,1],.12),.4);if(previewRand(i+5)<.6)for(let k=0;k<3;k++)B(SHAPE.ball,T(x+(previewRand(i+k)-.5)*30*s,(17+previewRand(i+k*3)*5)*s,z+(previewRand(i+k*7)-.5)*14*s),[2.6,2.6,2.6],PAL.flowers[md(i+k,4)],.3)};
+   else{let c=BA.leaf[md(i,5)],lo=mixc(rgb(c),rgb('#5b4d73'),.14),hi=mixc(rgb(c),[1,1,1],.35);B(SHAPE.frustum,T(x,h*.38,z),[6*s,h*.76,6*s],'#8c6a9e',.7);
+    B(SHAPE.sphere,T(x,h*.86,z),[34*s,28*s,34*s],c,.7);B(SHAPE.sphere,T(x+20*s,h*.74,z+8*s),[19*s,15*s,19*s],lo,.6);B(SHAPE.sphere,T(x-19*s,h*.76,z-8*s),[20*s,
+    15*s,20*s],lo,.6);B(SHAPE.sphere,T(x-5*s,h*1.02,z),[19*s,15*s,19*s],c,.6);B(SHAPE.sphere,T(x-9*s,h*.94,z+20*s),[9*s,7*s,6*s],hi,0)}},
+  bush=(x,z,s,i)=>{let c=BA.bush[md(i,3)];B(SHAPE.sphere,T(x,10*s,z),[(22+previewRand(i)*8)*s,15*s,(18+previewRand(i+2)*6)*s],c,.5);B(SHAPE.sphere,T(x+12*s,8*s,
+   z+4*s),[13*s,11*s,12*s],mixc(rgb(c),[1,1,1],.12),.4);if(previewRand(i+5)<.6)for(let k=0;k<3;k++)B(SHAPE.ball,T(x+(previewRand(i+k)-.5)*30*s,
+   (17+previewRand(i+k*3)*5)*s,z+(previewRand(i+k*7)-.5)*14*s),[2.6,2.6,2.6],PAL.flowers[md(i+k,4)],.3)};
  // ---- Arrival: the gate, the welcome board, the truck. ----
  {let g=BOOT.gate,a=P0(g.u,g.v0),b=P0(g.u,g.v1);for(let p of [a,b]){B(SHAPE.cyl,T(p.x,66,p.y),[7,132,7],BA.wood,.7);B(SHAPE.cone,T(p.x,138,p.y),[9,12,9],BA.red,.5);for(let k=0;k<5;k++)sandbag(p.x+(k%2?10:-10),k<3?0:9,p.y+(k%3-1)*12,k*.4)}
   box(a.x-6,118,a.y-8,a.x+6,128,b.y+8,BA.woodD,.6);bunting([a.x,116,a.y],[b.x,116,b.y],10,7)}
@@ -111,16 +125,24 @@ function bootWorld3D(B,box){let T=M4.t,P0=(u,v)=>bootP(u,v),smoke=[],md=(i,n)=>(
   for(let s of [-1,1])rod([c.x+s*18,0,c.y+9],[c.x+s*17,30,c.y+5],1.6,BA.woodD);rod([c.x,0,c.y-16],[c.x,60,c.y-6.5],1.4,BA.woodD);B(SHAPE.box,M4.mul(bootBoardF('chalk'),T(0,0,-1.5)),[48,34,3],BA.woodD,.5);B(SHAPE.box,T(c.x,33,c.y+5),[44,2,5],BA.woodD,.4)}
  // ---- Camp life. ----
  {let t=tent(BOOT.mess,98,-Math.PI/2),m=BOOT.mess,a=P0(m.u0,m.v0),b=P0(m.u1,m.v1),cx=(a.x+b.x)/2;rod([b.x-34,60,a.y+20],[b.x-34,128,a.y+20],4,BA.metalD,.4);B(SHAPE.cone,T(b.x-34,132,a.y+20),[7,8,7],BA.metalD,.4);smoke.push([b.x-34,134,a.y+20,24]);}
- {let p=P0(...BOOT.campfire);for(let k=0;k<9;k++){let a=k*TAU/9;B(SHAPE.ball,T(p.x+Math.cos(a)*15,3,p.y+Math.sin(a)*15),[5.5,4,5.5],BA.stone,.4)}for(let a of [.3,1.9,3.6]){let q=M4.ch(T(p.x+Math.cos(a)*4,5,p.y+Math.sin(a)*4),M4.ry(-a));B(SHAPE.cyl,M4.mul(q,M4.rz(Math.PI/2)),[3.4,26,3.4],BA.woodD,.4)}
+ {let p=P0(...BOOT.campfire);for(let k=0;k<9;k++){let a=k*TAU/9;B(SHAPE.ball,T(p.x+Math.cos(a)*15,3,p.y+Math.sin(a)*15),[5.5,4,5.5],BA.stone,.4)}
+  for(let a of [.3,1.9,3.6]){let q=M4.ch(T(p.x+Math.cos(a)*4,5,p.y+Math.sin(a)*4),M4.ry(-a));B(SHAPE.cyl,M4.mul(q,M4.rz(Math.PI/2)),[3.4,26,3.4],BA.woodD,.4)}
   for(let a of [.5,2.6,4.6]){let q=M4.ch(T(p.x+Math.cos(a)*42,6,p.y+Math.sin(a)*42),M4.ry(-a+Math.PI/2));B(SHAPE.cyl,M4.mul(q,M4.rz(Math.PI/2)),[6,40,6],BA.woodD,.5);B(SHAPE.cyl,M4.ch(q,T(20,0,0),M4.rz(Math.PI/2)),[5,1,5],BA.straw,0)}smoke.push([p.x,30,p.y,30])}
  {let p=P0(...BOOT.water);for(let k=0;k<4;k++){let a=k*TAU/4+Math.PI/4;rod([p.x+Math.cos(a)*24,0,p.y+Math.sin(a)*24],[p.x+Math.cos(a)*16,46,p.y+Math.sin(a)*16],2.6,BA.woodD)}box(p.x-22,44,p.y-22,p.x+22,48,p.y+22,BA.wood,.5);
   B(SHAPE.cyl,T(p.x,72,p.y),[24,46,24],'#9fc6d6');for(let y of [56,74,92])B(SHAPE.cyl,T(p.x,y,p.y),[24.8,2.4,24.8],'#6f9fb4',.2);B(SHAPE.cone,T(p.x,102,p.y),[27,14,27],'#7fa9bd',.5);B(SHAPE.ball,T(p.x,110,p.y),[3,3,3],BA.red,.3);
   for(let y=6;y<96;y+=10)box(p.x+20,y,p.y+20,p.x+30,y+1.6,p.y+21.6,BA.metalD,0);for(let s of [-1,1])rod([p.x+20+(s>0?10:0),0,p.y+21],[p.x+20+(s>0?10:0),96,p.y+21],1,BA.metalD,0)}
- {let p=P0(...BOOT.goat);B(SHAPE.rbox,T(p.x,22,p.y),[30,16,16],'#f7f3ec',.6);B(SHAPE.sphere,T(p.x+18,32,p.y),[8,7,6],'#f7f3ec',.6);for(let s of [-1,1]){B(SHAPE.cone,M4.ch(T(p.x+16,40,p.y+s*4),M4.rz(.5)),[2,9,2],'#a89a8a',.3);for(let x of [-10,10])B(SHAPE.cyl,T(p.x+x,8,p.y+s*5),[2,16,2],'#e8e2d8',.3)}B(SHAPE.cone,M4.ch(T(p.x+22,24,p.y),M4.rz(Math.PI)),[2.4,8,2.4],'#d8d0c4',0);B(SHAPE.ball,T(p.x+23,34,p.y+4),[1.5,1.5,1.5],PAL.ink,0)}
+ {let p=P0(...BOOT.goat);B(SHAPE.rbox,T(p.x,22,p.y),[30,16,16],'#f7f3ec',.6);B(SHAPE.sphere,T(p.x+18,32,p.y),[8,7,6],'#f7f3ec',.6);for(let s of [-1,1]){
+  B(SHAPE.cone,M4.ch(T(p.x+16,40,p.y+s*4),M4.rz(.5)),[2,9,2],'#a89a8a',.3);for(let x of [-10,10])B(SHAPE.cyl,T(p.x+x,8,p.y+s*5),[2,16,2],'#e8e2d8',.3)}
+  B(SHAPE.cone,M4.ch(T(p.x+22,24,p.y),M4.rz(Math.PI)),[2.4,8,2.4],'#d8d0c4',0);B(SHAPE.ball,T(p.x+23,34,p.y+4),[1.5,1.5,1.5],PAL.ink,0)}
  for(let t of BOOT.tents)tent(t,74,Math.PI,{noAwning:true,col:BA.canvasL});
- {let [u,a,b]=BOOT.laundry,p=P0(u,a),q=P0(u,b);for(let r of [p,q])rod([r.x,0,r.y],[r.x,82,r.y],2.2,BA.woodD);rod([p.x,78,p.y],[q.x,78,q.y],.6,BA.rope,0);for(let k=1;k<8;k++){let z=p.y+(q.y-p.y)*k/8,sag=6*Math.sin(Math.PI*k/8),col=['#f2a6c4','#9fc6d6','#fff6e2','#ffd76a'][k%4];B(SHAPE.box,T(p.x,66-sag,z),[1.2,22,k%2?14:18],col,.3)}}
- {let L=BOOT.latrine,a=P0(L.u0,L.v0),b=P0(L.u1,L.v1),cx=(a.x+b.x)/2;box(a.x,0,a.y,b.x,76,b.y,BA.wood);for(let k=1;k<4;k++)box(a.x+(b.x-a.x)*k/4-.6,0,b.y,a.x+(b.x-a.x)*k/4+.6,76,b.y+.8,BA.woodD,0);B(SHAPE.ramp,M4.ch(T(cx,84,(a.y+b.y)/2),M4.ry(Math.PI/2)),[b.y-a.y+8,16,b.x-a.x+8],BA.woodD,.6);box(cx-11,4,b.y,cx+11,64,b.y+1.6,BA.woodD,.4);B(SHAPE.sphere,T(cx,54,b.y+1.8),[4,4,1],'#ffd76a',0)}
- {let J=BOOT.jeep,a=P0(J.u0,J.v0),b=P0(J.u1,J.v1),cx=(a.x+b.x)/2,cz=(a.y+b.y)/2,L=b.x-a.x,Wd=b.y-a.y;B(SHAPE.rbox,T(cx,22,cz),[L,18,Wd],BA.olive);B(SHAPE.rbox,T(cx+L*.3,30,cz),[L*.32,8,Wd-6],BA.olive,.6);box(cx+6,30,cz-Wd/2+3,cx+8,48,cz+Wd/2-3,BA.metalD,.3);box(cx+4.5,34,cz-Wd/2+5,cx+5.5,46,cz+Wd/2-5,BA.glass,0);
+ {let [u,a,b]=BOOT.laundry,p=P0(u,a),q=P0(u,b);for(let r of [p,q])rod([r.x,0,r.y],[r.x,82,r.y],2.2,BA.woodD);rod([p.x,78,p.y],[q.x,78,q.y],.6,BA.rope,0);
+  for(let k=1;k<8;k++){let z=p.y+(q.y-p.y)*k/8,sag=6*Math.sin(Math.PI*k/8),col=['#f2a6c4','#9fc6d6','#fff6e2','#ffd76a'][k%4];B(SHAPE.box,T(p.x,66-sag,z),[1.2,
+  22,k%2?14:18],col,.3)}}
+ {let L=BOOT.latrine,a=P0(L.u0,L.v0),b=P0(L.u1,L.v1),cx=(a.x+b.x)/2;box(a.x,0,a.y,b.x,76,b.y,BA.wood);for(let k=1;k<4;k++)box(a.x+(b.x-a.x)*k/4-.6,0,b.y,
+  a.x+(b.x-a.x)*k/4+.6,76,b.y+.8,BA.woodD,0);B(SHAPE.ramp,M4.ch(T(cx,84,(a.y+b.y)/2),M4.ry(Math.PI/2)),[b.y-a.y+8,16,b.x-a.x+8],BA.woodD,.6);box(cx-11,4,b.y,
+  cx+11,64,b.y+1.6,BA.woodD,.4);B(SHAPE.sphere,T(cx,54,b.y+1.8),[4,4,1],'#ffd76a',0)}
+ {let J=BOOT.jeep,a=P0(J.u0,J.v0),b=P0(J.u1,J.v1),cx=(a.x+b.x)/2,cz=(a.y+b.y)/2,L=b.x-a.x,Wd=b.y-a.y;B(SHAPE.rbox,T(cx,22,cz),[L,18,Wd],BA.olive);B(SHAPE.rbox,
+  T(cx+L*.3,30,cz),[L*.32,8,Wd-6],BA.olive,.6);box(cx+6,30,cz-Wd/2+3,cx+8,48,cz+Wd/2-3,BA.metalD,.3);box(cx+4.5,34,cz-Wd/2+5,cx+5.5,46,cz+Wd/2-5,BA.glass,0);
   for(let s of [-1,1])rod([cx-L*.25,30,cz+s*(Wd/2-3)],[cx-L*.25,50,cz+s*(Wd/2-3)],1.4,BA.metalD,.3);rod([cx-L*.25,50,cz-Wd/2+3],[cx-L*.25,50,cz+Wd/2-3],1.4,BA.metalD,.3);B(SHAPE.star,T(cx+L*.3,34.6,cz),[8,1,8],BA.cream,0);
   for(let x of [cx-L*.3,cx+L*.3])for(let s of [-1,1])B(SHAPE.cyl,M4.ch(T(x,12,cz+s*Wd/2),M4.rx(Math.PI/2)),[12,8,12],BA.tyre,.6);B(SHAPE.cyl,M4.ch(T(a.x-3,26,cz),M4.rz(Math.PI/2)),[11,6,11],BA.tyre,.5)}
  // ---- 1 Tackle bags: A-frames at both ends of a beam along the lanes' south end, three canvas bags on ropes. ----
@@ -147,9 +169,12 @@ function bootWorld3D(B,box){let T=M4.t,P0=(u,v)=>bootP(u,v),smoke=[],md=(i,n)=>(
   for(let k=0;k<2;k++)box(cx-30,0,b.y+k*9,cx+30,hh-9-k*9,b.y+9+k*9,BA.woodD,.5);let n=12;for(let i=0;i<n;i++){let x0=a.x+(b.x-a.x)*i/n;B(SHAPE.gable,M4.ch(T(x0+(b.x-a.x)/n/2,hh-7,b.y+.8),M4.rz(Math.PI)),[(b.x-a.x)/n-1,12,1],[BA.red,BA.cream,BA.navy][i%3],.2)}
   for(let x of [a.x+4,(a.x+b.x)/2,b.x-4])rod([x,hh,a.y+3],[x,hh+24,a.y+3],1.4,BA.woodD);rod([a.x+4,hh+24,a.y+3],[b.x-4,hh+24,a.y+3],1.4,BA.woodD);B(SHAPE.rbox,T(cx,hh+18,a.y+16),[22,36,14],BA.navy,.5);B(SHAPE.star,M4.ch(T(cx,hh+22,a.y+23.2),M4.rx(Math.PI/2)),[5,1,5],BA.gold,0);
   for(let x of [a.x+6,b.x-6]){B(SHAPE.cyl,T(x,hh+40,a.y+6),[1.6,80,1.6],'#f3efe8',.3);B(SHAPE.box,T(x+(x<cx?11:-11),hh+70,a.y+6),[22,15,1],x<cx?BA.red:BA.navy,.3)}bunting([a.x+6,hh+76,a.y+6],[b.x-6,hh+76,a.y+6],8,10)}
- {let p=P0(...BOOT.parade.flag);B(SHAPE.cyl,T(p.x,2,p.y),[12,4,12],BA.stone,.5);B(SHAPE.cyl,T(p.x,95,p.y),[2.8,190,2.8],'#f3efe8',.4);B(SHAPE.ball,T(p.x,192,p.y),[5,5,5],BA.gold,.3);B(SHAPE.box,T(p.x+26,170,p.y),[50,32,1.6],BA.navy,.3);B(SHAPE.star,M4.ch(T(p.x+26,170,p.y+1.2),M4.rx(Math.PI/2)),[9,1,9],BA.gold,0)}
+ {let p=P0(...BOOT.parade.flag);B(SHAPE.cyl,T(p.x,2,p.y),[12,4,12],BA.stone,.5);B(SHAPE.cyl,T(p.x,95,p.y),[2.8,190,2.8],'#f3efe8',.4);B(SHAPE.ball,T(p.x,192,
+  p.y),[5,5,5],BA.gold,.3);B(SHAPE.box,T(p.x+26,170,p.y),[50,32,1.6],BA.navy,.3);B(SHAPE.star,M4.ch(T(p.x+26,170,p.y+1.2),M4.rx(Math.PI/2)),[9,1,9],BA.gold,0)}
  {let p=P0(...BOOT.parade.notices);for(let s of [-1,1])B(SHAPE.cyl,T(p.x+s*30,50,p.y-8),[3,100,3],BA.woodD,.5);B(SHAPE.box,M4.mul(bootBoardF('notice'),T(0,0,-2)),[66,50,4],BA.woodD,.6);B(SHAPE.gable,M4.ch(T(p.x,104,p.y),M4.ry(Math.PI/2)),[10,12,76],BA.woodD,.5)}
- for(let [u,v] of BOOT.parade.levers){let p=P0(u,v);box(p.x-13,0,p.y-11,p.x+13,24,p.y+11,'#5b6878',.7);for(let k=0;k<4;k++)box(p.x-13.6+k*6.8,18,p.y+11,p.x-10+k*6.8,22,p.y+11.8,'#f2cf4a',0);rod([p.x-22,0,p.y+10],[p.x-22,64,p.y+10],1.8,BA.woodD);B(SHAPE.box,M4.ch(T(p.x-22,64,p.y+11.5),M4.rx(-.3)),[66,32,2],BA.woodD,.4)}
+ for(let [u,v] of BOOT.parade.levers){let p=P0(u,v);box(p.x-13,0,p.y-11,p.x+13,24,p.y+11,'#5b6878',.7);for(let k=0;k<4;k++)box(p.x-13.6+k*6.8,18,p.y+11,
+  p.x-10+k*6.8,22,p.y+11.8,'#f2cf4a',0);rod([p.x-22,0,p.y+10],[p.x-22,64,p.y+10],1.8,BA.woodD);B(SHAPE.box,M4.ch(T(p.x-22,64,p.y+11.5),M4.rx(-.3)),[66,32,2],
+  BA.woodD,.4)}
  // Course signposts.
  for(let [n,u,v] of BOOT.steps){let p=P0(u,v);rod([p.x,0,p.y-4],[p.x,50,p.y-4],2,BA.woodD);B(SHAPE.box,M4.ch(T(p.x,50,p.y),M4.rx(-.28)),[48,25,2],BA.woodD,.4)}
  // ---- Trees and bushes: lone ones and stumps on the meadow, the forest's thin line set back past the walls (north,
@@ -157,7 +182,9 @@ function bootWorld3D(B,box){let T=M4.t,P0=(u,v)=>bootP(u,v),smoke=[],md=(i,n)=>(
  for(let ob of obstacles){if(ob.kind==='btree')tree(ob.ax,ob.ay,ob.r/20,Math.round(ob.ax));if(ob.kind==='bush')bush(ob.ax,ob.ay,ob.r/18,Math.round(ob.ax));if(ob.kind==='stump'){B(SHAPE.cyl,T(ob.ax,5,ob.ay),[ob.r,10,ob.r],'#8c6a9e',.5);B(SHAPE.cyl,T(ob.ax,10.3,ob.ay),[ob.r-2,.6,ob.r-2],'#e8d4a8',0)}}
  let [y0,y1]=bootSpan(),E=TUNNEL_EXT+520,side=bootU(BOOT_SIDE),road=bootV(BOOT.road[0][1]);
  for(let row=0;row<3;row++)for(let i=0,x=-E+previewRand(row*31)*60;x<W+E;i++,x+=90+previewRand(i*3+row*101)*70){let z=y0-40-row*95-previewRand(i+row*57)*40;tree(x,z,1+row*.1+previewRand(i+row*13)*.25,i+row*400)}
- for(let s of [-1,1])for(let row=0;row<3;row++)for(let i=0,z=y0+30;z<y1-60;i++,z+=90+previewRand(i*5+row*7+s)*70){let x=s<0?-side-40-row*95-previewRand(i+row*3)*40:W+side+40+row*95+previewRand(i+row*3)*40;if(s<0&&Math.abs(z-road)<70)continue;tree(x,z,.95+previewRand(i+row*9+s)*.3,i+row*300+(s>0?2000:0))}
+ for(let s of [-1,1])for(let row=0;row<3;row++)for(let i=0,z=y0+30;z<y1-60;i++,z+=90+previewRand(i*5+row*7+s)*70){
+  let x=s<0?-side-40-row*95-previewRand(i+row*3)*40:W+side+40+row*95+previewRand(i+row*3)*40;if(s<0&&Math.abs(z-road)<70)continue;tree(x,z,
+  .95+previewRand(i+row*9+s)*.3,i+row*300+(s>0?2000:0))}
  for(let i=0,x=-E;x<W+E;i++,x+=46+previewRand(i+900)*46){bush(x,y1+24+previewRand(i+901)*50,1,i+900);if(previewRand(i+902)<.16){let z=y1+40+previewRand(i+903)*40;B(SHAPE.cyl,M4.ch(T(x+20,7,z),M4.rz(Math.PI/2)),[7,56,7],'#8c6a9e',.5)}}
  return smoke}
 
@@ -168,8 +195,12 @@ const bootTexCache=new Map();
 function bootSignTex(key,w,h,paint){let e=bootTexCache.get(key);if(e&&e.gl===R3)return e.tex;let c=document.createElement('canvas');c.width=w;c.height=h;paint(c.getContext('2d'),w,h);let tex=makeTex(c,true);bootTexCache.set(key,{tex,gl:R3});return tex}
 function bootQuad(list,tex,F,w,h,alpha){PM(list,civicQuad(),null,M4.ch(F,M4.t(-w/2,h,.6),M4.rx(Math.PI/2),M4.s(w,1,h)),null,WHITE4,{tex,cast:false,...(alpha?{alpha:true,pass:'t'}:{})})}
 // A board's canvas: a fill, a border, then lines of text (size, text, colour, font), each squeezed to fit.
-function paintBoard(x,w,h,lines,o={}){x.fillStyle=o.bg||'#fff6e2';x.fillRect(0,0,w,h);if(o.grain){x.fillStyle='rgba(90,60,30,.08)';for(let y=6;y<h;y+=14)x.fillRect(0,y,w,3)}x.lineWidth=o.border??Math.max(6,h*.06);x.strokeStyle=o.edge||PODIUM.navy;x.strokeRect(x.lineWidth/2,x.lineWidth/2,w-x.lineWidth,h-x.lineWidth);
- let total=lines.reduce((s,l)=>s+l[0]*1.18,0),y=(h-total)/2;x.textAlign='center';x.textBaseline='middle';for(let [size,t,col,font] of lines){x.font=font||`900 ${size}px "Arial Black","Segoe UI Black",system-ui,sans-serif`;let s=Math.min(1,(w-2*x.lineWidth-20)/Math.max(1,x.measureText(t).width));x.save();x.translate(w/2,y+size*.59);x.scale(s,1);x.fillStyle=col||PODIUM.navy;x.fillText(t,0,0);x.restore();y+=size*1.18}}
+function paintBoard(x,w,h,lines,o={}){x.fillStyle=o.bg||'#fff6e2';x.fillRect(0,0,w,h);if(o.grain){x.fillStyle='rgba(90,60,30,.08)';for(let y=6;y<h;
+ y+=14)x.fillRect(0,y,w,3)}x.lineWidth=o.border??Math.max(6,h*.06);x.strokeStyle=o.edge||PODIUM.navy;x.strokeRect(x.lineWidth/2,x.lineWidth/2,w-x.lineWidth,
+ h-x.lineWidth);
+ let total=lines.reduce((s,l)=>s+l[0]*1.18,0),y=(h-total)/2;x.textAlign='center';x.textBaseline='middle';for(let [size,t,col,font] of lines){
+  x.font=font||`900 ${size}px "Arial Black","Segoe UI Black",system-ui,sans-serif`;let s=Math.min(1,(w-2*x.lineWidth-20)/Math.max(1,x.measureText(t).width));
+  x.save();x.translate(w/2,y+size*.59);x.scale(s,1);x.fillStyle=col||PODIUM.navy;x.fillText(t,0,0);x.restore();y+=size*1.18}}
 const BOOT_STEP_NAMES=['TACKLE BAGS','SAND RING','GRENADE RANGE','TAKE THE HILL','RAILCART'];
 function boot3D(list){let T=M4.t,P0=(u,v)=>bootP(u,v),t=performance.now()*.001,wood={bg:'#c49a6c',edge:'#8a6a4a',grain:true};
  // The welcome board by the gate.
@@ -182,17 +213,33 @@ function boot3D(list){let T=M4.t,P0=(u,v)=>bootP(u,v),t=performance.now()*.001,w
   bootQuad(list,bootSignTex('s'+key,w*5,Math.round(w*5*.32),(x,W2,H2)=>paintBoard(x,W2,H2,[[H2*.6,txt,col]],{bg:'#fff6e2',edge:'#e0a92e'})),M4.ch(T(p.x,y,p.y),M4.ry(yaw),M4.rx(-.3)),w,w*.32)}
  {let p=P0(...BOOT.room.sign);bootQuad(list,bootSignTex('species',300,90,(x,w,h)=>paintBoard(x,w,h,[[44,'◀ SPECIES ▶']],{bg:'#fff6e2',edge:'#b05a8a'})),M4.ch(T(p.x,8,p.y),M4.rx(-.45)),62,19)}
  // The Command chalkboard: CONTROLS in chalk.
- {let c=P0(...BOOT.command.board);bootQuad(list,bootSignTex('chalk',360,250,(x,w,h)=>{x.fillStyle='#3f5a4c';x.fillRect(0,0,w,h);x.strokeStyle='#8a6a4a';x.lineWidth=16;x.strokeRect(8,8,w-16,h-16);x.fillStyle='rgba(255,255,255,.85)';x.font='700 40px "Comic Sans MS","Segoe Print",cursive';x.textAlign='center';x.fillText('CONTROLS',w/2,74);x.font='600 24px "Comic Sans MS","Segoe Print",cursive';x.textAlign='left';for(let [i,l] of ['Move · Push/Dash','Attack · Grab','Block / Phase · Taunt'].entries())x.fillText('• '+l,40,124+i*36)}),M4.mul(bootBoardF('chalk'),T(0,-16,.4)),46,32)}
+ {let c=P0(...BOOT.command.board);bootQuad(list,bootSignTex('chalk',360,250,(x,w,h)=>{x.fillStyle='#3f5a4c';x.fillRect(0,0,w,h);x.strokeStyle='#8a6a4a';
+  x.lineWidth=16;x.strokeRect(8,8,w-16,h-16);x.fillStyle='rgba(255,255,255,.85)';x.font='700 40px "Comic Sans MS","Segoe Print",cursive';x.textAlign='center';
+  x.fillText('CONTROLS',w/2,74);x.font='600 24px "Comic Sans MS","Segoe Print",cursive';x.textAlign='left';for(let [i,l] of ['Move · Push/Dash','Attack · Grab',
+  'Block / Phase · Taunt'].entries())x.fillText('• '+l,40,124+i*36)}),M4.mul(bootBoardF('chalk'),T(0,-16,.4)),46,32)}
  // The noticeboard: ORDERS OF THE DAY and the election, the intro card's own words.
  {let p=P0(...BOOT.parade.notices),pod=podiumOn();bootQuad(list,bootSignTex('notice'+pod,600,460,(x,w,h)=>{x.fillStyle='#d9b27a';x.fillRect(0,0,w,h);x.fillStyle='rgba(120,80,40,.12)';for(let i=0;i<300;i++)x.fillRect(previewRand(i)*w,previewRand(i+3)*h,3,3);
-   x.save();x.translate(w/2,h/2+10);x.rotate(-.02);x.fillStyle='#fff6e2';x.fillRect(-250,-180,500,370);x.fillStyle='#e0606e';x.beginPath();x.arc(0,-178,10,0,TAU);x.fill();x.fillStyle=PODIUM.navy;x.textAlign='center';x.font='900 36px "Arial Black","Segoe UI Black",system-ui,sans-serif';x.fillText('ORDERS OF THE DAY',0,-128);x.font='900 52px "Arial Black","Segoe UI Black",system-ui,sans-serif';x.fillStyle='#b05a8a';x.fillText('ELECTION DAY!',0,-72);
-   x.font='600 22px Georgia,serif';x.fillStyle='#3a2f45';let lead=pod?"Puddleton picks its mayor the old-fashioned way: whoever stands alone on the Mayor's Seal, up on the podium, the longest takes office, and the crown.":"Puddleton picks its mayor the old-fashioned way: whoever stands alone on the painted Mayor's Seal the longest takes office, and the crown.",y=-30;
-   for(let tx of [lead,'EVERYONE ON THE PARADE GROUND TO START.']){let words=tx.split(' '),line='';for(let wd of words){if(x.measureText(line+wd).width>440){x.fillText(line.trim(),0,y);y+=30;line=''}line+=wd+' '}if(line.trim())x.fillText(line.trim(),0,y);y+=40}x.restore()}),M4.mul(bootBoardF('notice'),T(0,-24,.4)),62,48)}
+   x.save();x.translate(w/2,h/2+10);x.rotate(-.02);x.fillStyle='#fff6e2';x.fillRect(-250,-180,500,370);x.fillStyle='#e0606e';x.beginPath();x.arc(0,-178,10,0,
+    TAU);x.fill();x.fillStyle=PODIUM.navy;x.textAlign='center';x.font='900 36px "Arial Black","Segoe UI Black",system-ui,sans-serif';
+    x.fillText('ORDERS OF THE DAY',0,-128);x.font='900 52px "Arial Black","Segoe UI Black",system-ui,sans-serif';x.fillStyle='#b05a8a';
+    x.fillText('ELECTION DAY!',0,-72);
+   x.font='600 22px Georgia,serif';x.fillStyle='#3a2f45';
+    let lead=pod?"Puddleton picks its mayor the old-fashioned way: whoever stands alone on the Mayor's Seal, up on the podium, the longest takes office, and the crown.":"Puddleton picks its mayor the old-fashioned way: whoever stands alone on the painted Mayor's Seal the longest takes office, and the crown.",
+    y=-30;
+   for(let tx of [lead,'EVERYONE ON THE PARADE GROUND TO START.']){let words=tx.split(' '),line='';for(let wd of words){if(x.measureText(line+wd).width>440){
+    x.fillText(line.trim(),0,y);y+=30;line=''}line+=wd+' '}if(line.trim())x.fillText(line.trim(),0,y);y+=40}x.restore()}),M4.mul(bootBoardF('notice'),T(0,-24,
+    .4)),62,48)}
  // Lever placards: the mode and its line.
  for(let [u,v,id] of BOOT.parade.levers){let p=P0(u,v),traffic=id==='traffic',name=traffic?trafficLabel():grabLabel(),desc=traffic?TRAFFIC_INFO[settings.trafficMode].desc:GRAB_INFO[settings.grabMode].desc;
-  bootQuad(list,bootSignTex(`lv${id}${name}`,420,200,(x,w,h)=>{paintBoard(x,w,h,[[30,traffic?'TRAFFIC':'GRAB','#8b7f88'],[58,name.toUpperCase()]],{});x.font='700 22px system-ui,sans-serif';x.fillStyle='#3a2f45';x.textAlign='center';x.fillText(desc.length>34?desc.slice(0,33)+'…':desc,w/2,h-30)}),M4.ch(T(p.x-22,64,p.y+13),M4.rx(-.3),T(0,-15,0)),64,30)}
+  bootQuad(list,bootSignTex(`lv${id}${name}`,420,200,(x,w,h)=>{paintBoard(x,w,h,[[30,traffic?'TRAFFIC':'GRAB','#8b7f88'],[58,name.toUpperCase()]],{});
+   x.font='700 22px system-ui,sans-serif';x.fillStyle='#3a2f45';x.textAlign='center';x.fillText(desc.length>34?desc.slice(0,33)+'…':desc,w/2,h-30)}),
+   M4.ch(T(p.x-22,64,p.y+13),M4.rx(-.3),T(0,-15,0)),64,30)}
  // Course step boards.
- for(let [n,u,v] of BOOT.steps){let p=P0(u,v);bootQuad(list,bootSignTex('step'+n,300,150,(x,w,h)=>{paintBoard(x,w,h,[],{bg:BOOT_COL.navy,edge:'#e0a92e',border:8});x.fillStyle='#ffd76a';x.font='900 80px "Arial Black","Segoe UI Black",system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(String(n),60,h/2+4);x.fillStyle='#fff6e2';x.font='900 30px "Arial Black","Segoe UI Black",system-ui,sans-serif';x.textAlign='left';let words=BOOT_STEP_NAMES[n-1].split(' ');words.forEach((wd,i)=>x.fillText(wd,112,h/2+(i-(words.length-1)/2)*34))}),M4.ch(T(p.x,50,p.y+1.6),M4.rx(-.28),T(0,-11.5,0)),46,23)}
+ for(let [n,u,v] of BOOT.steps){let p=P0(u,v);bootQuad(list,bootSignTex('step'+n,300,150,(x,w,h)=>{paintBoard(x,w,h,[],{bg:BOOT_COL.navy,edge:'#e0a92e',
+  border:8});x.fillStyle='#ffd76a';x.font='900 80px "Arial Black","Segoe UI Black",system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';
+  x.fillText(String(n),60,h/2+4);x.fillStyle='#fff6e2';x.font='900 30px "Arial Black","Segoe UI Black",system-ui,sans-serif';x.textAlign='left';
+  let words=BOOT_STEP_NAMES[n-1].split(' ');words.forEach((wd,i)=>x.fillText(wd,112,h/2+(i-(words.length-1)/2)*34))}),M4.ch(T(p.x,50,p.y+1.6),M4.rx(-.28),T(0,
+  -11.5,0)),46,23)}
  // Rival-candidate cutouts at the grenade range, facing south-west.
  {let tex=bootSignTex('rival',256,384,(x,W2,H2)=>{x.clearRect(0,0,W2,H2);x.lineJoin='round';let ink='#5a4a3a',card='#d9c49a',body='#a9a3b8';x.translate(W2/2,0);
    x.fillStyle=card;x.strokeStyle=ink;x.lineWidth=8;x.beginPath();x.ellipse(0,250,98,120,0,0,TAU);x.fill();x.stroke();x.beginPath();x.arc(0,150,92,0,TAU);x.fill();x.stroke();
@@ -205,7 +252,9 @@ function boot3D(list){let T=M4.t,P0=(u,v)=>bootP(u,v),t=performance.now()*.001,w
  // The Mini Seal on top of the Hill.
  {let h=BOOT.hill,c=P0(h.u,h.v),r=bootU(h.top),tex=bootSignTex('seal',512,512,(x)=>x.drawImage(sealSprite(),0,0,512,512));PM(list,civicQuad(),null,M4.ch(T(c.x-r,BOOT_HILL_H+.4,c.y-r),M4.s(2*r,1,2*r)),null,WHITE4,{tex,alpha:true,pass:'t',cast:false})}
  // The campfire's flames, flickering.
- {let p=P0(...BOOT.campfire);for(let k=0;k<3;k++){let a=k*TAU/3+t*.7,f=.8+.25*Math.sin(t*9+k*2.1)+.12*Math.sin(t*23+k),x=p.x+Math.cos(a)*4,z=p.y+Math.sin(a)*4;P(list,SHAPE.cone,T(x,10+9*f,z),[7,18*f,7],k?[1,.55,.2]:[1,.82,.3],{mode:1,cast:false,ow:0});P(list,SHAPE.cone,T(x,9+6*f,z),[3.6,11*f,3.6],[1,.95,.6],{mode:1,cast:false,ow:0})}}}
+ {let p=P0(...BOOT.campfire);for(let k=0;k<3;k++){let a=k*TAU/3+t*.7,f=.8+.25*Math.sin(t*9+k*2.1)+.12*Math.sin(t*23+k),x=p.x+Math.cos(a)*4,z=p.y+Math.sin(a)*4;
+  P(list,SHAPE.cone,T(x,10+9*f,z),[7,18*f,7],k?[1,.55,.2]:[1,.82,.3],{mode:1,cast:false,ow:0});P(list,SHAPE.cone,T(x,9+6*f,z),[3.6,11*f,3.6],[1,.95,.6],{mode:1,
+  cast:false,ow:0})}}}
 
 // ---------- Bootcamp: what the camp does ----------
 // Use = the Heavy input (pad Y, keyboard T or ;), free because Heavy is a hold on the attack button. In range of
@@ -220,12 +269,22 @@ const BOOT_INST_COL='#e8bd4a',BOOT_DUMMY_COL='#d9c08f',BOOT_HILL_FILL=6,BOOT_POS
 const NPC_IN=Object.freeze({x:0,y:0,push:false,pushHeld:false,light:false,lightHeld:false,heavy:false,grab:false,abilityEdge:false,mash:false,block:false,phase:false,taunt:-1});
 // The instructors' lines: {push}, {attack}, {heavy}, {grab}, {ability}, {taunt} and {use} become the listener's keys.
 const BOOT_LINES=[
- ()=>['HOLD {push} TO CHARGE, CANDIDATE! RELEASE TO LUNGE INTO THE ISSUES!','TAP {push} FOR A QUICK HOP. CHARGE TO MID OR FULL TO REACH THE FAR BAGS!','A PUSH NEVER HURTS. IT JUST MOVES VOTERS... INTO TRAFFIC.',settings.attackMode==='split'?'{attack} SLAPS, {heavy} BONKS! THE DUMMIES CAN TAKE IT!':settings.attackMode==='heavy'?'{attack} BONKS! THE DUMMIES CAN TAKE IT!':'TAP {attack} TO SLAP! HOLD IT TO BONK! THE DUMMIES CAN TAKE IT!'],
- ()=>['{grab} NEAR A DUMMY TO GRAB IT. AIM WHERE YOU MOVE. LET THE PRESS SEE IT FLY!',grabNone()?'NO GRABBING CANDIDATES THIS ELECTION. THROW THE PARTS!':grabSnapOn()?'A SNAP GRAB THROWS ITSELF. AIM WHILE IT WINDS UP!':'GRAB, DRAG, {grab} AGAIN TO THROW.','HIT A CUTOUT FOR A HEADLINE! SLAM THEM INTO WALLS FOR BONUS DAMAGE.','PICK UP A LOOSE BODY PART AND THROW IT. OPPOSITION RESEARCH!'],
- p=>['THAT CART NEVER STOPS. IN TOWN, NEITHER DOES THE TRAFFIC!',p?.ability==='phase'?'HOLD {ability} TO PHASE RIGHT THROUGH IT. LIKE A CAMPAIGN PROMISE.':'HOLD {ability} TO BLOCK. TAP IT JUST AS IT HITS TO PARRY! A BLOCK STOPS THE CART COLD.','YOUR GUARD RUNS OUT. WATCH THE ICON OVER YOUR HEAD!','BLOCK OR PHASE? {use} AT THE ARMORY DOOR TO SWAP.'],
- ()=>['STAND ALONE ON THE SEAL TO FILL YOUR VOTES. TWO ON IT? NOBODY COUNTS!','{taunt} TO TAUNT! FINISH ONE AND YOU\'RE PUMPED!','{use} AT A LEVER TO CHANGE THE RULES OF THE STREET.','NEW FACE? THE CHANGING ROOM. YOUR CONTROLS? {use} AT THE COMMAND TENT.','EVERYONE ON THE PARADE GROUND TO START THE ELECTION!']];
+ ()=>['HOLD {push} TO CHARGE, CANDIDATE! RELEASE TO LUNGE INTO THE ISSUES!','TAP {push} FOR A QUICK HOP. CHARGE TO MID OR FULL TO REACH THE FAR BAGS!',
+  'A PUSH NEVER HURTS. IT JUST MOVES VOTERS... INTO TRAFFIC.',
+  settings.attackMode==='split'?'{attack} SLAPS, {heavy} BONKS! THE DUMMIES CAN TAKE IT!':settings.attackMode==='heavy'?'{attack} BONKS! THE DUMMIES CAN TAKE IT!':'TAP {attack} TO SLAP! HOLD IT TO BONK! THE DUMMIES CAN TAKE IT!'],
+ ()=>['{grab} NEAR A DUMMY TO GRAB IT. AIM WHERE YOU MOVE. LET THE PRESS SEE IT FLY!',
+  grabNone()?'NO GRABBING CANDIDATES THIS ELECTION. THROW THE PARTS!':grabSnapOn()?'A SNAP GRAB THROWS ITSELF. AIM WHILE IT WINDS UP!':'GRAB, DRAG, {grab} AGAIN TO THROW.',
+  'HIT A CUTOUT FOR A HEADLINE! SLAM THEM INTO WALLS FOR BONUS DAMAGE.','PICK UP A LOOSE BODY PART AND THROW IT. OPPOSITION RESEARCH!'],
+ p=>['THAT CART NEVER STOPS. IN TOWN, NEITHER DOES THE TRAFFIC!',
+  p?.ability==='phase'?'HOLD {ability} TO PHASE RIGHT THROUGH IT. LIKE A CAMPAIGN PROMISE.':'HOLD {ability} TO BLOCK. TAP IT JUST AS IT HITS TO PARRY! A BLOCK STOPS THE CART COLD.',
+  'YOUR GUARD RUNS OUT. WATCH THE ICON OVER YOUR HEAD!','BLOCK OR PHASE? {use} AT THE ARMORY DOOR TO SWAP.'],
+ ()=>['STAND ALONE ON THE SEAL TO FILL YOUR VOTES. TWO ON IT? NOBODY COUNTS!','{taunt} TO TAUNT! FINISH ONE AND YOU\'RE PUMPED!',
+  '{use} AT A LEVER TO CHANGE THE RULES OF THE STREET.','NEW FACE? THE CHANGING ROOM. YOUR CONTROLS? {use} AT THE COMMAND TENT.',
+  'EVERYONE ON THE PARADE GROUND TO START THE ELECTION!']];
 const BOOT_GAGS=['PUT ME DOWN, MAGGOT!',"THAT'S ASSAULT ON AN OFFICER!",'NOTED FOR YOUR FILE!',"I'VE SURVIVED WORSE PRIMARIES!"];
 function bootHumans(){return players.filter(p=>!p.npc)}
-function bootNpc(kind,k,sp,name,u,v,color){let s=bootP(u,v),p=makePlayer({type:'npc',slot:20+k,sp,ability:'block',tut:false},100+k);Object.assign(p,{npc:kind,name,tag:name,color,baseSlot:0,spawn:s,post:s,lineI:0,met:new Set(),offT:0});bootReset(p);Object.assign(p,{x:s.x,y:s.y,protected:false,fx:0,fy:1,baseSlot:-1});return p}
+function bootNpc(kind,k,sp,name,u,v,color){let s=bootP(u,v),p=makePlayer({type:'npc',slot:20+k,sp,ability:'block',tut:false},100+k);Object.assign(p,{npc:kind,
+ name,tag:name,color,baseSlot:0,spawn:s,post:s,lineI:0,met:new Set(),offT:0});bootReset(p);Object.assign(p,{x:s.x,y:s.y,protected:false,fx:0,fy:1,baseSlot:-1});
+ return p}
 function bootSpawnNpcs(){BOOT.posts.forEach((s,k)=>players.push(bootNpc('instructor',k,s.sp,s.name,s.u,s.v,BOOT_INST_COL)));
  [...BOOT.ring.dummies,...BOOT.ammo].forEach(([u,v],k)=>{let d=bootNpc('dummy',10+k,'frog','Straw Candidate',u,v,BOOT_DUMMY_COL);d.noTag=true;players.push(d)})}

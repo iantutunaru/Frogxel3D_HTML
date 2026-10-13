@@ -6,12 +6,18 @@ function addRoutePoint(points,x,y){let last=points.at(-1),s=last?last.s+len(x-la
 // release timing is measured) and total (the lane end, which spaces the releases) to end (total + pre), where a vehicle
 // leaves.
 const BORE_HIDE=150,ROUTE_PRE=RAMP_LEN+BORE_HIDE-TRUCK_LENGTH/2;
-function buildRoute(approach,offset,center={x:W/2,y:H/2},half=W/2+TUNNEL_EXT+TRUCK_LENGTH,pre=0){let d=approachDirections[approach],right={x:-d.y,y:d.x},points=[],h=half+pre;for(let i=0;i<=120;i++){let dist=h-2*h*i/120;addRoutePoint(points,center.x-d.x*dist+right.x*offset,center.y-d.y*dist+right.y*offset)}for(let q of points)q.s-=pre;let end=points.at(-1).s;return{points,start:-pre,total:end-pre,end,pre}}
+function buildRoute(approach,offset,center={x:W/2,y:H/2},half=W/2+TUNNEL_EXT+TRUCK_LENGTH,pre=0){let d=approachDirections[approach],right={x:-d.y,y:d.x},
+ points=[],h=half+pre;for(let i=0;i<=120;i++){let dist=h-2*h*i/120;addRoutePoint(points,center.x-d.x*dist+right.x*offset,center.y-d.y*dist+right.y*offset)}
+ for(let q of points)q.s-=pre;let end=points.at(-1).s;return{points,start:-pre,total:end-pre,end,pre}}
 // The first point at or past s is found by binary search; routeInto writes x, y and angle into an existing object, for
 // the per-step traffic and threat look-ahead, without allocating.
 function routeIndex(points,s){let lo=1,hi=points.length-1;while(lo<hi){let mid=(lo+hi)>>1;if(points[mid].s>=s)hi=mid;else lo=mid+1}return lo}
-function routeInto(route,s,out){let points=route.points,a,b;if(s<=points[0].s){a=points[0];b=points[1];out.x=a.x;out.y=a.y}else if(s>=points.at(-1).s){a=points.at(-2);b=points.at(-1);out.x=b.x;out.y=b.y}else{let hi=routeIndex(points,s),t;a=points[hi-1];b=points[hi];t=(s-a.s)/(b.s-a.s||1);out.x=a.x+(b.x-a.x)*t;out.y=a.y+(b.y-a.y)*t}out.angle=Math.atan2(b.y-a.y,b.x-a.x);return out}
-function pointOnRoute(route,s){let points=route.points;if(s<=points[0].s)return{...points[0],angle:Math.atan2(points[1].y-points[0].y,points[1].x-points[0].x)};if(s>=points.at(-1).s){let a=points.at(-2),b=points.at(-1);return{...b,angle:Math.atan2(b.y-a.y,b.x-a.x)}}let hi=routeIndex(points,s),a=points[hi-1],b=points[hi],t=(s-a.s)/(b.s-a.s||1);return{x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,angle:Math.atan2(b.y-a.y,b.x-a.x)}}
+function routeInto(route,s,out){let points=route.points,a,b;if(s<=points[0].s){a=points[0];b=points[1];out.x=a.x;out.y=a.y}else if(s>=points.at(-1).s){
+ a=points.at(-2);b=points.at(-1);out.x=b.x;out.y=b.y}else{let hi=routeIndex(points,s),t;a=points[hi-1];b=points[hi];t=(s-a.s)/(b.s-a.s||1);
+ out.x=a.x+(b.x-a.x)*t;out.y=a.y+(b.y-a.y)*t}out.angle=Math.atan2(b.y-a.y,b.x-a.x);return out}
+function pointOnRoute(route,s){let points=route.points;if(s<=points[0].s)return{...points[0],angle:Math.atan2(points[1].y-points[0].y,points[1].x-points[0].x)};
+ if(s>=points.at(-1).s){let a=points.at(-2),b=points.at(-1);return{...b,angle:Math.atan2(b.y-a.y,b.x-a.x)}}let hi=routeIndex(points,s),a=points[hi-1],
+ b=points[hi],t=(s-a.s)/(b.s-a.s||1);return{x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,angle:Math.atan2(b.y-a.y,b.x-a.x)}}
 // Without signals, each lane releases vehicles from its queue (steady or wave patterns); every vehicle moves at its
 // type's speed, and releases are spaced so a faster one never catches a slower one. kind is MAIN_TRAFFIC (the avenue,
 // the only road). The avenue's inner lanes, either side of the centre line and through the zone, are sport lanes.
@@ -49,15 +55,20 @@ function releaseLead(lane,type){return(lane.route.pre||0)/speedIn(lane,type)}
 function queueRelease(lane,at,type,tag){lane.queue.push({at,type,tag});lane.last={at,type}}
 function queueSteady(lane){let type=rollVehicle(lane),at=lane.last?lane.last.at+nextCarInterval(lane,lane.last.type,type):trafficClock+Math.random()*laneBaseInterval(lane);queueRelease(lane,at,type,'steady')}
 // Waves start each round on an empty road. Steady traffic is warmed up until the slowest vehicle could cross.
-function seedTraffic(){cars=[];trafficClock=0;trafficLanes=buildTrafficLanes();waves=freshWaves();if(wavesOn()&&!bootOn)return;let total=Math.max(...trafficLanes.map(l=>l.route.end-l.route.start)),warm=Math.min(40,total/Math.min(...trafficLanes.flatMap(l=>['car','truck','sport'].map(t=>speedIn(l,t)))));for(let t=0;t<warm;t+=.05)updateTraffic(.05)}
+function seedTraffic(){cars=[];trafficClock=0;trafficLanes=buildTrafficLanes();waves=freshWaves();if(wavesOn()&&!bootOn)return;
+ let total=Math.max(...trafficLanes.map(l=>l.route.end-l.route.start)),warm=Math.min(40,total/Math.min(...trafficLanes.flatMap(l=>['car','truck',
+ 'sport'].map(t=>speedIn(l,t)))));for(let t=0;t<warm;t+=.05)updateTraffic(.05)}
 // Past the lane end (total) the release spacing doesn't stop a faster vehicle catching a slower one, so from the lane
 // start on each keeps CAR_GAP behind the one ahead in its lane (cars holds each lane's vehicles in release order). The
 // spacing makes that a no-op until a queue forms past the far mouth. In the bore before the lane start, a taxi released
 // just ahead of a truck passes through it in the dark, its rear bumper inside the portal; holding the truck back there
 // would delay it at the mouth.
 function updateTraffic(dt){trafficClock+=dt;if(wavesOn()&&phase==='play')stepWaves(dt);
- for(let lane of trafficLanes)for(;;){if((!wavesOn()||bootOn)&&!lane.queue.length)queueSteady(lane);let q=lane.queue[0];if(!q||q.at-releaseLead(lane,q.type)>trafficClock)break;lane.queue.shift();let car=makeCar(lane,(trafficClock-q.at)*speedIn(lane,q.type),q.type);car.tag=q.tag;car.at=q.at;cars.push(car)}
- let keep=0,ahead=new Map();for(let car of cars){let s0=car.progress,a=ahead.get(car.lane);car.progress+=car.speed*dt;if(a&&car.progress>=0)car.progress=Math.max(s0,Math.min(car.progress,a.progress-(a.length+car.length)/2-CAR_GAP));ahead.set(car.lane,car);routeInto(car.route,car.progress,car);if(car.progress<=(car.route.end??car.route.total))cars[keep++]=car}cars.length=keep}
+ for(let lane of trafficLanes)for(;;){if((!wavesOn()||bootOn)&&!lane.queue.length)queueSteady(lane);let q=lane.queue[0];if(!q||q.at-releaseLead(lane,
+  q.type)>trafficClock)break;lane.queue.shift();let car=makeCar(lane,(trafficClock-q.at)*speedIn(lane,q.type),q.type);car.tag=q.tag;car.at=q.at;cars.push(car)}
+ let keep=0,ahead=new Map();for(let car of cars){let s0=car.progress,a=ahead.get(car.lane);car.progress+=car.speed*dt;
+  if(a&&car.progress>=0)car.progress=Math.max(s0,Math.min(car.progress,a.progress-(a.length+car.length)/2-CAR_GAP));ahead.set(car.lane,car);routeInto(car.route,
+  car.progress,car);if(car.progress<=(car.route.end??car.route.total))cars[keep++]=car}cars.length=keep}
 // Waves. The round opens in a lull of firstRushDelay (counted from GO); the last rushWarnTime of every lull is the
 // warning (horn, every tunnel mouth glowing, the RUSH pip). A rush draws patterns for rushDuration, each starting
 // rushPatternGap after the previous one's last release; then it clears until its last vehicle is out of its tunnel, and
@@ -82,12 +93,16 @@ function stepWaves(dt){let w=waves;if(w.clock==null){w.clock=trafficClock-dt;w.l
  let wp=wavePhase();if(wp!==w.shown){if(wp==='warn'||wp==='rush'&&w.shown!=='warn')rushHorn();if(wp==='rush')w.rushes++;w.shown=wp}}
 function updateWaves(dt){let w=waves;w.clock+=dt;
  if(w.mode==='lull'){w.left-=dt;if(settings.lullTrickle>0&&Math.random()<settings.lullTrickle/10*dt)placePattern(TRICKLE,'trickle',trafficLanes,w.clock);if(w.left<=0){w.mode='rush';w.left=settings.rushDuration;w.rush++;w.nextAt=w.clock;w.log.push({at:w.clock,mode:'rush'})}}
- else if(w.mode==='rush'){w.left-=dt;while(w.left>0&&w.clock>=w.nextAt){let p=drawPattern();if(!p){w.nextAt=Infinity;break}w.patterns[p.id]=(w.patterns[p.id]||0)+1;w.nextAt=placePattern(p,'rush',trafficLanes,w.clock)+settings.rushPatternGap}if(w.left<=0){w.mode='clear';w.log.push({at:w.clock,mode:'clear'})}}
+ else if(w.mode==='rush'){w.left-=dt;while(w.left>0&&w.clock>=w.nextAt){let p=drawPattern();if(!p){w.nextAt=Infinity;break}
+  w.patterns[p.id]=(w.patterns[p.id]||0)+1;w.nextAt=placePattern(p,'rush',trafficLanes,w.clock)+settings.rushPatternGap}if(w.left<=0){w.mode='clear';
+  w.log.push({at:w.clock,mode:'clear'})}}
  else if(!rushPending(w.clock)){w.mode='lull';w.left=settings.lullDuration;w.log.push({at:w.clock,mode:'lull',end:w.clock+w.left})}}
 // When a release (at, on a lane, of a type) is all the way out of its tunnel: its rear bumper past the mouth.
 function emergeAt(lane,at,type){lane.exitS??=tunnelExit(lane.route);return at+(lane.exitS+VEHICLES[type].length/2)/speedIn(lane,type)}
 function rushPending(now){return trafficLanes.some(l=>l.queue.some(q=>q.tag==='rush'&&emergeAt(l,q.at,q.type)>now))||cars.some(c=>c.tag==='rush'&&emergeAt(c.lane,c.at,c.type)>now)}
-function drawPattern(){let pool=settings.wavePatterns.filter(p=>p.on&&p.cars.length);if(!pool.length)return null;if(settings.trafficMode==='random')return pool[Math.floor(Math.random()*pool.length)];let w=overtime?[0,0,1]:TIER_WEIGHTS[tierStep(waves.rush)],count=[1,2,3].map(t=>pool.filter(p=>p.tier===t).length),weights=pool.map(p=>w[p.tier-1]/count[p.tier-1]),sum=weights.reduce((a,b)=>a+b,0);
+function drawPattern(){let pool=settings.wavePatterns.filter(p=>p.on&&p.cars.length);if(!pool.length)return null;
+ if(settings.trafficMode==='random')return pool[Math.floor(Math.random()*pool.length)];let w=overtime?[0,0,1]:TIER_WEIGHTS[tierStep(waves.rush)],count=[1,2,
+ 3].map(t=>pool.filter(p=>p.tier===t).length),weights=pool.map(p=>w[p.tier-1]/count[p.tier-1]),sum=weights.reduce((a,b)=>a+b,0);
  if(sum<=0)return pool[Math.floor(Math.random()*pool.length)];let r=Math.random()*sum;for(let i=0;i<pool.length;i++){r-=weights[i];if(r<=0)return pool[i]}return pool.at(-1)}
 // An 'any' type picks a taxi (60%), truck or sports car (20% each), or what its lane allows; an 'any' lane picks one
 // its type may use.
@@ -98,7 +113,9 @@ function resolveEvent(ev,rnd){let idx=ev.lane==='any'?-1:LANE_NAMES.indexOf(ev.l
 // Places a pattern from now in one direction. If a lane is still busy (a slow truck ahead), the whole pattern slides
 // later, so walls and sweeps keep their shape; vehicles sharing a lane queue behind each other. Returns the last release.
 function placePattern(pat,tag,lanes=trafficLanes,now=trafficClock,dir,rnd=Math.random){dir??=rnd()<.5?0:1;let evs=[],shift=0,seen=new Set(),extra=settings.waveCarGap,end=now;
- for(let ev of [...pat.cars].sort((a,b)=>a.beat-b.beat)){let r=resolveEvent(ev,rnd);if(!r)continue;let lane=lanes[((dir+ev.side)%2)*3+r.idx],want=now+ev.beat*settings.patternBeat;evs.push({lane,type:r.type,want});if(!seen.has(lane)){seen.add(lane);shift=Math.max(shift,earliestRelease(lane,r.type,extra)-want)}}
+ for(let ev of [...pat.cars].sort((a,b)=>a.beat-b.beat)){let r=resolveEvent(ev,rnd);if(!r)continue;let lane=lanes[((dir+ev.side)%2)*3+r.idx],
+  want=now+ev.beat*settings.patternBeat;evs.push({lane,type:r.type,want});if(!seen.has(lane)){seen.add(lane);shift=Math.max(shift,earliestRelease(lane,r.type,
+  extra)-want)}}
  for(let e of evs){let at=Math.max(e.want+shift,earliestRelease(e.lane,e.type,extra));queueRelease(e.lane,at,e.type,tag);end=Math.max(end,at)}return end}
 function rushHorn(){beep(311,.3,'sawtooth',.05);beep(392,.42,'sawtooth',.05,.34)}
 // Vehicles still in the tunnels are off the arena, where nobody can stand.
@@ -121,8 +138,12 @@ function updateOutOfBounds(dt){let T=settings.oobKillTime;for(let p of players){
  if(Math.floor(p.oobPhase)>before)beep(740+Math.round(u*500),.04,'square',.025);
  if(p.oobT>=T)die(p,'oob','oob')}}
 function closeCallFeedback(p){beep(520,.06,'triangle',.045);beep(880,.1,'triangle',.045,.06);gameScene.fx.push({kind:'stamp',x:p.x,y:p.y,text:'PHEW!',color:p.color,t:0,life:.8})}
-function checkTrafficHits(){let parried=resolveShieldCars();for(let p of players){if(!p.alive||p.protected)continue;if(p.carGraceT>0){p.graceCars??=new Set();for(let car of cars)if(carOverlaps(p,car)&&!p.graceCars.has(car)){p.graceCars.add(car);p.stats.graceSaves++}continue}let phasing=isPhasing(p);if(phasing)p.lastPhaseCars.clear();
- for(let car of cars){if(!carOverlaps(p,car)||p.hitCars?.has(car))continue;if(phasing){p.lastPhaseCars.add(car);if(!p.phasedCars.has(car)){p.phasedCars.add(car);p.stats.carsPhased++;if(shieldsCars()&&settings.blockCarCost>0){let c=carCost(car),ph=p.phaseState;p.stats.carStamina+=Math.min(c,ph.meter);ph.meter=Math.max(0,ph.meter-c)}}continue}let phaseEnd=p.lastPhaseCars.has(car);
+function checkTrafficHits(){let parried=resolveShieldCars();for(let p of players){if(!p.alive||p.protected)continue;if(p.carGraceT>0){p.graceCars??=new Set();
+ for(let car of cars)if(carOverlaps(p,car)&&!p.graceCars.has(car)){p.graceCars.add(car);p.stats.graceSaves++}continue}let phasing=isPhasing(p);
+ if(phasing)p.lastPhaseCars.clear();
+ for(let car of cars){if(!carOverlaps(p,car)||p.hitCars?.has(car))continue;if(phasing){p.lastPhaseCars.add(car);if(!p.phasedCars.has(car)){
+  p.phasedCars.add(car);p.stats.carsPhased++;if(shieldsCars()&&settings.blockCarCost>0){let c=carCost(car),ph=p.phaseState;p.stats.carStamina+=Math.min(c,
+  ph.meter);ph.meter=Math.max(0,ph.meter-c)}}continue}let phaseEnd=p.lastPhaseCars.has(car);
   if(settings.carsLethal){if(phaseEnd)p.stats.phaseEndDeaths++;die(p,VEHICLES[car.type].cause,car.type,car);break}
   carHit(p,car);if(!p.alive){if(phaseEnd)p.stats.phaseEndDeaths++;break}}
  if(!phasing&&p.alive)p.lastPhaseCars.clear()}

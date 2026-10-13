@@ -1,12 +1,33 @@
-function movePushLunge(p,dt){let l=p.pushLunge,step=Math.min(dt,l.time),speed=settings.pushLungeDistance/Math.max(.001,settings.pushLungeDuration)*(l.cancelled?settings.blockMotionScale:1),result=moveBodyAgainstWalls(p,l.x*speed*step,l.y*speed*step,playerWallRadius(p),playerWallMargin(p)),slideX=result.hitX?0:l.x,slideY=result.hitY?0:l.y;p.stats.distance+=len(result.movedX,result.movedY);p.stats.lungeDistance+=len(result.movedX,result.movedY);l.time=Math.max(0,l.time-step);if((result.hitX||result.hitY)&&len(slideX,slideY)<=WALL_SLIDE_EPS)l.ending=true;if(pushOutOfObstacles(p,playerWallRadius(p),BLOCK_LUNGE))l.ending=true;if(l.time<=.0001)l.ending=true}
-function sweptPlayerContact(p,q,radius=p.r+q.r){let sx=p.frameStartX-q.frameStartX,sy=p.frameStartY-q.frameStartY,vx=(p.x-p.frameStartX)-(q.x-q.frameStartX),vy=(p.y-p.frameStartY)-(q.y-q.frameStartY),c=sx*sx+sy*sy-radius*radius;if(c<=0)return 0;let a=vx*vx+vy*vy;if(a<.000001)return null;let b=2*(sx*vx+sy*vy),disc=b*b-4*a*c;if(disc<0)return null;let time=(-b-Math.sqrt(disc))/(2*a);return time>=0&&time<=1?time:null}
-function resolvePushLungeContacts(){let contacts=[];for(let p of players){if(!p.alive||!p.pushLunge)continue;let contact=null;for(let q of players){if(q===p||!q.alive||!q.frameContactEligible||q.stageSafe||q.room)continue;let time=sweptPlayerContact(p,q);if(time==null)continue;let px=p.frameStartX+(p.x-p.frameStartX)*time,py=p.frameStartY+(p.y-p.frameStartY)*time,qx=q.frameStartX+(q.x-q.frameStartX)*time,qy=q.frameStartY+(q.y-q.frameStartY)*time,forward=(qx-px)*p.pushLunge.x+(qy-py)*p.pushLunge.y;if(forward<=.01)continue;if(isPhasing(q)){if(!p.pushLunge.phasedThrough.has(q)){p.pushLunge.phasedThrough.add(q);pushPhased(q,p)}continue}if(!contact||time<contact.time)contact={attacker:p,target:q,time,x:p.pushLunge.x,y:p.pushLunge.y,force:p.pushLunge.force,kind:p.pushLunge.cancelled?'cancelled':inParryWindow(q.block)?'parried':q.block.blocking?'blocked':isKnockedBack(q)||snapLocked(q)?'immune':'hit'}}if(contact)contacts.push(contact)}
+function movePushLunge(p,dt){let l=p.pushLunge,step=Math.min(dt,l.time),speed=settings.pushLungeDistance/Math.max(.001,
+ settings.pushLungeDuration)*(l.cancelled?settings.blockMotionScale:1),result=moveBodyAgainstWalls(p,l.x*speed*step,l.y*speed*step,playerWallRadius(p),
+ playerWallMargin(p)),slideX=result.hitX?0:l.x,slideY=result.hitY?0:l.y;p.stats.distance+=len(result.movedX,result.movedY);
+ p.stats.lungeDistance+=len(result.movedX,result.movedY);l.time=Math.max(0,l.time-step);if((result.hitX||result.hitY)&&len(slideX,
+ slideY)<=WALL_SLIDE_EPS)l.ending=true;if(pushOutOfObstacles(p,playerWallRadius(p),BLOCK_LUNGE))l.ending=true;if(l.time<=.0001)l.ending=true}
+function sweptPlayerContact(p,q,radius=p.r+q.r){let sx=p.frameStartX-q.frameStartX,sy=p.frameStartY-q.frameStartY,vx=(p.x-p.frameStartX)-(q.x-q.frameStartX),
+ vy=(p.y-p.frameStartY)-(q.y-q.frameStartY),c=sx*sx+sy*sy-radius*radius;if(c<=0)return 0;let a=vx*vx+vy*vy;if(a<.000001)return null;let b=2*(sx*vx+sy*vy),
+ disc=b*b-4*a*c;if(disc<0)return null;let time=(-b-Math.sqrt(disc))/(2*a);return time>=0&&time<=1?time:null}
+function resolvePushLungeContacts(){let contacts=[];for(let p of players){if(!p.alive||!p.pushLunge)continue;let contact=null;for(let q of players){
+ if(q===p||!q.alive||!q.frameContactEligible||q.stageSafe||q.room)continue;let time=sweptPlayerContact(p,q);if(time==null)continue;
+ let px=p.frameStartX+(p.x-p.frameStartX)*time,py=p.frameStartY+(p.y-p.frameStartY)*time,qx=q.frameStartX+(q.x-q.frameStartX)*time,
+ qy=q.frameStartY+(q.y-q.frameStartY)*time,forward=(qx-px)*p.pushLunge.x+(qy-py)*p.pushLunge.y;if(forward<=.01)continue;if(isPhasing(q)){
+ if(!p.pushLunge.phasedThrough.has(q)){p.pushLunge.phasedThrough.add(q);pushPhased(q,p)}continue}if(!contact||time<contact.time)contact={attacker:p,target:q,
+ time,x:p.pushLunge.x,y:p.pushLunge.y,force:p.pushLunge.force,
+ kind:p.pushLunge.cancelled?'cancelled':inParryWindow(q.block)?'parried':q.block.blocking?'blocked':isKnockedBack(q)||snapLocked(q)?'immune':'hit'}}
+ if(contact)contacts.push(contact)}
  // A lunge passes straight through a phasing target: no contact, no knockback, and the lunge carries on.
  // Every contact but a hit stops the lunge against the target like a wall and counts as a miss: a lunge its own attacker
  // cancelled by blocking, a parrying target (who stuns the attacker), a blocking target (whose bubble pays
  // blockHitCost), or a knocked-back target (immune). A hit on a stunned target lands normally and ends the stun.
- for(let c of contacts){let p=c.attacker,hit=c.kind==='hit';logEv('pushContact',p,{q:c.target.id,out:c.kind});p.x=p.frameStartX+(p.x-p.frameStartX)*c.time;p.y=p.frameStartY+(p.y-p.frameStartY)*c.time;finishPushLunge(p,hit);if(!hit)stopAtPlayer(p);if(c.kind==='immune')c.target.immuneFlash=.3;else if(c.kind==='blocked')absorbPush(c.target);else if(c.kind==='parried')parryPush(c.target,p)}
- let landed=contacts.filter(c=>c.kind==='hit');if(contacts.some(c=>c.kind==='immune'))beep(150,.07,'triangle');let impacts=new Map();for(let c of landed){c.attacker.stats.hits++;c.attacker.stats.pushesLanded++;if(c.target.stunT>0)c.attacker.stats.parryPunishes++;if(c.target.gcDown)c.attacker.stats.punishesLanded++;let impact=impacts.get(c.target)||{x:0,y:0,attackers:[]};impact.x+=c.x*c.force;impact.y+=c.y*c.force;impact.attackers.push(c.attacker);impacts.set(c.target,impact)}for(let [target,impact] of impacts){rescueFrom(target,impact.attackers,norm(impact.x,impact.y));interruptAction(target);markHit(target,impact.attackers,'push');cancelMotionForPush(target);target.stunT=0;target.knockKind='push';target.thrown=false;target.pushedBy=impact.attackers;target.slamCounted=false;target.knockActive=true;target.kx=impact.x;target.ky=impact.y}if(landed.length)beep(105,.1,'square');for(let p of players)if(p.pushLunge?.ending)finishPushLunge(p,false)}
+ for(let c of contacts){let p=c.attacker,hit=c.kind==='hit';logEv('pushContact',p,{q:c.target.id,out:c.kind});p.x=p.frameStartX+(p.x-p.frameStartX)*c.time;
+  p.y=p.frameStartY+(p.y-p.frameStartY)*c.time;finishPushLunge(p,hit);if(!hit)stopAtPlayer(p);if(c.kind==='immune')c.target.immuneFlash=.3;
+  else if(c.kind==='blocked')absorbPush(c.target);else if(c.kind==='parried')parryPush(c.target,p)}
+ let landed=contacts.filter(c=>c.kind==='hit');if(contacts.some(c=>c.kind==='immune'))beep(150,.07,'triangle');let impacts=new Map();for(let c of landed){
+  c.attacker.stats.hits++;c.attacker.stats.pushesLanded++;if(c.target.stunT>0)c.attacker.stats.parryPunishes++;
+  if(c.target.gcDown)c.attacker.stats.punishesLanded++;let impact=impacts.get(c.target)||{x:0,y:0,attackers:[]};impact.x+=c.x*c.force;impact.y+=c.y*c.force;
+  impact.attackers.push(c.attacker);impacts.set(c.target,impact)}for(let [target,impact] of impacts){rescueFrom(target,impact.attackers,norm(impact.x,
+  impact.y));interruptAction(target);markHit(target,impact.attackers,'push');cancelMotionForPush(target);target.stunT=0;target.knockKind='push';
+  target.thrown=false;target.pushedBy=impact.attackers;target.slamCounted=false;target.knockActive=true;target.kx=impact.x;target.ky=impact.y}
+  if(landed.length)beep(105,.1,'square');for(let p of players)if(p.pushLunge?.ending)finishPushLunge(p,false)}
 function absorbPush(q){q.stats.pushesBlocked++;q.blockHitFx=BLOCK_HIT_FX;beep(140,.09,'triangle',.06);beep(95,.12,'sine',.05);if(absorbBlockHit(q.block))blockBroken(q)}
 // A parry costs the parrier nothing and ends their own stun. The attacker is stunned in place and, with the Block
 // loadout, loses parryStaminaDrain block stamina, which can break their block (not again while already locked out).
@@ -24,7 +45,9 @@ function blockBroken(p){p.stats.blocksBroken++;p.gcDown='broken';p.blockBreakFx=
 // pushChargeTime is skipped.
 function chargeMidTime(){return Math.min(settings.pushStepMidTime,settings.pushChargeTime)}
 function chargeStep(t){return t>=settings.pushChargeTime?2:t>=chargeMidTime()?1:0}
-function chargeStrength(t){if(!settings.pushChargeEnabled)return 1;if(settings.pushChargeSteps){let lv=chargeStep(t);return lv===2?1:lv===1?Math.max(settings.pushChargeMin,settings.pushStepMidStrength):settings.pushChargeMin}let u=clamp(t/settings.pushChargeTime,0,1),k=settings.pushChargeCurve,m=settings.pushChargeMin;return m+(1-m)*Math.log1p(k*u)/Math.log1p(k)}
+function chargeStrength(t){if(!settings.pushChargeEnabled)return 1;if(settings.pushChargeSteps){let lv=chargeStep(t);
+ return lv===2?1:lv===1?Math.max(settings.pushChargeMin,settings.pushStepMidStrength):settings.pushChargeMin}let u=clamp(t/settings.pushChargeTime,0,1),
+ k=settings.pushChargeCurve,m=settings.pushChargeMin;return m+(1-m)*Math.log1p(k*u)/Math.log1p(k)}
 const TAP_TIME=.1;
 // Charge pose: the body is the charge cue (the ring is off by default). chargePoseK is how far into the charge pose a
 // charger is, times chargePoseScale. Smooth: hold time over pushChargeTime. Steps: a fixed lean per step (STEP_POSE),
@@ -76,7 +99,10 @@ function phaseExited(p,forced){if(forced){p.stats.exhaustions++;p.gcDown='exhaus
 function pushPhased(q,a){q.stats.pushesPhased++;a.stats.pushesIntoPhase++;phaseRippleFeedback(gameScene,q)}
 // Charging cue: soft ticks rising in pitch with strength, then one bright ping on reaching full. Steps: no ticks; a low
 // thup as the mid step lands and the same ping at full. A decayed charge (max hold) is silent.
-function chargeCue(p,dt){if(p.chargeDecayed)return;if(settings.pushChargeSteps){let lv=chargeStep(p.chargeT);if(lv>(p.chargeStepN||0)){p.chargeStepN=lv;if(lv===2){p.chargeFull=true;beep(1320,.09,'sine',.035);beep(1760,.12,'sine',.025,.05)}else{beep(196,.08,'triangle',.045);noise(.05,.025,500,0,'lowpass')}}return}let s=chargeStrength(p.chargeT);if(s>=.999){if(!p.chargeFull){p.chargeFull=true;beep(1320,.09,'sine',.035);beep(1760,.12,'sine',.025,.05)}return}p.chargeTick-=dt;if(p.chargeTick<=0){p.chargeTick=.075;beep(300+600*s,.035,'triangle',.018)}}
+function chargeCue(p,dt){if(p.chargeDecayed)return;if(settings.pushChargeSteps){let lv=chargeStep(p.chargeT);if(lv>(p.chargeStepN||0)){p.chargeStepN=lv;
+ if(lv===2){p.chargeFull=true;beep(1320,.09,'sine',.035);beep(1760,.12,'sine',.025,.05)}else{beep(196,.08,'triangle',.045);noise(.05,.025,500,0,'lowpass')}}
+ return}let s=chargeStrength(p.chargeT);if(s>=.999){if(!p.chargeFull){p.chargeFull=true;beep(1320,.09,'sine',.035);beep(1760,.12,'sine',.025,.05)}return}
+ p.chargeTick-=dt;if(p.chargeTick<=0){p.chargeTick=.075;beep(300+600*s,.035,'triangle',.018)}}
 function stepCharges(p,dt){let max=settings.pushCharges;p.charges=Math.min(p.charges,max);if(p.charges>=max){p.chargeRefill=0;return}p.chargeRefill-=dt;if(p.chargeRefill<=0){p.charges++;p.chargeRefill=p.charges<max?settings.pushRecovery+p.chargeRefill:0}}
 // Steering turns a knockback toward the held direction by at most maxTurn radians, keeping its speed.
 function turnToward(kx,ky,ix,iy,maxTurn){let speed=len(kx,ky),cur=Math.atan2(ky,kx),d=Math.atan2(iy,ix)-cur;d=Math.atan2(Math.sin(d),Math.cos(d));let a=cur+clamp(d,-maxTurn,maxTurn);return{x:Math.cos(a)*speed,y:Math.sin(a)*speed}}

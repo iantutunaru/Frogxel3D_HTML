@@ -58,7 +58,9 @@ function drawPiece3D(x,pc){let r=pc.r,R=SMALL_R,o={sp:pc.sp,color:pc.color,t:pc.
 // side gutters and their player cards, the arena box and a critter on each spawn. Redrawn only when the camera, the
 // layout or the look changes.
 let camPvKey='';
-function drawCameraPreview(){let c=$('#cameraPreview');if(!c)return;let x=c.getContext('2d'),w=1920,h=1080,key=[settings.cameraPitch,settings.cameraFov,settings.cameraMargin,settings.cameraZoom,settings.critterScale,settings.outlines,settings.outlineWidth,staticKey3D(),c.width].join();if(key===camPvKey)return;camPvKey=key;
+function drawCameraPreview(){let c=$('#cameraPreview');if(!c)return;let x=c.getContext('2d'),w=1920,h=1080,key=[settings.cameraPitch,settings.cameraFov,
+ settings.cameraMargin,settings.cameraZoom,settings.critterScale,settings.outlines,settings.outlineWidth,staticKey3D(),c.width].join();if(key===camPvKey)return;
+ camPvKey=key;
  x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);
  let gut=w/h>=GUTTER_ASPECT,side=gut?clamp(w*.17,GUTTER_MIN,GUTTER_MAX):SIDE_GAP,sc=Math.max(320/W,Math.min((h-24)/H,(w-2*side)/W)),aw=Math.floor(W*sc),ah=Math.floor(H*sc),al=(w-aw)/2,at=(h-ah)/2,
   cv=fitCamera(w,h,aw*settings.cameraZoom,ah*settings.cameraZoom,{rect:playRect3D()}),list=[];
@@ -67,7 +69,9 @@ function drawCameraPreview(){let c=$('#cameraPreview');if(!c)return;let x=c.getC
  renderScene({vp:cv.vp,eye:cv.eye,x:0,y:gc.height-ph,w:pw,h:ph,clear:[...SKY3,1]},{grounds:groundsList(),statics:statics3D(),list,lightVP:R3.lightVP,shadowOn:settings.shadows,outlines:settings.outlines,tun:tunBox()});useGL(WG);
  x.drawImage(gc,0,0,pw,ph,0,0,pw,ph);let k=pw/w;x.save();x.scale(k,k);
  x.setLineDash([14,10]);x.lineWidth=3;x.strokeStyle='rgba(255,255,255,.85)';x.strokeRect(al,at,aw,ah);x.setLineDash([]);
- if(gut){let tw=Math.floor(Math.min(al-2*TALL_PAD,TALL_MAX)),th=h*.36;for(let i=0;i<4;i++){let west=i===0||i===3,north=i<2,cx=west?(al-tw)/2:w-(al+tw)/2,cy=north?TALL_PAD:h-TALL_PAD-th;x.fillStyle=colors[i]+'99';x.beginPath();x.roundRect(cx,cy,tw,th,tw*.08);x.fill();x.fillStyle='#fff';x.font='900 40px system-ui';x.textAlign='center';x.fillText('P'+(i+1),cx+tw/2,cy+th/2+14)}}
+ if(gut){let tw=Math.floor(Math.min(al-2*TALL_PAD,TALL_MAX)),th=h*.36;for(let i=0;i<4;i++){let west=i===0||i===3,north=i<2,cx=west?(al-tw)/2:w-(al+tw)/2,
+  cy=north?TALL_PAD:h-TALL_PAD-th;x.fillStyle=colors[i]+'99';x.beginPath();x.roundRect(cx,cy,tw,th,tw*.08);x.fill();x.fillStyle='#fff';
+  x.font='900 40px system-ui';x.textAlign='center';x.fillText('P'+(i+1),cx+tw/2,cy+th/2+14)}}
  x.fillStyle='rgba(20,16,30,.7)';x.fillRect(12,h-62,330,46);x.fillStyle='#fff';x.font='800 26px system-ui';x.textAlign='left';x.fillText('1920 × 1080 · arena box dashed',24,h-30);x.restore()}
 // The outline preview: a critter and a taxi at their in-game size, seen from the arena camera's angle, with the current
 // outline settings.
@@ -142,7 +146,10 @@ function drawOverlay3D(t){let o=ovBegin(),saved=ctx,sc=gameScene;ctx=o;
   for(let f of sc.fx){o.save();
    if(f.kind==='star'||f.kind==='num'){bbAt(o,f.x,f.kind==='num'?0:18,f.y,f.x,f.y);drawFxOver(o,{fx:[f],remains:[],drops:[]},[])}
    o.restore()}
-  if(settings.debugOverlay)for(let p of players){if(!p.alive)continue;o.save();bbAt(o,p.x,0,p.y,p.x,p.y);let ph=p.phaseState,s=`C${p.charges} ${p.ability==='phase'?`P${Math.round(ph.meter*100)}${ph.on?' ON':''}${ph.lock>0?' X'+ph.lock.toFixed(1):''}`:`B${Math.round(p.block.stamina*100)}${p.block.lock>0?' L'+p.block.lock.toFixed(1):''}`}`;frogFrame(o,p);o.font='700 26px ui-monospace,Consolas,monospace';o.textAlign='center';o.textBaseline='top';o.lineWidth=5;o.strokeStyle=PAL.ink;o.fillStyle='#fff';o.strokeText(s,0,p.r*ZOOM*PLAYER_VISUAL_SCALE+16);o.fillText(s,0,p.r*ZOOM*PLAYER_VISUAL_SCALE+16);o.restore()}
+  if(settings.debugOverlay)for(let p of players){if(!p.alive)continue;o.save();bbAt(o,p.x,0,p.y,p.x,p.y);let ph=p.phaseState,
+   s=`C${p.charges} ${p.ability==='phase'?`P${Math.round(ph.meter*100)}${ph.on?' ON':''}${ph.lock>0?' X'+ph.lock.toFixed(1):''}`:`B${Math.round(p.block.stamina*100)}${p.block.lock>0?' L'+p.block.lock.toFixed(1):''}`}`;
+   frogFrame(o,p);o.font='700 26px ui-monospace,Consolas,monospace';o.textAlign='center';o.textBaseline='top';o.lineWidth=5;o.strokeStyle=PAL.ink;
+   o.fillStyle='#fff';o.strokeText(s,0,p.r*ZOOM*PLAYER_VISUAL_SCALE+16);o.fillText(s,0,p.r*ZOOM*PLAYER_VISUAL_SCALE+16);o.restore()}
   drawIris3D(o)}
  finally{ctx=saved}}
 // One player's upright cues: the health bar at the feet (the 2D one, in the avatar's own frame), then over the head the
@@ -154,9 +161,14 @@ function overlayPlayer(o,p,t){if(!p.alive||p.room)return;let r=p.r*ZOOM,V=PLAYER
  let gi=guardIconState(p),gs=GUARD_ICON*settings.guardIconScale,lift=gi?gs*2.5+4:0;
  if(gi){o.save();pxAt(o,p.x,top,p.y);o.translate(0,-GUARD_ICON_GAP-gs*1.35);drawGuardIcon(o,gi,gs);o.restore()}
  if(p.oobT>0){let left=Math.max(0,settings.oobKillTime-p.oobT),u=clamp(p.oobT/settings.oobKillTime,0,1),on=oobBlinkOn(p),n=String(Math.max(1,Math.ceil(left))),fs=Math.round(OOB_DIGIT*(1+.5*u));
-  o.save();bbAt(o,p.x,top,p.y,p.x,p.y);liftOv(o,lift);frogFrame(o,p);let y=-fs*.5-8;o.font=`900 ${fs}px system-ui,sans-serif`;o.textAlign='center';o.textBaseline='middle';o.lineJoin='round';o.lineWidth=fs*.16;o.strokeStyle=PAL.ink;o.strokeText(n,0,y);o.fillStyle=on?'#fff':p.color;o.fillText(n,0,y);o.restore()}
+  o.save();bbAt(o,p.x,top,p.y,p.x,p.y);liftOv(o,lift);frogFrame(o,p);let y=-fs*.5-8;o.font=`900 ${fs}px system-ui,sans-serif`;o.textAlign='center';
+   o.textBaseline='middle';o.lineJoin='round';o.lineWidth=fs*.16;o.strokeStyle=PAL.ink;o.strokeText(n,0,y);o.fillStyle=on?'#fff':p.color;o.fillText(n,0,y);
+   o.restore()}
  else if(p.tut){o.save();bbAt(o,p.x,top+6,p.y,p.x,p.y+(-2.45*r*PLAYER_VISUAL_SCALE-8)/ZOOM);liftOv(o,lift);drawTutorialBubble(p);o.restore()}
- else if(settings.nameTags&&!p.noTag){let tag=p.tag||p.name.split(' ')[0];o.save();pxAt(o,p.x,top,p.y);liftOv(o,lift);o.font='900 13px system-ui,sans-serif';let w=o.measureText(tag).width+12;o.translate(0,-13);o.fillStyle=PAL.ink;o.beginPath();o.roundRect(-w/2,-9,w,19,8);o.fill();o.fillStyle=p.color;o.beginPath();o.roundRect(-w/2+2,-7,w-4,15,6);o.fill();o.fillStyle='#fff';o.textAlign='center';o.textBaseline='middle';o.lineWidth=3;o.strokeStyle=PAL.ink;o.strokeText(tag,0,1);o.fillText(tag,0,1);o.restore()}
+ else if(settings.nameTags&&!p.noTag){let tag=p.tag||p.name.split(' ')[0];o.save();pxAt(o,p.x,top,p.y);liftOv(o,lift);o.font='900 13px system-ui,sans-serif';
+  let w=o.measureText(tag).width+12;o.translate(0,-13);o.fillStyle=PAL.ink;o.beginPath();o.roundRect(-w/2,-9,w,19,8);o.fill();o.fillStyle=p.color;o.beginPath();
+  o.roundRect(-w/2+2,-7,w-4,15,6);o.fill();o.fillStyle='#fff';o.textAlign='center';o.textBaseline='middle';o.lineWidth=3;o.strokeStyle=PAL.ink;o.strokeText(tag,
+  0,1);o.fillText(tag,0,1);o.restore()}
  // Grab rings: the 2D hitbox rings, upright beside the tag (the grabber's left, the victim's right). The grabber's
  // white ring empties as its hold runs out; the victim's ring in its colour fills with each mash press, rimmed gold
  // while it can counter. None under Snap, which has no hold or mash (the throw arrow is its grab cue).
@@ -165,9 +177,14 @@ function overlayPlayer(o,p,t){if(!p.alive||p.room)return;let r=p.r*ZOOM,V=PLAYER
   o.strokeStyle=hold?'#fff':p.color;o.beginPath();o.arc(0,0,R,-Math.PI/2,-Math.PI/2+k*TAU);o.stroke();
   if(!hold&&p.mashFx>0){o.globalAlpha=p.mashFx/MASH_FX;o.lineWidth=2;o.strokeStyle='#fff';o.beginPath();o.arc(0,0,R+9,0,TAU);o.stroke();o.globalAlpha=1}
   if(!hold&&p.canCounter&&p.counterT>0){o.lineWidth=3;o.strokeStyle=PARRY_GOLD;o.beginPath();o.arc(0,0,R+6,0,TAU);o.stroke()}o.restore()}
- if(settings.fxCarThreat&&p.threat){let k=clamp(1-p.threat.t/settings.carThreatLead,0,1),c=TELEGRAPH_RGB[p.threat.type]||TELEGRAPH_RGB.car,R=11+3*k+Math.sin(t*20)*1.5;o.save();pxAt(o,p.x,top,p.y);o.translate(p.heldBy?58:24,-26);o.fillStyle=PAL.ink;o.beginPath();o.arc(0,0,R+3,0,TAU);o.fill();o.fillStyle=`rgb(${c})`;o.beginPath();o.arc(0,0,R,0,TAU);o.fill();o.font=`900 ${Math.round(R*1.5)}px system-ui,sans-serif`;o.textAlign='center';o.textBaseline='middle';o.fillStyle=PAL.ink;o.fillText('!',0,1);o.restore()}
+ if(settings.fxCarThreat&&p.threat){let k=clamp(1-p.threat.t/settings.carThreatLead,0,1),c=TELEGRAPH_RGB[p.threat.type]||TELEGRAPH_RGB.car,
+  R=11+3*k+Math.sin(t*20)*1.5;o.save();pxAt(o,p.x,top,p.y);o.translate(p.heldBy?58:24,-26);o.fillStyle=PAL.ink;o.beginPath();o.arc(0,0,R+3,0,TAU);o.fill();
+  o.fillStyle=`rgb(${c})`;o.beginPath();o.arc(0,0,R,0,TAU);o.fill();o.font=`900 ${Math.round(R*1.5)}px system-ui,sans-serif`;o.textAlign='center';
+  o.textBaseline='middle';o.fillStyle=PAL.ink;o.fillText('!',0,1);o.restore()}
  if(p.taunt)drawTaunt3D(o,p,top);
  if(p.refreshFx>0&&critterHud())drawRefresh3D(o,p,top,lift)}
 // The round-end iris in screen space: the window closes to a circle on the winner.
 function drawIris3D(o){if(phase!=='roundEnd'||!settings.irisOut||!roundWinner||flow)return;let el=(performance.now()-roundEndAt)/1000,k=clamp((el-(ROUND_END_BEAT-IRIS_TIME))/IRIS_TIME,0,1);if(k<=0)return;
- let w=roundWinner,c=w.alive?w:spawns[w.baseSlot],q=project(c.x,CR.mid*crR(w),c.y),rad=Math.hypot(innerWidth,innerHeight)*(1-k)**2*ovD;o.save();o.setTransform(1,0,0,1,0,0);o.beginPath();o.rect(0,0,ov3d.width,ov3d.height);o.arc(q.x*ovD,q.y*ovD,Math.max(0,rad),0,TAU,true);o.fillStyle='#140c1c';o.fill();if(rad>4){o.beginPath();o.arc(q.x*ovD,q.y*ovD,rad,0,TAU);o.lineWidth=6*ovD;o.strokeStyle=w.color;o.stroke()}o.restore()}
+ let w=roundWinner,c=w.alive?w:spawns[w.baseSlot],q=project(c.x,CR.mid*crR(w),c.y),rad=Math.hypot(innerWidth,innerHeight)*(1-k)**2*ovD;o.save();
+  o.setTransform(1,0,0,1,0,0);o.beginPath();o.rect(0,0,ov3d.width,ov3d.height);o.arc(q.x*ovD,q.y*ovD,Math.max(0,rad),0,TAU,true);o.fillStyle='#140c1c';o.fill();
+  if(rad>4){o.beginPath();o.arc(q.x*ovD,q.y*ovD,rad,0,TAU);o.lineWidth=6*ovD;o.strokeStyle=w.color;o.stroke()}o.restore()}

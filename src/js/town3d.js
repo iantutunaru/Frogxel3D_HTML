@@ -208,7 +208,9 @@ function furniture3D(B,ob){let L=len(ob.bx-ob.ax,ob.by-ob.ay),ang=L>.01?Math.ata
   case'bed':{let h=FURN.bedH;Q(SHAPE.box,0,h/2,0,[L,h,2*r],FURN.brick,.8);for(let s of [-1,1])Q(SHAPE.cyl,s*L/2,h/2,0,[r,h,r],FURN.brick,.8);
    Q(SHAPE.box,0,h+.3,0,[L,1,2*r-4],FURN.soil,0);for(let s of [-1,1])Q(SHAPE.cyl,s*L/2,h+.3,0,[r-2,1,r-2],FURN.soil,0);
    let n=Math.max(2,Math.round(Lr/13));for(let i=0;i<n;i++){let a=-Lr/2+5+(i+.5)*(Lr-10)/n;Q(SHAPE.sphere,a,h+3.5,0,[(Lr-10)/n*.62,4.5,r-3],FURN.box,.7);Q(SHAPE.ball,a+(previewRand(i*3+seed*9)-.5)*4,h+8,(previewRand(i*2+seed)-.5)*6,[2.4,2.4,2.4],PAL.flowers[i%PAL.flowers.length],.4)}break}
-  case'hedge':{let n=Math.max(2,Math.round(Lr/(r*2.3)));for(let i=0;i<n;i++){let a=-Lr/2+(i+.5)*Lr/n;Q(SHAPE.sphere,a,r*1.1,0,[Lr/n*.64,r*1.45,r*1.25],PAL.hedge,.8);if(previewRand(i*3+seed*9)<.6)Q(SHAPE.ball,a+(previewRand(i+seed)-.5)*r,r*2.4,(previewRand(i*2+seed)-.5)*r,[2.6,2.6,2.6],PAL.flowers[i%PAL.flowers.length],.4)}break}
+  case'hedge':{let n=Math.max(2,Math.round(Lr/(r*2.3)));for(let i=0;i<n;i++){let a=-Lr/2+(i+.5)*Lr/n;Q(SHAPE.sphere,a,r*1.1,0,[Lr/n*.64,r*1.45,r*1.25],
+   PAL.hedge,.8);if(previewRand(i*3+seed*9)<.6)Q(SHAPE.ball,a+(previewRand(i+seed)-.5)*r,r*2.4,(previewRand(i*2+seed)-.5)*r,[2.6,2.6,2.6],
+   PAL.flowers[i%PAL.flowers.length],.4)}break}
   case'bench':{Q(SHAPE.box,0,1.25,0,[L,2.5,2*r],FURN.pad,.6);for(let s of [-1,1])Q(SHAPE.cyl,s*L/2,1.25,0,[r,2.5,r],FURN.pad,.6);
    let sw=Lr-14,fz=-back*(r-4),bz=back*(r-3.5),seatY=FURN.seatH;
    for(let s of [-1,1]){let fx=s*(sw/2-1);Q(SHAPE.box,fx,(2.5+seatY)/2,fz,[3,seatY-2.5,3],FURN.iron,.6);Q(SHAPE.box,fx,(2.5+FURN.backH)/2,bz,[3,FURN.backH-2.5,3],FURN.iron,.6);
@@ -228,7 +230,9 @@ function furniture3D(B,ob){let L=len(ob.bx-ob.ax,ob.by-ob.ay),ang=L>.01?Math.ata
 // their whole width: a front row of smaller trees between the shrubs (hallGrounds3D), their crowns along the window's
 // top edge, and two rows of full-size trees behind; more trees stand at street level past the portals, clear of the
 // cuttings; the bushes run the south row's length.
-function backdrop3D(B,box,r){let tree=(x,z,s,i,y=0)=>{let hh=(110+previewRand(i)*70)*s,c=['#ff7fb0','#c58cf0','#ffa1c9','#a07ff0','#ff9fb8'][i%5];B(SHAPE.frustum,M4.t(x,y+hh*.45,z),[6*s,hh*.9,6*s],'#8c6a9e',.8);B(SHAPE.sphere,M4.t(x,y+hh,z),[(38+previewRand(i+3)*16)*s,(32+previewRand(i+4)*12)*s,(38+previewRand(i+3)*16)*s],c,.8)},HX=2400,G=GROUNDS_EXT,gp=gardenPlan();
+function backdrop3D(B,box,r){let tree=(x,z,s,i,y=0)=>{let hh=(110+previewRand(i)*70)*s,c=['#ff7fb0','#c58cf0','#ffa1c9','#a07ff0','#ff9fb8'][i%5];
+ B(SHAPE.frustum,M4.t(x,y+hh*.45,z),[6*s,hh*.9,6*s],'#8c6a9e',.8);B(SHAPE.sphere,M4.t(x,y+hh,z),[(38+previewRand(i+3)*16)*s,(32+previewRand(i+4)*12)*s,
+ (38+previewRand(i+3)*16)*s],c,.8)},HX=2400,G=GROUNDS_EXT,gp=gardenPlan();
  for(let i=0,u=r.u,x=-G+1.225*u;x<W+G-10;i++,x+=1.25*u){let z=gp.PZ0-.8*u-previewRand(i+3)*.3*u,h=previewRand(i+7),c=['#ff7fb0','#c58cf0','#ffa1c9','#a07ff0','#ff9fb8'][i%5],cy=(1.2+h*.2)*u,cr=(.5+h*.1)*u;
   B(SHAPE.frustum,M4.t(x,cy*.4,z),[.1*u,cy*.8,.1*u],'#8c6a9e',.8);B(SHAPE.sphere,M4.t(x,cy,z),[cr,cr*.85,cr],c,.8)}
  for(let [k,z0,zr,s0,sr,step] of [[1,-170,90,.95,.25,88],[2,-300,150,1.1,.3,104]])
