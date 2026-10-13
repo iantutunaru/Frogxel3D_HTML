@@ -10,7 +10,7 @@ build. Keep this file under 3 KB: status, next step, commands, gotchas. Everythi
   `Game Brief/Build_Register.md`) still apply, X40.01 added.
 - Lobby rebuild ([brief](Game%20Brief/Specs/lobby-rebuild.md)), due before the weekend table playtest:
   [X41.01 Campaign HQ room](Game%20Brief/Specs/X41.01-hq-room.md) and
-  [X41.02 status strip](Game%20Brief/Specs/X41.02-status-strip.md) are cut and agreed, not built yet.
+  [X41.02 status strip](Game%20Brief/Specs/X41.02-status-strip.md) are cut and agreed; X41.02 is built, awaiting the designer check.
 
 ## Next
 
