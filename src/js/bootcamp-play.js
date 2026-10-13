@@ -1,5 +1,5 @@
 // The lobby's moving parts, reset on every entry.
-function bootInitParts(){bootRoom=null;bootForceT=0;bootHill={fill:0,owner:null,contested:false,fx:0};bootBags=BOOT.bags.bags.map(()=>({a:0,v:0}));bootCuts=BOOT.targets.map(()=>({down:0}));
+function bootInitParts(){if(EXP.hqRoom)return hqInitParts();bootRoom=null;bootForceT=0;bootHill={fill:0,owner:null,contested:false,fx:0};bootBags=BOOT.bags.bags.map(()=>({a:0,v:0}));bootCuts=BOOT.targets.map(()=>({down:0}));
  let r=BOOT.rail,a=bootU(r.u0)+70,b=bootU(r.u1)-70;bootCart={x:(a+b)/2,v:190,cx:(a+b)/2,amp:(b-a)/2,car:{x:(a+b)/2,y:bootV(r.v),angle:0,type:'car',length:80,speed:0,cart:true,progress:0,route:null}};
  bootRec={t:0,exploded:0,slots:{}}}
 function bootRecOf(p){return bootRec.slots[p.slot]??={stations:{},tips:0}}
@@ -13,7 +13,7 @@ function bootGlyph(p,act){let j=p.input;if(j.type==='pad')return{push:'A',attack
  [act]||'')}
 function bootFill(p,t){return t.replace(/\{(\w+)\}/g,(m,a)=>`[${bootGlyph(p,a)}]`)}
 // Things a player can use, nearest first: the Armory and Command doors, the levers, the instructors.
-function bootTargets(){let B=BOOT,out=[{id:'armory',p:bootP(...B.armory.door),r:44},{id:'hq',p:bootP(...B.command.door),r:44}];for(let [u,v,w] of B.parade.levers)out.push({id:'lever',which:w,p:bootP(u+46,v),r:40});
+function bootTargets(){if(EXP.hqRoom)return hqTargets();let B=BOOT,out=[{id:'armory',p:bootP(...B.armory.door),r:44},{id:'hq',p:bootP(...B.command.door),r:44}];for(let [u,v,w] of B.parade.levers)out.push({id:'lever',which:w,p:bootP(u+46,v),r:40});
  for(let n of players)if(n.npc==='instructor'&&n.alive&&!n.heldBy)out.push({id:'talk',npc:n,p:n,r:settings.lobbyTipRadius});return out}
 function bootNear(p){let best=null,bd=1e9;for(let t of bootTargets()){let d=len(p.x-t.p.x,p.y-t.p.y);if(d<=t.r&&d<bd){bd=d;best=t}}return best}
 function bootStamp(x,y,text,color='#ffd23f',life=.9){gameScene.fx.push({kind:'stamp',x,y,text,color,t:0,life})}
@@ -31,12 +31,12 @@ function bootUse(p,t){if(t.id==='armory'){p.ability=p.input.ability=p.ability===
 const bootLever={traffic:0,grab:0};
 // The changing room: walk onto its door spot (when free) to go in; Use cycles species, Push/Dash accepts, the Ability
 // leaves as you came. Inside, a candidate is hidden, safe and still.
-function bootRoomStep(dt){let r=BOOT.room,door=bootP(...r.door),inside=bootP((r.u0+r.u1)/2,(r.v0+r.v1)/2);
+function bootRoomStep(dt){let r=BOOT.room,hq=EXP.hqRoom&&hqPlan(),door=hq?hq.boothSpot:bootP(...r.door),inside=hq?hq.booth:bootP((r.u0+r.u1)/2,(r.v0+r.v1)/2);
  for(let p of bootHumans()){p.roomCd=Math.max(0,(p.roomCd||0)-dt);if(bootRoom||p.room||!p.alive||p.heldBy||p.holding||isKnockedBack(p)||p.roomCd>0)continue;
   if(len(p.x-door.x,p.y-door.y)<=24){bootRoom=p;p.room={orig:p.sp};Object.assign(p,{x:inside.x,y:inside.y,vx:0,vy:0,kx:0,ky:0,protected:true,chargeT:null,
   pushLunge:null});beep(330,.08,'triangle',.04);beep(250,.1,'triangle',.04,.07)}}
  let p=bootRoom;if(!p)return;if(!p.alive||!players.includes(p)){bootRoom=null;return}
- let exit=done=>{if(!done){p.sp=p.input.sp=p.room.orig}else p.input.sp=p.sp;p.room=null;bootRoom=null;Object.assign(p,{x:door.x+bootU(56),y:door.y,
+ let exit=done=>{if(!done){p.sp=p.input.sp=p.room.orig}else p.input.sp=p.sp;p.room=null;bootRoom=null;Object.assign(p,{x:door.x+(hq?56:bootU(56)),y:door.y,
   protected:false,roomCd:.8});p.fx=1;p.fy=0;bootStamp(p.x,p.y-20,done?'TA-DA!':'SAME AGAIN','#ff9cc8',.8);beep(523,.07,'triangle',.04);beep(784,.12,'triangle',
   .04,.07)};
  if(bootEdge(p,'use')){bootEat(p,'use');p.sp=AV_SPECIES[(AV_SPECIES.indexOf(p.sp)+1)%AV_SPECIES.length];beep(640,.05,'triangle',.04);beep(820,.06,'triangle',.035,.04)}
@@ -80,7 +80,7 @@ function bootHillStep(dt){let h=BOOT.hill,c=bootP(h.u,h.v),R=bootU(h.R),on=bootH
  else if(!on.length)H0.fill=Math.max(0,H0.fill-dt*.5)}
 // Time at each station, for the results JSON.
 const BOOT_ZONES={bags:{u0:290,u1:570,v0:700,v1:1110},ring:{u0:690,u1:910,v0:880,v1:1100},range:{u0:1040,u1:1570,v0:880,v1:1090},cart:{u0:940,u1:1560,v0:-90,v1:60},checkIn:{u0:30,u1:200,v0:440,v1:990}};
-function bootZoneOf(p){for(let [k,z] of Object.entries(BOOT_ZONES)){let a=bootP(z.u0,z.v0),b=bootP(z.u1,z.v1);if(p.x>=a.x&&p.x<=b.x&&p.y>=a.y&&p.y<=b.y)return k}let h=BOOT.hill,c=bootP(h.u,h.v);if(len(p.x-c.x,p.y-c.y)<=bootU(h.R))return'hill';if(bootInStage(p))return'parade';return null}
+function bootZoneOf(p){if(EXP.hqRoom)return hqZoneOf(p);for(let [k,z] of Object.entries(BOOT_ZONES)){let a=bootP(z.u0,z.v0),b=bootP(z.u1,z.v1);if(p.x>=a.x&&p.x<=b.x&&p.y>=a.y&&p.y<=b.y)return k}let h=BOOT.hill,c=bootP(h.u,h.v);if(len(p.x-c.x,p.y-c.y)<=bootU(h.R))return'hill';if(bootInStage(p))return'parade';return null}
 // The parade ground: candidates inside can't hit, push, grab or throw, or be hit, pushed or grabbed; they stand
 // sworn in.
 function bootStageStep(){for(let p of bootHumans()){let inS=!p.room&&bootInStage(p);if(inS!==!!p.stageSafe){p.stageSafe=inS;p.protected=inS;p.faceFix=inS?'smug':null;if(inS){beep(880,.05,'triangle',.035);beep(1175,.08,'triangle',.035,.05)}}}}
@@ -105,7 +105,7 @@ function bootStatsHTML(){if(!bootLast)return'';let row=p=>{let v=p.verbs,st=Obje
  return `<h3>Bootcamp</h3><table class="results-table"><thead><tr><th>Player</th><th>Lobby time</th><th>Stations</th><th>Tips</th><th>Push T/M/F · Light · Heavy · Grab/Throw · Block · Parry · Phase · Taunt</th></tr></thead><tbody>${bootLast.players.map(row).join('')}</tbody></table>`}
 // The march: snare backbeat, a bass drum on the beat and a bugle call over it, on the music bus.
 const BOOT_BUGLE=[[0,67,2],[2,72,2],[4,76,2],[6,79,4],[12,76,2],[14,72,2],[16,74,2],[18,76,2],[20,74,2],[22,72,4],[28,67,2],[32,67,2],[34,72,2],[36,76,2],[38,79,4],[44,76,2],[46,79,2],[48,84,4],[54,79,2],[56,76,2],[58,72,6]];
-function bootMarch(t,i,e8){let k=i%16;if(k%4===0)marchHit(t,62,.5,.16);if(k===4||k===12)marchSnare(t,.11);if(k===14||k===15)marchSnare(t,.05);if(k%2===1)marchSnare(t,.018);
+function bootMarch(t,i,e8){if(EXP.hqRoom)return hqMusic(t,i,e8);let k=i%16;if(k%4===0)marchHit(t,62,.5,.16);if(k===4||k===12)marchSnare(t,.11);if(k===14||k===15)marchSnare(t,.05);if(k%2===1)marchSnare(t,.018);
  for(let [s,m,d] of BOOT_BUGLE)if(s===i%64)marchBrass(t,m,d*e8*.92,.07)}
 function marchHit(t,f,dur,vol){let o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.setValueAtTime(f*2,t);
  o.frequency.exponentialRampToValueAtTime(f,t+.08);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
@@ -126,7 +126,7 @@ function bootResume(){if(!bootSuspended)return false;bootSuspended=false;show('g
 // Moving and live parts (boot3D): the cart, the swinging bags, the lever arms, the cutouts falling, the mannequin in
 // the changing room's occupant's colour, the curtain shut while someone is inside, the instructors' hats and the
 // Straw Candidates' rosettes.
-function bootLive3D(list,t){let T=M4.t,P0=(u,v)=>bootP(u,v),ow=INKW(),o=k=>({ow:ow*k});
+function bootLive3D(list,t){if(EXP.hqRoom)return hqLive3D(list,t);let T=M4.t,P0=(u,v)=>bootP(u,v),ow=INKW(),o=k=>({ow:ow*k});
  {let c=bootCart.car,x=c.x,z=c.y;P(list,SHAPE.box,T(x,15,z),[72,6,52],rgb(BA.metalD),o(.6));P(list,SHAPE.frustum,M4.ch(T(x,34,z),M4.rx(Math.PI)),[42,34,32],rgb('#ffd76a'),o(1));
   for(let s of [-1,1]){P(list,SHAPE.box,T(x,50,z+s*28),[80,4,4],rgb(BA.navy),o(.3));P(list,SHAPE.box,T(x+s*38,50,z),[4,4,60],rgb(BA.navy),o(.3))}P(list,SHAPE.box,T(x,42,z),[68,4,48],rgb('#8a6a4a'),{ow:0});
   for(let dx of [-22,22])for(let s of [-1,1])P(list,SHAPE.cyl,M4.ch(T(x+dx,10,z+s*18),M4.rx(Math.PI/2),M4.ry(bootCart.x*.08)),[9,5,9],rgb('#3a3a4a'),o(.4))}
@@ -161,11 +161,11 @@ function bootOverlay(o,t){if(!bootOn)return;
   if(tg.id==='talk'&&tg.npc.say)continue;o.save();pxAt(o,tg.p.x,y,tg.p.y);o.translate(0,tg.id==='talk'?-26:0);bootPill(o,label,'#fff6e2',PAL.ink,bootGlyph(p,'use'));o.restore()}
  let inS=bootHumans().filter(p=>p.stageSafe);for(let p of bootHumans()){if(!p.alive||p.room)continue;if(!p.stageSafe&&!inS.length&&!(p.dropT>0)||EXP.statusStrip&&!(p.dropT>0))continue;o.save();pxAt(o,p.x,crTop(p),p.y);o.translate(0,-34);
   if(p.dropT>0)bootPill(o,`DROPPING OUT ${Math.ceil(p.dropT)}`,'#ff4f5e','#fff');else bootPill(o,p.stageSafe?'★ SWORN IN':'UNDECIDED',p.stageSafe?'#ffd76a':'#c9c2d6',PAL.ink);o.restore()}
- {let h=BOOT.hill,c=bootP(h.u,h.v),H0=bootHill;if(H0.fill>0||H0.contested||H0.fx>0){o.save();pxAt(o,c.x,64,c.y);let R=20,k=H0.fill/BOOT_HILL_FILL;o.lineWidth=7;
+ if(!EXP.hqRoom){let h=BOOT.hill,c=bootP(h.u,h.v),H0=bootHill;if(H0.fill>0||H0.contested||H0.fx>0){o.save();pxAt(o,c.x,64,c.y);let R=20,k=H0.fill/BOOT_HILL_FILL;o.lineWidth=7;
   o.strokeStyle=PAL.ink;o.beginPath();o.arc(0,0,R,0,TAU);o.stroke();o.lineWidth=5;o.strokeStyle='rgba(255,255,255,.3)';o.stroke();
   o.strokeStyle=H0.owner?.color||'#fff';o.beginPath();o.arc(0,0,R,-Math.PI/2,-Math.PI/2+k*TAU);o.stroke();
   if(H0.contested){o.translate(0,R+16);bootPill(o,'CONTESTED','#ff9cc8',PAL.ink)}o.restore()}}
- if(bootRoom){let p=bootRoom,s=bootP(...BOOT.room.sign);o.save();pxAt(o,s.x,20,s.y);o.translate(0,-30);bootPill(o,`◀ ${p.sp.toUpperCase()} ▶`,p.color,'#fff');
+ if(bootRoom){let p=bootRoom,s=EXP.hqRoom?hqSignSpot():bootP(...BOOT.room.sign);o.save();pxAt(o,s.x,20,s.y);o.translate(0,-30);bootPill(o,`◀ ${p.sp.toUpperCase()} ▶`,p.color,'#fff');
   o.translate(0,24);o.font='800 11px system-ui';let tx=`[${bootGlyph(p,'use')}] NEXT · [${bootGlyph(p,'push')}] ACCEPT · [${bootGlyph(p,'ability')}] BACK`,
   w=o.measureText(tx).width+14;o.fillStyle='rgba(26,20,30,.75)';o.beginPath();o.roundRect(-w/2,-9,w,18,7);o.fill();o.fillStyle='#fff';o.textAlign='center';
   o.textBaseline='middle';o.fillText(tx,0,1);o.restore()}

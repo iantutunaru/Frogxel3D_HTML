@@ -200,7 +200,7 @@ function resizeWorld(){let d=worldDpr(),w=Math.max(1,Math.round(innerWidth*d)),h
 // by cameraZoom, centred, so the gutter cards and the callouts keep their places; above 1 the camera comes closer and
 // the play area's ends pass under the side gutters. The north row's façades stand in the top band.
 function playRect3D(){let v=fenceV();return[0,H/2-v,W,H/2+v]}
-function layout3D(){if(!WG)return;resizeWorld();cam=fitCamera(innerWidth,innerHeight,arenaW*settings.cameraZoom,arenaH*settings.cameraZoom,{rect:playRect3D()})}
+function layout3D(){if(!WG)return;resizeWorld();cam=hqOn()?hqCamera():fitCamera(innerWidth,innerHeight,arenaW*settings.cameraZoom,arenaH*settings.cameraZoom,{rect:playRect3D()})}
 // The match clock stands on the town hall, its foot on the hall's building line.
 function clockTop3D(el){let q=project(W/2,0,H/2-fenceV(),true);return Math.max(4-arenaTop,q.y-arenaTop-el.offsetHeight-6)+'px'}
 // Re-placed each frame once the clock has a size: a layout made while the game screen was hidden measures it as 0.

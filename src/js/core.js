@@ -124,7 +124,7 @@ const WAVE_PATTERNS=freezeDeep([
  {id:'roadblock',name:'Rolling roadblock',tier:3,on:true,cars:[WV('outer','truck',0,0),WV('outer','truck',0,1),WV('middle','car',1,0),WV('middle','car',1,1)]}]);
  const BUILD=Object.freeze({id:'I41',build:'41',version:'0.30.0',name:'41: Integration'});
  const DEFAULTS=Object.freeze({lobbyCountdown:3,lobbyInstructorReturn:5,lobbyDummyReturn:5,lobbyTipRadius:120,lobbyTipTime:4,lobbyForceStart:false,
-  lobbyForceDelay:20,tutorialBubbles:false,resumeDelay:0,debugOverlay:false,fxLungeAim:false,screenShake:true,roundWins:2,roundTimeLimit:0,respawnDelay:2,
+  lobbyForceDelay:20,...EXP.hqRoom&&{lobbyRoomW:680,lobbyRoomD:440,lobbyRoomMargin:20},tutorialBubbles:false,resumeDelay:0,debugOverlay:false,fxLungeAim:false,screenShake:true,roundWins:2,roundTimeLimit:0,respawnDelay:2,
   zoneRadius:90,zoneFillTime:20,zoneDrainRate:0,moveSpeed:255,acceleration:1040,iceFriction:1.5,pushForce:2000,pushMomentumScale:.42,pushRecovery:1.1,
   pushCharges:2,pushMinGap:.2,pushChargeEnabled:true,pushChargeMin:.35,pushChargeTime:.8,pushChargeCurve:8,pushChargeMoveScale:.6,fxChargeRing:false,
   pushChargeSteps:true,pushStepMidTime:.35,pushStepMidStrength:.65,chargePoseScale:1.5,fxChargeFlash:true,pushMaxHold:0,pushMaxHoldAction:'fire',

@@ -12,6 +12,12 @@
       "runtimeExecutable": "python",
       "runtimeArgs": ["-m", "http.server", "8131", "--directory", "prototypes"],
       "port": 8131
+    },
+    {
+      "name": "prototypes-hq",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "8132", "--directory", "prototypes"],
+      "port": 8132
     }
   ]
 }

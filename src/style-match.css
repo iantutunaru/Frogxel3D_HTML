@@ -176,3 +176,4 @@
     .audio-rows .arow{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left}.arow .aval{display:flex;align-items:center;gap:8px}
     .arow .aval i{font-style:normal;padding:0 7px;border-radius:6px;opacity:.75}.arow .aval i:hover{opacity:1;background:#0003}.arow .aval b{min-width:3.4em;text-align:center}
     .arow .abar{width:70px;height:8px;border-radius:99px;background:#0005;overflow:hidden}.arow .abar u{display:block;height:100%;background:currentColor}
+    .boot-hint.hq{flex-direction:column;gap:5px;padding:7px 14px}.boot-hint .hq-row{display:flex;align-items:center;gap:8px}.boot-hint .hq-ctl{gap:12px;font-size:12px}

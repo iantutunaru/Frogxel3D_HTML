@@ -74,7 +74,7 @@ const QUALITY_DESC={auto:'Starts every match on High and drops to Low for the re
  high:'Full detail at up to 2× pixel density, drawn as X39.02. In 3D the view is capped at about 2560×1440 pixels, with a 2048 shadow map.',
  low:'1× pixel density (capped at 1080p), no bubble glow, half the particles, gore and remains. In 3D the view renders at the Low render scale, the town keeps its shadows from a 1024 map drawn once, and critters, cars and remains get blob shadows.'}
  ;
-function updateSettingsUI(){renderPatternList();renderObjectiveText();$('#guardModeDesc').textContent=GUARD_DESC[settings.guardRecharge];
+function updateSettingsUI(){for(let el of $$('[data-exp]'))el.hidden=!EXP[el.dataset.exp];for(let el of $$('[data-exp-off]'))el.hidden=!!EXP[el.dataset.expOff];renderPatternList();renderObjectiveText();$('#guardModeDesc').textContent=GUARD_DESC[settings.guardRecharge];
  $('#hudStyleDesc').textContent=HUD_DESC[settings.hudStyle];$('#hpCueDesc').textContent=HP_CUE_DESC[settings.hpCue];
  $('#guardCueDesc').textContent=GUARD_CUE_DESC[settings.guardCue];$('#pushLimitDesc').textContent=PUSH_LIMIT_DESC[settings.pushLimit];
  $('#whiffScopeDesc').textContent=WHIFF_SCOPE_DESC[settings.parryWhiffScope];document.body.classList.toggle('hud-critter',critterHud());

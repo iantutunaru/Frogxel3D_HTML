@@ -23,10 +23,13 @@
       <section class="cat" data-cat="lobby"><div class="cat-controls">
         <h3>Bootcamp (X39.17)</h3>
         <label class="control"><span>Parade-ground countdown (s)</span><input data-setting="lobbyCountdown" type="range" min="1" max="6" step="0.5"><output></output></label>
-        <label class="control"><span>Instructor off-post timer (s)</span><input data-setting="lobbyInstructorReturn" type="range" min="2" max="12" step="0.5"><output></output></label>
+        <label class="control" data-exp-off="hqRoom"><span>Instructor off-post timer (s)</span><input data-setting="lobbyInstructorReturn" type="range" min="2" max="12" step="0.5"><output></output></label>
         <label class="control"><span>Straw Candidate off-stand timer (s)</span><input data-setting="lobbyDummyReturn" type="range" min="2" max="12" step="0.5"><output></output></label>
-        <label class="control"><span>Instructor talk range</span><input data-setting="lobbyTipRadius" type="range" min="60" max="240" step="10"><output></output></label>
-        <label class="control"><span>Tip bubble time (s)</span><input data-setting="lobbyTipTime" type="range" min="2" max="8" step="0.5"><output></output></label>
+        <label class="control" data-exp-off="hqRoom"><span>Instructor talk range</span><input data-setting="lobbyTipRadius" type="range" min="60" max="240" step="10"><output></output></label>
+        <label class="control" data-exp-off="hqRoom"><span>Tip bubble time (s)</span><input data-setting="lobbyTipTime" type="range" min="2" max="8" step="0.5"><output></output></label>
+        <label class="control" data-exp="hqRoom"><span>HQ room width</span><input data-setting="lobbyRoomW" type="range" min="400" max="900" step="20"><output></output></label>
+        <label class="control" data-exp="hqRoom"><span>HQ room depth</span><input data-setting="lobbyRoomD" type="range" min="280" max="700" step="20"><output></output></label>
+        <label class="control" data-exp="hqRoom"><span>HQ camera margin (negative crops)</span><input data-setting="lobbyRoomMargin" type="range" min="-120" max="160" step="5"><output></output></label>
         <label class="check"><input data-setting="lobbyForceStart" type="checkbox"> Force start: once half the candidates have stood on the parade ground this long, the countdown runs anyway</label>
         <label class="control" data-needs="lobbyForceStart"><span>Force-start delay (s)</span><input data-setting="lobbyForceDelay" type="range" min="5" max="60" step="5"><output></output></label>
         <label class="check"><input data-setting="tutorialBubbles" type="checkbox"> Round-1 tutorial bubbles for everyone (X39.16's per-player tutorial; off to compare with the bootcamp)</label>

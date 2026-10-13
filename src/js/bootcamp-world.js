@@ -2,7 +2,7 @@
 // The floor texture in world units over floorSpan (buildFloor3D's frame, taller): the meadow with flowers, the sand camp
 // with worn patches, pebbles and grass tufts at its edge, the road and its apron, the worn course path and every
 // station's painted ground.
-function buildBootFloor3D(){let E=TUNNEL_EXT,[y0,y1]=floorSpan(),c=document.createElement('canvas');c.width=Math.round((W+2*E)*FLOOR_S);c.height=Math.round((y1-y0)*FLOOR_S);let x=c.getContext('2d');x.scale(FLOOR_S,FLOOR_S);x.translate(E,-y0);drawBootFloor(x,-E,W+E,y0,y1);return c}
+function buildBootFloor3D(){if(EXP.hqRoom)return hqFloor3D();let E=TUNNEL_EXT,[y0,y1]=floorSpan(),c=document.createElement('canvas');c.width=Math.round((W+2*E)*FLOOR_S);c.height=Math.round((y1-y0)*FLOOR_S);let x=c.getContext('2d');x.scale(FLOOR_S,FLOOR_S);x.translate(E,-y0);drawBootFloor(x,-E,W+E,y0,y1);return c}
 function bootText(x,t,cx,cy,size,col,o={}){x.save();x.font=`900 ${size}px "Arial Black","Segoe UI Black",system-ui,sans-serif`;x.textAlign=o.align||'center';x.textBaseline='middle';if(o.alpha!=null)x.globalAlpha=o.alpha;x.fillStyle=col;x.fillText(t,cx,cy);x.restore()}
 function bootPoly(x,pts){x.beginPath();pts.forEach(([u,v],i)=>{let p=bootP(u,v);i?x.lineTo(p.x,p.y):x.moveTo(p.x,p.y)})}
 const BOOT_SAND={a:[30,-70],b:[1600,1120],r:200};
@@ -76,7 +76,7 @@ function drawBootFloor(x,X0,X1,Y0,Y1){let C=BOOT_COL;
 function bootBoardF(k){let T=M4.t;if(k==='welcome'){let p=bootP(150,-15);return M4.ch(T(p.x,70,p.y),M4.rx(-.25))}if(k==='notice'){let p=bootP(...BOOT.parade.notices);return M4.ch(T(p.x,72,p.y),M4.rx(-.22))}let c=bootP(...BOOT.command.board);return M4.ch(T(c.x,46,c.y),M4.rx(-.25))}
 const BA={canvas:'#a9bf86',canvasD:'#8fa86c',canvasL:'#c6d6a6',trim:'#f3e6c8',rope:'#b59a72',peg:'#8a6a4a',wood:'#c49a6c',woodD:'#9a7250',olive:'#93ad6e',oliveD:'#6f8a52',metal:'#9aa2b4',metalD:'#6b7385',red:'#e0606e',navy:PODIUM.navy,gold:'#e0a92e',cream:'#f3e6c8',
  lilac:'#d9b8ea',lilacD:'#b993d1',pink:'#ee8fb2',slate:'#a9c0c4',slateD:'#86a0a5',sandbag:'#d9c79a',tyre:'#3d3150',glass:PAL.glass,straw:'#d8c08f',stone:'#cfc6b6',leaf:['#ff7fb0','#c58cf0','#ffa1c9','#a07ff0','#ffc93a'],pine:['#5fa79c','#6fb8a8','#4f978c'],bush:['#62b45d','#7ccf6e','#8fd18a']};
-function bootWorld3D(B,box){let T=M4.t,P0=(u,v)=>bootP(u,v),smoke=[],md=(i,n)=>((i%n)+n)%n,
+function bootWorld3D(B,box){if(EXP.hqRoom)return hqWorld3D(B,box);let T=M4.t,P0=(u,v)=>bootP(u,v),smoke=[],md=(i,n)=>((i%n)+n)%n,
   fr=(x,z,yaw)=>M4.ch(T(x,0,z),M4.ry(yaw)),Bf=(F,sh,x,y,z,d,col,k=1,...rot)=>B(sh,M4.ch(F,T(x,y,z),...rot),d,col,k),
   rod=(p,q,r,col,k=.4)=>{let s=seg(p,q);B(SHAPE.cyl,s.m,[r,s.l,r],col,k)},
   rodF=(F,p,q,r,col,k=.4)=>{let s=seg(p,q);B(SHAPE.cyl,M4.mul(F,s.m),[r,s.l,r],col,k)},
@@ -202,7 +202,7 @@ function paintBoard(x,w,h,lines,o={}){x.fillStyle=o.bg||'#fff6e2';x.fillRect(0,0
   x.font=font||`900 ${size}px "Arial Black","Segoe UI Black",system-ui,sans-serif`;let s=Math.min(1,(w-2*x.lineWidth-20)/Math.max(1,x.measureText(t).width));
   x.save();x.translate(w/2,y+size*.59);x.scale(s,1);x.fillStyle=col||PODIUM.navy;x.fillText(t,0,0);x.restore();y+=size*1.18}}
 const BOOT_STEP_NAMES=['TACKLE BAGS','SAND RING','GRENADE RANGE','TAKE THE HILL','RAILCART'];
-function boot3D(list){let T=M4.t,P0=(u,v)=>bootP(u,v),t=performance.now()*.001,wood={bg:'#c49a6c',edge:'#8a6a4a',grain:true};
+function boot3D(list){if(EXP.hqRoom)return hq3D(list);let T=M4.t,P0=(u,v)=>bootP(u,v),t=performance.now()*.001,wood={bg:'#c49a6c',edge:'#8a6a4a',grain:true};
  // The welcome board by the gate.
  {let p=P0(150,-15);bootQuad(list,bootSignTex('welcome',620,240,(x,w,h)=>{paintBoard(x,w,h,[[30,'★ PUDDLETON ★','#fff6e2'],[66,'CANDIDATE','#fff6e2'],[66,'BOOTCAMP','#ffd76a']],{bg:PODIUM.navy,edge:'#e0a92e',border:14})}),M4.mul(bootBoardF('welcome'),T(0,-23,.4)),118,46)}
  // The truck's banner on its canvas side facing the camera.
@@ -286,5 +286,5 @@ function bootHumans(){return players.filter(p=>!p.npc)}
 function bootNpc(kind,k,sp,name,u,v,color){let s=bootP(u,v),p=makePlayer({type:'npc',slot:20+k,sp,ability:'block',tut:false},100+k);Object.assign(p,{npc:kind,
  name,tag:name,color,baseSlot:0,spawn:s,post:s,lineI:0,met:new Set(),offT:0});bootReset(p);Object.assign(p,{x:s.x,y:s.y,protected:false,fx:0,fy:1,baseSlot:-1});
  return p}
-function bootSpawnNpcs(){BOOT.posts.forEach((s,k)=>players.push(bootNpc('instructor',k,s.sp,s.name,s.u,s.v,BOOT_INST_COL)));
+function bootSpawnNpcs(){if(EXP.hqRoom)return hqSpawnNpcs();BOOT.posts.forEach((s,k)=>players.push(bootNpc('instructor',k,s.sp,s.name,s.u,s.v,BOOT_INST_COL)));
  [...BOOT.ring.dummies,...BOOT.ammo].forEach(([u,v],k)=>{let d=bootNpc('dummy',10+k,'frog','Straw Candidate',u,v,BOOT_DUMMY_COL);d.noTag=true;players.push(d)})}

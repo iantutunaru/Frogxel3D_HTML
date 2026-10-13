@@ -15,7 +15,7 @@ function bootV(v){return H/2-fenceV()+v*2*fenceV()/BOOT_D}
 function bootP(u,v){return{x:bootU(u),y:bootV(v)}}
 // The walkable clearing's y range, and the floor's (the walkable range plus the ground the camera shows past it).
 function bootSpan(){return[bootV(-BOOT_N),bootV(BOOT_D+BOOT_S)]}
-function floorSpan(){return bootOn?[bootV(-BOOT_N)-140,bootV(BOOT_D+BOOT_S)+140]:[0,H]}
+function floorSpan(){return bootOn?EXP.hqRoom?hqFloorSpan():[bootV(-BOOT_N)-140,bootV(BOOT_D+BOOT_S)+140]:[0,H]}
 function yLimits(){return bootOn?[-4000,H+4000]:[0,H]}
 // Plan v5. West: the road through the gate to the diagonal truck and its line of four spawn pads; check-in down the
 // west edge: the changing room, the Armory and the Command tent, each used from a door spot on its yard side (Y). The
@@ -43,7 +43,7 @@ const BOOT={
 // Blockout greys: buildings, their darker parts, props, trees; and the function colours on the floor.
 const BOOT_COL={b:'#c9c5cf',b2:'#aea9b6',p:'#bdb8c3',tree:'#9fb59c',trunk:'#8f8a96',bush:'#a9bfa5',sand:'#ead9b2',dirt:'#dcc69a',gravel:'#e3dccd',lane:'#e4cfa4',ringFloor:'#f0dca8',hill:'#b9cf8f',spot:'#f5d76e',navy:PODIUM.navy,cream:PODIUM.cream};
 function bootParade(){let q=BOOT.parade,c=bootP(q.u,q.v);return{x:c.x,y:c.y,r:bootU(q.R)}}
-function bootInStage(p){let c=bootParade();return p.alive&&!p.heldBy&&len(p.x-c.x,p.y-c.y)<=c.r}
+function bootInStage(p){if(EXP.hqRoom)return hqOnMat(p);let c=bootParade();return p.alive&&!p.heldBy&&len(p.x-c.x,p.y-c.y)<=c.r}
 // The clearing's walls: north and south of the extended span, and past BOOT_SIDE outside x 0 and W.
 function bootWalls(){let [y0,y1]=bootSpan(),x0=-4000,w=W+8000,s=bootU(BOOT_SIDE);walls.length=0;
  walls.push({x:x0,y:y0-4000,w,h:4000},{x:x0,y:y1,w,h:4000},{x:x0,y:y0,w:-s-x0,h:y1-y0},{x:W+s,y:y0,w:x0+w-W-s,h:y1-y0})}
@@ -64,13 +64,13 @@ function bootObstacles(){let O=[],B0=BOOT,R=(k,r,c)=>O.push(bootRectCap(k,r,c));
  for(let [u,v,r,k] of B0.lone)O.push(bootCap(k,[u,v],null,r));for(let [u,v] of B0.stumps)O.push(bootCap('stump',[u,v],null,10,'hurdle'));
  for(let [n,u,v] of B0.steps)O.push(bootCap('sign',[u,v],null,5));
  obstacles=O;hiddenObstacles=0}
-function bootLayout(){placeRoad();let changed=applyZoom();SPAWN_R=BOOT_PAD_R;bootWalls();BOOT.pads.forEach((q,i)=>{spawns[i]=bootP(q[0],q[1])});bootObstacles();if(changed)layout()}
+function bootLayout(){if(EXP.hqRoom)return hqLayout();placeRoad();let changed=applyZoom();SPAWN_R=BOOT_PAD_R;bootWalls();BOOT.pads.forEach((q,i)=>{spawns[i]=bootP(q[0],q[1])});bootObstacles();if(changed)layout()}
 // No road traffic in the lobby: the railcart is the vehicle lesson.
 function bootTrafficLanes(){return[]}
 function bootTunBox(){return[-1e6,1e6,0,0]}
 // The Hill's visual rise: flat on top (BOOT.hill.top), easing down to the ground at its rim. Drawing only.
 const BOOT_HILL_H=10;
-function bootLift(x,y){let h=BOOT.hill,c=bootP(h.u,h.v),d=len(x-c.x,y-c.y),t0=bootU(h.top),R=bootU(h.R);return d<=t0?BOOT_HILL_H:d>=R?0:BOOT_HILL_H*(.5+.5*Math.cos((d-t0)/(R-t0)*Math.PI))}
+function bootLift(x,y){if(EXP.hqRoom)return 0;let h=BOOT.hill,c=bootP(h.u,h.v),d=len(x-c.x,y-c.y),t0=bootU(h.top),R=bootU(h.R);return d<=t0?BOOT_HILL_H:d>=R?0:BOOT_HILL_H*(.5+.5*Math.cos((d-t0)/(R-t0)*Math.PI))}
 // The fields a player starts the lobby with, as startRound gives them, standing on their pad.
 function bootReset(p){let s=spawnOf(p);Object.assign(p,{x:s.x,y:s.y,r:PLAYER_R,alive:true,protected:true,respawn:0,score:0,fill:0,fillState:'idle',pushT:0,
  pushFlash:0,...freshCharges(),immuneFlash:0,blockHitFx:0,blockBreakFx:0,parryFx:0,...COMBAT_RESET,hp:settings.maxHealth,hpLag:settings.maxHealth,dmgFlashT:0,
@@ -81,12 +81,12 @@ function bootAddPlayer(j){let p=makePlayer(j,j.slot);p.baseSlot=j.slot;bootReset
 function bootEnter(){bootOn=true;document.body.classList.add('boot');phase='camp';phaseTime=0;round=1;crownId=null;roundWinner=null;overtime=false;zoneScorerId=-1;zoneKingId=-1;zoneCount=0;zonePulse=null;
  placeLayout();players=[];for(let j of joined.slice().sort((a,b)=>a.slot-b.slot)){j.ready=false;bootAddPlayer(j)}bootInitParts();bootSpawnNpcs();simTime=0;seedTraffic();clearScene(gameScene,players);clearPause();hidePauseMenu();hideCallout();consumeInputEdges();
  show('game');buildHUD();updateHUD();last=performance.now();matchLive=true;pauseDrawn=false;bootCount=0;bootHint()}
-function bootLeave(){if(!bootOn)return;bootOn=false;bootRoom=null;bootSuspended=false;document.body.classList.remove('boot');matchLive=false;players=[];cars=[];phase='lobby';joined=[];clearPause();hidePauseMenu();hideCallout();bootHint()}
+function bootLeave(){if(!bootOn)return;bootOn=false;bootRoom=null;bootSuspended=false;document.body.classList.remove('boot');matchLive=false;players=[];cars=[];phase='lobby';joined=[];clearPause();hidePauseMenu();hideCallout();bootHint();if(EXP.hqRoom)layout3D()}
 function bootJoin(entry){if(joined.length>=4)return;let j=newEntry(entry);joined.push(j);joinBlip(true);bootAddPlayer(j);buildHUD();bootHint()}
 function bootKey(set,code){let k=keysets[set];if(joined.some(x=>x.type==='keyboard'&&x.keyset===set))return;if(code===k.push||k.keys.includes(code)){pressed.delete(code);bootJoin({type:'keyboard',keyset:set})}}
 function bootPollJoin(){for(let g of navigator.getGamepads?.()||[]){if(!g||!padEdges[g.index]?.[0]||joined.some(x=>x.type==='pad'&&x.pad===g.index))continue;padEdges[g.index]=[];bootJoin({type:'pad',pad:g.index})}}
 // The lobby's step: the players, then the parade ground. Nothing is logged.
-function bootStep(dt){simTime+=dt;bootStepAll(dt);bootReadyStep(dt)}
+function bootStep(dt){simTime+=dt;if(EXP.hqRoom)hqStepAll(dt);else bootStepAll(dt);bootReadyStep(dt)}
 // With 2+ joined and every one of them alive on the parade ground, POLLS OPEN IN 3, 2, 1, then the match. Anyone
 // stepping off cancels it.
 function bootReadyStep(dt){let hs=bootHumans(),inS=hs.filter(bootInStage).length,all=hs.length>=2&&hs.length===joined.length&&inS===hs.length;
@@ -96,9 +96,9 @@ function bootReadyStep(dt){let hs=bootHumans(),inS=hs.filter(bootInStage).length
  let before=Math.ceil(bootCount);if(bootCount<=0){bootCount=settings.lobbyCountdown;before=0}bootCount-=dt;let n=Math.ceil(bootCount);
  if(bootCount<=0){bootCount=0;queueMicrotask(bootStartMatch);return}
  if(n!==before){callout({sub:'POLLS OPEN IN',big:String(n),count:true},null);beep(440+Math.max(0,settings.lobbyCountdown-n)*110,.08,'square',.04)}}
-function bootStartMatch(){if(!bootOn)return;bootLast=bootRecord();if(bootRoom){bootRoom.input.sp=bootRoom.room.orig;bootRoom=null}for(let j of joined)j.ready=true;bootOn=false;document.body.classList.remove('boot');hideCallout();bootHint();startMatch()}
+function bootStartMatch(){if(!bootOn)return;bootLast=bootRecord();if(bootRoom){bootRoom.input.sp=bootRoom.room.orig;bootRoom=null}for(let j of joined)j.ready=true;bootOn=false;if(EXP.hqRoom)layout3D();document.body.classList.remove('boot');hideCallout();bootHint();startMatch()}
 // Join hint along the bottom: who can still enlist and how, and how to start.
-function bootHint(){let el=$('#bootHint');if(!el)return;let free=[0,1].filter(i=>!joined.some(x=>x.type==='keyboard'&&x.keyset===i)).map(i=>keysets[i].glyphs.push[0]),
+function bootHint(){let el=$('#bootHint');if(!el)return;if(EXP.hqRoom)return hqHint(el);let free=[0,1].filter(i=>!joined.some(x=>x.type==='keyboard'&&x.keyset===i)).map(i=>keysets[i].glyphs.push[0]),
   html=!bootOn?'':joined.length<4?`<span class="pp">${keycaps([...free])}<i class="key round">A</i><span><b>Push/Dash</b> to enlist</span></span><em>·</em><span>${joined.length<2?'Need 2+ candidates':'Everyone on the <b>parade ground</b> to start'}</span>`:'<span>Everyone on the <b>parade ground</b> to start</span>';
  if(html===bootHintKey)return;bootHintKey=html;el.innerHTML=html;el.classList.toggle('show',!!html)}
 
