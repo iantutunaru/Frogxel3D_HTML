@@ -106,3 +106,6 @@ overwritten later (build numbers never change).
 ## Stage notes
 
 - **Stage 0.** `usage.mjs` is a Node port of Sparta's `usage.py`, adding the `proto ~k` and `html w` columns.
+- **For stage 1.** Git converts LF to CRLF in the working copy (`core.autocrlf`), and X39.17 has CRLF on every line.
+  The byte-identical check has to compare against the working-copy file, and `build.mjs` must write CRLF
+  (or normalise both sides the same way).
