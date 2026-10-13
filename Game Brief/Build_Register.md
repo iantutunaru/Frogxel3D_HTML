@@ -100,8 +100,8 @@ the build for those sessions. The rows, notes and specs are in the [archive](Bui
     (X39.09). One authored street-furniture layout replaces `obstacleDensity` (X39.10).
   - HUD and cues: no HUD cards (`hudStyle`); HP read from the body plus a floor HP ring (`hpCue`); a guard icon over
     the head (`guardCue`); billboards carry the vote % and the round lamps. (X39.10, X39.13, X39.14)
-  - Lobby (§12, §17): the bootcamp replaces the join screen, character select, ready and hold-to-start, the Tips
-    overlay and the tutorial toggle. Its instructors and Straw Candidates are scripted training props, not bots.
+  - Lobby (§12, §17): the bootcamp replaces the join screen, character select, ready and hold-to-start, the Controls
+    and Tips overlays and the tutorial toggle. Its instructors and Straw Candidates are scripted training props, not bots.
     (X39.17)
   - Playtest logger: a session log auto-saved per match, with markers and post-match ratings. (X39.12)
 - **Table playtests still owed** (each spec's settling test, now run against I40 by flipping its setting):

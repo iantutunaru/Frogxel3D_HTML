@@ -48,7 +48,7 @@ Every new integration build or experiment gets an entry in `Game Brief/Build_Reg
 ## Runtime and presentation
 
 - Target current desktop Google Chrome with WebGL2. Without WebGL2 the page shows a note and does not start.
-- The gameplay view is 3D: one fixed, shared camera during play over a 2D simulation. The camera may move outside play. 2D canvas drawing is for the HUD, UI overlays, the 3D floor's decal texture, tips icons and settings previews.
+- The gameplay view is 3D: one fixed, shared camera during play over a 2D simulation. The camera may move outside play. 2D canvas drawing is for the HUD, UI overlays, the 3D floor's decal texture and settings previews. Critters, vehicles and remains always draw as 3D renders, previews and menus included.
 - 3D serves playtest readability. Renderer and visual experiments must serve the readability of a rule or mechanic; camera and art direction stay Unity open questions that HTML only informs.
 - Preserve the storybook town styling of the City avenue.
 - Adapt the layout to the browser viewport; it fits and stays usable at 1280x720 or larger.
@@ -63,7 +63,7 @@ Every new integration build or experiment gets an entry in `Game Brief/Build_Reg
 - Store defaults in the source and reset to them on each load, with no cookies, `localStorage`, IndexedDB or other browser persistence.
 - Support settings export and import as JSON.
 - Record score, prizes banked, prizes dropped, deaths, pushes landed, carrier interceptions, and time spent carrying for each player. Show these in a post-match summary, which may sit behind a Stats pill on the round tally and awards screens, and include them in the results JSON export. Version-specific statistics may be added without removing the shared fields.
-- Player-facing onboarding (tutorial bubbles, Controls and Tips overlays, the bootcamp's stations) is game UI. An in-prototype test guide or version-notes panel is not; those notes belong in the register and specs.
+- Player-facing onboarding (tutorial bubbles, the bootcamp's stations and instructors) is game UI. An in-prototype test guide or version-notes panel is not; those notes belong in the register and specs.
 
 ## Dev tooling
 

@@ -13,6 +13,8 @@ before a Unity build. Keep this file short (2-3 KB): status, next step, commands
   the list and I40's baseline changes from GDD v0.3 are in the I40 note in `Game Brief/Build_Register.md`.
 - Lobby rebuild (Planned, draft): step 1 research done; step 2 evaluation follows the weekend playtest. Brief:
   [Specs/lobby-rebuild.md](Game%20Brief/Specs/lobby-rebuild.md).
+- `src/` since I40, no rule changes (ship in the next numbered build): the dead legacy join screen with its Controls and
+  Tips overlays is gone, and so is the dead 2D drawing of critters, vehicles, remains and menu debris.
 - The workflow overhaul (`docs/workflow-overhaul.md`) is done (stage 5: X40.01 was its first feature chat).
 
 ## Next
