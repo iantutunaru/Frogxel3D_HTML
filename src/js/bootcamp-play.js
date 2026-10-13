@@ -159,7 +159,7 @@ function bootOverlay(o,t){if(!bootOn)return;
  let shown=new Map();for(let p of bootHumans()){if(!p.alive||p.room)continue;let tg=bootNear(p);if(!tg||shown.has(tg.npc||tg.id+(tg.which||'')))continue;shown.set(tg.npc||tg.id+(tg.which||''),1);
   let label=tg.id==='talk'?'TALK':tg.id==='armory'?(p.ability==='phase'?'→ BLOCK':'→ PHASE'):tg.id==='hq'?(p.hq?'CLOSE':'CONTROLS'):tg.which==='traffic'?'TRAFFIC':'GRAB',y=tg.id==='talk'?(CR_TOP[avSpecies(tg.npc)]||CR.top)*crR(tg.npc)*1.1:46;
   if(tg.id==='talk'&&tg.npc.say)continue;o.save();pxAt(o,tg.p.x,y,tg.p.y);o.translate(0,tg.id==='talk'?-26:0);bootPill(o,label,'#fff6e2',PAL.ink,bootGlyph(p,'use'));o.restore()}
- let inS=bootHumans().filter(p=>p.stageSafe);for(let p of bootHumans()){if(!p.alive||p.room)continue;if(!p.stageSafe&&!inS.length&&!(p.dropT>0))continue;o.save();pxAt(o,p.x,crTop(p),p.y);o.translate(0,-34);
+ let inS=bootHumans().filter(p=>p.stageSafe);for(let p of bootHumans()){if(!p.alive||p.room)continue;if(!p.stageSafe&&!inS.length&&!(p.dropT>0)||EXP.statusStrip&&!(p.dropT>0))continue;o.save();pxAt(o,p.x,crTop(p),p.y);o.translate(0,-34);
   if(p.dropT>0)bootPill(o,`DROPPING OUT ${Math.ceil(p.dropT)}`,'#ff4f5e','#fff');else bootPill(o,p.stageSafe?'★ SWORN IN':'UNDECIDED',p.stageSafe?'#ffd76a':'#c9c2d6',PAL.ink);o.restore()}
  {let h=BOOT.hill,c=bootP(h.u,h.v),H0=bootHill;if(H0.fill>0||H0.contested||H0.fx>0){o.save();pxAt(o,c.x,64,c.y);let R=20,k=H0.fill/BOOT_HILL_FILL;o.lineWidth=7;
   o.strokeStyle=PAL.ink;o.beginPath();o.arc(0,0,R,0,TAU);o.stroke();o.lineWidth=5;o.strokeStyle='rgba(255,255,255,.3)';o.stroke();

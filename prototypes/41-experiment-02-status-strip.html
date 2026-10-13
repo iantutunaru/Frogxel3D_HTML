@@ -407,6 +407,26 @@
      pointer-events:none}.boot-hint.show{display:flex}body.boot .boot-hint b{color:#2a1e33;font-weight:900}.boot-hint em{font-style:normal;opacity:.6}
      .boot-hint .pp{display:inline-flex;align-items:center;gap:5px}body:not(.boot) .boot-hint{display:none}
     p.mode-desc.off{opacity:.45}
+    /* Lobby status strip (X41.02): the next-step line over four player slots along the bottom edge, lobby only. Sized
+       in vh so its text clears the 2.4% floor at any 16:9 size; the busts stand up out of the slots' top edge. */
+    .lstrip{position:fixed;left:0;right:0;bottom:0;z-index:30;display:none;flex-direction:column;align-items:center;gap:1.1vh;padding:0 16px 1.4vh;
+     pointer-events:none;font-family:system-ui}body.boot.strip .lstrip{display:flex}body.strip .boot-hint{display:none!important}
+    .lstep{padding:.7vh 2.2vh;border-radius:1.8vh;background:#fff6e2;border:.45vh solid #2f3d6b;box-shadow:0 .55vh 0 #2f3d6b55;font:900 4vh/1.15 system-ui;
+     color:#2a1e33;white-space:nowrap}.lstep b{-webkit-text-stroke:.1vh #2a1e33}
+    .lslots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.2vh;width:min(100%,190vh)}
+    .lslot{position:relative;display:grid;grid-template-columns:10.2vh minmax(0,1fr);align-items:center;height:11.6vh;padding-right:1vh;border-radius:1.8vh;
+     background:color-mix(in srgb,var(--pc) 24%,#fff6e2);border:.45vh solid var(--pc);box-shadow:0 .55vh 0 #2f3d6b55;color:#2a1e33}
+    .lslot canvas.portrait{align-self:end;width:11.6vh;height:11.9vh;margin:-3vh 0 0 -.8vh;filter:drop-shadow(0 .3vh 0 #0006)}
+    .lmain{display:flex;flex-direction:column;gap:.7vh;min-width:0}
+    .lhead{display:flex;align-items:center;gap:1vh}.lname{font:900 3.6vh/1 system-ui;color:var(--pc);-webkit-text-stroke:.14vh #2a1e33;paint-order:stroke fill}
+    .lload{display:inline-flex;align-items:center;gap:.4vh;font:900 2.4vh/1 system-ui;letter-spacing:.04em}.lload canvas{width:3.2vh;height:3.2vh}
+    .lload.leaving{color:#d8243a}
+    .ltick{margin-left:auto;flex:none;display:grid;place-items:center;width:3.8vh;height:3.8vh;border-radius:50%;border:.4vh dashed #2a1e3355}
+    .lslot.ready .ltick{border:.4vh solid #2a1e33;background:#3fcf6a}.lslot.ready .ltick::after{content:'';width:1.1vh;height:2vh;margin-top:-.4vh;
+     border:solid #fff;border-width:0 .55vh .55vh 0;transform:rotate(45deg)}
+    .lkeys{display:flex;flex-wrap:wrap;gap:.5vh .8vh;font:800 2.4vh/1 system-ui;color:#4a3f55}.lkeys span{display:inline-flex;align-items:center;gap:.4vh}
+    .lkeys .key{height:2.9vh;min-width:2.9vh;padding:0 .5vh;border-radius:.7vh;font-size:2.2vh;background:#fff;box-shadow:0 .35vh 0 #7d8894}
+    .lslot.free{background:#e4e1e8;border-color:#a9a3b2;color:#6d6677}.lslot.free .lname{color:#bdb7c6}.lslot.free .ltick{visibility:hidden}.lslot.free canvas.portrait{opacity:.3;filter:none}
   </style>
 </head>
 <body>
@@ -4804,6 +4824,7 @@ function updateHUD(){let now=performance.now(),debug=settings.debugOverlay,debug
  // for the last URGENT_TIME seconds, and reads OT in overtime.
  let limit=settings.roundTimeLimit,elapsed=phase==='countdown'?0:phaseTime,left=Math.max(0,limit-elapsed);
  put(hudLast,'clock',overtime?'OT':limit?fmtClock(Math.ceil(left-1e-9)):fmtClock(Math.floor(elapsed)),v=>$('#timer').textContent=v);
+ if(EXP.statusStrip)stripUpdate();
  put(hudLast,'rush',phase==='play'?wavePhase():'',v=>$('#rushPip').className='rush-pip'+(v==='warn'?' warn':v==='rush'?' on':''));
  put(hudLast,'urgent',overtime||!!limit&&phase==='play'&&left<=URGENT_TIME,v=>$('#timer').classList.toggle('urgent',v));
  let owner=zoneOwner();
@@ -5517,7 +5538,7 @@ function bootOverlay(o,t){if(!bootOn)return;
  let shown=new Map();for(let p of bootHumans()){if(!p.alive||p.room)continue;let tg=bootNear(p);if(!tg||shown.has(tg.npc||tg.id+(tg.which||'')))continue;shown.set(tg.npc||tg.id+(tg.which||''),1);
   let label=tg.id==='talk'?'TALK':tg.id==='armory'?(p.ability==='phase'?'→ BLOCK':'→ PHASE'):tg.id==='hq'?(p.hq?'CLOSE':'CONTROLS'):tg.which==='traffic'?'TRAFFIC':'GRAB',y=tg.id==='talk'?(CR_TOP[avSpecies(tg.npc)]||CR.top)*crR(tg.npc)*1.1:46;
   if(tg.id==='talk'&&tg.npc.say)continue;o.save();pxAt(o,tg.p.x,y,tg.p.y);o.translate(0,tg.id==='talk'?-26:0);bootPill(o,label,'#fff6e2',PAL.ink,bootGlyph(p,'use'));o.restore()}
- let inS=bootHumans().filter(p=>p.stageSafe);for(let p of bootHumans()){if(!p.alive||p.room)continue;if(!p.stageSafe&&!inS.length&&!(p.dropT>0))continue;o.save();pxAt(o,p.x,crTop(p),p.y);o.translate(0,-34);
+ let inS=bootHumans().filter(p=>p.stageSafe);for(let p of bootHumans()){if(!p.alive||p.room)continue;if(!p.stageSafe&&!inS.length&&!(p.dropT>0)||EXP.statusStrip&&!(p.dropT>0))continue;o.save();pxAt(o,p.x,crTop(p),p.y);o.translate(0,-34);
   if(p.dropT>0)bootPill(o,`DROPPING OUT ${Math.ceil(p.dropT)}`,'#ff4f5e','#fff');else bootPill(o,p.stageSafe?'★ SWORN IN':'UNDECIDED',p.stageSafe?'#ffd76a':'#c9c2d6',PAL.ink);o.restore()}
  {let h=BOOT.hill,c=bootP(h.u,h.v),H0=bootHill;if(H0.fill>0||H0.contested||H0.fx>0){o.save();pxAt(o,c.x,64,c.y);let R=20,k=H0.fill/BOOT_HILL_FILL;o.lineWidth=7;
   o.strokeStyle=PAL.ink;o.beginPath();o.arc(0,0,R,0,TAU);o.stroke();o.lineWidth=5;o.strokeStyle='rgba(255,255,255,.3)';o.stroke();
@@ -5539,6 +5560,44 @@ function bootChalk(o,p){let pad=p.input.type==='pad',g=a=>bootGlyph(p,a),rows=[[
   o.textBaseline='middle';o.fillText(`${p.name.split(' ')[0]} · CONTROLS`,0,-h/2+18);
  o.font='600 12.5px "Comic Sans MS","Segoe Print",cursive';rows.forEach(([a,b],i)=>{let y=-h/2+42+i*21;o.textAlign='left';o.fillStyle='rgba(255,255,255,.75)';o.fillText(a,-w/2+12,y);o.textAlign='right';o.fillStyle='#fff';o.fillText(b,w/2-12,y)})}
 
+// ---------- Lobby status strip (X41.02, EXP.statusStrip) ----------
+// A bottom screen-edge strip, lobby only: one slot per player in their colour with a 3D bust (the HUD's portrait
+// canvas, so drawPortraits keeps it breathing), the name, the loadout's guard icon, their own controls and a ready tick;
+// free slots are grey with the join keys. One next-step line sits above it, in place of the hint pill. The strip
+// reads the lobby only through lobbyState(), so any room can feed it.
+
+// The room's reader: whether a player is ready, the countdown left (0 when none), and the words that say how to get
+// ready. The bootcamp's parade ground is the default; another room (X41.01's HQ: each player on their own mat) sets
+// its own while it runs.
+let lobbyRoom={ready:p=>!!p.stageSafe,count:()=>bootCount,goal:'Everyone onto the <b>parade ground</b>'};
+// The lobby as the strip reads it: the four slots, joined or free, and the room's countdown and goal.
+function lobbyState(){let R=lobbyRoom;return{count:R.count(),goal:R.goal,slots:[0,1,2,3].map(i=>{let j=joined.find(e=>e.slot===i),p=j&&players.find(q=>!q.npc&&q.input===j);
+ return j?{slot:i,on:true,input:j,sp:p?.sp||j.sp,ability:p?.ability||j.ability,ready:!!p&&R.ready(p),leaving:p&&p.dropT>0?Math.ceil(p.dropT):0}:{slot:i,on:false,sp:AV_SPECIES[i]}})}}
+// A player's own controls as [glyph, action] pairs: their pad's buttons or their half of the keyboard. Attack is one
+// button unless the attack mode splits light and heavy. Use stays with the room's own prompts, which show its key.
+function stripControls(j){let pad=j.type==='pad',b=keyBinds[j.keyset],g=keyGlyph,split=settings.attackMode!=='tap'&&settings.attackMode!=='heavy';
+ return[[pad?'Stick':moveName(b),'move'],[pad?'A':g(b.push),'push'],[pad?'X':g(b.light),split?'light':'hit'],...split?[[pad?'Y':g(b.heavy),'heavy']]:[],
+  [pad?'B':g(b.grab),'grab'],[abilityGlyph(j)[0],ABILITIES[j.ability].label.toLowerCase()]]}
+function stripKey(k){return`<i class="key${k.length>1?' wide':''}">${k}</i>`}
+// Free slots' join keys: A on any pad and Push on each keyboard half still free.
+function stripJoinKeys(){return['A',...[0,1].filter(i=>!joined.some(x=>x.type==='keyboard'&&x.keyset===i)).map(i=>keyGlyph(keyBinds[i].push))]}
+// The next step, in plain words.
+function stripStep(s){let on=s.slots.filter(q=>q.on),wait=on.filter(q=>!q.ready),tag=q=>`<b style="color:${colors[q.slot]}">P${q.slot+1}</b>`;
+ if(s.count>0)return`Starting in ${Math.ceil(s.count)}…`;if(!on.length)return'Press a button to join';if(on.length<2)return'Waiting for a second player to join';
+ if(!on.some(q=>q.ready))return s.goal+' to start';if(wait.length)return'Waiting for '+wait.map(tag).join(wait.length>2?', ':' and ').replace(/, (?=[^,]*$)/,' and ');return'Starting…'}
+let stripEl=null,stripKeys=[];
+function stripBuild(){stripEl=document.createElement('div');stripEl.className='lstrip';stripEl.innerHTML=`<div class="lstep"></div><div class="lslots">${[0,1,2,3].map(i=>`<div class="lslot" style="--pc:${colors[i]}">${portraitHTML(i,'idle')}<div class="lmain"><div class="lhead"><b class="lname">P${i+1}</b><span class="lload"><canvas></canvas><span></span></span><i class="ltick"></i></div><div class="lkeys"></div></div></div>`).join('')}</div>`;
+ document.querySelector('#game').append(stripEl);document.body.classList.add('strip')}
+// The loadout's icon: the match's guard icon, full.
+function stripLoadIcon(cv,kind){let d=renderDpr(),s=cv.clientHeight*d;if(!s)return;cv.width=cv.height=Math.round(s);let x=cv.getContext('2d');x.clearRect(0,0,s,s);x.translate(s/2,s*.52);drawGuardIcon(x,{kind,m:1},s*.34)}
+// Called every frame; writes only what changed.
+function stripUpdate(){if(!bootOn)return;if(!stripEl)stripBuild();let s=lobbyState(),step=stripStep(s);if(stripKeys[4]!==step){stripKeys[4]=step;stripEl.querySelector('.lstep').innerHTML=step}
+ s.slots.forEach((q,i)=>{let key=q.on?[q.sp,q.ability,q.ready,q.leaving,stripControls(q.input).join(),settings.attackMode].join('|'):'free|'+stripJoinKeys().join();if(stripKeys[i]===key)return;stripKeys[i]=key;
+  let el=stripEl.querySelectorAll('.lslot')[i],cv=el.querySelector('.portrait'),load=el.querySelector('.lload');el.classList.toggle('free',!q.on);el.classList.toggle('ready',!!q.ready);
+  cv.dataset.sp=q.sp;cv.dataset.mode=q.on?q.ready?'win':'idle':'sil';cv._k=null;
+  load.querySelector('span').textContent=q.on?q.leaving?`LEAVING ${q.leaving}`:ABILITIES[q.ability].label.toUpperCase():'JOIN';load.classList.toggle('leaving',!!q.leaving);
+  let ic=load.querySelector('canvas');ic.hidden=!q.on;if(q.on)stripLoadIcon(ic,q.ability);
+  el.querySelector('.lkeys').innerHTML=q.on?stripControls(q.input).map(([k,a])=>`<span>${stripKey(k)}${a}</span>`).join(''):`<span>${stripJoinKeys().map(stripKey).join('')}to join</span>`})}
 // ================================================================================================================
 // 3D view. The simulation stays on its 2D plane: game x is world x, game y is world z (south, toward the camera) and
 // world y is height. Everything here only reads game state. The look follows Happy Tree Friends, read like Boomerang
@@ -7656,7 +7715,7 @@ function overlayPlayer(o,p,t){if(!p.alive||p.room)return;let r=p.r*ZOOM,V=PLAYER
    o.textBaseline='middle';o.lineJoin='round';o.lineWidth=fs*.16;o.strokeStyle=PAL.ink;o.strokeText(n,0,y);o.fillStyle=on?'#fff':p.color;o.fillText(n,0,y);
    o.restore()}
  else if(p.tut){o.save();bbAt(o,p.x,top+6,p.y,p.x,p.y+(-2.45*r*PLAYER_VISUAL_SCALE-8)/ZOOM);liftOv(o,lift);drawTutorialBubble(p);o.restore()}
- else if(settings.nameTags&&!p.noTag){let tag=p.tag||p.name.split(' ')[0];o.save();pxAt(o,p.x,top,p.y);liftOv(o,lift);o.font='900 13px system-ui,sans-serif';
+ else if(settings.nameTags&&!p.noTag&&!(EXP.statusStrip&&bootOn)){let tag=p.tag||p.name.split(' ')[0];o.save();pxAt(o,p.x,top,p.y);liftOv(o,lift);o.font='900 13px system-ui,sans-serif';
   let w=o.measureText(tag).width+12;o.translate(0,-13);o.fillStyle=PAL.ink;o.beginPath();o.roundRect(-w/2,-9,w,19,8);o.fill();o.fillStyle=p.color;o.beginPath();
   o.roundRect(-w/2+2,-7,w-4,15,6);o.fill();o.fillStyle='#fff';o.textAlign='center';o.textBaseline='middle';o.lineWidth=3;o.strokeStyle=PAL.ink;o.strokeText(tag,
   0,1);o.fillText(tag,0,1);o.restore()}

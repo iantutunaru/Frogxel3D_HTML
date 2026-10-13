@@ -164,7 +164,7 @@ function overlayPlayer(o,p,t){if(!p.alive||p.room)return;let r=p.r*ZOOM,V=PLAYER
    o.textBaseline='middle';o.lineJoin='round';o.lineWidth=fs*.16;o.strokeStyle=PAL.ink;o.strokeText(n,0,y);o.fillStyle=on?'#fff':p.color;o.fillText(n,0,y);
    o.restore()}
  else if(p.tut){o.save();bbAt(o,p.x,top+6,p.y,p.x,p.y+(-2.45*r*PLAYER_VISUAL_SCALE-8)/ZOOM);liftOv(o,lift);drawTutorialBubble(p);o.restore()}
- else if(settings.nameTags&&!p.noTag){let tag=p.tag||p.name.split(' ')[0];o.save();pxAt(o,p.x,top,p.y);liftOv(o,lift);o.font='900 13px system-ui,sans-serif';
+ else if(settings.nameTags&&!p.noTag&&!(EXP.statusStrip&&bootOn)){let tag=p.tag||p.name.split(' ')[0];o.save();pxAt(o,p.x,top,p.y);liftOv(o,lift);o.font='900 13px system-ui,sans-serif';
   let w=o.measureText(tag).width+12;o.translate(0,-13);o.fillStyle=PAL.ink;o.beginPath();o.roundRect(-w/2,-9,w,19,8);o.fill();o.fillStyle=p.color;o.beginPath();
   o.roundRect(-w/2+2,-7,w-4,15,6);o.fill();o.fillStyle='#fff';o.textAlign='center';o.textBaseline='middle';o.lineWidth=3;o.strokeStyle=PAL.ink;o.strokeText(tag,
   0,1);o.fillText(tag,0,1);o.restore()}
