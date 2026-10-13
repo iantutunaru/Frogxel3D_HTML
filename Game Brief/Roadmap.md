@@ -93,7 +93,6 @@ Tested in **King of the Hill** on the City avenue. M2 re-checks combat in every 
 **Evidence on health (2026-10-07).** The classic push-only mode, where one car touch kills, was too punishing for casual players and caused them to drop the game. This supports the 2026-10-06 "Health and melee: Keep" decision.
 
 **Next step.**
-- Play I40 against X39.17 to confirm the source split changed nothing.
 - A table playtest of I40 that flips the X39 A/B settings between matches (the list is in the I40 note), saving the
   playtest logger's session file. It answers questions 4–8, 11 and 12.
 - Grill and build C10 or a new experiment from that session.

@@ -1,6 +1,6 @@
 # Workflow overhaul (agreed 2026-10-13)
 
-**Status: stages 0 to 4 done (stage 3 still needs the user's manual play check of I40); next is stage 5.** `HANDOFF.md`
+**Status: stages 0 to 4 done; next is stage 5.** `HANDOFF.md`
 is the handoff now; this file is the record of the overhaul's decisions and stages.
 
 ## Why
@@ -96,7 +96,7 @@ Each stage runs in its own fresh chat and logs a row in [token-baseline.md](toke
 | 0 | Baseline (`tools/usage.mjs`, `docs/token-baseline.md`) and this doc | numbers logged | **done** 2026-10-13 |
 | 1 | Split X39.17 into `src/`; `tools/build.mjs`; `.gitignore`; `package.json` | rebuilt X39.17 is byte-identical to `prototypes/39-experiment-17-bootcamp-lobby.html` | **done** 2026-10-13 |
 | 2 | ESLint on the bundle; `smoke.mjs`; `--dev` with `window.DBG`; `src/experiments.js` and `--exp`; `new-experiment.mjs`, `new-integration.mjs`; subagent model setting; language-server plugin if available | lint and smoke pass on the X39.17 rebuild | **done** 2026-10-13 |
-| 3 | Cleanup passes (decision 7), each its own commit with a smoke run; then write `prototypes/40-integration.html` once (`BUILD` I40 / 0.29.0) | I40 builds and smokes clean, and plays like X39.17 in a manual check | **done** 2026-10-13; manual check pending |
+| 3 | Cleanup passes (decision 7), each its own commit with a smoke run; then write `prototypes/40-integration.html` once (`BUILD` I40 / 0.29.0) | I40 builds and smokes clean, and plays like X39.17 in a manual check | **done** 2026-10-13; manual check passed |
 | 4 | Docs: `AGENTS.md` rewrite (3D, src/build rules, experiment model, allowed dev tooling, never read `prototypes/*.html`), `HANDOFF.md`, `docs/INDEX.md`, Roadmap scope, register split and the I40/X39 rows, `domain.md` | a fresh chat can start from `HANDOFF.md` alone | **done** 2026-10-13 |
 | 5 | First real feature chat on the new workflow; log its cost | row in the baseline compared with $13.3/chat | next |
 

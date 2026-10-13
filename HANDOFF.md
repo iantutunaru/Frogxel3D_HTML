@@ -7,7 +7,7 @@ before a Unity build. Keep this file short (2-3 KB): status, next step, commands
 ## Status (2026-10-13)
 
 - **I40 v0.29.0** (`prototypes/40-integration.html`) is the current build: X39.17's game, the first cut from `src/`.
-  It builds, lints and smokes clean. The designer's manual play check against X39.17 is still pending.
+  It builds, lints and smokes clean, and the designer's manual check (2026-10-13) found it plays like X39.17.
 - No experiments are open. Every X39 table playtest is still owed; the list and I40's baseline changes from GDD v0.3
   are in the I40 note in `Game Brief/Build_Register.md`.
 - The workflow overhaul (`docs/workflow-overhaul.md`) is done up to stage 4.
