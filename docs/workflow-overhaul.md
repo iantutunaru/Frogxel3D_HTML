@@ -138,7 +138,8 @@ overwritten later (build numbers never change).
     entries, the script starts with `const EXP=Object.freeze({flag:false,...})`, the build fails on an `EXP.<name>`
     not in the list, and an `--exp` build restamps the ID as `X40.03` (version `0.29.0+X40.03`).
   - `.claude/settings.json` sets `CLAUDE_CODE_SUBAGENT_MODEL=sonnet`. `jsconfig.json` covers `src/js` and
-    `tools/dbg.js` as one script scope. The `typescript-lsp@claude-plugins-official` plugin is not installed yet: it
-    needs `npm install -g typescript-language-server typescript`, then `/plugin install` in a terminal session.
+    `tools/dbg.js` as one script scope. It also enables `typescript-lsp@claude-plugins-official`, which needs
+    `npm install -g typescript-language-server typescript`. There is no `claude` on PATH here; the desktop app's
+    copy is `%APPDATA%\Claude\claude-code\<version>\<hash>\claude.exe`, so run `plugin install` with that.
   - All the recipes were tried in a scratch copy of the repo (I40 cut, two experiments, combined flags, typo guard,
     lint and smoke with `--exp`), not in this repo.
