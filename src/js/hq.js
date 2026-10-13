@@ -7,7 +7,7 @@
 // arena's middle: lobbyRoomW × lobbyRoomD inside. Its back (north) wall is the shopfront onto the avenue, the front
 // door centre-back; the front (south, the camera's side) is open, a dollhouse cut. Plan in world units from the
 // room's walls, so a tuned room size keeps every prop against its wall. Its own fixed camera frames the room.
-const HQ_WALL_H=120,HQ_WALL_T=14,HQ_OUT=260,HQ_MAT_GAP=66,HQ_MAT_W=54,HQ_MAT_D=44,HQ_PILL=64;
+const HQ_WALL_H=120,HQ_WALL_T=14,HQ_OUT=260,HQ_MAT_GAP=100,HQ_MAT_W=88,HQ_MAT_D=70,HQ_MAT_BAND=28,HQ_PILL=64;
 function hqOn(){return EXP.hqRoom&&bootOn}
 let hqPlanKey='',hqPlanV=null;
 // The plan: the room's edges, the four ready mats in a row before the door, the two wall switches either side of them,
@@ -17,7 +17,7 @@ let hqPlanKey='',hqPlanV=null;
 function hqPlan(){let w=settings.lobbyRoomW,d=settings.lobbyRoomD,key=[w,d,W,H].join();if(key===hqPlanKey&&hqPlanV)return hqPlanV;hqPlanKey=key;
  let cx=W/2,x0=cx-w/2,x1=cx+w/2,y0=H/2-d/2,y1=H/2+d/2,pt=(x,y)=>({x,y}),side=1.5*HQ_MAT_GAP+HQ_MAT_W/2+62,r0=y0+110,r1=y1-70,L=r1-r0;
  return hqPlanV={x0,x1,y0,y1,cx,w,d,
-  mats:[0,1,2,3].map(i=>pt(cx+(i-1.5)*HQ_MAT_GAP,y0+60)),
+  mats:[0,1,2,3].map(i=>pt(cx+(i-1.5)*HQ_MAT_GAP,y0+68)),
   switches:[{which:'traffic',x:cx-side,y:y0},{which:'grab',x:cx+side,y:y0}],
   rack:{x:x0+22,y0:r0,y1:r1,mid:r0+L*.55},mannequin:pt(x0+30,r0+20),booth:pt(x0+26,r0+L*.32),boothSpot:pt(x0+84,r0+L*.32),loadSpot:pt(x0+84,r0+L*.8),
   wobble:pt(x1-128,y0+104),strawA:pt(x1-205,y0+138),ballot:pt(x1-104,y1-86),strawB:pt(x1-196,y1-112),track:{x:x1-36,y0:y0+36,y1:y1-20},
@@ -35,7 +35,8 @@ function hqCap(kind,a,b,r,cls='solid'){b=b||a;return{kind,cls,bit:OBSTACLE_CLASS
 function hqObstacles(){let q=hqPlan(),r=q.rack,t=q.track;obstacles=[hqCap('rack',{x:r.x,y:r.y0+12},{x:r.x,y:r.y1-12},20),hqCap('post',q.wobble,null,19),
   hqCap('crate',q.ballot,null,22,'low'),hqCap('buffer',{x:t.x,y:t.y0},null,12),hqCap('buffer',{x:t.x,y:t.y1},null,12)];hiddenObstacles=0}
 function hqLayout(){placeRoad();let changed=applyZoom();SPAWN_R=BOOT_PAD_R*.8;hqWalls();hqPlan().spawns.forEach((s,i)=>{spawns[i]={...s}});hqObstacles();if(changed)layout();else layout3D()}
-// Ready: a candidate stands on their own mat (their slot's), alive and not held.
+// Ready: a candidate stands on their own mat (their slot's), alive and not held. The standing zone is HQ_MAT_W ×
+// HQ_MAT_D; the mat runs HQ_MAT_BAND further toward the camera for its painted number.
 function hqOnMat(p){let m=hqPlan().mats[p.baseSlot];return!!m&&p.alive&&!p.heldBy&&Math.abs(p.x-m.x)<=HQ_MAT_W/2+4&&Math.abs(p.y-m.y)<=HQ_MAT_D/2+4}
 // Who stands on mat i (anyone; another's mat only glows as a hint).
 function hqMatBy(i){let m=hqPlan().mats[i];return bootHumans().find(p=>p.alive&&!p.room&&Math.abs(p.x-m.x)<=HQ_MAT_W/2+4&&Math.abs(p.y-m.y)<=HQ_MAT_D/2+4)}
