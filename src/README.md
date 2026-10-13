@@ -5,7 +5,7 @@ The split was made at function boundaries from X39.17 with no code changes, so c
 file: some files mix rules with their settings previews. Each `js/` file must parse on its own (the build checks).
 Source files stay under about 40 KB (the build warns); split a file that grows past it at a function boundary (or a
 CSS rule or settings category) and check the split with `node tools/same-code.mjs`. The 2D canvas code left is the
-HUD, UI overlays, the 3D floor's decal texture, tips icons and settings previews; the world is drawn only in 3D.
+HUD, UI overlays, the 3D floor's decal texture and settings previews; the world is drawn only in 3D.
 
 | File | Holds |
 |---|---|
@@ -42,8 +42,8 @@ HUD, UI overlays, the 3D floor's decal texture, tips icons and settings previews
 | `match.js` | zone, round time, flow (tally, next round, rematch), stats, results JSON |
 | `log.js` | playtest log and session export, ratings, awards, stats panel, flow input |
 | `draw2d-town.js` | interpolation; 2D floor layers for the 3D decal texture: zone floor, spawns, beds, ground decor; building sizes |
-| `draw2d-road.js` | 2D floor layers and previews: side edges, ground, plazas, minimap, road, median, telegraphs, 2D vehicles |
-| `avatar2d.js` | 2D critter rig (`avDraw`, for tips icons and 2D previews), crowns, injuries, health tiers |
+| `draw2d-road.js` | 2D floor layers and previews: side edges, ground, plazas, minimap, road, median, telegraphs |
+| `avatar2d.js` | species, avatar units, face anchors, crowns, gore colours, health tiers and body colour |
 | `player2d.js` | sign frames and portraits (busts are `drawBust3D`), `drawPlayerAvatar`, defence and combat cues, HP ring |
 | `remains.js` | remains, decals, gore, carrying parts, comic bursts, iris |
 | `audio.js` | voice blips, music, volumes, audio wake |

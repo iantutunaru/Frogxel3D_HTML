@@ -46,7 +46,7 @@ function fmtSetting(k,v){let f8=fmtX8(k,v);if(f8!=null)return f8;if(k==='hpTier1
  if(k==='lightArc'||k==='heavyArc')return `${v}°`;if(k==='heavyTurnRate')return v?`${v}°/s`:'locked';if(['lightKnockback',
  'heavyKnockback'].includes(k))return `${v}u/s`;if(['maxHealth','lightDamage','heavyDamage','throwDamage'].includes(k))return `${v} hp`;
  if(k==='slamDamage')return v?`${v} hp`:'off';if(k==='healthRegen')return v?`${v} hp/s`:'off';if(k==='grabBreakPresses')return `${v} press${v===1?'':'es'}`;
- if(k==='startHoldTime')return v?`${v}s`:'press';if(k==='parryWhiffCost')return `${Math.round(v*100)}%`;
+ if(k==='parryWhiffCost')return `${Math.round(v*100)}%`;
  if(k==='phaseMinEnter')return v?`${Math.round(v*100)}%`:'off';if(k==='carThreatLead')return `${v}s`;
  if(k==='pushChargeMin'||k==='pushChargeMoveScale')return `${Math.round(v*100)}%`;if(k==='pushChargeCurve')return `k ${v}`;
  if(k==='pushMinGap'||k==='pushChargeTime')return `${v}s`;if(k==='roundTimeLimit')return v?fmtClock(v):'off';

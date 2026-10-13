@@ -157,33 +157,3 @@ function telegraphPose(lane){lane.exitS??=tunnelExit(lane.route);let q=pointOnRo
  let west=q.x<W/2;if(lane.glowCam!==cam){lane.glowCam=cam;lane.glowX=screenEdgeX(q.y,west)}if(west?lane.glowX>q.x:lane.glowX<q.x)q.x=lane.glowX;return q}
 // The ground x on depth z that the steady camera shows 2 px inside the window's west or east edge.
 function screenEdgeX(z,west){let lo=west?-GARDEN_EXT-2000:W/2,hi=west?W/2:W+GARDEN_EXT+2000,sx=west?2:cam.cw-2;for(let i=0;i<40;i++){let m=(lo+hi)/2;if(project(m,0,z,true).x<sx)lo=m;else hi=m}return(lo+hi)/2}
-// The ice-cream truck's roof sign, a cone lying along the trailer with two scoops and a cherry.
-function drawConeSign(x,cx,cy){x.save();x.translate(cx,cy);x.lineWidth=2;x.strokeStyle=PAL.ink;x.fillStyle='#e8b979';x.beginPath();x.moveTo(-26,0);x.lineTo(4,-9);x.lineTo(4,9);x.closePath();x.fill();x.stroke();
- x.strokeStyle='rgba(120,70,30,.5)';x.lineWidth=1.2;x.beginPath();for(let a=-18;a<4;a+=7){x.moveTo(a,-6);x.lineTo(a+5,6)}x.stroke();x.lineWidth=2;x.strokeStyle=PAL.ink;
- for(let [sx,c] of [[9,'#a3efd0'],[19,'#ff9fc4']]){x.fillStyle=c;x.beginPath();x.arc(sx,0,9,0,TAU);x.fill();x.stroke()}x.fillStyle='#e8344e';x.beginPath();x.arc(28,-1,3.5,0,TAU);x.fill();x.stroke();
- for(let [a,b,c] of [[8,-4,'#ffd23f'],[12,3,'#8fd3ff'],[18,-5,'#ffffff'],[21,4,'#ffd23f']]){x.fillStyle=c;x.fillRect(a,b,3,1.6)}x.restore()}
-// Bright, simplified vehicles stand out against the dark road; the front is +x. Colour codes the danger: lemon taxis
-// with a roof sign and checker strips; peach ice-cream semi-trucks (a cone on the trailer roof) (a cab with mirrors and a roof fairing, a hitch, and a ribbed
-// trailer on visible wheels); mint 1960s GT sports cars with bulging fenders, a set-back cabin, round headlights, and
-// pink stripes from nose to tail. Every drawing stays inside the vehicle's hitbox except wheels and mirrors.
-function drawVehicle(x,car,scale=1){if(sprite3D(x))return drawVehicle3D(x,car,scale);let type=car.type||'car',L=VEHICLES[type].length,w=CAR_WIDTH,h=w/2;
- x.save();x.translate(car.x,car.y);x.rotate(car.angle);x.scale(scale,scale);x.fillStyle=PAL.shadow;x.beginPath();x.roundRect(-L/2+4,-h+6,L,w,10);x.fill();
- x.strokeStyle=PAL.ink;x.lineWidth=3;x.lineJoin='round';
- if(type==='truck'){let cab=40,gap=6,tl=L-cab-gap;x.fillStyle=PAL.tyre;for(let a of [L/2-13,-L/2+tl-12,-L/2+14,-L/2+32])for(let s of [-1,1])x.fillRect(a-8,s*(h+1)-3,16,6);
-  x.fillStyle=PAL.truckBox;x.beginPath();x.roundRect(-L/2,-h,tl,w,3);x.fill();x.stroke();x.fillStyle='rgba(255,255,255,.18)';x.fillRect(-L/2+3,-h+3,tl-6,5);
-   x.strokeStyle='rgba(21,23,26,.28)';x.lineWidth=2;x.beginPath();for(let a=-L/2+13;a<-L/2+tl-6;a+=13){x.moveTo(a,-h+3);x.lineTo(a,h-3)}x.stroke();
-   x.fillStyle='rgba(21,23,26,.35)';x.fillRect(-L/2+2,-h+3,5,w-6);x.fillStyle=PAL.ink;x.fillRect(-L/2+2,-1,5,2);drawConeSign(x,-L/2+tl/2,0);
-  x.fillRect(-L/2+tl,-5,gap,10);x.strokeStyle=PAL.ink;x.lineWidth=3;x.fillStyle=PAL.truckCab;x.beginPath();x.roundRect(L/2-cab,-h+1,cab,w-2,7);x.fill();
-   x.stroke();x.fillStyle=PAL.truckFairing;x.beginPath();x.roundRect(L/2-cab+3,-h+5,15,w-10,5);x.fill();x.fillStyle=PAL.carGlass;x.fillRect(L/2-15,-h+5,7,w-10);
-   x.fillStyle=PAL.bumper;x.fillRect(L/2-5,-h+3,5,w-6);x.fillStyle=PAL.ink;for(let s of [-1,1])x.fillRect(L/2-17,s>0?h-1:-h-4,5,5)}
- else if(type==='sport'){let body=()=>{x.beginPath();x.moveTo(-L/2,0);x.quadraticCurveTo(-L/2,-h+3,-L/2+8,-h+1);x.quadraticCurveTo(-L/2+17,-h-1,-L/2+27,-h+2);
-  x.quadraticCurveTo(0,-h+7,L/2-30,-h+2);x.quadraticCurveTo(L/2-19,-h-1,L/2-9,-h+2);x.quadraticCurveTo(L/2+1,-h+7,L/2,0);x.quadraticCurveTo(L/2+1,h-7,L/2-9,
-  h-2);x.quadraticCurveTo(L/2-19,h+1,L/2-30,h-2);x.quadraticCurveTo(0,h-7,-L/2+27,h-2);x.quadraticCurveTo(-L/2+17,h+1,-L/2+8,h-1);x.quadraticCurveTo(-L/2,h-3,
-  -L/2,0);x.closePath()};
-  body();x.fillStyle=PAL.sport;x.fill();x.save();x.clip();x.fillStyle=PAL.sportStripe;x.fillRect(-L/2,-7.5,L,5);x.fillRect(-L/2,2.5,L,5);x.restore();body();x.stroke();
-  x.fillStyle=PAL.carGlass;x.beginPath();x.moveTo(-2,-h+9);x.lineTo(7,-h+11);x.lineTo(7,h-11);x.lineTo(-2,h-9);x.closePath();x.fill();x.beginPath();x.roundRect(-L/2+20,-h+11,6,w-22,2);x.fill();x.strokeStyle=PAL.ink;x.lineWidth=1.5;x.beginPath();x.roundRect(-L/2+18,-h+8,L/2-9,w-16,7);x.stroke();
-  x.fillStyle=PAL.headlight;x.lineWidth=1.5;for(let s of [-1,1]){x.beginPath();x.arc(L/2-7,s*(h-9),3.5,0,TAU);x.fill();x.stroke()}}
- else{x.fillStyle=PAL.car;x.beginPath();x.roundRect(-L/2,-h,L,w,10);x.fill();x.stroke();x.fillStyle=PAL.carGlass;x.fillRect(L/2-30,-h+5,15,w-10);x.fillRect(-L/2+9,-h+7,8,w-14);
-  for(let s of [-1,1])for(let i=0,a=-L/2+12;a<L/2-14;i++,a+=4)for(let row=0;row<2;row++){x.fillStyle=(i+row)%2?'#fff':PAL.ink;x.fillRect(a,s>0?h-7+row*2.5:-h+2+row*2.5,4,2.5)}
-  x.fillStyle=PAL.taxiSign;x.lineWidth=2;x.beginPath();x.roundRect(-11,-12,9,24,2);x.fill();x.stroke();x.save();x.translate(-6.5,0);x.rotate(-Math.PI/2);x.fillStyle=PAL.ink;x.font='900 7px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('TAXI',0,.5);x.restore()}
- x.restore()}

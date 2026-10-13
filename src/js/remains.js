@@ -1,43 +1,29 @@
 function remainColor(c){return hexMix(c,REMAIN_TINT,.42)}
 function makeFlop(){let f={};for(let g of RM_FLOPS)f[g]={a:rand(-.4,.4),w:rand(-6,6)};return f}
-// Shapes for one rig part in the front view. Arms (built per pose for the living) are splayed out from the shoulders.
+// Where a severed part bled from, in avatar units about the part's own centre c: stumps[0] is the cut it bleeds from
+// (emitBleed); a torso also keeps one at the neck and at every limb.
 const rmCache={};
-function rmShapes(sp,g){let k=sp+g;if(rmCache[k])return rmCache[k];let arm=AV_ARM[sp],out;
- if(g==='armL'||g==='armR'){let m=g==='armL'?-1:1,e=avE(m*.8,-.95,arm.rx,arm.ry,arm.c);if(arm.flipper)e.a=-m*.9;e.g=g;out=[e]}
- else out=avBuild(sp,'front').filter(s=>s.g===g);
- return rmCache[k]=out}
-// A severed part on its own: shapes centred on the origin, plus the stump where it came off (avatar units).
-// stumps: the first is where it bled from; a torso keeps a stump at the neck and at every limb it lost.
-function rmPart(sp,g){let k='part'+sp+g;if(rmCache[k])return rmCache[k];let arm=AV_ARM[sp],shapes,stumps,c=[0,0];
- if(g==='armL'||g==='armR')arm.flipper?(shapes=[avE(0,0,.15,.38,'d')],stumps=[[0,-.36,.1,.05]]):(shapes=[avE(0,-.12,.12,.22,'b'),avE(0,.1,arm.rx,arm.ry,'b')],stumps=[[0,-.32,.1,.05]]);
- else if(g==='legL'||g==='legR')shapes=[avE(0,-.16,.13,.22,'b'),avE(0,.04,.24,.13,sp==='penguin'?'o':'f')],stumps=[[0,-.36,.11,.05]];
- else if(g==='head'){shapes=rmShapes(sp,'head');c=[0,sp==='frog'?-1.55:-1.62];stumps=[[0,c[1]+.66,.3,.09]]}
- else{shapes=[...rmShapes(sp,'tail'),...rmShapes(sp,'torso')];c=[0,-.58];stumps=[[0,-1.06,.26,.08],[-.5,-.82,.09,.07],[.5,-.82,.09,.07],[-.26,-.12,.1,.06],[.26,-.12,.1,.06]]}
- return rmCache[k]={shapes,stumps,c}}
+function rmPart(sp,g){let k=sp+g;if(rmCache[k])return rmCache[k];let stumps,c=[0,0];
+ if(g==='armL'||g==='armR')stumps=[[0,sp==='penguin'?-.36:-.32,.1,.05]];
+ else if(g==='legL'||g==='legR')stumps=[[0,-.36,.11,.05]];
+ else if(g==='head'){c=[0,sp==='frog'?-1.55:-1.62];stumps=[[0,c[1]+.66,.3,.09]]}
+ else{c=[0,-.58];stumps=[[0,-1.06,.26,.08],[-.5,-.82,.09,.07],[.5,-.82,.09,.07],[-.26,-.12,.1,.06],[.26,-.12,.1,.06]]}
+ return rmCache[k]={stumps,c}}
 function drawStump(x,s,r,full){let [sx,sy,rx,ry]=s;x.save();x.fillStyle=full?GORE_RED:'#ffc9d3';x.strokeStyle=full?GORE_DARK:'#d98c9c';x.lineWidth=.03*r;x.beginPath();x.ellipse(sx*r,sy*r,rx*r,ry*r,0,0,TAU);x.fill();x.stroke();
  x.fillStyle='#fffaf0';x.strokeStyle='#8a7f72';x.lineWidth=.02*r;x.beginPath();x.arc(sx*r,sy*r,Math.min(rx,.06)*r*.7,0,TAU);x.fill();x.stroke();if(!full){x.beginPath();x.arc((sx-.035)*r,(sy-.03)*r,.03*r,0,TAU);x.arc((sx+.035)*r,(sy-.03)*r,.03*r,0,TAU);x.fill()}x.restore()}
-// A ragdoll or headless body, drawn with its centre at the origin: each part rotated about its joint by its flop.
-function drawRemainBody(x,pc,r){let pl=avPal(pc.color),st={face:'dead',view:'front'},full=pc.full,hide=pc.hide;x.save();x.translate(0,-RM_CENTER*r);
- for(let g of ['tail','legL','legR','armL','torso','head','armR']){if(hide?.has(g))continue;let shapes=rmShapes(pc.sp,g);if(!shapes.length)continue;x.save();
-  if(pc.flop?.[g]){let [jx,jy]=RM_JOINT[g];x.translate(jx*r,jy*r);x.rotate(pc.flop[g].a*(g==='head'?.5:1));x.translate(-jx*r,-jy*r)}
-  avLayer(x,shapes,pl,r,g==='head'?st:null,pc.t);if(g==='head')avFaceMouth(x,pc.sp,'front','dead',r);
-  if(g==='torso'&&hide){if(hide.has('head'))drawStump(x,[0,-1.08,.24,.08],r,full);for(let a of ['armL','armR','legL','legR'])if(hide.has(a)){let [jx,jy]=RM_JOINT[a];drawStump(x,[jx*1.1,jy,.09,.06],r,full)}}
-  x.restore()}
- x.restore()}
 // Plays each kind of piece at its spot. The caller has translated to (x, y − z) and rotated by a.
-function drawPiece(x,pc){if(sprite3D(x)&&(pc.kind==='part'||pc.kind==='body'&&!(pc.stand>0)))return drawPiece3D(x,pc);let r=pc.r,full=pc.full;
+function drawPiece(x,pc){if(pc.kind==='part'||pc.kind==='body'&&!(pc.stand>0))return drawPiece3D(x,pc);let r=pc.r,full=pc.full;
  if(pc.kind==='crown'){x.save();x.translate(0,r*.25);drawCrown(x,r*.72);if(pc.cracks){x.save();x.strokeStyle='#5a3a10';x.lineWidth=Math.max(1,r*.035);
   x.lineCap='round';for(let i=0;i<pc.cracks;i++){let cx=(i-1)*r*.14;x.beginPath();x.moveTo(cx,-r*.32);x.lineTo(cx+r*.05,-r*.2);x.lineTo(cx-r*.03,-r*.1);
   x.lineTo(cx+r*.04,0);x.stroke()}x.restore()}if(pc.z<=0){let tw=(Math.sin(pc.t*5+pc.x)+1)/2;x.rotate(-pc.a);x.globalAlpha=.5+.5*tw;x.fillStyle='#fffbe0';
   x.beginPath();for(let j=0;j<8;j++){let rr=j%2?r*.05:r*.2*(.6+.4*tw),aa=j*Math.PI/4;x.lineTo(r*.42+Math.cos(aa)*rr,-r*.55+Math.sin(aa)*rr)}x.closePath();
   x.fill()}x.restore();return}
- if(pc.kind==='body'){if(pc.stand>0){x.rotate(-pc.a);x.translate(0,AV_FOOT*r);avDraw(x,{sp:pc.sp,color:pc.color,view:'front',pose:'knock',t:pc.t,r,hide:pc.hide,walk:1,phase:pc.t*14});drawStump(x,[0,-1.08,.24,.08],r,full);return}drawRemainBody(x,pc,r);return}
+ if(pc.kind==='body'){x.rotate(-pc.a);x.translate(0,AV_FOOT*r);avDraw(x,{sp:pc.sp,color:pc.color,view:'front',pose:'knock',t:pc.t,r,hide:pc.hide,walk:1,phase:pc.t*14});drawStump(x,[0,-1.08,.24,.08],r,full);return}
  if(pc.kind==='eye'){let sp=len(pc.vx,pc.vy),ta=sp>20?Math.atan2(pc.vy,pc.vx)-pc.a:Math.PI/2;x.save();x.lineCap='round';x.strokeStyle=full?GORE_DARK:'#d98c9c';
   x.lineWidth=.08*r;x.beginPath();x.moveTo(0,0);x.lineTo(-Math.cos(ta)*.38*r,-Math.sin(ta)*.38*r);x.stroke();x.strokeStyle=full?GORE_PINK:'#ffc9d3';
   x.lineWidth=.045*r;x.stroke();
   x.fillStyle='#fff';x.strokeStyle='#1a1418';x.lineWidth=.03*r;x.beginPath();x.arc(0,0,.17*r,0,TAU);x.fill();x.stroke();x.fillStyle='#1a1418';x.beginPath();x.arc(.05*r,.02*r,.07*r,0,TAU);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(.07*r,-.01*r,.025*r,0,TAU);x.fill();x.restore();return}
- if(pc.kind==='gut'){drawGut(x,pc.seed,r);return}
- let d=rmPart(pc.sp,pc.g);x.save();x.translate(-d.c[0]*r,-d.c[1]*r);avLayer(x,d.shapes,avPal(pc.color),r,pc.g==='head'?{face:'horror',view:'front'}:null,pc.t);if(pc.g==='head')avFaceMouth(x,pc.sp,'front','horror',r);for(let st of d.stumps)drawStump(x,st,r,full);x.restore()}
+ if(pc.kind==='gut')drawGut(x,pc.seed,r)}
 function drawGut(x,seed,r){x.save();x.lineCap='round';x.lineJoin='round';let pts=[];for(let i=0;i<5;i++){let a=seed+i*1.3;pts.push([Math.cos(a)*.18*r*i*.5,Math.sin(a*1.4)*.2*r])}
  for(let [w,c] of [[.2,GORE_DARK],[.14,GORE_PINK]]){x.strokeStyle=c;x.lineWidth=w*r;x.beginPath();pts.forEach(([px,py],i)=>i?x.lineTo(px,py):x.moveTo(px,py));x.stroke()}x.restore()}
 // Adds a piece with the shared fields; past maxParts the oldest poofs early.

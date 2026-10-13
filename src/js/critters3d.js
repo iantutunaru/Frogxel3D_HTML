@@ -216,7 +216,7 @@ function crown3D(add,C){let gold=rgb('#ffcf3f');add(SHAPE.frustum,C,[.32,.2,.32]
  M4.t(Math.cos(a)*.22,.17,Math.sin(a)*.22)),[.08,.16,.08],gold);add(SHAPE.ball,M4.mul(C,M4.t(Math.cos(a)*.22,.27,Math.sin(a)*.22)),[.035,.035,.035],
  rgb('#fff3b0'),{ow:0})}add(SHAPE.ball,M4.mul(C,M4.t(.3,0,0)),[.05,.05,.05],rgb('#ff5c7c'),{ow:0})}
 // A live player: pose, facing (turned smoothly toward the sim's facing), knockback tilt, spin, landing squash, the
-// phase ghost and the damage tint all come from the same state the 2D avatar reads. The round's winner cheers through
+// phase ghost and the damage tint all come from the player's sim state. The round's winner cheers through
 // the round-end beat, turned to the camera, hopping with its arms up and happy eyes.
 function crR(p){return p.r*PLAYER_VISUAL_SCALE*settings.critterScale}
 // Ready (fxReadyShake): a quick squash-and-stretch shake-off over the first 0.4 s of the ready pop.

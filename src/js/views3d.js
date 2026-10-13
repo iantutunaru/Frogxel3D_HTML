@@ -34,12 +34,11 @@ function drawBust3D(x,W,H,o){let r=H/(PORTRAIT_SPAN+.35),top=crTopReal(o.sp),mod
 // critters (avDraw, so every pose, view, face and flop carries over), vehicles (drawVehicle, seen from the arena
 // camera's angle) and fallen bodies and severed parts (drawPiece). The previews' own ground, telegraphs, rings, bubbles
 // and diagrams stay 2D drawing, as do the chart previews (charge timeline, force, phase meter, damage and the
-// minimaps). sprite3D tells a 2D context that takes these 3D renders: a settings preview, or the main menu's paper.
-function sprite3D(x){return!!x.canvas?.classList?.contains('preview')||x.canvas?.id==='mmCanvas'}
+// minimaps). The main menu's critters and debris are the same 3D renders.
 // A critter as avDraw draws it: feet at the origin, r pixels per avatar unit, front, back or side view (flip turns the
 // side view), spin and tilt as a roll in the screen's plane. A rolled critter renders into a square round its roll
 // pivot (1.2 figure units up) that holds the upright box at any angle, so tumbling ears and feet aren't clipped.
-function avDraw3D(x,o){let r=o.r,yaw=o.view==='side'?(o.flip||1)*Math.PI/2:o.view==='back'?Math.PI:0,roll=(o.spin||0)+(o.tilt||0),R=SMALL_R,k=r*.98,
+function avDraw(x,o){let r=o.r,yaw=o.view==='side'?(o.flip||1)*Math.PI/2:o.view==='back'?Math.PI:0,roll=(o.spin||0)+(o.tilt||0),R=SMALL_R,k=r*.98,
   [X0,Y0,Wd,Ht]=roll?[-3.25*r,-1.2*k-3.25*r,6.5*r,6.5*r]:[-1.9*r,-3.7*r,3.8*r,4.1*r];
  drawCritter3D(x,X0,Y0,Wd,Ht,0,0,k,{sp:o.sp,color:o.color,pose:o.pose,t:o.t,walk:o.walk,phase:o.phase,charge:o.charge,full:o.full,face:o.face,crown:o.crown,dmg:o.dmg,slump:o.slump,hurt:o.hurt,look:o.look,hide:o.hide,seed:o.seed,dazed:o.dazed,
   root:M4.ch(M4.t(0,1.2*R,0),M4.rx(-roll),M4.t(0,-1.2*R,0),M4.ry(yaw),M4.s(R))},.25)}
@@ -47,9 +46,9 @@ function avDraw3D(x,o){let r=o.r,yaw=o.view==='side'?(o.flip||1)*Math.PI/2:o.vie
 // ground plane is the world's x–z plane (2D y is world z), at the context's pixel density.
 function groundSprite(x,X0,Y0,Wd,Ht,list,p=.95){let m=x.getTransform(),s=Math.hypot(m.a,m.b)||1,pw=Math.max(1,Math.round(Wd*s)),ph=Math.max(1,Math.round(Ht*s));if(pw>2048||ph>2048)return;let sp=Math.sin(p),eye=[0,1200*sp,1200*Math.cos(p)];
  x.drawImage(smallRender(pw,ph,list,{vp:M4.mul(M4.ortho(X0,X0+Wd,-(Y0+Ht)*sp,-Y0*sp,10,3000),M4.look(eye,[0,0,0],[0,1,0])),eye}),0,0,pw,ph,X0,Y0,Wd,Ht)}
-function drawVehicle3D(x,car,scale){let type=car.type||'car',L=VEHICLES[type].length,list=[];x.save();x.translate(car.x,car.y);x.rotate(car.angle||0);x.scale(scale,scale);
+function drawVehicle(x,car,scale=1){let type=car.type||'car',L=VEHICLES[type].length,list=[];x.save();x.translate(car.x,car.y);x.rotate(car.angle||0);x.scale(scale,scale);
  useGL(UG);car3D(list,{x:0,y:0,angle:0,type,length:L});groundSprite(x,-L/2-16,-CAR_WIDTH/2-72,L+32,CAR_WIDTH+90,list);x.restore()}
-// A ragdoll (centred as drawRemainBody centres it: feet at 1.05 r below the origin) or a severed part (centred on its
+// A ragdoll (centred with its feet 1.05 r, RM_CENTER, below the origin) or a severed part (centred on its
 // rig group), front view, so the 2D rotation by the piece's angle lays it down.
 function drawPiece3D(x,pc){let r=pc.r,R=SMALL_R,o={sp:pc.sp,color:pc.color,t:pc.t,gore:pc.full};
  if(pc.kind==='body'){Object.assign(o,{pose:'knock',face:'dead',hide:pc.hide,flop:lowQuality()?null:pc.flop,sway:{ta:Math.PI/2}});drawCritter3D(x,-2*r,-2.6*r,4*r,4.2*r,0,-RM_CENTER*r,r*.98,o,.25);return}
@@ -83,7 +82,7 @@ function drawOutlinePreview(){let c=$('#outlinePreview');if(!c)return;let x=c.ge
 
 // ---------- Main menu ----------
 // The menu is a 2D composition (drawMainMenu): paper, the torn band, the FROGXEL logo with a "3D MADNESS" ribbon and
-// sparkles. Its critters and debris are 3D renders at the 2D drawing's spots and sizes (sprite3D), each critter shown
+// sparkles. Its critters and debris are 3D renders at the 2D drawing's spots and sizes, each critter shown
 // once: the hero in front, one standing mid-distance, one tumbling, and the fourth as the gag's victim. The band is a
 // window onto the live 3D town on the world canvas behind: an orthographic camera, rolled with the band and tilted 10°
 // down, looks across the avenue at the north shopfronts and town hall, drifting sideways, against the 2D band sky. The

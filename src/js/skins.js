@@ -1,5 +1,5 @@
 // ---------- Skins ----------
-// Each critter part's markings are designed in its own texture space and placed where the 2D avatar draws them: belly,
+// Each critter part's markings are designed in its own texture space and placed where the retired 2D avatar drew them: belly,
 // muzzle, cheeks, stripes, whisker dots, spots, the penguin's mask, the mouths and the injuries. A texture holds one
 // role per channel as a signed distance (.5 on the edge), so the shader keeps edges crisp at any size. A mark is centred
 // on the part's surface and drawn in avatar units (y down) through a projection about its own centre (gnomonic on
@@ -33,7 +33,7 @@ function rasterUV(w,h,map,upt,marks){let d=new Uint8Array(w*h*4),sp=upt*SKIN_SPR
  if(!q)continue;for(let m of marks){let v=.5-m.f(q[0],q[1])/sp;if(v<=0)continue;let o=(j*w+i)*4+m.ch,val=Math.min(255,Math.round(v*255));if(val>d[o])d[o]=val}}
  return{w,h,d}}
 function skinMerge(a,b){let d=a.d.slice();for(let i=0;i<d.length;i++)if(b.d[i]>d[i])d[i]=b.d[i];return{w:a.w,h:a.h,d}}
-// The 2D torso ellipses ([cx, cy, rx, ry]) and belly channel, as avBuild draws them.
+// The 2D torso ellipses ([cx, cy, rx, ry]) and belly channel, as the retired 2D avatar drew them.
 const TORSO2={rat:[0,-.55,.56,.52,0],cat:[0,-.55,.56,.52,0],frog:[0,-.55,.62,.5,0],penguin:[0,-.6,.62,.58,3]};
 // A jagged bite (the torn ear) centred on (x, y): radius alternating r and r/2 over the upper half.
 function biteShape(x,y,r){let p=[];for(let i=0;i<=7;i++){let a=Math.PI*(1.05+i/7*.9),rr=i%2?r/2:r;p.push([x+Math.cos(a)*rr,y+Math.sin(a)*rr*.8])}return p}

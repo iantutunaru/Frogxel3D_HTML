@@ -32,7 +32,7 @@ const rgbCache=new Map();
 function rgb(s){let c=rgbCache.get(s);if(!c){if(rgbCache.size>3000)rgbCache.clear();c=colA(s).slice(0,3);rgbCache.set(s,c)}return c}
 function mixc(a,b,t){return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]}
 function wrapAngle(a){return Math.atan2(Math.sin(a),Math.cos(a))}
-// Happy Tree Friends outlines: every part's outline is a darker shade of its own colour, as the 2D avatars' are.
+// Happy Tree Friends outlines: every part's outline is a darker shade of its own colour.
 const OL_INK=rgb('#1e0f1c'),WHITE4=[1,1,1,1],IDENT=M4.id();
 function olOf(c){return mixc(c,OL_INK,.55)}
 // Unit shapes, counter-clockwise outward. box and rbox span ±.5; sphere and ball have radius 1; cylinders and cones have

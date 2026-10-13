@@ -56,15 +56,7 @@ function drawMainMenu(now){let c=$('#mmCanvas'),{x,w,h,b}=fitCanvas(c),t=(now-mm
   aa=j*Math.PI/4;x.lineTo(Math.cos(aa)*rr,Math.sin(aa)*rr)}x.closePath();x.fill();x.restore()}
  drawMenuLogo(x,w*.43,h*.16,h*.15,t)}
 // Slapstick debris for the menu, about its centre at about 40 units across.
-function drawDebris(x,d){if(d.k!=='taxi'&&sprite3D(x))return drawDebris3D(x,d);x.lineJoin='round';x.lineCap='round';let ink='#4a3352';if(d.k==='ear'){
- x.fillStyle=d.c;x.strokeStyle=ink;x.lineWidth=2.5;x.beginPath();x.moveTo(-14,12);x.quadraticCurveTo(-16,-18,0,-22);x.quadraticCurveTo(16,-18,14,12);
- x.closePath();x.fill();x.stroke();x.fillStyle='#ffb3c4';x.beginPath();x.moveTo(-7,8);x.quadraticCurveTo(-8,-10,0,-13);x.quadraticCurveTo(8,-10,7,8);
- x.closePath();x.fill();x.fillStyle='#c8102e';x.beginPath();x.ellipse(0,12,14,5,0,0,TAU);x.fill();x.beginPath();x.arc(4,19,3,0,TAU);x.fill()}
- else if(d.k==='eye'){x.strokeStyle='#c8102e';x.lineWidth=3;x.beginPath();x.moveTo(0,12);x.quadraticCurveTo(10,22,4,30);x.stroke();x.fillStyle='#fff';
-  x.strokeStyle=ink;x.lineWidth=2.5;x.beginPath();x.arc(0,0,13,0,TAU);x.fill();x.stroke();x.fillStyle='#2b1d33';x.beginPath();x.arc(3,-2,6,0,TAU);x.fill();
-  x.fillStyle='#fff';x.beginPath();x.arc(5,-4,2,0,TAU);x.fill()}
- else if(d.k==='tail'){x.strokeStyle=ink;x.lineWidth=9;x.beginPath();x.moveTo(-22,8);x.bezierCurveTo(-8,-22,8,22,22,-10);x.stroke();x.strokeStyle=d.c;x.lineWidth=5.5;x.stroke();x.fillStyle='#c8102e';x.beginPath();x.arc(-22,8,5,0,TAU);x.fill()}
- else if(d.k==='taxi')drawVehicle(x,{x:0,y:0,angle:0,type:'car'},.55)}
+function drawDebris(x,d){if(d.k==='taxi')drawVehicle(x,{x:0,y:0,angle:0,type:'car'},.55);else drawDebris3D(x,d)}
 // FROGXEL in chunky tilted letters with a sunset gradient, a thick plum outline and a drop shadow, then the ribbon with
 // the build's name between speed lines. Pops in just after the band.
 function drawMenuLogo(x,cx,cy,fs,t){let k=clamp((t-.2)/.5,0,1);if(k<=0)return;let pop=easeOutBack(k),word='FROGXEL',plum='#4a2252';
