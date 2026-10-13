@@ -1,6 +1,6 @@
 # Workflow overhaul (agreed 2026-10-13)
 
-**Status: stages 0 to 2 done; next is stage 3.** Until stage 4 writes `HANDOFF.md`, this file is the handoff: a new chat
+**Status: stages 0 to 3 done (stage 3 still needs the user's manual play check of I40); next is stage 4.** Until stage 4 writes `HANDOFF.md`, this file is the handoff: a new chat
 for a stage reads this file, then only what the stage needs.
 
 ## Why
@@ -96,12 +96,12 @@ Each stage runs in its own fresh chat and logs a row in [token-baseline.md](toke
 | 0 | Baseline (`tools/usage.mjs`, `docs/token-baseline.md`) and this doc | numbers logged | **done** 2026-10-13 |
 | 1 | Split X39.17 into `src/`; `tools/build.mjs`; `.gitignore`; `package.json` | rebuilt X39.17 is byte-identical to `prototypes/39-experiment-17-bootcamp-lobby.html` | **done** 2026-10-13 |
 | 2 | ESLint on the bundle; `smoke.mjs`; `--dev` with `window.DBG`; `src/experiments.js` and `--exp`; `new-experiment.mjs`, `new-integration.mjs`; subagent model setting; language-server plugin if available | lint and smoke pass on the X39.17 rebuild | **done** 2026-10-13 |
-| 3 | Cleanup passes (decision 7), each its own commit with a smoke run; then write `prototypes/40-integration.html` once (`BUILD` I40 / 0.29.0) | I40 builds and smokes clean, and plays like X39.17 in a manual check | next |
-| 4 | Docs: `AGENTS.md` rewrite (3D, src/build rules, experiment model, allowed dev tooling, never read `prototypes/*.html`), `HANDOFF.md`, `docs/INDEX.md`, Roadmap scope, register split and the I40/X39 rows, `domain.md` | a fresh chat can start from `HANDOFF.md` alone | |
+| 3 | Cleanup passes (decision 7), each its own commit with a smoke run; then write `prototypes/40-integration.html` once (`BUILD` I40 / 0.29.0) | I40 builds and smokes clean, and plays like X39.17 in a manual check | **done** 2026-10-13; manual check pending |
+| 4 | Docs: `AGENTS.md` rewrite (3D, src/build rules, experiment model, allowed dev tooling, never read `prototypes/*.html`), `HANDOFF.md`, `docs/INDEX.md`, Roadmap scope, register split and the I40/X39 rows, `domain.md` | a fresh chat can start from `HANDOFF.md` alone | next |
 | 5 | First real feature chat on the new workflow; log its cost | row in the baseline compared with $13.3/chat | |
 
-Until I40 exists, scratch builds go to the git-ignored `prototypes/_dev/`, so no numbered build is created early or
-overwritten later (build numbers never change).
+Scratch builds go to the git-ignored `prototypes/_dev/`; numbered builds are written once and never change. I40
+(`prototypes/40-integration.html`) is the first build cut from `src/`.
 
 ## Stage notes
 
@@ -143,3 +143,24 @@ overwritten later (build numbers never change).
     copy is `%APPDATA%\Claude\claude-code\<version>\<hash>\claude.exe`, so run `plugin install` with that.
   - All the recipes were tried in a scratch copy of the repo (I40 cut, two experiments, combined flags, typo guard,
     lint and smoke with `--exp`), not in this repo.
+- **Stage 3.** Five commits, each checked with build, lint and smoke:
+  1. *Retire 2D.* WebGL2 (the world and the UI context) is required; without it the page shows a note and does not
+     start. The `is3D()` fallbacks and what only they reached are gone (2D backdrop, street, buildings, menu town,
+     2D busts, 2D comic art and iris). 2D canvas code remains for the HUD, overlays, the 3D floor's decal texture,
+     tips icons and settings previews. Found with `node tools/coverage.mjs` (V8 block coverage over every screen,
+     mapped to `src/`; `--file NAME` lists uncovered spans) plus a no-unused-vars pass to catch orphans.
+  2. *Comments.* Version history (X39.10, pass 13, I39) is out of the comments; the old comments are in
+     `docs/code-history.md` (120 KB: search it, don't read it). Two Sonnet subagents did the rewrite by file group.
+  3. *Reflow.* `node tools/reflow.mjs` broke 498 lines over 300 chars (`--list` shows what is left). 21 lines stay
+     long: each is one string literal (mode descriptions, debug readouts).
+  4. *Budget.* `style.css`, `settings.html` and `previews-defence.js` split into `style-match.css`,
+     `style-flow.css`, `settings-rules.html`, `settings-view.html` and `phase.js`. The budget warning covers every
+     `src/*.html` and `src/*.css`; no file is over 40 KB.
+  5. *I40* (v0.29.0) cut with `new-integration.mjs`, which also fixed the stale pause-menu tag and `PROTOTYPE_FILE`.
+     The bundle went from 1068 KB to 1035 KB.
+
+  `node tools/same-code.mjs [REF]` proved passes 2 to 4 changed no code: it builds `src/` at REF and compares the
+  script's syntax tree, normalized CSS and markup; `--file PATH...` checks single files (so parallel agents can each
+  check their own). New dev dependency: `espree` (already installed under eslint). For stage 4: the X39.04–X39.17
+  register rows still need "Adopted → I40" (X39.06 Rejected) by hand; `AGENTS.md` should list `coverage`,
+  `same-code` and `reflow` with the other tools, and `docs/INDEX.md` should point at `docs/code-history.md`.
