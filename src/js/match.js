@@ -87,7 +87,7 @@ function buildStats(){let byScore=players.slice().sort((a,b)=>b.score-a.score),t
    <td>${p.stats.deaths}</td><td>${p.stats.prizesBanked}/${p.stats.prizesDropped}</td><td>${p.stats.carrierInterceptions}</td>
    <td>${t(p.stats.timeCarrying)}</td></tr>`).join(''),
   hillRows=byScore.map(p=>`<tr>${nameCell(p)}<td>${t(p.stats.timeInZone)}</td><td>${t(p.stats.timeScoring)}</td><td>${t(p.stats.timeContested)}</td><td>${p.stats.evictions}</td><td>${p.stats.trafficKillsCaused}</td><td>${t(p.stats.timeDrained)}</td></tr>`).join(''),
-  blockRows=byScore.map(p=>`<tr>${nameCell(p)}<td>${own(p,'block',p.stats.pushesBlocked)}</td><td>${own(p,'block',p.stats.blocksBroken)}</td>${EXP.blockBreakRefill?`<td>${own(p,'block',p.stats.quickRebreaks)}</td>`:''}<td>${own(p,
+  blockRows=byScore.map(p=>`<tr>${nameCell(p)}<td>${own(p,'block',p.stats.pushesBlocked)}</td><td>${own(p,'block',p.stats.blocksBroken)}</td><td>${own(p,'block',p.stats.quickRebreaks)}</td><td>${own(p,
    'block',t(p.stats.timeBlocking))}</td><td>${own(p,'block',p.stats.parries)}</td><td>${own(p,'block',p.stats.parryWhiffs)}</td><td>${own(p,'block',
    p.stats.parryAttempts)}</td><td>${own(p,'block',
    Math.round(p.stats.whiffMeterSpent*100)+'%')}</td><td>${p.stats.timesParried}</td><td>${p.stats.parryPunishes}</td><td>${t(p.stats.timeStunned)}</td><td>${own(p,
@@ -139,7 +139,7 @@ function buildStats(){let byScore=players.slice().sort((a,b)=>b.score-a.score),t
   <th>Player</th><th>Pushes used</th><th>Charges spent</th><th>Average charge</th><th>Full-charge pushes</th><th>Tap pushes</th><th>Tap / mid / full</th>
   <th>Max-hold fires / decays</th><th>Out-of-charges presses</th><th>Queued by cooldown</th><th>Lunge distance</th><th>Pushes landed</th></tr></thead>
   <tbody>${pushRows}</tbody></table><h3>Block &amp; Parry</h3><table class="results-table"><thead><tr><th>Player</th><th>Pushes blocked</th>
-  <th>Blocks broken</th>${EXP.blockBreakRefill?'<th>Quick re-breaks</th>':''}<th>Time blocking</th><th>Push parries</th><th>Parry whiffs</th><th>Parry attempts</th><th>Meter on whiffs</th><th>Times parried</th>
+  <th>Blocks broken</th><th>Quick re-breaks</th><th>Time blocking</th><th>Push parries</th><th>Parry whiffs</th><th>Parry attempts</th><th>Meter on whiffs</th><th>Times parried</th>
   <th>Stun punishes</th><th>Time stunned</th><th>Cars blocked</th><th>Trucks blocked</th><th>Sport cars blocked</th><th>Car blocks while knocked back</th>
   <th>Frogs saved</th><th>Stamina on cars</th></tr></thead><tbody>${blockRows}</tbody></table><h3>Phase</h3><table class="results-table"><thead><tr>
   <th>Player</th><th>Phases</th><th>Time phasing</th><th>Ran dry</th><th>Pushes phased</th><th>Pushes into a phaser</th><th>Cars phased</th>
@@ -194,7 +194,7 @@ function matchTotals(){let T={},wins={};for(let p of players){T[p.name]={roundWi
 // logAutoSave is on. Export Session saves every match so far, the one in progress included, as one file. t is match
 // seconds of simulated play: the countdown counts; pauses, the intro card and hit-stop don't. Wall-clock ISO times mark
 // the match start, each round start and each marker, to line the log up with notes and recordings.
-const LOG_SCHEMA=1,SNAP_EVERY=12,MARK_BACK=5,RATE_TIME=20,PROTOTYPE_FILE='40-integration';
+const LOG_SCHEMA=1,SNAP_EVERY=12,MARK_BACK=5,RATE_TIME=20,PROTOTYPE_FILE='41-integration';
 const MARK_KEYS={F7:'good',F8:'bad',F9:'bug'},MARK_ICON={good:'👍 marked',bad:'👎 marked',bug:'🐞 marked',mark:'📍 marked'};
 const PAD_NAMES=['A','B','X','Y','LB','RB','LT','RT','View','Start','LS','RS','Up','Down','Left','Right','Guide'],PAD_ACTION={0:'push',1:'grab',2:'light',3:'heavy',4:'grab',5:'ability',7:'ability',9:'pause',12:'taunt',13:'taunt',14:'taunt',15:'taunt'};
 const STICK_DIRS=['E','SE','S','SW','W','NW','N','NE'];

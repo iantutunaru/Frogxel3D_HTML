@@ -54,8 +54,9 @@ Milestones apply from build 37 onward. Dates are first commits.
 | I36 | 0.25.0 | Feature | 2026-09-29 | Ianis | CK | Held Block with stamina |
 | I37 | 0.26.0 | Feature | 2026-10-02 | Ianis | CK · M1 | Avenue, median, death effects, portraits, frog scale, Parry, round limit, charged Push; Dash off |
 | I38 | 0.27.0 | Feature | 2026-10-04 | Ianis | CK · M1 | Loadout baseline: X37.02–X37.06 merged; 2026-10-04 tuning baseline as defaults; Dash removed; first `BUILD` stamp |
+| I39 | 0.28.0 | Feature | 2026-10-06 | Ianis | CM · M1 | Promotes X38.11: melee and a health pool, slapstick storybook town, character select and onboarding, match polish, tunnels and HUD, readable bounds |
 
-I39 onward are in the live register.
+I40 onward are in the live register.
 
 ### Integration notes
 
@@ -109,6 +110,17 @@ The I23 review recorded them as unresolved.
   - Hurdles: hedges.
   - Planters and bike racks remain as decoration behind the fences.
 - The on-screen labels are corrected: X37.04 "37 · 03" → "37 · 04", and X37.06 "37 · 05" → "37 · 06".
+
+**I39.** Promotes X38.11 unchanged except its `BUILD` stamp, title, labels and JSON `prototype` name. Both designers signed off on 2026-10-06 after a playtest. It contains the whole X38.01 → 02 → 06 → 07 → 08 → 09 → 10 → 11 chain.
+- **Baseline changes from GDD v0.2.** GDD v0.3 (2026-10-06) absorbs them, so they are no longer deviations:
+  - Health and melee (X38.06). Contact with traffic is no longer lethal, and players can hurt each other directly; this breaks Pillar 2 (one offensive verb) and the §1/§7 lethal-contact rule.
+  - Grab and throw return (X38.06).
+  - Slapstick gore and a pastel storybook town in place of the City styling (X38.07).
+  - The cream storybook menus, the Phase pad default R1 (X38.08), and the Boomerang Fu-style tally, awards and pause screens (X38.09).
+  - Tunnel traffic with decks (X38.10).
+  - Out-of-bounds deaths at the ends (X38.11).
+- The sign-off playtest is logged in [Playtests/2026-10-06.md](Playtests/2026-10-06.md).
+- Closed report: the first-round tutorial showed Phase as R2. It was not reproduced in X38.11, where the bubble reads the live binding; the builds before X38.08 default Phase to R2. Closed on 2026-10-06.
 
 ## 2026-10-07 playtest candidates
 
@@ -267,6 +279,7 @@ C1–C9 come from the [2026-10-07 playtest](Playtests/2026-10-07.md). Each one i
 | X39.15 | `39-experiment-15-grab-modes` | Ianis | X39.14 | Grab modes switched in the lobby by a ready player's Grab or in Settings: Snap (default; a grab throws by itself after a 0.25 s windup aimed with the stick, both untouchable, a 0.1 s live window, clashes, 1 s grab immunity from landing), Current (X39.14) and None (parts and the crown only); a Guard-breaker only option; bowling off by default; a floor throw arrow and a throw trail; `grabMisses`, `grabRefused`, `grabClashes`, `timesThrown` and `timeHeldOrThrown` stats ([spec](Specs/shipped/X39.15-grab-modes.md)) | Adopted → I40 |
 | X39.16 | `39-experiment-16-charge-pose` | Ianis | X39.15 | Charge read from the body: the charge ring off by default (it sat under the HP ring), a stronger charge pose (`chargePoseScale` 1.5×) and a white body flash at full; Push/Dash charges in steps (tap 0.35, mid 0.65 at 0.35 s, full at 0.8 s; `pushChargeSteps`, smooth curve one tap away); an optional max hold (`pushMaxHold`, off) that fires or decays to tap; `pushesTap`/`pushesMid`/`pushesFull` and max-hold stats; rules otherwise identical ([spec](Specs/shipped/X39.16-charge-pose.md)) | Adopted → I40 |
 | X39.17 | `39-experiment-17-bootcamp-lobby` | Ianis | X39.16 | Candidate C9: a playable bootcamp lobby replaces character select. Players join in place from a recruitment bus and gather on a ready stage to start. A Wardrobe, lockers and physical Traffic and Grab levers replace the card picks. Stations (push lane, sparring, throw range, crossing drill, Mini Seal) have four scripted instructors who give one tip at a time. The election text is on a plaque, and the controls are on an HQ screen ([spec](Specs/shipped/X39.17-bootcamp-lobby.md)) | Adopted → I40 |
+| X40.01 | `40-experiment-01-block-break-refill` | Ianis | I40 | [Block refills during its lockout](Specs/shipped/X40.01-block-break-refill.md) (C10): Block's meter refills through its break lockout, as Phase's does | Adopted → I41 |
 
 ### Experiment notes
 

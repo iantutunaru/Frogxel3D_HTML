@@ -13,7 +13,7 @@ function renderPatternList(){let el=$('#patternList');if(!el)return;let h=t=>Str
 // data-needs names a boolean setting, or one of these traffic-mode groups.
 const TRAFFIC_NEEDS={charges:()=>pushCharged(),chargeSteps:()=>settings.pushChargeEnabled&&settings.pushChargeSteps,
  chargeSmooth:()=>settings.pushChargeEnabled&&!settings.pushChargeSteps,maxHold:()=>settings.pushChargeEnabled&&settings.pushMaxHold>0,
- critterHud:()=>critterHud(),guard14:()=>guardCue14(),cardsHud:()=>!critterHud(),guardCool:()=>guardCool(),guardNotCool:()=>!guardCool(),breakRefill:()=>EXP.blockBreakRefill&&settings.guardRecharge==='continuous',
+ critterHud:()=>critterHud(),guard14:()=>guardCue14(),cardsHud:()=>!critterHud(),guardCool:()=>guardCool(),guardNotCool:()=>!guardCool(),breakRefill:()=>settings.guardRecharge==='continuous',
  whiffCost:()=>whiffScoped()&&settings.mashParry,animation:()=>!pushCharged(),attackCosts:()=>attackCostsOn(),c3:()=>damageC3(),
  impact:()=>damageC3()&&settings.throwImpactDamage>0,r3d:()=>true,r3dOutline:()=>settings.outlines,shieldCars:()=>shieldsCars(),
  tapAttack:()=>settings.attackMode==='tap',rewards:()=>tauntRewardsOn(),autoQ:()=>settings.quality==='auto',waves:()=>wavesOn(),

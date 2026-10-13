@@ -1,4 +1,4 @@
-Status: draft (step 2 evaluation done 2026-10-13; step 3 cuts the experiments after the weekend playtest)
+Status: building (step 3 grilled 2026-10-13: L1 and L2 cut as X41.01 and X41.02 on I41; the rebuilt lobby is due before the weekend table playtest)
 
 # Lobby rebuild
 
@@ -6,7 +6,7 @@ Status: draft (step 2 evaluation done 2026-10-13; step 3 cuts the experiments af
 | --- | --- |
 | Owner | Ianis |
 | Based on | I40 (the X39.17 bootcamp lobby) |
-| IDs | Experiments are cut in step 3 (`X40.NN`); this file then splits into their specs |
+| IDs | L1 = [X41.01](X41.01-hq-room.md), L2 = [X41.02](X41.02-status-strip.md) (cut 2026-10-13 on I41); L3–L5 are cut on I42 |
 | Evidence | Designer complaint list and references (grilled 2026-10-13); the weekend table playtest (below) |
 | Research | [2026-10-11 warm-up lobbies](../Research/2026-10-11-warm-up-lobbies-in-party-games.md), [2026-10-13 lobby readability and polish](../Research/2026-10-13-lobby-readability-and-polish.md) |
 | References | [`Research/refs/lobby/`](../Research/refs/lobby/): LittleBigPlanet (Vita pod), Rubber Bandits (hideout), Ultimate Chicken Horse (treehouse) |
@@ -25,7 +25,8 @@ Three steps, each in its own chat. Each step ends in a file the next one reads.
 2. **Evaluation**: today's lobby measured against the jobs and direction below, using the complaint list,
    screenshots of the current lobby (`--dev` build, `window.DBG`) and the weekend playtest notes. Output: a ranked
    problem list and the experiment candidates, written into this file.
-3. **Improvement**: flagged experiments off I40, running alongside M1. They start after the weekend table playtest.
+3. **Improvement**: flagged experiments, running alongside M1. Brought forward on 2026-10-13: the rebuilt lobby
+   must be ready for the weekend table playtest (see Step 3 below).
 
 ## Decisions (grilled 2026-10-13)
 
@@ -143,20 +144,38 @@ Priority order from the brief: readability, then fun, then polish. Each row name
 
 ### Experiment candidates
 
-IDs are assigned in step 3 with `node tools/new-experiment.mjs`. L1 and L2 start together; L3–L5 build on L1 and
+IDs are assigned with `node tools/new-experiment.mjs`. L1 and L2 start together; L3–L5 build on L1 and
 start once it is adopted, so each numbered build is meaningful alone.
 
 | # | Candidate | Fixes | Contents | Needs |
 | --- | --- | --- | --- | --- |
-| L1 | **Campaign HQ room** | 1, 3, 5, 6 | The room, its camera, material and value hierarchy; the lit door and ready mats; the wardrobe rack; the wall switches; the three toys ported as plain reactive props; at most six world labels, ≥ 4% of screen height on outlined plates; cozy audio. Instructors, the course, the Command tent and camp décor go. | — |
-| L2 | **Status strip** | 2 | A screen-edge strip, one slot per player in its colour: 3D species bust, name, loadout icon, the player's own control glyphs, a ready tick. Free slots are grey with the join glyph and key. Replaces the over-head tags and UNDECIDED / SWORN IN pills. Works on today's bootcamp and on L1. | — |
+| L1 (X41.01) | **Campaign HQ room** | 1, 3, 5, 6 | The room, its camera, material and value hierarchy; the lit door and ready mats; the wardrobe rack; the wall switches; the three toys ported as plain reactive props; at most six world labels, ≥ 4% of screen height on outlined plates; cozy audio. Instructors, the course, the Command tent and camp décor go. | — |
+| L2 (X41.02) | **Status strip** | 2 | A screen-edge strip, one slot per player in its colour: 3D species bust, name, loadout icon, the player's own control glyphs, a ready tick. Free slots are grey with the join glyph and key. Replaces the over-head tags and UNDECIDED / SWORN IN pills. Works on today's bootcamp and on L1. | — |
 | L3 | **Toy stations** | 4 | A plate per toy (input glyph → arrow → result pictogram), a looping ghost demo of the move, a big reaction (pop, number, spin) and a self-reset. Untimed, unscored. | L1 |
 | L4 | **Join, ready and volunteers** | 5, 7 | Join pop and sting with the strip slot sliding in; ready tick and chime; all ready: the door brightens; the two volunteers. | L1 (L2 for the slot slide) |
 | L5 | **Kickoff** | 7, 4 | Doors open, the camera pulls out onto the avenue, pauses over the Seal and the road with big labels, settles on the match framing. | L1 |
 
-Open for the step-3 specs: the room's size against dash and throw distances; which screen edge the strip uses,
-given the match HUD cards; how controls show in L1 before L2 is adopted; whether the Straw Candidates become
-cardboard-cutout dummies.
+The step-3 open questions (room size, the strip's edge, controls before L2, the Straw Candidates) are settled in the
+X41.01 and X41.02 specs.
+
+## Step 3 (grilled 2026-10-13)
+
+- **Before the playtest, not after.** The designer wants the new lobby in the weekend table playtest, so its lobby
+  notes judge the rebuild instead of the bootcamp. Step 2's ranking stands; the notes may re-rank L4 and L5.
+- **Base:** X40.01 was adopted without its playtest and I41 (v0.30.0) cut, so the lobby work starts from the settled
+  guard rule.
+- **Flag, not branch** for L1: the HQ keeps the lobby state the match code already checks and swaps the bootcamp's own
+  functions, in new files.
+- **Weekend scope:** L1, L2 and L3. L4 (join, ready, volunteers) and L5 (kickoff) wait until after the weekend.
+- **Audio split:** L1 has the room loop and ambience; the all-ready music layer moves to L4.
+
+### Timeline
+
+1. Build L1 (X41.01), one or two chats, on the critical path; L2 (X41.02) in a parallel chat.
+2. The designer checks both by hand midweek; adopt both and cut I42 (a Feature).
+3. Cut L3 on I42 with `node tools/new-experiment.mjs` and build it. The weekend runs L3's numbered build.
+4. Fallbacks: I42 if L3 is not ready; I41 (the bootcamp) if L1 and L2 are not signed off by about Friday. Round-1
+   bubbles are on either way.
 
 ## Tickets
 
@@ -164,4 +183,7 @@ cardboard-cutout dummies.
 - [ ] Weekend table playtest: lobby observations appended above
 - [x] Step 2: evaluation (ranked problems, theme pick, experiment candidates), done before the playtest; re-rank
       if its notes disagree
-- [ ] Step 3: L1 and L2 cut with `node tools/new-experiment.mjs`; this file splits into their specs
+- [x] Step 3: L1 and L2 cut as X41.01 and X41.02; their specs hold the details
+- [ ] Build X41.01 and X41.02; designer check; adopt both and cut I42
+- [ ] Cut and build L3 on I42 for the weekend
+- [ ] L4 and L5 after the weekend

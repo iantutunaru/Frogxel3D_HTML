@@ -9,7 +9,7 @@ function attackCostsOn(){return guardLegacy()&&settings.sharedStamina}
 function startCool(s){s.cool=settings.guardCooldown;s.cools=(s.cools||0)+1}
 function guardCooling(s){return(s.cool||0)>0}
 // X40.01 (blockBreakRefill, Continuous mode only): Block stamina refills through its break lockout, as Phase's meter does.
-function blockBreakRefill(){return EXP.blockBreakRefill&&settings.blockBreakRefill&&settings.guardRecharge==='continuous'}
+function blockBreakRefill(){return settings.blockBreakRefill&&settings.guardRecharge==='continuous'}
 // A guard going down after a hold: in Cooldown mode a hold longer than the parry window starts the cooldown.
 function endHold(s){if(guardCool()&&(s.upT||0)>settings.parryWindow+GUARD_TAP_SLACK)startCool(s);s.upT=0}
 function dropGuard(b){if(!b.blocking)return;b.blocking=false;b.wait=guardRegenDelay();endHold(b)}

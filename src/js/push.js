@@ -39,7 +39,7 @@ function parryPush(q,a){logEv('parry',q,{q:a.id});q.block.parryHit=true;q.stunT=
  parryFeedback(gameScene,q,a)}
 // quickRebreaks (X40.01): a break within QUICK_REBREAK s of the end of the player's previous break lockout.
 const QUICK_REBREAK=1.5;
-function blockBroken(p){p.stats.blocksBroken++;if(EXP.blockBreakRefill&&p.block.sinceLock<QUICK_REBREAK)p.stats.quickRebreaks++;p.gcDown='broken';p.blockBreakFx=BLOCK_BREAK_FX;beep(1650,.04,'square',.035);beep(980,.07,'sawtooth',.04,.02);beep(420,.14,'triangle',.04,.05)}
+function blockBroken(p){p.stats.blocksBroken++;if(p.block.sinceLock<QUICK_REBREAK)p.stats.quickRebreaks++;p.gcDown='broken';p.blockBreakFx=BLOCK_BREAK_FX;beep(1650,.04,'square',.035);beep(980,.07,'sawtooth',.04,.02);beep(420,.14,'triangle',.04,.05)}
 // Hold-to-charge: strength rises from pushChargeMin to 1 over pushChargeTime along a log curve, front-loaded by
 // pushChargeCurve (k). With charging off every push is full strength. Steps (pushChargeSteps): pushChargeMin until
 // pushStepMidTime, pushStepMidStrength until pushChargeTime, then full. chargeStep is the step a hold has reached (0

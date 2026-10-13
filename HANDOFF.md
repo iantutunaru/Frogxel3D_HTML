@@ -5,19 +5,18 @@ build. Keep this file under 3 KB: status, next step, commands, gotchas. Everythi
 
 ## Status (2026-10-13)
 
-- **I40 v0.29.0** (`prototypes/40-integration.html`), the first cut from `src/`, plays like X39.17 (manual check
-  2026-10-13).
-- X40.01 (C10: Block refills during its lockout) is open
-  ([spec](Game%20Brief/Specs/X40.01-block-break-refill.md)). It and every X39 experiment owe a table playtest; the
-  list and I40's GDD v0.3 deviations are in the I40 note in `Game Brief/Build_Register.md`.
-- Lobby rebuild: Planned, draft ([brief](Game%20Brief/Specs/lobby-rebuild.md)); step 2 (evaluation, Campaign HQ
-  theme, candidates L1–L5) done. After the weekend playtest: append its lobby notes, then step 3 cuts L1 and L2.
-- `src/` since I40 (no rule changes): the dead join screen and dead 2D drawing are gone.
+- **I41 v0.30.0** (`prototypes/41-integration.html`): I40 plus X40.01 (Block refills during its lockout),
+  adopted without its table playtest. I40's GDD v0.3 deviations and owed playtests (I40 note in
+  `Game Brief/Build_Register.md`) still apply, X40.01 added.
+- Lobby rebuild ([brief](Game%20Brief/Specs/lobby-rebuild.md)), due before the weekend table playtest:
+  [X41.01 Campaign HQ room](Game%20Brief/Specs/X41.01-hq-room.md) and
+  [X41.02 status strip](Game%20Brief/Specs/X41.02-status-strip.md) are cut and agreed, not built yet.
 
 ## Next
 
-Table-playtest I40 and X40.01 together, saving the logger's session file, then settle X40.01. A GDD v0.4 should
-absorb I40's baseline changes.
+Build X41.01 (critical path) and X41.02 (a parallel chat), designer check, adopt both, cut I42, then cut and build L3
+on I42 for the weekend. The brief's Step 3 has the timeline and fallbacks. A GDD v0.4 should absorb the baseline
+changes.
 
 ## Commands (repo root; usage in each script's header)
 
@@ -41,7 +40,8 @@ with `DBG(...)` (API in `tools/dbg.js`), then screenshot.
 2. Every `src/js` file must parse alone (end on a statement boundary); all share one strict IIFE scope.
 3. `EXP.<name>` must be listed in `src/experiments.js`. `new-integration.mjs` refuses while experiments are open.
 4. `--dev` builds auto-pause only on Esc, so screenshots don't pause the match.
-5. Search, don't read: `docs/code-history.md` (120 KB) and `Game Brief/Build_Register_Archive.md` (60 KB).
-6. Tokens: a fresh chat per task and playtest round; past ~250k context, update this file and move on. Narrow
+5. `new-experiment.mjs` skips every `X<build>.NN` the register mentions: don't name future IDs there.
+6. Search, don't read: `docs/code-history.md` (120 KB) and `Game Brief/Build_Register_Archive.md` (60 KB).
+7. Tokens: a fresh chat per task and playtest round; past ~250k context, update this file and move on. Narrow
    subagent briefs; scripts write large files.
-7. Opus for design, grilling and 3D debugging; Sonnet (the subagent default) for tuning, docs and mechanical passes.
+8. Opus for design, grilling and 3D debugging; Sonnet (the subagent default) for tuning, docs and mechanical passes.

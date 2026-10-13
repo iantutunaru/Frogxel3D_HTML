@@ -5,7 +5,7 @@ Every integration build and experiment, with its version, status, and owner. Rea
 - Design authority: `Frogxel_GDD_v0.3.md`
 - Milestones and depth targets: `Roadmap.md`
 - Playtest evidence: `Playtests/`
-- Settled history (I01–I38, every experiment up to X39.17): [Build_Register_Archive.md](Build_Register_Archive.md)
+- Settled history (I01–I39, every experiment up to X40.01): [Build_Register_Archive.md](Build_Register_Archive.md)
 
 ## Version rules
 
@@ -63,10 +63,16 @@ Milestones apply from build 37 onward. Dates are first commits.
 
 | ID | Version | Class | Date | Owner | Era | Summary |
 | --- | --- | --- | --- | --- | --- | --- |
-| I39 | 0.28.0 | Feature | 2026-10-06 | Ianis | CM · M1 | Promotes X38.11: melee and a health pool, slapstick storybook town, character select and onboarding, match polish, tunnels and HUD, readable bounds |
 | I40 | 0.29.0 | Feature | 2026-10-13 | Ianis | CM · M1 | Promotes X39.17 (the 3D view and the X39.04–X39.17 line, bootcamp lobby); approved as the base without the first-time-player table session its spec called for. Source now in src/ with a build; 2D world renderer retired, WebGL2 required |
+| I41 | 0.30.0 | Feature | 2026-10-13 | Ianis | CM · M1 | Adopts X40.01 (Block refills during its break lockout) without its table playtest, by the designer's call on 2026-10-13, so the lobby rebuild can branch from it |
 
 ### Integration notes
+
+**I41.** Adopts X40.01 (C10) on 2026-10-13 without the table playtest its spec called for, by the designer's call,
+so the lobby rebuild experiments branch from the settled guard rule. Under Continuous, Block's meter refills
+through its break lockout. The "Block refills while Broken" setting (on) and the Quick re-breaks stat stay as the A/B
+switch for that owed playtest. Otherwise identical to I40: its GDD v0.3 deviations and owed playtests still apply,
+with X40.01 added. [Spec](Specs/shipped/X40.01-block-break-refill.md).
 
 **I40.** Promotes X39.17, decided in the workflow-overhaul grilling session of 2026-10-13
 ([docs/workflow-overhaul.md](../docs/workflow-overhaul.md), decision 3). It holds the whole X39.01 → X39.17 chain
@@ -110,17 +116,6 @@ the build for those sessions. The rows, notes and specs are in the [archive](Bui
   X39.15 (`grabMode`), X39.16 (charge pose), X39.17 (first-time players in the lobby), and X39.01–X39.03
   (traffic modes; X39.03 on the 30 Hz TV setup).
 
-**I39.** Promotes X38.11 unchanged except its `BUILD` stamp, title, labels and JSON `prototype` name. Both designers signed off on 2026-10-06 after a playtest. It contains the whole X38.01 → 02 → 06 → 07 → 08 → 09 → 10 → 11 chain.
-- **Baseline changes from GDD v0.2.** GDD v0.3 (2026-10-06) absorbs them, so they are no longer deviations:
-  - Health and melee (X38.06). Contact with traffic is no longer lethal, and players can hurt each other directly; this breaks Pillar 2 (one offensive verb) and the §1/§7 lethal-contact rule.
-  - Grab and throw return (X38.06).
-  - Slapstick gore and a pastel storybook town in place of the City styling (X38.07).
-  - The cream storybook menus, the Phase pad default R1 (X38.08), and the Boomerang Fu-style tally, awards and pause screens (X38.09).
-  - Tunnel traffic with decks (X38.10).
-  - Out-of-bounds deaths at the ends (X38.11).
-- The sign-off playtest is logged in [Playtests/2026-10-06.md](Playtests/2026-10-06.md).
-- Closed report: the first-round tutorial showed Phase as R2. It was not reproduced in X38.11, where the bubble reads the live binding; the builds before X38.08 default Phase to R2. Closed on 2026-10-06.
-
 ### Planned
 
 Each entry here is that build's spec. There is no separate issue tracker; see `docs/agents/issue-tracker.md`.
@@ -133,12 +128,15 @@ Each entry here is that build's spec. There is no separate issue tracker; see `d
 
 | ID | Planned version | Class | Spec | Status |
 | --- | --- | --- | --- | --- |
-| X40.NN (IDs cut in step 3) | `0.29.0+X40.NN` | Experiments | [Lobby rebuild](Specs/lobby-rebuild.md): a readable, low-pressure Campaign HQ lobby replaces the bootcamp; five candidates (L1 room and L2 status strip first) | draft |
+| X42.NN (after I42) | `0.31.0+X42.NN` | Experiments | [Lobby rebuild](Specs/lobby-rebuild.md) L3–L5 (toy stations; join, ready and volunteers; kickoff), building on X41.01 once it is adopted. L3 is due before the weekend playtest | draft |
+| X41.01 | `0.30.0+X41.01` | Experiment | [X41.01 — Campaign HQ room](Specs/X41.01-hq-room.md) | agreed |
+| X41.02 | `0.30.0+X41.02` | Experiment | [X41.02 — Lobby status strip](Specs/X41.02-status-strip.md) | agreed |
 
 ## Experiments
 
 | ID | File | Owner | Based on | Tests | Status |
 | --- | --- | --- | --- | --- | --- |
-| X40.01 | `40-experiment-01-block-break-refill` | Ianis | I40 | [Block refills during its lockout](Specs/X40.01-block-break-refill.md) (C10): Block's meter refills through its break lockout, as Phase's does | Open |
+| X41.01 | `41-experiment-01-hq-room` | Ianis | I41 | Lobby rebuild L1: a compact Campaign HQ room under its own close camera replaces the bootcamp (readability: characters 15–20% of screen height, six large labels, a lit door with ready mats) | Open |
+| X41.02 | `41-experiment-02-status-strip` | Ianis | I41 | Lobby rebuild L2: a bottom screen-edge strip, one slot per player, with a next-step line, replaces the over-head tags, ready pills and hint pill | Open |
 
 ### Experiment notes
