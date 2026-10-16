@@ -45,12 +45,12 @@ function validateBinds(o){if(!o||typeof o!=='object'||Array.isArray(o))return{ok
 // In play: X is Light (2), Y is Heavy (3), and B (1) or L1 (4) is Grab. Push (A) throws while holding someone.
 const PAD_X=2,PAD_Y=3,PAD_B=1,PAD_L1=4;
 const PAD_GLYPHS={move:['L-Stick'],push:['A'],fight:['X','Y','B']},PAD_R1=5,PAD_R2=7,PAD_UP=12,PAD_DOWN=13,PAD_LEFT=14,PAD_RIGHT=15,PAD_TRIGGER_ON=.5,PAD_TRIGGER_OFF=.4;
-// Ability loadouts: each player holds one, switched in the bootcamp. Block is Block & Parry, Phase is Hold Phase.
+// Ability loadouts: each player holds one, picked on the join card. Block is Block & Parry, Phase is Hold Phase.
 const ABILITIES={block:{label:'Block',setting:'blockPadButton'},phase:{label:'Phase',setting:'phasePadButton'}};
 // C6 attack buttons: tap (Light and Heavy on the Light input, pad X: a tap is Light, a hold past heavyHoldTime is
 // Heavy), heavy (the Light input always swings Heavy; there is no Light) or split (Light and Heavy on their own
 // buttons). Outside split the Heavy key and pad Y do nothing in a match. C5 shield vs cars: destroy or none.
-const ATTACK_MODES=['tap','heavy','split'],SHIELD_CAR_MODES=['destroy','none'];
+const ATTACK_MODES=['tap','heavy','split'],SHIELD_CAR_MODES=['destroy','none'],ATTACK_INFO={tap:'Tap/Hold',heavy:'Heavy only',split:'Split'};
 function shieldsCars(){return settings.blockVsCars==='destroy'}
 function tauntRewardsOn(){return settings.tauntStamina>0||settings.tauntDamageBuff>0||settings.tauntDefenceBuff>0}
 // C8: hudStyle critter puts every state on the critters and in the arena (no cards); cards keeps the player cards.
@@ -58,8 +58,9 @@ function tauntRewardsOn(){return settings.tauntStamina>0||settings.tauntDamageBu
 // last lunge and pushMinGap; charges keeps them.
 // Anti-spam: under Animation a push also waits pushCooldown from firing (0 turns it off). parryWhiffScope all charges
 // parryWhiffCost for a missed tap in every guard mode; x39.08 charges it only in the 'x39.08' guard mode.
-const HUD_STYLES=['critter','cards'],INDICATOR_MODES=['contextual','always'],HP_CUES=['body','ring','bar'],
- HP_CUE_INFO={body:'Body only',ring:'Floor HP ring',bar:'Health bar'},PUSH_LIMITS=['animation','charges'];
+const HUD_STYLES=['critter','cards'],HUD_INFO={critter:'On-critter',cards:'X39.09 cards'},INDICATOR_MODES=['contextual','always'],HP_CUES=['body','ring','bar'],
+ HP_CUE_INFO={body:'Body only',ring:'Floor HP ring',bar:'Health bar'},PUSH_LIMITS=['animation','charges'],PUSH_LIMIT_INFO={animation:'Animation',
+ charges:'Charges'};
 // How the On-critter HUD shows health besides the body (hpCue).
 // How the On-critter HUD shows the guard (guardCue). 'x39.13' uses the floor guard arc, ready flash and parry chime.
 const GUARD_CUES=['x39.14','x39.13'],GUARD_CUE_INFO={'x39.14':'X39.14 icon','x39.13':'X39.13 arc'},GUARD_CUE_DESC={
@@ -79,6 +80,11 @@ function pushGap(){return pushCharged()?settings.pushMinGap:Math.max(settings.pu
 const WHIFF_SCOPES=['all','x39.08'],WHIFF_SCOPE_DESC={
  all:'X39.11: a missed parry tap costs stamina in every guard mode, so mashing Block empties the guard by about the 5th or 6th tap. Raising stays free outside X39.08.',
  "x39.08":'X39.10: a missed tap costs stamina only in X39.08 guard mode; in Continuous and Cooldown mashing is free apart from the hold drain.'};
+function grabRuleText(){let g=settings.grabGuardOnly?' a guarding, Broken or stunned critter':'';
+ return grabSnapOn()?`grab${g} to throw them at once: aim with the stick${settings.snapCounter?' · grabbed? Grab at once to counter':''}`:grabNone()?'no grabbing critters':`grab${g}, again to throw${settings.grabDashScale>0?' · Push/Dash with them':''} · mash to break free`}
+function fightRuleText(){let m=settings.attackMode,atk=m==='tap'?'Tap to slap · hold to bonk':m==='heavy'?'Bonk':'Light · heavy';return `${atk} · ${grabRuleText()} · grab a body part and throw it: it hurts and breaks · the crown takes 3 hits`}
+function optLineHTML(){return `Shield vs cars: <b>${shieldsCars()?'Destroy':'None'}</b> · Attack: <b>${ATTACK_INFO[settings.attackMode]}</b> · Taunts: <b>${settings.tauntLevel<=0?'Off':tauntRewardsOn()?'Pumped':'No reward'}</b> · Guard: <b>${GUARD_INFO[settings.guardRecharge]}</b> · Bowling: <b>${settings.throwBowling?'On':'Off'}</b> · Damage: <b>${damageC3()?'C3':'X39.08'}</b> · Podium: <b>${settings.medianWidth>0?'On':'Off'}</b> · HUD: <b>${HUD_INFO[settings.hudStyle]}</b> · Push/Dash: <b>${PUSH_LIMIT_INFO[settings.pushLimit]}${pushCharged()?'':settings.pushCooldown>0?` · ${settings.pushCooldown}s`:' · no cooldown'}</b> · Missed parry: <b>${settings.mashParry&&whiffCost()>0?`−${Math.round(whiffCost()*100)}%`:'free'}</b>`}
+function renderOptLine(){let el=$('#optLine');if(el)el.innerHTML=optLineHTML()}
 function padAbilityButton(ability){return settings[ABILITIES[ability].setting]?PAD_R2:PAD_R1}
 function abilityGlyph(j){return j.type==='pad'?[padAbilityButton(j.ability)===PAD_R2?'R2':'R1']:keysets[j.keyset].glyphs.ability}
 // Spawn index (top-left, top-right, bottom-right, bottom-left) to the HUD layer that holds that player's card.
@@ -122,9 +128,8 @@ const WAVE_PATTERNS=freezeDeep([
  {id:'crossfire',name:'Crossfire',tier:3,on:true,cars:[WV('middle','car',0,0),WV('middle','car',0,1),WV('inner','sport',1,0),WV('inner','sport',1,1)]},
  {id:'convoy',name:'Convoy',tier:3,on:true,cars:[WV('outer','truck'),WV('middle','car'),WV('middle','car')]},
  {id:'roadblock',name:'Rolling roadblock',tier:3,on:true,cars:[WV('outer','truck',0,0),WV('outer','truck',0,1),WV('middle','car',1,0),WV('middle','car',1,1)]}]);
- const BUILD=Object.freeze({id:'I41',build:'41',version:'0.30.0',name:'41: Integration'});
- const DEFAULTS=Object.freeze({lobbyCountdown:3,lobbyInstructorReturn:5,lobbyDummyReturn:5,lobbyTipRadius:120,lobbyTipTime:4,lobbyForceStart:false,
-  lobbyForceDelay:20,...EXP.hqRoom&&{lobbyRoomW:680,lobbyRoomD:440,lobbyRoomMargin:30},tutorialBubbles:false,resumeDelay:0,debugOverlay:false,fxLungeAim:false,screenShake:true,roundWins:2,roundTimeLimit:0,respawnDelay:2,
+ const BUILD=Object.freeze({id:'I42',build:'42',version:'0.31.0',name:'42: Integration'});
+ const DEFAULTS=Object.freeze({startHoldTime:3,resumeDelay:0,debugOverlay:false,fxLungeAim:false,screenShake:true,roundWins:2,roundTimeLimit:0,respawnDelay:2,
   zoneRadius:90,zoneFillTime:20,zoneDrainRate:0,moveSpeed:255,acceleration:1040,iceFriction:1.5,pushForce:2000,pushMomentumScale:.42,pushRecovery:1.1,
   pushCharges:2,pushMinGap:.2,pushChargeEnabled:true,pushChargeMin:.35,pushChargeTime:.8,pushChargeCurve:8,pushChargeMoveScale:.6,fxChargeRing:false,
   pushChargeSteps:true,pushStepMidTime:.35,pushStepMidStrength:.65,chargePoseScale:1.5,fxChargeFlash:true,pushMaxHold:0,pushMaxHoldAction:'fire',

@@ -7,6 +7,4 @@
 //   slug   file name part: prototypes/40-experiment-03-<slug>.html
 //   title  register and spec title
 export default [
-  {id: '41.01', flag: 'hqRoom', slug: 'hq-room', title: 'Campaign HQ room'},
-  {id: '41.02', flag: 'statusStrip', slug: 'status-strip', title: 'Lobby status strip'},
 ];

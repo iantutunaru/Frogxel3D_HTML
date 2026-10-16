@@ -72,7 +72,7 @@ let hudEls=new Map(),hudLast={},debugNext=0;
 // The crown badge (HUD cards, round tally, awards).
 const CROWN_SVG='<svg viewBox="0 0 40 32" aria-hidden="true"><path d="M5 26 3 8l9 7 8-12 8 12 9-7-2 18z" fill="#ffcf3f" stroke="#2a1e33" stroke-width="2.6" stroke-linejoin="round"/><path d="M5 26h30v4H5z" fill="#e8a417" stroke="#2a1e33" stroke-width="2.6" stroke-linejoin="round"/><circle cx="20" cy="18" r="3" fill="#ff5c7c" stroke="#2a1e33" stroke-width="1.6"/><circle cx="3" cy="8" r="2.4" fill="#fff3b0"/><circle cx="20" cy="3" r="2.4" fill="#fff3b0"/><circle cx="37" cy="8" r="2.4" fill="#fff3b0"/></svg>';
 function put(cache,key,value,apply){if(cache[key]===value)return;cache[key]=value;apply(value)}
-function buildHUD(){for(let el of $$('.pcard'))el.remove();hudEls.clear();hudLast={};for(let p of players){if(p.npc)continue;let [tag,name]=p.name.split(' '),
+function buildHUD(){for(let el of $$('.pcard'))el.remove();hudEls.clear();hudLast={};for(let p of players){let [tag,name]=p.name.split(' '),
  el=document.createElement('div');el.className='pcard';el.style.setProperty('--pc',p.color);el.innerHTML=`${portraitHTML(p.slot,'idle',p.sp,
  'sign')}<div class="head"><span class="ptag">${tag}</span><span class="pname">${name}</span>${pipsHTML(p.roundWins)}</div><i class="hcrown">${CROWN_SVG}</i>
   <div class="mid"><div class="score"><b>0.0</b><small>/ ${settings.zoneFillTime}</small></div><div class="status">
@@ -133,7 +133,6 @@ function updateHUD(){let now=performance.now(),debug=settings.debugOverlay,debug
  // for the last URGENT_TIME seconds, and reads OT in overtime.
  let limit=settings.roundTimeLimit,elapsed=phase==='countdown'?0:phaseTime,left=Math.max(0,limit-elapsed);
  put(hudLast,'clock',overtime?'OT':limit?fmtClock(Math.ceil(left-1e-9)):fmtClock(Math.floor(elapsed)),v=>$('#timer').textContent=v);
- if(EXP.statusStrip)stripUpdate();
  put(hudLast,'rush',phase==='play'?wavePhase():'',v=>$('#rushPip').className='rush-pip'+(v==='warn'?' warn':v==='rush'?' on':''));
  put(hudLast,'urgent',overtime||!!limit&&phase==='play'&&left<=URGENT_TIME,v=>$('#timer').classList.toggle('urgent',v));
  let owner=zoneOwner();

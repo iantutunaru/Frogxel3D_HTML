@@ -7,7 +7,7 @@ function sweptPlayerContact(p,q,radius=p.r+q.r){let sx=p.frameStartX-q.frameStar
  vy=(p.y-p.frameStartY)-(q.y-q.frameStartY),c=sx*sx+sy*sy-radius*radius;if(c<=0)return 0;let a=vx*vx+vy*vy;if(a<.000001)return null;let b=2*(sx*vx+sy*vy),
  disc=b*b-4*a*c;if(disc<0)return null;let time=(-b-Math.sqrt(disc))/(2*a);return time>=0&&time<=1?time:null}
 function resolvePushLungeContacts(){let contacts=[];for(let p of players){if(!p.alive||!p.pushLunge)continue;let contact=null;for(let q of players){
- if(q===p||!q.alive||!q.frameContactEligible||q.stageSafe||q.room)continue;let time=sweptPlayerContact(p,q);if(time==null)continue;
+ if(q===p||!q.alive||!q.frameContactEligible)continue;let time=sweptPlayerContact(p,q);if(time==null)continue;
  let px=p.frameStartX+(p.x-p.frameStartX)*time,py=p.frameStartY+(p.y-p.frameStartY)*time,qx=q.frameStartX+(q.x-q.frameStartX)*time,
  qy=q.frameStartY+(q.y-q.frameStartY)*time,forward=(qx-px)*p.pushLunge.x+(qy-py)*p.pushLunge.y;if(forward<=.01)continue;if(isPhasing(q)){
  if(!p.pushLunge.phasedThrough.has(q)){p.pushLunge.phasedThrough.add(q);pushPhased(q,p)}continue}if(!contact||time<contact.time)contact={attacker:p,target:q,

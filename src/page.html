@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Frogxel3D — I41 v0.30.0</title>
+  <title>Frogxel3D — I42 v0.31.0</title>
   <style>
 <!-- build:include style.css -->
 <!-- build:include style-match.css -->
@@ -21,6 +21,43 @@
     <div class="mm-ver" id="buildPill"></div><div class="mm-log"><span id="mmLogText"></span><button type="button" class="small" id="mmLogExport">Export Session</button></div>
     <div class="mm-confirm">Confirm <i class="key wide">Enter</i><i class="key round">A</i></div>
   </section>
+
+  <section id="join" class="screen cream cs"><div class="cs-wrap">
+    <div class="cs-head"><h2>Choose your critter</h2><span id="csSub">Push/Dash or <i class="key round">A</i> to join</span></div>
+    <div id="joinGrid" class="join-grid"></div>
+    <div class="cs-foot"><div class="foot-left"><button id="csBack" type="button"><kbd>Esc</kbd><kbd>Ⓑ</kbd> Back</button><button id="trafficChip"
+     class="traffic-chip" type="button" title="Traffic mode for the match: a ready player's Light or X switches it (or click)"><span
+     class="tc-top">Traffic</span><b id="trafficName">WAVES</b><span id="trafficDesc" class="tc-desc"></span><span id="trafficHint"
+     class="tc-hint"></span></button><div id="optLine" class="opt-line"></div></div>
+      <div class="start-wrap"><button id="startBtn" class="start-circle" type="button" disabled><canvas id="startCanvas" aria-hidden="true"></canvas><span
+       class="sc-label"><b id="startBig">HOLD</b><small id="startSmall">Need 2+ players</small></span></button><div id="startPrompt" class="start-hint">Hold <i
+       class="key wide">Enter</i> or <i class="key wide">Start</i></div></div>
+      <div class="foot-right"><button id="grabChip" class="traffic-chip grab-chip" type="button"
+       title="Grab mode for the match: a ready player's Grab (R, L or pad LB) switches it (or click)"><span class="tc-top">Grab</span><b
+       id="grabName">SNAP</b><span id="grabDesc" class="tc-desc"></span><span id="grabHint" class="tc-hint"></span></button><button id="csControls"
+       type="button"><kbd>C</kbd><kbd>Ⓨ</kbd> Controls</button><button id="csTips" type="button"><kbd>Tab</kbd><kbd>Select</kbd> Tips</button></div></div>
+    <div id="tipsOverlay" class="tips-overlay"><div class="tips-card">
+      <div class="tips-head"><h2>How to play</h2><span class="spacer"></span><button id="tipsClose" type="button" class="small"><kbd>Tab</kbd> Close</button></div>
+      <div class="rules">
+        <div class="rule"><canvas class="tip-ico" data-tip="zone" width="112" height="112"></canvas><div><b id="zoneTipTitle">Alone on the Mayor's Seal</b><span id="zoneTipText">Your vote count fills · first to fill takes office</span></div></div>
+        <div class="rule"><canvas class="tip-ico" data-tip="two" width="112" height="112"></canvas><div><b>Two inside</b><span id="drainRule">Timers pause · outside, they hold</span></div></div>
+        <div class="rule"><canvas class="tip-ico" data-tip="traffic" width="112" height="112"></canvas><div><b>Traffic hurts</b><span id="trafficRule">Taxis, ice-cream trucks and sports cars come in rushes · trucks hit hardest · a horn and red tunnels warn</span></div></div>
+        <div class="rule"><canvas class="tip-ico" data-tip="push" width="112" height="112"></canvas><div><b>Hold Push/Dash to charge</b><span>Release to lunge · shoves, never hurts</span></div></div>
+        <div class="rule"><canvas class="tip-ico" data-tip="fight" width="112" height="112"></canvas><div><b>Fight</b><span id="fightRule">Tap to slap · hold to
+         bonk · grab, again to throw · mash to break free · grab a body part and throw it: it hurts and breaks · the crown takes 3 hits</span></div></div>
+        <div class="rule pick"><span class="pick-label">Pick one · ▲▼ on your card</span>
+          <div class="pick-row"><canvas class="tip-ico small" data-tip="block" width="112" height="112"></canvas><div><b>Hold to block</b><span id="blockHint">Tap on impact to parry</span></div></div>
+          <div class="pick-row"><canvas class="tip-ico small" data-tip="phase" width="112" height="112"></canvas><div><b>Hold to phase</b><span id="phaseHint">Pass through critters &amp; cars</span></div></div>
+        </div>
+      </div>
+      <p class="tips-pick">On your card: <b>◀ ▶</b> pick a critter · <b>▲ ▼</b> pick Block or Phase · <b>Light</b> tutorial on or off (once ready: traffic mode) · <b>Push/Dash</b> to ready · hold <b>Start</b> or <b>Enter</b> to play</p>
+    </div></div>
+    <div id="controlsOverlay" class="tips-overlay"><div class="tips-card ctl-card">
+      <div class="tips-head"><h2>Controls</h2><span class="spacer"></span><button id="ctlBinds" type="button" class="small">Key Bindings…</button><button id="ctlClose" type="button" class="small"><kbd>C</kbd><kbd>Ⓨ</kbd> Close</button></div>
+      <div id="ctlTable" class="ctl-table"></div>
+      <p class="tips-pick">On your card: <b>◀ ▶</b> pick a critter · <b>▲ ▼</b> pick Block or Phase · <b>Light</b> tutorial on or off (once ready: traffic mode) · <b>Push/Dash</b> ready · <b>Block / Phase</b> unready, then leave</p>
+    </div></div>
+  </div></section>
 
   <section id="keybinds" class="screen cream kb-screen"><div class="kb-wrap">
     <h1 class="kb-title">Key bindings</h1>
@@ -41,10 +78,9 @@
      class="clock-block" id="clockBlock"><div id="timer" class="timer">0:00</div><div id="rushPip" class="rush-pip">RUSH</div><div class="round-info"><b
      id="roundLabel">ROUND 1</b> · <span id="roundSub">FIRST TO 2</span></div><div id="zoneBadge" class="zone-badge"><i class="zone-ring"></i><span
      id="zoneLabel">OPEN</span></div></div></div><div class="side right" id="sideR"><div class="brand-block"
-     id="brandBlock"><pre id="debugGlobal" class="dbg" hidden></pre></div></div><div id="callout" class="callout"></div><div id="bootHint"
-     class="boot-hint"></div></div></div>
+     id="brandBlock"><pre id="debugGlobal" class="dbg" hidden></pre></div></div><div id="callout" class="callout"></div></div></div>
     <div id="pauseMenu" class="pause-ov"><i class="pz-corner tl"></i><i class="pz-corner tr"></i><i class="pz-corner bl"></i><i class="pz-corner br"></i><div
-     class="pz-head"><h2>PAUSED</h2><div class="pz-build"><b>FROGXEL3D</b> <span id="buildTag">I41 v0.30.0</span></div><p id="pausedBy"></p><p
+     class="pz-head"><h2>PAUSED</h2><div class="pz-build"><b>FROGXEL3D</b> <span id="buildTag">I42 v0.31.0</span></div><p id="pausedBy"></p><p
      id="pauseTraffic"></p><p id="pauseLog"></p></div><div id="pauseButtons" class="pz-pills"></div><div class="pz-hint"><i class="key wide">Esc</i><i
      class="key wide">Start</i> resume</div></div>
     <div id="tally" class="flow tally"><div class="tally-head"><svg class="laurel left" viewBox="0 0 90 60" aria-hidden="true"><path d="M86 52C60 52 26 42 8 10"
@@ -79,7 +115,7 @@
      id="tallyGo">Continue</button></div></div>
     <div id="awards" class="flow awards"><h1 id="awTitle"></h1><p id="awMoral" class="aw-moral"></p><div id="awCards" class="aw-cards"></div><div
      class="flow-foot"><button class="fpill small-pill" id="awStats">Stats <i class="key wide">Tab</i></button><span class="spacer"></span><div id="awButtons"
-     class="aw-buttons"><button class="fpill" data-a="rematch">Rematch</button><button class="fpill" data-a="select">Back to Bootcamp</button><button
+     class="aw-buttons"><button class="fpill" data-a="rematch">Rematch</button><button class="fpill" data-a="select">Character Select</button><button
      class="fpill" data-a="menu">Main Menu</button></div></div></div>
     <div id="ratings" class="flow ratings"><h1>HOW WAS THAT?</h1><p class="rt-sub">Rate the match · only the designers see this</p><div id="rtCards" class="rt-cards"></div><div class="rt-timer"><u id="rtBar"></u></div></div>
     <div id="statsPanel" class="flow stats-panel"><div class="sp-card"><div class="row"><h2 id="spTitle">Match stats</h2><span class="spacer"></span><button

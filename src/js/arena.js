@@ -167,11 +167,11 @@ const TUNNEL_EXT=180,GARDEN_EXT=560;
 const RAMP_LEN=380,RAMP_WALL=12,GROUNDS_EXT=1050,GROUNDS_BACK=-480;
 // Distance past the nearer mouth line (0 inside them), the road's height there and its slope dy/dx.
 function pastMouth(x){return x<-TUNNEL_EXT?-TUNNEL_EXT-x:x>W+TUNNEL_EXT?x-W-TUNNEL_EXT:0}
-function rampY(x){if(bootOn)return 0;let t=Math.min(1,pastMouth(x)/RAMP_LEN);return-DECK_H*t*t*(3-2*t)}
-function rampSlope(x){if(bootOn)return 0;let d=pastMouth(x),t=d/RAMP_LEN;if(d<=0||t>=1)return 0;return(x<W/2?1:-1)*DECK_H*6*t*(1-t)/RAMP_LEN}
+function rampY(x){let t=Math.min(1,pastMouth(x)/RAMP_LEN);return-DECK_H*t*t*(3-2*t)}
+function rampSlope(x){let d=pastMouth(x),t=d/RAMP_LEN;if(d<=0||t>=1)return 0;return(x<W/2?1:-1)*DECK_H*6*t*(1-t)/RAMP_LEN}
 function fenceV(){return MAIN_ROAD_HALF+FENCE_D}
 function placeFences(){let v=fenceV(),x0=-GARDEN_EXT-50,w=W+2*GARDEN_EXT+100;walls.length=0;walls.push({x:x0,y:-50,w,h:H/2-v+50},{x:x0,y:H/2+v,w,h:H/2-v+50})}
-function placeLayout(){if(bootOn){bootLayout();return}placeRoad();let changed=applyZoom();placeFences();placeSpawns();placeObstacles();if(changed)layout()}
+function placeLayout(){placeRoad();let changed=applyZoom();placeFences();placeSpawns();placeObstacles();if(changed)layout()}
 // Penetration of a circle into one capsule, with the normal pointing out of the obstacle, or null when clear.
 function obstacleContact(o,r,ob){let dx=ob.bx-ob.ax,dy=ob.by-ob.ay,l2=dx*dx+dy*dy,t=l2?clamp(((o.x-ob.ax)*dx+(o.y-ob.ay)*dy)/l2,0,1):0,ex=o.x-ob.ax-dx*t,ey=o.y-ob.ay-dy*t,d=len(ex,ey),min=r+ob.r;if(d>=min)return null;return d>.001?{over:min-d,nx:ex/d,ny:ey/d}:{over:min,nx:0,ny:-1}}
 function overlapsObstacle(o,r,mask){return obstacles.some(ob=>ob.bit&mask&&obstacleContact(o,r,ob))}

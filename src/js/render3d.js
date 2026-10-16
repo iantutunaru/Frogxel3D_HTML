@@ -9,7 +9,7 @@ function paintZoneRing3D(){let S=ringSpan(),n=Math.ceil(2*S*RING_S),c=R3.ringCan
  try{x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,n,n);let k=n/(2*S);x.setTransform(k,0,0,k,-(W/2-S)*k,-(H/2-S)*k);drawZoneRing()}finally{ctx=saved}
  if(R3.ringTex)uploadTex(R3.ringTex,c,true);else R3.ringTex=makeTex(c,true)}
 // The ground's height under the ring: the island's kerb tops, with a 1.2u lip so the band climbs their faces; else 0.
-function groundY(x,z){if(bootOn||!MEDIAN_HALF||x<-TUNNEL_EXT||x>W+TUNNEL_EXT)return 0;let dz=Math.abs(z-H/2),d=Math.max(MEDIAN_HALF-PODIUM_KERB_W-dz,dz-MEDIAN_HALF);return d<=0?PODIUM_KERB_H:d<1.2?PODIUM_KERB_H*(1-d/1.2):0}
+function groundY(x,z){if(!MEDIAN_HALF||x<-TUNNEL_EXT||x>W+TUNNEL_EXT)return 0;let dz=Math.abs(z-H/2),d=Math.max(MEDIAN_HALF-PODIUM_KERB_W-dz,dz-MEDIAN_HALF);return d<=0?PODIUM_KERB_H:d<1.2?PODIUM_KERB_H*(1-d/1.2):0}
 // The band, from RING_IN inside the zone's edge to RING_OUT outside it, sampled about every unit so it follows the kerbs.
 function zoneRingGeo(){let R=settings.zoneRadius,S=ringSpan(),g=geo(),na=Math.max(96,Math.ceil(TAU*R)),nr=Math.ceil(RING_IN+RING_OUT),cx=W/2,cz=H/2;
  for(let i=0;i<=na;i++){let a=i/na*TAU,ca=Math.cos(a),sa=Math.sin(a);for(let j=0;j<=nr;j++){let r=R-RING_IN+(RING_IN+RING_OUT)*j/nr,x=cx+ca*r,z=cz+sa*r;g.p.push(x,groundY(x,z)+RING_LIFT,z);g.n.push(0,1,0);g.c.push(1,1,1);g.uv.push((x-cx+S)/(2*S),(z-cz+S)/(2*S))}}
@@ -22,8 +22,8 @@ function zoneRing3D(list){if(!R3.ringLive||!R3.ringTex)return;let key=[settings.
 // soft lilac blobs: critters and airborne or standing remains as ellipses, cars as their footprints.
 let floor3D=false;
 function worldDecals(live){R3.ringLive=live;if(!live&&R3.decalClear)return;R3.decalClear=!live;let c=R3.decalCanvas,x=R3.dctx,saved=ctx;ctx=x;floor3D=true;
- try{x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);if(!live)return;let k=c.width/(W+2*TUNNEL_EXT),[fy0,fy1]=floorSpan(),ky=c.height/(fy1-fy0);x.setTransform(k,0,0,ky,TUNNEL_EXT*k,-fy0*ky);let sc=gameScene;
-  if(bootOn)R3.ringLive=false;else drawZoneFloor();drawDecals(x,sc);if(!bootOn)paintZoneRing3D();let noShadow=!settings.shadows||lowQuality();
+ try{x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);if(!live)return;let k=c.width/(W+2*TUNNEL_EXT),ky=c.height/H;x.setTransform(k,0,0,ky,TUNNEL_EXT*k,0);let sc=gameScene;
+  drawZoneFloor();drawDecals(x,sc);paintZoneRing3D();let noShadow=!settings.shadows||lowQuality();
   if(noShadow)for(let pc of sc.remains)if((pc.z>2||pc.stand>0)&&!pc.held){x.fillStyle='rgba(45,25,75,.2)';x.beginPath();x.ellipse(pc.x,pc.y,pc.r*.7/(1+pc.z/220),pc.r*.32/(1+pc.z/220),0,0,TAU);x.fill()}
   if(noShadow)for(let p of players)if(p.alive){let r=crR(p);x.fillStyle='rgba(45,25,75,.26)';x.beginPath();x.ellipse(p.x+r*.45,p.y-r*.12,r*.8,r*.55,0,0,TAU);x.fill()}
   drawFxOver(x,{fx:sc.fx.filter(f=>f.kind==='ring'),remains:[],drops:[]},[]);drawSwipes(x);
@@ -51,7 +51,7 @@ function drawThrowArrow(x,g,v,now){let r0=crR(v)+12,L=THROW_ARROW_LEN,hw=THROW_A
 // A player's floor cues, from drawPlayerAvatar: a filled disc in the slot colour (Boomerang Fu's player glow), the
 // hitbox ring (dashed while phasing), knockback and protection rings, the facing arrow with the charge arrow (under the
 // cards HUD only), the phase arc, the defence and combat cues, the out-of-bounds ring and the immunity flash.
-function drawPlayerGround(x,p){if(!p.alive||p.room)return;let r=p.r*ZOOM,face=Math.atan2(p.fy,p.fx),ph=p.phaseState,ghost=!!ph?.on,alpha=ghostAlpha(ph);
+function drawPlayerGround(x,p){if(!p.alive)return;let r=p.r*ZOOM,face=Math.atan2(p.fy,p.fx),ph=p.phaseState,ghost=!!ph?.on,alpha=ghostAlpha(ph);
  x.save();x.translate(p.x,p.y);x.scale(1/ZOOM,1/ZOOM);x.scale(PLAYER_VISUAL_SCALE,PLAYER_VISUAL_SCALE);
  x.globalAlpha=ghost?.3:.5;x.fillStyle=p.color;x.beginPath();x.arc(0,0,r,0,TAU);x.fill();x.globalAlpha=1;
  if(ghost){x.setLineDash([6,5]);x.lineWidth=5.5;x.strokeStyle=PAL.ink;x.beginPath();x.arc(0,0,r,0,TAU);x.stroke();x.lineWidth=3;x.strokeStyle=p.color;
@@ -126,13 +126,13 @@ function renderScene(view,sc){let list=sc.list||[],statics=sc.statics||[],shadow
 function statics3D(){return R3.extras&&!lowQuality()?[R3.statics,R3.extras]:[R3.statics]}
 function groundsList(){return[{mesh:R3.outer,tex:R3.outerTex},{mesh:R3.ground,tex:R3.floorTex,decal:R3.decalTex},{mesh:R3.apron,tex:R3.apronTex},...R3.grounds].filter(g=>g.mesh)}
 // The tunnels' fade starts at the portals, below the bores' roof (uTunH).
-function tunBox(){if(bootOn)return bootTunBox();return[-TUNNEL_EXT-RAMP_LEN,W+TUNNEL_EXT+RAMP_LEN,H/2,MAIN_ROAD_HALF+2]}
+function tunBox(){return[-TUNNEL_EXT-RAMP_LEN,W+TUNNEL_EXT+RAMP_LEN,H/2,MAIN_ROAD_HALF+2]}
 const SKY3=gDim(GROUND.lawn);
 // The arena's 3D list: vehicles, each live critter with its cues (and any dropping in), the remains and the effects;
 // with the On-critter HUD, the civic props.
-function collect3D(t,dt){let list=[],sc=gameScene;zoneRing3D(list);for(let car of cars)if(!car.cart)car3D(list,car);for(let p of players){if(p.room)continue;
+function collect3D(t,dt){let list=[],sc=gameScene;zoneRing3D(list);for(let car of cars)car3D(list,car);for(let p of players){
  if(p.alive){playerCritter(list,p,t,dt);cues3D(list,p,t)}else dropIn3D(list,p,t)}remains3D(list,sc,t);fx3D(list,sc.fx);street3D(list,t);smoke3D(list,t);
- if(bootOn){boot3D(list);bootLive3D(list,t)}else if(critterHud()&&players.length)civic3D(list,t,dt);return list}
+ if(critterHud()&&players.length)civic3D(list,t,dt);return list}
 // Soft puffs drifting up from one or two of the south row's chimneys (R3.smoke: x, y, z, u), an extra.
 function smoke3D(list,t){if(lowQuality()||!R3.smoke)return;let T={pass:'t',ow:0,cast:false,mode:1};
  for(let [j,[x,y,z,u]] of R3.smoke.entries())for(let i=0;i<4;i++){let k=(t*.16+i/4+j*.37)%1,r=(.1+.2*k)*u;
@@ -144,7 +144,7 @@ function draw3D(){let now=performance.now(),dt=Math.min(.1,(now-(last3D||now))/1
   let k0=pxPerUnit(W/2,0,H/2)||1,sh=shakeOffset(gameScene,1/k0);let c0=performance.now();worldDecals(true);
   let vc=viewCam3D(dt),eye=add3(vc.eye,[sh.x,0,sh.y]),T=add3(vc.T,[sh.x,0,sh.y]),vp=M4.mul(vc.proj,M4.look(eye,T,[0,1,0]));cam.vpLive=vp;
   let comicTex=drawComics3D(),c1=performance.now(),list=collect3D(t,dt),c2=performance.now();gpuBegin();
-  renderScene({vp,eye,x:0,y:0,w:world.width,h:world.height,clear:[...SKY3,1]},{grounds:groundsList(),statics:statics3D(),list,lightVP:R3.lightVP,...shadowArgs(),outlines:settings.outlines,tun:tunBox(),tunH:bootOn?[96,.12]:null,comicTex});
+  renderScene({vp,eye,x:0,y:0,w:world.width,h:world.height,clear:[...SKY3,1]},{grounds:groundsList(),statics:statics3D(),list,lightVP:R3.lightVP,...shadowArgs(),outlines:settings.outlines,tun:tunBox(),tunH:null,comicTex});
   gpuEnd();let c3=performance.now();drawOverlay3D(t);placeClock3D();perf3dFrame(now,c0,c1,c2,c3,performance.now())}
  finally{lerpEnd()}}
 // The game view's frame costs, for the F2 overlay and the results JSON (view3d). Main-thread time runs
@@ -154,7 +154,7 @@ function draw3D(){let now=performance.now(),dt=Math.min(.1,(now-(last3D||now))/1
 // totals count match frames outside the pause, as perfFrame does.
 const P3={ring:new Float32Array(PERF_RING),i:0,n:0,gpu:new Float32Array(PERF_RING),gi:0,gn:0,split:[0,0,0,0],draws:0,tris:0,q:[],cur:null,ext:undefined};
 function perf3dFresh(){return{frames:0,ms:0,worst:0,hist:new Uint32Array(PERF_BINS),split:[0,0,0,0],draws:0,tris:0,gpuN:0,gpuMs:0,gpuHist:new Uint32Array(PERF_BINS),skinN:0,skinMs:0}}
-function perf3dLive(){return!!perfMatch?.v3&&matchLive&&!paused&&inMatchPlay()&&!bootOn}
+function perf3dLive(){return!!perfMatch?.v3&&matchLive&&!paused&&inMatchPlay()}
 function gpuExt(){if(P3.ext===undefined)P3.ext=WG?WG.gl.getExtension('EXT_disjoint_timer_query_webgl2')||null:null;return P3.ext}
 function gpuBegin(){let x=gpuExt();if(!x||P3.q.length>8)return;P3.cur=gl.createQuery();gl.beginQuery(x.TIME_ELAPSED_EXT,P3.cur)}
 function gpuEnd(){let x=P3.ext;if(!x)return;if(P3.cur){gl.endQuery(x.TIME_ELAPSED_EXT);P3.q.push(P3.cur);P3.cur=null}let bad=gl.getParameter(x.GPU_DISJOINT_EXT);
@@ -200,7 +200,7 @@ function resizeWorld(){let d=worldDpr(),w=Math.max(1,Math.round(innerWidth*d)),h
 // by cameraZoom, centred, so the gutter cards and the callouts keep their places; above 1 the camera comes closer and
 // the play area's ends pass under the side gutters. The north row's façades stand in the top band.
 function playRect3D(){let v=fenceV();return[0,H/2-v,W,H/2+v]}
-function layout3D(){if(!WG)return;resizeWorld();cam=hqOn()?hqCamera():fitCamera(innerWidth,innerHeight,arenaW*settings.cameraZoom,arenaH*settings.cameraZoom,{rect:playRect3D()})}
+function layout3D(){if(!WG)return;resizeWorld();cam=fitCamera(innerWidth,innerHeight,arenaW*settings.cameraZoom,arenaH*settings.cameraZoom,{rect:playRect3D()})}
 // The match clock stands on the town hall, its foot on the hall's building line.
 function clockTop3D(el){let q=project(W/2,0,H/2-fenceV(),true);return Math.max(4-arenaTop,q.y-arenaTop-el.offsetHeight-6)+'px'}
 // Re-placed each frame once the clock has a size: a layout made while the game screen was hidden measures it as 0.

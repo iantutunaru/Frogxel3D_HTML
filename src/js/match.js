@@ -51,7 +51,7 @@ function pipsHTML(wins){let out='';for(let i=0;i<settings.roundWins;i++)out+=`<i
 // per player with a pip per round win needed (the new pip pops in) and a crown badge dropping onto the round winner,
 // who wears it next round. Any player continues (Push, Enter, Space, A) after FLOW_LOCK. At match end the tally hands
 // on to the awards: "NAME WINS!", one card per player with its final placing (the winner's card solid, crowned) and up
-// to three match awards, the moral as a ribbon, and Rematch, Back to Bootcamp and Main Menu. Stats (Tab, Select or the
+// to three match awards, the moral as a ribbon, and Rematch, Character Select and Main Menu. Stats (Tab, Select or the
 // pill) opens the required stats table, the detailed tables and Copy Results JSON over either screen.
 const FLOW_LOCK=1;var flow=null,flowAt=0,flowTimer=0,crownId=null,matchOver=false,statsOpen=false,awardSel=0,matchAwards=null;
 function isCrowned(p){return crownId!=null&&p.id===crownId&&players.includes(p)}
@@ -132,7 +132,7 @@ function buildStats(){let byScore=players.slice().sort((a,b)=>b.score-a.score),t
    return `<tr>${nameCell(p)}<td>${t(s.timeGuarding)}</td><td>${s.guardCooldowns}</td><td>${s.throwImpacts}</td><td>${s.wallImpacts} / ${s.carImpacts} / ${s.bowlingHits}</td><td>${r(s.impactDamage)}</td><td>${s.impactsTaken}</td><td>${s.punishesLanded}</td><td>${s.crackedRaises}</td></tr>`}
    ).join(''),
   cityRows=byScore.map(p=>`<tr>${nameCell(p)}<td>${p.stats.obstacleSlams}</td><td>${p.stats.carDeaths}</td><td>${p.stats.truckDeaths}</td><td>${p.stats.sportCarDeaths}</td><td>${t(p.stats.timeOnMedian)}</td></tr>`).join('');
- $('#resultBody').innerHTML=`${bootStatsHTML()}<h3>Shared</h3><table class="results-table"><thead><tr><th>Player</th><th>Loadout</th><th>Fill</th>
+ $('#resultBody').innerHTML=`<h3>Shared</h3><table class="results-table"><thead><tr><th>Player</th><th>Loadout</th><th>Fill</th>
   <th>Pushes landed / tried</th><th>Deaths</th><th>Prizes banked / dropped</th><th>Interceptions</th><th>Carry time</th></tr></thead><tbody>${rows}</tbody>
   </table><h3>King of the Hill</h3><table class="results-table"><thead><tr><th>Player</th><th>In zone</th><th>Filling</th><th>Contested</th><th>Evictions</th>
   <th>Traffic kills caused</th><th>Draining</th></tr></thead><tbody>${hillRows}</tbody></table><h3>Push/Dash</h3><table class="results-table"><thead><tr>
@@ -168,7 +168,7 @@ function buildStats(){let byScore=players.slice().sort((a,b)=>b.score-a.score),t
    <th>Truck deaths</th><th>Sport-car deaths</th><th>On the podium</th></tr></thead><tbody>${cityRows}</tbody></table>
    <p class="muted" style="font-size:12px;margin-bottom:10px">Prize columns are shared across prototypes and stay 0 in this mode.${roundRestarts?` Rounds restarted this match: ${roundRestarts}.`:''}</p>`}
 function waveTotals(){let t={enabled:wavesOn(),rushesPlayed:0,patternsDrawn:{}};for(let d of roundData)if(d.waves){t.rushesPlayed+=d.waves.rushes;for(let [k,v] of Object.entries(d.waves.patterns))t.patternsDrawn[k]=(t.patternsDrawn[k]||0)+v}return t}
-function resultsObj(){return({...BUILD,prototype:PROTOTYPE_FILE,exportedAt:new Date().toISOString(),lobby:bootLast,settings:{...settings,
+function resultsObj(){return({...BUILD,prototype:PROTOTYPE_FILE,exportedAt:new Date().toISOString(),settings:{...settings,
  keyBindings:bindingsJSON()},match:{characters:Object.fromEntries(players.map(p=>[p.name,p.sp])),loadouts:Object.fromEntries(players.map(p=>[p.name,
  p.ability])),tutorials:Object.fromEntries(players.map(p=>[p.name,!!p.input.tut])),requiredRoundWins:settings.roundWins,roundTimeLimit:settings.roundTimeLimit,
  roundRestarts,crownHolder:players.find(p=>p.id===crownId)?.name??null,awards:matchAwards,traffic:{mode:settings.trafficMode},options:{
@@ -194,7 +194,7 @@ function matchTotals(){let T={},wins={};for(let p of players){T[p.name]={roundWi
 // logAutoSave is on. Export Session saves every match so far, the one in progress included, as one file. t is match
 // seconds of simulated play: the countdown counts; pauses, the intro card and hit-stop don't. Wall-clock ISO times mark
 // the match start, each round start and each marker, to line the log up with notes and recordings.
-const LOG_SCHEMA=1,SNAP_EVERY=12,MARK_BACK=5,RATE_TIME=20,PROTOTYPE_FILE='41-integration';
+const LOG_SCHEMA=1,SNAP_EVERY=12,MARK_BACK=5,RATE_TIME=20,PROTOTYPE_FILE='42-integration';
 const MARK_KEYS={F7:'good',F8:'bad',F9:'bug'},MARK_ICON={good:'👍 marked',bad:'👎 marked',bug:'🐞 marked',mark:'📍 marked'};
 const PAD_NAMES=['A','B','X','Y','LB','RB','LT','RT','View','Start','LS','RS','Up','Down','Left','Right','Guide'],PAD_ACTION={0:'push',1:'grab',2:'light',3:'heavy',4:'grab',5:'ability',7:'ability',9:'pause',12:'taunt',13:'taunt',14:'taunt',15:'taunt'};
 const STICK_DIRS=['E','SE','S','SW','W','NW','N','NE'];

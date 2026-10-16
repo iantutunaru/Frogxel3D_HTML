@@ -116,7 +116,7 @@ function daisBlocks(Rd){return Math.max(12,Math.round(TAU*(Rd-DAIS_W/2)/22))}
 // The visual hop over the podium kerb: a critter within KERB_HOP of the kerb strip rises to its height. Drawing only.
 const KERB_HOP=12;
 function kerbHop(d,h){if(d>=KERB_HOP)return 0;let k=d<=0?1:1-d/KERB_HOP;return h*(.5-.5*Math.cos(k*Math.PI))}
-function kerbLift(x,y){if(bootOn)return bootLift(x,y);if(!MEDIAN_HALF||x<-TUNNEL_EXT||x>W+TUNNEL_EXT)return 0;let K=PODIUM_KERB_W,dy=Math.abs(y-H/2),d=Math.abs(dy-(MEDIAN_HALF-K/2))-K/2;
+function kerbLift(x,y){if(!MEDIAN_HALF||x<-TUNNEL_EXT||x>W+TUNNEL_EXT)return 0;let K=PODIUM_KERB_W,dy=Math.abs(y-H/2),d=Math.abs(dy-(MEDIAN_HALF-K/2))-K/2;
   // The grass island's kerbs run on to the mouths, and a kerb caps each end of the podium.
   if(dy<MEDIAN_HALF)d=Math.min(d,Math.min(Math.abs(x-K/2),Math.abs(x-W+K/2))-K/2);
   return kerbHop(d,PODIUM_KERB_H)}

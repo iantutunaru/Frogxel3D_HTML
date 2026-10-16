@@ -37,14 +37,15 @@ function campSlogans(){let pool=[...CAMP_SLOGANS.keys()];for(let p of players)p.
 function startMatch(){let why=lobbyBlocker();if(why){toast(why);return}pressed.clear();players=joined.slice().sort((a,b)=>a.slot-b.slot).map(makePlayer);
  campSlogans();round=1;roundData=[];roundRestarts=0;crownId=null;matchAwards=null;perfStartMatch();logMatchStart();startRound();
  if(settings.introCard)openIntro()}
-// Intro card: before a match started from the bootcamp, one storybook card frames the zone as the Mayor's Seal. The
+// Intro card: before a match started from character select, one storybook card frames the zone as the Mayor's Seal. The
 // match waits (the countdown doesn't run) until any button or a click after INTRO_LOCK.
 const INTRO_LOCK=.5;let introOpen=false,introAt=0;
-// C4: with the podium on, the objective texts (intro card, tutorial goal) describe it.
+// C4: with the podium on, the objective texts (intro card, How to play tip, tutorial goal) describe it.
 function podiumOn(){return settings.medianWidth>0}
 function renderObjectiveText(){let on=podiumOn();
  $('#introLead').innerHTML=on?"Puddleton picks its mayor the old-fashioned way: whoever stands <b>alone</b> on the <b>Mayor's Seal</b>, up on the podium, the longest takes office, and the crown.":"Puddleton picks its mayor the old-fashioned way: whoever stands <b>alone</b> on the painted <b>Mayor's Seal</b> the longest takes office, and the crown.";
- $('#introTail').textContent=on?"Cars can't climb the podium. Getting up there is your problem.":'The traffic never stops for elections. Neither should you.'}
+ $('#introTail').textContent=on?"Cars can't climb the podium. Getting up there is your problem.":'The traffic never stops for elections. Neither should you.';
+ $('#zoneTipTitle').textContent=on?"Alone on the Mayor's podium":"Alone on the Mayor's Seal";$('#zoneTipText').textContent=on?"Cars can't reach it · your vote count fills · first to fill takes office":'Your vote count fills · first to fill takes office'}
 function openIntro(){renderObjectiveText();introOpen=true;introAt=performance.now();$('#introCard').classList.add('open');beep(523,.08,'triangle',.04);beep(659,.08,'triangle',.04,.09);beep(784,.16,'triangle',.04,.18)}
 function closeIntro(){if(!introOpen)return;introOpen=false;$('#introCard').classList.remove('open');consumeInputEdges();last=performance.now()}
 function introStep(){if(!introOpen)return false;if(performance.now()-introAt>=INTRO_LOCK*1000&&anyInputEdge()){closeIntro();beep(880,.06,'triangle',.04)}else consumeInputEdges();return true}
@@ -57,7 +58,7 @@ function startRound(){roundDeaths={};assignRoundBases();placeLayout();for(let p 
  perfGrace(1000);matchLive=true;pauseDrawn=false;logRoundStart()}
 // The ability button (H or , on keyboard; R1 or R2 on a pad) drives only the player's own loadout: block or phase.
 // Light, Heavy and Grab are edges; mash counts any button edge (Push, Light, Heavy, Grab or the ability) for breaking free.
-function inputFor(p){if(p.npc)return NPC_IN;let i=inputRaw(p);return bootOn&&p.stageSafe?bootInput(p,i):i}
+function inputFor(p){return inputRaw(p)}
 function inputRaw(p){let x=0,y=0,push=false,pushHeld=false,held=false,light=false,lightHeld=false,heavy=false,grab=false,abilityEdge=false,taunt=-1;
  if(p.input.type==='keyboard'){let k=keysets[p.input.keyset],m=k.move;x=(keys.has(m.right)?1:0)-(keys.has(m.left)?1:0);
  y=(keys.has(m.down)?1:0)-(keys.has(m.up)?1:0);push=pressed.has(k.push);pushHeld=keys.has(k.push);held=keys.has(k.ability);light=pressed.has(k.light);
@@ -68,14 +69,14 @@ function inputRaw(p){let x=0,y=0,push=false,pushHeld=false,held=false,light=fals
  abilityEdge=!!(b[PAD_R1]||b[PAD_R2]);for(let d=0;d<4;d++)if(b[PAD_UP+d])taunt=d}}let l=len(x,y);if(l>1){x/=l;y/=l}
  let mash=push||light||heavy||grab||abilityEdge,m=settings.attackMode;if(m==='heavy'){heavy=light;light=false;lightHeld=false}else if(m==='tap')heavy=false;
  return{x,y,push,pushHeld,light,lightHeld,heavy,grab,abilityEdge,mash,block:p.ability==='block'&&held,phase:p.ability==='phase'&&held,taunt}}
-// Tutorial: with tutorialBubbles on, each player gets one small speech bubble at a time over their head in the
+// Tutorial: a player who switched it on at their card gets one small speech bubble at a time over their head in the
 // first round of each match, from GO: Move, Push, their ability, a strike or grab, then the goal. A step clears on its
 // button or after TUT_STEP_TIME; the goal shows for TUT_GOAL_TIME or until they step into the zone. Steps wait while
 // the player is dead. Presentation only.
 const TUT_STEPS=['move','push','ability','fight','goal'],TUT_STEP_TIME=8,TUT_GOAL_TIME=4,TUT_SCALE=1.35;
 // A taunt step before the goal while a taunt reward is on.
 function tutSteps(){return settings.tauntLevel>0&&tauntRewardsOn()?['move','push','ability','fight','taunt','goal']:TUT_STEPS}
-function startTutorial(p){p.tut=round===1&&settings.tutorialBubbles?{i:0,t:0,steps:tutSteps()}:null}
+function startTutorial(p){p.tut=round===1&&p.input.tut?{i:0,t:0,steps:tutSteps()}:null}
 function tutStepDone(p,step,inp){if(step==='move')return Math.hypot(inp.x,inp.y)>.3;if(step==='push')return inp.push||inp.pushHeld;
  if(step==='ability')return inp.block||inp.phase;if(step==='fight')return inp.light||inp.heavy||inp.grab;if(step==='taunt')return inp.taunt>=0;
  return Math.hypot(p.x-W/2,p.y-H/2)<settings.zoneRadius}
@@ -131,17 +132,17 @@ function playerWallMargin(p){return sideStop()+p.r-playerWallRadius(p)}
 function sideReach(){return settings.sideEdges?TUNNEL_EXT:0}
 // Recover objects that another collision has already placed inside a wall.
 function pushOutOfWalls(o,r,margin=15){let originalX=o.x,originalY=o.y,moved=false;o.x=clamp(o.x,margin+r-sideReach(),W-margin-r+sideReach());o.y=clamp(o.y,
- yLimits()[0]+margin+r,yLimits()[1]-margin-r);moved=Math.abs(o.x-originalX)>.001||Math.abs(o.y-originalY)>.001;for(let pass=0;pass<8;pass++){
+ margin+r,H-margin-r);moved=Math.abs(o.x-originalX)>.001||Math.abs(o.y-originalY)>.001;for(let pass=0;pass<8;pass++){
  let overlap=walls.find(w=>pointRect(o.x,o.y,r,w));if(!overlap)break;let exits=[{axis:'x',value:overlap.x-r-COLLISION_EPS,distance:o.x-(overlap.x-r)},{axis:'x',
  value:overlap.x+overlap.w+r+COLLISION_EPS,distance:overlap.x+overlap.w+r-o.x},{axis:'y',value:overlap.y-r-COLLISION_EPS,distance:o.y-(overlap.y-r)},{axis:'y',
  value:overlap.y+overlap.h+r+COLLISION_EPS,distance:overlap.y+overlap.h+r-o.y}].sort((a,b)=>a.distance-b.distance);let exit=exits[0];o[exit.axis]=exit.value;
- moved=true;o.x=clamp(o.x,margin+r-sideReach(),W-margin-r+sideReach());o.y=clamp(o.y,yLimits()[0]+margin+r,yLimits()[1]-margin-r)}return moved}
+ moved=true;o.x=clamp(o.x,margin+r-sideReach(),W-margin-r+sideReach());o.y=clamp(o.y,margin+r,H-margin-r)}return moved}
 
 // Move to exact wall contact and keep the unblocked axis free for sliding.
 function moveBodyAgainstWalls(o,dx,dy,r,margin=15){
  let startX=o.x,startY=o.y,recovered=pushOutOfWalls(o,r,margin),targetX=clamp(o.x+dx,margin+r-sideReach(),W-margin-r+sideReach()),targetY,hitX=Math.abs(targetX-(o.x+dx))>.001,hitY=false;
  if(dx>0){for(let w of walls)if(o.y+r>w.y&&o.y-r<w.y+w.h&&o.x<=w.x-r&&targetX>w.x-r){targetX=Math.min(targetX,w.x-r-COLLISION_EPS);hitX=true}}else if(dx<0){for(let w of walls)if(o.y+r>w.y&&o.y-r<w.y+w.h&&o.x>=w.x+w.w+r&&targetX<w.x+w.w+r){targetX=Math.max(targetX,w.x+w.w+r+COLLISION_EPS);hitX=true}}
- o.x=targetX;targetY=clamp(o.y+dy,yLimits()[0]+margin+r,yLimits()[1]-margin-r);hitY=Math.abs(targetY-(o.y+dy))>.001;
+ o.x=targetX;targetY=clamp(o.y+dy,margin+r,H-margin-r);hitY=Math.abs(targetY-(o.y+dy))>.001;
  if(dy>0){for(let w of walls)if(o.x+r>w.x&&o.x-r<w.x+w.w&&o.y<=w.y-r&&targetY>w.y-r){targetY=Math.min(targetY,w.y-r-COLLISION_EPS);hitY=true}}else if(dy<0){for(let w of walls)if(o.x+r>w.x&&o.x-r<w.x+w.w&&o.y>=w.y+w.h+r&&targetY<w.y+w.h+r){targetY=Math.max(targetY,w.y+w.h+r+COLLISION_EPS);hitY=true}}
  o.y=targetY;recovered=pushOutOfWalls(o,r,margin)||recovered;return{hitX,hitY,recovered,movedX:o.x-startX,movedY:o.y-startY}
 }

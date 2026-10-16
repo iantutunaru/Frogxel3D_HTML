@@ -102,32 +102,8 @@
      border-bottom:1px solid var(--line);text-align:right}.results-table th{color:var(--muted);font-weight:700}
      .results-table th:first-child,.results-table td:first-child{text-align:left}
     .results-table td:first-child b{color:var(--pc)}
-    @media(max-width:1100px){.set-body{grid-template-columns:160px minmax(0,1fr)}.cat{grid-template-columns:1fr}}
+    @media(max-width:1100px){.rules{grid-template-columns:1fr 1fr 1fr}.set-body{grid-template-columns:160px minmax(0,1fr)}.cat{grid-template-columns:1fr}}
     /* On-critter HUD (C8): the cards and the clock block stay laid out (the camps stand where the cards would sit) but
        are never shown. */
-    body.hud-critter .pcard,body.hud-critter #clockBlock,body.boot .pcard,body.boot #clockBlock{visibility:hidden!important}
-    .boot-hint{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:30;display:none;align-items:center;gap:8px;padding:8px 14px;
-     border-radius:14px;background:#fff6e2;border:3px solid #2f3d6b;box-shadow:0 4px 0 #2f3d6b55;font:800 14px system-ui;color:#5a4f63;white-space:nowrap;
-     pointer-events:none}.boot-hint.show{display:flex}body.boot .boot-hint b{color:#2a1e33;font-weight:900}.boot-hint em{font-style:normal;opacity:.6}
-     .boot-hint .pp{display:inline-flex;align-items:center;gap:5px}body:not(.boot) .boot-hint{display:none}
+    body.hud-critter .pcard,body.hud-critter #clockBlock{visibility:hidden!important}
     p.mode-desc.off{opacity:.45}
-    /* Lobby status strip (X41.02): the next-step line over four player slots along the bottom edge, lobby only. Sized
-       in vh so its text clears the 2.4% floor at any 16:9 size; the busts stand up out of the slots' top edge. */
-    .lstrip{position:fixed;left:0;right:0;bottom:0;z-index:30;display:none;flex-direction:column;align-items:center;gap:1.1vh;padding:0 16px 1.4vh;
-     pointer-events:none;font-family:system-ui}body.boot.strip .lstrip{display:flex}body.strip .boot-hint{display:none!important}
-    .lstep{padding:.7vh 2.2vh;border-radius:1.8vh;background:#fff6e2;border:.45vh solid #2f3d6b;box-shadow:0 .55vh 0 #2f3d6b55;font:900 4vh/1.15 system-ui;
-     color:#2a1e33;white-space:nowrap}.lstep b{-webkit-text-stroke:.1vh #2a1e33}
-    .lslots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.2vh;width:min(100%,190vh)}
-    .lslot{position:relative;display:grid;grid-template-columns:10.2vh minmax(0,1fr);align-items:center;height:11.6vh;padding-right:1vh;border-radius:1.8vh;
-     background:color-mix(in srgb,var(--pc) 24%,#fff6e2);border:.45vh solid var(--pc);box-shadow:0 .55vh 0 #2f3d6b55;color:#2a1e33}
-    .lslot canvas.portrait{align-self:end;width:11.6vh;height:11.9vh;margin:-3vh 0 0 -1.6vh;filter:drop-shadow(0 .3vh 0 #0006)}
-    .lmain{display:flex;flex-direction:column;gap:.7vh;min-width:0}
-    .lhead{display:flex;align-items:center;gap:1vh}.lname{font:900 3.6vh/1 system-ui;color:var(--pc);-webkit-text-stroke:.5vh #2a1e33;paint-order:stroke fill}
-    .lload{display:inline-flex;align-items:center;gap:.4vh;font:900 2.4vh/1 system-ui;letter-spacing:.04em}.lload canvas{width:3.2vh;height:3.2vh}
-    .lload.leaving{color:#d8243a}
-    .ltick{margin-left:auto;flex:none;display:grid;place-items:center;width:3.8vh;height:3.8vh;border-radius:50%;border:.4vh dashed #2a1e3355}
-    .lslot.ready .ltick{border:.4vh solid #2a1e33;background:#3fcf6a}.lslot.ready .ltick::after{content:'';width:1.1vh;height:2vh;margin-top:-.4vh;
-     border:solid #fff;border-width:0 .55vh .55vh 0;transform:rotate(45deg)}
-    .lkeys{display:flex;flex-wrap:wrap;gap:.5vh .8vh;font:800 2.4vh/1 system-ui;color:#4a3f55}.lkeys span{display:inline-flex;align-items:center;gap:.4vh}
-    .lkeys .key{height:2.9vh;min-width:2.9vh;padding:0 .5vh;border-radius:.7vh;font-size:2.2vh;background:#fff;box-shadow:0 .35vh 0 #7d8894}
-    .lslot.free{background:#e4e1e8;border-color:#a9a3b2;color:#6d6677}.lslot.free .lname{color:#e4e1e8;-webkit-text-stroke-color:#9a94a4}.lslot.free .ltick{visibility:hidden}.lslot.free canvas.portrait{opacity:.3;filter:none}

@@ -10,7 +10,7 @@
 //
 // src/page.html is the page. A line `<!-- build:include NAME -->` is replaced by src/NAME, and the line
 // `<!-- build:js -->` by the files in JS_ORDER, joined in that order (inside the IIFE that page.html opens).
-// src/experiments.js lists the open experiments; when it is not empty the script starts with `const EXP={...}`.
+// src/experiments.js lists the open experiments; the script starts with `const EXP={...}`, empty when none are open.
 // An --exp build restamps BUILD, the <title>, the pause-menu build tag and PROTOTYPE_FILE with the experiment's ID.
 // Sources are read with CRLF normalised to LF, and the output is written with LF, as git stores it.
 //
@@ -30,7 +30,7 @@ const JS_ORDER = [
   'core', 'join', 'menus', 'settings', 'guard', 'previews-defence', 'phase', 'previews-moves', 'previews-combat',
   'arena', 'players', 'push', 'combat', 'grapple', 'feedback', 'movement', 'traffic', 'match', 'log',
   'draw2d-town', 'draw2d-road', 'avatar2d', 'player2d', 'remains', 'audio', 'fx', 'hud', 'main',
-  'bootcamp', 'bootcamp-world', 'bootcamp-play', 'strip', 'hq', 'hq-world', 'hq-play', 'gl', 'skins', 'world3d', 'town3d', 'critters3d',
+  'gl', 'skins', 'world3d', 'town3d', 'critters3d',
   'vehicles3d', 'effects3d', 'civic3d', 'render3d', 'views3d', 'init',
 ];
 
@@ -111,8 +111,7 @@ export async function build({ dev = false, exp = [] } = {}) {
     const size = fs.statSync(path.join(SRC, name)).size;
     if (size > BUDGET) warnings.push(`src/${name} is ${(size / 1024).toFixed(0)} KB, over the ${BUDGET / 1024} KB budget`);
   }
-  if (list.length)
-    parts.unshift({ file: 'src/experiments.js', code: `const EXP=Object.freeze({${list.map(e => `${e.flag}:${on.includes(e)}`).join(',')}});\n` });
+  parts.unshift({ file: 'src/experiments.js', code: `const EXP=Object.freeze({${list.map(e => `${e.flag}:${on.includes(e)}`).join(',')}});\n` });
   if (dev) parts.push({ file: 'tools/dbg.js', code: read(path.join(ROOT, 'tools', 'dbg.js')) });
   let js = parts.map(p => p.code).join('');
   try { vm.compileFunction("'use strict';" + js); } catch (e) { fail(`joined script does not parse: ${e.message}`); }

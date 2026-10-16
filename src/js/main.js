@@ -14,8 +14,8 @@ function positionCards(){let strip=hudStrip(),pad=GROUND_EDGE*arenaH/H+8,clock=$
  for(let p of players){let h=hudEls.get(p.id);if(!h)continue;let north=p.baseSlot<2,west=p.baseSlot===0||p.baseSlot===3,y=mid(h.card,h.card.offsetHeight*CARD_SCALE);h.card.dataset.ns=north?'north':'south';h.card.dataset.ew=west?'west':'east';
   if(tallW){let sideX=-arenaLeft+(arenaLeft-tallW)/2+'px',edge=TALL_PAD-arenaTop+'px';h.card.classList.add('tall');Object.assign(h.card.style,{width:tallW+'px',left:west?sideX:'',right:west?'':sideX,top:north?edge:'',bottom:north?'':edge});continue}
   h.card.classList.remove('tall');Object.assign(h.card.style,{width:'',left:west?pad+'px':'',right:west?'':pad+'px',top:north?y:'',bottom:north?'':y})}}
-// Outside a match or the bootcamp the 3D town is drawn behind the menus, blurred and dimmed (CSS).
-function extLive(){return bootOn||$('#game').classList.contains('active')&&players.length>0}
+// Outside a match the 3D town is drawn behind the menus, blurred and dimmed (CSS).
+function extLive(){return $('#game').classList.contains('active')&&players.length>0}
 function drawExt(){if(!extLive())drawBackdrop3D()}
 window.addEventListener('resize',layout);
 // Centre-screen callouts: countdown numbers, GO, and round winners. A null duration keeps it up.
@@ -25,9 +25,9 @@ function callout({sub='',big='',note='',color='#fff',count=false},ms){let c=$('#
 function hideCallout(){let c=$('#callout');clearTimeout(c.t);c.classList.remove('show')}
 function updateCountdownCallout(){if(phase!=='countdown'||paused||resumeTime>0)return;let n=Math.ceil(phaseTime);if(n>0&&n!==shownCount){shownCount=n;callout({
  sub:critterHud()?`ROUND ${round} · FIRST TO ${settings.roundWins}`:`ROUND ${round}`,big:String(n),count:true},null);beep(440,.08,'square',.04)}}
-function inMatchPlay(){return phase==='countdown'||phase==='play'||phase==='camp'}
+function inMatchPlay(){return phase==='countdown'||phase==='play'}
 // updateFlow runs first so a round that ends in this step receives no further simulation.
-function simulate(dt){if(phase==='camp'){bootStep(dt);return}updateFlow(dt);if(!inMatchPlay())return;if(logLive())mlog.t+=dt;updateTraffic(dt);
+function simulate(dt){updateFlow(dt);if(!inMatchPlay())return;if(logLive())mlog.t+=dt;updateTraffic(dt);
  if(phase==='countdown'){countdownTaunts(dt);return}simTime+=dt;updatePlayers(dt);updateTutorials(dt);updateCarGrace(dt);checkTrafficHits();
  updateOutOfBounds(dt);updateThreats();updateZone(dt);updateRoundTime();logStep()}
 // Pause menu: any joined player opens it (Esc, or Start on their gamepad), and hiding the tab opens it too. Navigate
@@ -36,21 +36,17 @@ function simulate(dt){if(phase==='camp'){bootStep(dt);return}updateFlow(dt);if(!
 // Resuming is instant by default; resumeDelay above 0 runs that countdown first. Leaving the match needs a second
 // press.
 // PAUSED top left with the build label under it, over the blurred arena; pills on the right. The debug overlay stays on
-// F3. Quit Match goes back to the bootcamp.
-// In the lobby: Resume, Settings, Key Bindings, Audio, Drop Out (pick who) and Main Menu (a second press leaves).
-const MATCH_PAUSE=[{id:'resume',label:()=>'Resume'},{id:'restart',label:()=>'Restart Round'},{id:'audio',label:()=>'Audio'},{id:'session',label:()=>'Export Session'},{id:'lobby',label:()=>lobbyArmed?'Press again to quit':'Quit Match'}],
- BOOT_PAUSE=[{id:'resume',label:()=>'Resume'},{id:'settings',label:()=>'Settings'},{id:'binds',label:()=>'Key Bindings'},{id:'audio',label:()=>'Audio'},{
-  id:'dropout',label:()=>'Drop Out'},{id:'menu',label:()=>lobbyArmed?'Press again to leave':'Main Menu'}];let bootPausedSlot=0;let PAUSE_ITEMS=MATCH_PAUSE;
+// F3. Quit Match goes to character select.
+const MATCH_PAUSE=[{id:'resume',label:()=>'Resume'},{id:'restart',label:()=>'Restart Round'},{id:'audio',label:()=>'Audio'},{id:'session',label:()=>'Export Session'},{id:'lobby',label:()=>lobbyArmed?'Press again to quit':'Quit Match'}];let PAUSE_ITEMS=MATCH_PAUSE;
 let pauseSel=0,lobbyArmed=false,stickPrev={};
 function renderPauseMenu(){$('#pauseButtons').innerHTML=PAUSE_ITEMS.map((it,
- i)=>`<button data-i="${i}" class="fpill${i===pauseSel?' sel':''}${(it.id==='lobby'||it.id==='menu')&&lobbyArmed?' warn':''}">${it.label()}</button>`).join('');
+ i)=>`<button data-i="${i}" class="fpill${i===pauseSel?' sel':''}${(it.id==='lobby')&&lobbyArmed?' warn':''}">${it.label()}</button>`).join('');
  for(let b of $$('#pauseButtons button')){b.onmousedown=e=>e.preventDefault();b.onmouseenter=()=>selectPauseItem(+b.dataset.i);b.onclick=()=>{
  selectPauseItem(+b.dataset.i);pauseAction(PAUSE_ITEMS[pauseSel].id)}}}
 function selectPauseItem(i){if(i===pauseSel)return;pauseSel=i;if(lobbyArmed){lobbyArmed=false;renderPauseMenu()}else $$('#pauseButtons button').forEach((b,k)=>b.classList.toggle('sel',k===i))}
 function stickDir(g){let y=g.axes[1]||0;return y<-.55?-1:y>.55?1:0}
 function pauseMatch(by){if(!inMatchPlay()||paused)return;paused=true;resumeTime=0;stepAccumulator=0;keys.clear();consumeInputEdges();pauseSel=0;
- lobbyArmed=false;PAUSE_ITEMS=bootOn?BOOT_PAUSE:MATCH_PAUSE;
- bootPausedSlot=(players.find(q=>!q.npc&&q.name.split(' ')[0]===by)||players.find(q=>!q.npc))?.slot??0;
+ lobbyArmed=false;
  for(let g of navigator.getGamepads?.()||[])if(g)stickPrev[g.index]=stickDir(g);hideCallout();$('#pausedBy').textContent=by?`Paused by ${by}`:'';
  $('#buildTag').textContent=`${BUILD.id} v${BUILD.version}`;$('#pauseTraffic').textContent=`Traffic: ${trafficLabel()}`;logEv('pause',null,{
  by:by||'window hidden'});updateLogStatus();renderPauseMenu();$('#pauseMenu').classList.add('show');beep(330,.08,'triangle',.04)}
@@ -60,12 +56,8 @@ function resumeMatch(){if(!paused)return;paused=false;logEv('resume');resumeTime
 // Restart and lobby run after the current frame so the game loop never runs twice.
 function pauseAction(id){if(id==='resume')resumeMatch();else if(id==='audio')openAudio('pause');else if(id==='session')exportSession();
  else if(id==='restart')queueMicrotask(()=>{roundRestarts++;logEv('roundRestart',null,{round});startRound()});else if(id==='lobby'){if(!lobbyArmed){
- lobbyArmed=true;renderPauseMenu();return}queueMicrotask(returnToLobby)}else if(id==='settings'){bootSuspended=true;show('settings');bindSettings()}
- else if(id==='binds'){bootSuspended=true;openKeybinds()}else if(id==='dropout'){PAUSE_ITEMS=bootDropItems();pauseSel=Math.max(0,
- PAUSE_ITEMS.findIndex(it=>it.id==='drop:'+bootPausedSlot));renderPauseMenu()}else if(id==='dropBack'){PAUSE_ITEMS=BOOT_PAUSE;pauseSel=0;renderPauseMenu()}
- else if(id.startsWith('drop:')){let q=players.find(r=>!r.npc&&r.slot===+id.slice(5));if(q)q.dropT=1.5;PAUSE_ITEMS=BOOT_PAUSE;resumeMatch()}
- else if(id==='menu'){if(!lobbyArmed){lobbyArmed=true;renderPauseMenu();return}queueMicrotask(goMainMenu)}}
-function returnToLobby(){logFinalize(false,'quit');closeIntro();matchLive=false;hideFlow();crownId=null;phase='lobby';players=[];for(let j of joined)j.ready=false;clearPause();hidePauseMenu();hideCallout();bootEnter()}
+ lobbyArmed=true;renderPauseMenu();return}queueMicrotask(returnToLobby)}}
+function returnToLobby(){logFinalize(false,'quit');closeIntro();matchLive=false;hideFlow();crownId=null;phase='lobby';players=[];for(let j of joined)j.ready=false;clearPause();hidePauseMenu();hideCallout();openJoin()}
 function syncSoundLabels(){}
 function menuInput(){let up=false,down=false,act=false,back=false;for(let c of pressed){let m=menuKey(c);if(m==='up')up=true;else if(m==='down')down=true;else if(m==='act')act=true;else if(m==='back'&&c!=='Escape')back=true}
  let left=false,right=false;for(let b of Object.values(padEdges)){if(b[12])up=true;if(b[13])down=true;if(b[14])left=true;if(b[15])right=true;if(b[0])act=true;if(b[1]||b[9])back=true}
@@ -77,7 +69,7 @@ function updatePause(frame){if(paused){let m=menuInput();consumeInputEdges();if(
  if(resumeTime<=0)return false;let shown=Math.ceil(resumeTime);resumeTime-=frame;consumeInputEdges();if(resumeTime<=0){resumeTime=0;if(phase==='countdown'){
   shownCount=0;hideCallout()}else{callout({big:'GO!'},600);beep(720,.13)}}else if(Math.ceil(resumeTime)!==shown){callout({sub:'RESUMING',
   big:String(Math.ceil(resumeTime)),count:true},null);beep(440,.07)}return true}
-function loop(now){let frame=clamp((now-last)/1000||0,0,MAX_FRAME);frameMs=frameMs*.9+Math.max(0,now-last)*.1;last=now;updatePadEdges();if(bootOn&&!paused)bootPollJoin();
+function loop(now){let frame=clamp((now-last)/1000||0,0,MAX_FRAME);frameMs=frameMs*.9+Math.max(0,now-last)*.1;last=now;updatePadEdges();
  if(inMatchPlay()&&!paused&&resumeTime<=0)for(let p of players)if(p.input.type==='pad'&&padEdges[p.input.pad]?.[9]){pauseMatch(p.name.split(' ')[0]);break}
  let fxDt=0,steps=0,running=false;if(inMatchPlay()&&!updatePause(frame)&&!introStep()){running=true;if(gameScene.hitStop>0)gameScene.hitStop=Math.max(0,
   gameScene.hitStop-frame);else{stepAccumulator+=frame;fxDt=frame;while(stepAccumulator>=STEP&&inMatchPlay()&&gameScene.hitStop<=0){snapPrev();simulate(STEP);
@@ -87,10 +79,10 @@ function loop(now){let frame=clamp((now-last)/1000||0,0,MAX_FRAME);frameMs=frame
  // The pause menu shows one frozen frame, so its blur isn't recomputed over a moving picture every frame.
  if(!(paused&&pauseDrawn)){draw3D();drawExt()}pauseDrawn=paused;updateHUD()}
 // One animation-frame driver for everything: the frame monitor, the portraits (drawn first, while the page layout is
-// still clean), the menu animation, then the match frame while a match runs (matchLive), then the F2 overlay.
+// still clean), the lobby and menu animation, then the match frame while a match runs (matchLive), then the F2 overlay.
 // It schedules itself first, so an error in one frame never stops the next.
 let matchLive=false,pauseDrawn=false;
-function frameTick(now){portraitRaf=requestAnimationFrame(frameTick);perfFrame(now);drawPortraits(now);uiTick(now);if(matchLive)loop(now);perfHudTick(now)}
+function frameTick(now){portraitRaf=requestAnimationFrame(frameTick);perfFrame(now);drawPortraits(now);lobbyTick(now);uiTick(now);if(matchLive)loop(now);perfHudTick(now)}
 // Performance monitor. Every animation frame, menus included, feeds a ring of frame intervals; the display's refresh
 // (refreshMs) is the 20th percentile of the last REFRESH_SPAN of them, re-measured every 30 frames, so it follows the
 // window to another screen within a few seconds. A frame is late when it takes over LATE_K refreshes. Match frames
@@ -104,7 +96,7 @@ const perf={ring:new Float32Array(PERF_RING),n:0,i:0,last:0,refreshMs:1000/60,re
 let perfMatch=null;
 function perfFrame(now){let dt=now-perf.last;perf.last=now;if(!(dt>0&&dt<250))return;perf.ring[perf.i]=dt;perf.i=(perf.i+1)%PERF_RING;perf.n=Math.min(PERF_RING,perf.n+1);
  if(--perf.recheck<=0&&perf.n>=30){perf.recheck=10;let m=Math.min(perf.n,REFRESH_SPAN),a=[];for(let k=1;k<=m;k++)a.push(perf.ring[(perf.i-k+PERF_RING)%PERF_RING]);a.sort((p,q)=>p-q);perf.refreshMs=a[Math.floor(m*.2)]}
- let m=perfMatch;if(!m||!matchLive||paused||document.hidden||bootOn)return;let late=dt>perf.refreshMs*LATE_K;m.frames++;m.ms+=dt;m.worst=Math.max(m.worst,dt);
+ let m=perfMatch;if(!m||!matchLive||paused||document.hidden)return;let late=dt>perf.refreshMs*LATE_K;m.frames++;m.ms+=dt;m.worst=Math.max(m.worst,dt);
   if(late)m.late++;if(dt>Math.max(50,perf.refreshMs*3)&&now>=m.graceUntil)logEv('hitch',null,{ms:Math.round(dt)});m.hist[Math.min(PERF_BINS-1,
   Math.floor(dt*2))]++;m.peakCars=Math.max(m.peakCars,cars.length);
  if(settings.quality!=='auto'||autoLow||!inMatchPlay()||now<m.graceUntil)return;let w=perf.win;if(!w.t)w.t=now;w.dts.push(dt);

@@ -1,4 +1,4 @@
-Status: building (step 3 grilled 2026-10-13: L1 and L2 cut as X41.01 and X41.02 on I41; the rebuilt lobby is due before the weekend table playtest)
+Status: parked on main 2026-10-16; continues on the `lobby` branch (the 2026-10-16 playtest moved the bootcamp and this rebuild off main, and I42 restores character select). Step 3 below is as of 2026-10-13.
 
 # Lobby rebuild
 
@@ -6,7 +6,7 @@ Status: building (step 3 grilled 2026-10-13: L1 and L2 cut as X41.01 and X41.02 
 | --- | --- |
 | Owner | Ianis |
 | Based on | I40 (the X39.17 bootcamp lobby) |
-| IDs | L1 = [X41.01](X41.01-hq-room.md), L2 = [X41.02](X41.02-status-strip.md) (cut 2026-10-13 on I41); L3–L5 are cut on I42 |
+| IDs | L1 = [X41.01](shipped/X41.01-hq-room.md), L2 = [X41.02](shipped/X41.02-status-strip.md) (cut 2026-10-13 on I41, parked off main 2026-10-16); L3–L5 continue on the `lobby` branch |
 | Evidence | Designer complaint list and references (grilled 2026-10-13); the weekend table playtest (below) |
 | Research | [2026-10-11 warm-up lobbies](../Research/2026-10-11-warm-up-lobbies-in-party-games.md), [2026-10-13 lobby readability and polish](../Research/2026-10-13-lobby-readability-and-polish.md) |
 | References | [`Research/refs/lobby/`](../Research/refs/lobby/): LittleBigPlanet (Vita pod), Rubber Bandits (hideout), Ultimate Chicken Horse (treehouse) |

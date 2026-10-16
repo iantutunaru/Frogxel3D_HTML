@@ -45,7 +45,7 @@ function minGap(a,b,total,extra=0,lane){let va=lane?speedIn(lane,a):typeSpeed(a)
 function earliestRelease(lane,type,extra=0){let l=lane.last;return l?l.at+minGap(l.type,type,lane.route.total,extra,lane):-Infinity}
 function nextCarInterval(lane,type,next,r=Math.random()){return Math.max(minGap(type,next,lane.route.total,0,lane),laneBaseInterval(lane)+(r*2-1)*settings.carSpawnJitter)}
 function makeCar(lane,progress,type){return{approach:lane.approach,lane,route:lane.route,progress,type,speed:speedIn(lane,type),length:VEHICLES[type].length,...pointOnRoute(lane.route,progress)}}
-function buildTrafficLanes(){if(bootOn)return bootTrafficLanes();return[0,1].flatMap(approach=>MAIN_LANES.map((offset,idx)=>({approach,idx,kind:MAIN_TRAFFIC,sport:idx===0,route:buildRoute(approach,offset,undefined,undefined,ROUTE_PRE),queue:[],last:null})))}
+function buildTrafficLanes(){return[0,1].flatMap(approach=>MAIN_LANES.map((offset,idx)=>({approach,idx,kind:MAIN_TRAFFIC,sport:idx===0,route:buildRoute(approach,offset,undefined,undefined,ROUTE_PRE),queue:[],last:null})))}
 // Each lane holds a queue of releases ({at, type, tag}) on the traffic clock; a vehicle passes its route's lane start
 // (s 0), inside the tunnel, at its release time. It enters releaseLead earlier at the route's start, deep in the bore,
 // so its timing at the mouths is set by the release time. Steady lanes (Classic and Steady) keep one release queued per
@@ -55,7 +55,7 @@ function releaseLead(lane,type){return(lane.route.pre||0)/speedIn(lane,type)}
 function queueRelease(lane,at,type,tag){lane.queue.push({at,type,tag});lane.last={at,type}}
 function queueSteady(lane){let type=rollVehicle(lane),at=lane.last?lane.last.at+nextCarInterval(lane,lane.last.type,type):trafficClock+Math.random()*laneBaseInterval(lane);queueRelease(lane,at,type,'steady')}
 // Waves start each round on an empty road. Steady traffic is warmed up until the slowest vehicle could cross.
-function seedTraffic(){cars=[];trafficClock=0;trafficLanes=buildTrafficLanes();waves=freshWaves();if(wavesOn()&&!bootOn)return;
+function seedTraffic(){cars=[];trafficClock=0;trafficLanes=buildTrafficLanes();waves=freshWaves();if(wavesOn())return;
  let total=Math.max(...trafficLanes.map(l=>l.route.end-l.route.start)),warm=Math.min(40,total/Math.min(...trafficLanes.flatMap(l=>['car','truck',
  'sport'].map(t=>speedIn(l,t)))));for(let t=0;t<warm;t+=.05)updateTraffic(.05)}
 // Past the lane end (total) the release spacing doesn't stop a faster vehicle catching a slower one, so from the lane
@@ -64,7 +64,7 @@ function seedTraffic(){cars=[];trafficClock=0;trafficLanes=buildTrafficLanes();w
 // just ahead of a truck passes through it in the dark, its rear bumper inside the portal; holding the truck back there
 // would delay it at the mouth.
 function updateTraffic(dt){trafficClock+=dt;if(wavesOn()&&phase==='play')stepWaves(dt);
- for(let lane of trafficLanes)for(;;){if((!wavesOn()||bootOn)&&!lane.queue.length)queueSteady(lane);let q=lane.queue[0];if(!q||q.at-releaseLead(lane,
+ for(let lane of trafficLanes)for(;;){if(!wavesOn()&&!lane.queue.length)queueSteady(lane);let q=lane.queue[0];if(!q||q.at-releaseLead(lane,
   q.type)>trafficClock)break;lane.queue.shift();let car=makeCar(lane,(trafficClock-q.at)*speedIn(lane,q.type),q.type);car.tag=q.tag;car.at=q.at;cars.push(car)}
  let keep=0,ahead=new Map();for(let car of cars){let s0=car.progress,a=ahead.get(car.lane);car.progress+=car.speed*dt;
   if(a&&car.progress>=0)car.progress=Math.max(s0,Math.min(car.progress,a.progress-(a.length+car.length)/2-CAR_GAP));ahead.set(car.lane,car);routeInto(car.route,
@@ -151,7 +151,7 @@ function checkTrafficHits(){let parried=resolveShieldCars();for(let p of players
 // Threat cue (fxCarThreat): each solid-or-ghost frog not yet touched by a vehicle looks carThreatLead seconds ahead
 // along every nearby lane and keeps the soonest vehicle that would reach it. It warns; it never marks parry timing.
 function updateThreats(){let lead=settings.carThreatLead;for(let p of players){p.threat=null;if(!settings.fxCarThreat||!p.alive||p.protected||p.carGraceT>settings.carThreatLead)continue;
- for(let car of cars){if(car.cart||carOverlaps(p,car))continue;let v=car.speed,reach=car.length/2+CAR_WIDTH+p.r+v*lead;if(Math.abs(p.x-car.x)>reach||Math.abs(p.y-car.y)>reach)continue;
+ for(let car of cars){if(carOverlaps(p,car))continue;let v=car.speed,reach=car.length/2+CAR_WIDTH+p.r+v*lead;if(Math.abs(p.x-car.x)>reach||Math.abs(p.y-car.y)>reach)continue;
   for(let n=Math.ceil(lead/.04),i=1;i<=n;i++){let t=lead*i/n;if(p.threat&&t>=p.threat.t)break;if(t<(p.carGraceT||0))continue;if(carOverlaps(p,threatProbe(car,car.progress+v*t))){p.threat={t,type:car.type};break}}}}}
 const THREAT_PROBE={x:0,y:0,angle:0,length:0};
 function threatProbe(car,s){routeInto(car.route,s,THREAT_PROBE);THREAT_PROBE.length=car.length;return THREAT_PROBE}

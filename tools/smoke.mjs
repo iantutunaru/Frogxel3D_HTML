@@ -5,7 +5,7 @@
 //   node tools/smoke.mjs --exp ID     smoke with that experiment's flag on
 //   node tools/smoke.mjs --headed     show the browser window
 //
-// Steps: main menu; settings export, edit and import (and the build-ID warning); bootcamp with 2 pad players;
+// Steps: main menu; settings export, edit and import (and the build-ID warning); character select with 2 pad players;
 // a match with simulated play; every round to the awards; the results JSON; rematch; back to the main menu.
 // Gameplay feel stays a manual check.
 import fs from 'node:fs';
@@ -74,7 +74,7 @@ async function main() {
   step('settings JSON round trip', rt.ok1, `${rt.keys} keys`);
   step('settings import warns on another build ID', rt.warn.includes('X00.00'), rt.warn.slice(0, 80));
 
-  // Bootcamp and a match.
+  // Character select and a match.
   const st = await dbg(`DBG.start(2)`);
   step('match starts with 2 players', st.players.length === 2 && ['countdown', 'play'].includes(st.phase), `phase ${st.phase}`);
   await sleep(1500);
@@ -95,8 +95,8 @@ async function main() {
   const re = await dbg(`awardAction('rematch');DBG.step(4)`);
   step('rematch', re.phase === 'play' && re.round === 1 && re.players.every(p => p.roundWins === 0), `phase ${re.phase}`);
   await sleep(800);
-  const back = await dbg(`leaveMatch('menu');({boot:bootOn,menu:$('#mainMenu').classList.contains('active')})`);
-  step('back to the main menu', back.menu, back.boot ? 'bootcamp still on' : '');
+  const back = await dbg(`leaveMatch('menu');({live:matchLive,menu:$('#mainMenu').classList.contains('active')})`);
+  step('back to the main menu', back.menu && !back.live, back.live ? 'match still live' : '');
   await sleep(500);
 }
 

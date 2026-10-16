@@ -13,7 +13,7 @@ function damageK(amount){return clamp(amount/(settings.maxHealth*.5),0,1)}
 function damageFeedback(scene,p,amount,kind){if(p.hp>0&&scene.sound!==false)voiceBlip(p,'ow');let k=damageK(amount);p.dmgFlashK=k;p.dmgFlashT=p.dmgFlashDur=.08+.22*k;p.hpLagHold=.35;
  if(kind!=='car'){scene.hitStop=Math.max(scene.hitStop,settings.hitStopMs/1000*(.4+.9*k));if(settings.screenShake&&k>.25){scene.shakeAmp=Math.max(scene.shakeT>0?scene.shakeAmp:0,(.3+1.2*k)*settings.shakeIntensity);scene.shakeTime=.12+.15*k;scene.shakeT=scene.shakeTime}}
  if(scene.rumble)padRumble(p,90+160*k,.3+.7*k,.5);
- if(settings.fxDamageNumbers||p.npc==='dummy')scene.fx.push({kind:'num',x:p.x,y:p.y,text:String(Math.round(amount)),big:k>.6,t:0,life:.8})}
+ if(settings.fxDamageNumbers)scene.fx.push({kind:'num',x:p.x,y:p.y,text:String(Math.round(amount)),big:k>.6,t:0,life:.8})}
 function attackStartFeedback(p,kind){if(kind==='heavy'){let d=Math.max(.06,settings.heavyStartup);sweep(80,200,d,'sawtooth',.028);noise(d,.014,420)}else if(kind==='grab')noise(.05,.025,1800,0,'bandpass')}
 function swingFeedback(p,kind){if(kind==='heavy'){noise(.16,.06,1100,0,'bandpass');sweep(520,140,.16,'sawtooth',.03)}else{noise(.07,.035,2600,0,'bandpass');sweep(800,320,.07,'triangle',.02)}}
 function strikeHitFeedback(a,q,kind){let R=q.r*PLAYER_VISUAL_SCALE,heavy=kind==='heavy',ang=Math.atan2(a.fy,a.fx);

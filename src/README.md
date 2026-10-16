@@ -10,7 +10,7 @@ HUD, UI overlays, the 3D floor's decal texture and settings previews; the world 
 | File | Holds |
 |---|---|
 | `page.html` | page shell and screens markup; includes the CSS and settings files below and the script |
-| `style.css` | CSS: shared UI, storybook screens (main menu, Key Bindings), settings |
+| `style.css` | CSS: shared UI, storybook screens (main menu, character select, overlays, Key Bindings), settings |
 | `style-match.css` | CSS: game layout, 3D view, perf overlay, match clock, player cards, HUD meters and stamps |
 | `style-flow.css` | CSS: Audio panel, round tally, awards, player ratings, on-critter HUD |
 | `settings.html` | settings screen: header, JSON box, category nav; Score, Lobby, Round, Movement, Push/Dash, Block |
@@ -23,8 +23,8 @@ HUD, UI overlays, the 3D floor's decal texture and settings previews; the world 
 | File | Holds |
 |---|---|
 | `core.js` | world zoom, `BUILD`, `DEFAULTS`, key bindings, rule helpers (push gap, grab/traffic modes), quality |
-| `join.js` | `show`, `clamp`, `beep`, `toast`, `keycaps`; joined entries (`newEntry`), `lobbyBlocker`, the traffic and grab mode cycles; main menu state |
-| `menus.js` | main menu (paper, band onto the 3D town, gag, debris), Key Bindings, Audio menu, pad menu steps |
+| `join.js` | `show`, `clamp`, `beep`, `toast`; the join cards |
+| `menus.js` | main menu (paper, band onto the 3D town, gag, debris), Tips, Controls, Key Bindings, Audio menu, pad menu steps |
 | `settings.js` | pattern import, `bindSettings`, `fmtSetting`, `updateSettingsUI`, taunt and zone previews |
 | `guard.js` | guard/block rules (cooldown, parry, block drain) and guard cue previews |
 | `previews-defence.js` | indicator, hall, block, shield-car and tap/hold previews |
@@ -50,13 +50,6 @@ HUD, UI overlays, the 3D floor's decal texture and settings previews; the world 
 | `fx.js` | scene, shake, death and other feedback effects, respawn drop-in, bursts |
 | `hud.js` | preview frog, slapstick preview, HUD cards and clock |
 | `main.js` | `layout`, backdrop, callouts, `simulate`, pause menu, main `loop`, perf stats |
-| `bootcamp.js` | bootcamp lobby: layout, walls, join and leave, stages, start |
-| `bootcamp-world.js` | bootcamp floor and 3D world, signs |
-| `bootcamp-play.js` | bootcamp moving parts, changing room, Hill, cart, NPCs, march music, overlay |
-| `strip.js` | lobby status strip (X41.02): `lobbyState` and the room feed `lobbyRoom`, slots, next-step line |
-| `hq.js` | Campaign HQ lobby (X41.01): room plan, walls, camera, ready mats, hint pill |
-| `hq-world.js` | Campaign HQ floor, static room, live glass, décor, the six labels |
-| `hq-play.js` | Campaign HQ moving parts (toy car, wobbly dummy, ballot box), Use targets, Straw Candidates, live props, room loop and ambience |
 | `gl.js` | WebGL2 core: matrices, colours, geometry, shaders, shadows, tubes |
 | `skins.js` | critter skins, static key, `ensureStatics` |
 | `world3d.js` | grounds, floor, shops, roofs, town hall |

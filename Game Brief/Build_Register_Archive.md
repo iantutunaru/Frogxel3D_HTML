@@ -55,6 +55,7 @@ Milestones apply from build 37 onward. Dates are first commits.
 | I37 | 0.26.0 | Feature | 2026-10-02 | Ianis | CK · M1 | Avenue, median, death effects, portraits, frog scale, Parry, round limit, charged Push; Dash off |
 | I38 | 0.27.0 | Feature | 2026-10-04 | Ianis | CK · M1 | Loadout baseline: X37.02–X37.06 merged; 2026-10-04 tuning baseline as defaults; Dash removed; first `BUILD` stamp |
 | I39 | 0.28.0 | Feature | 2026-10-06 | Ianis | CM · M1 | Promotes X38.11: melee and a health pool, slapstick storybook town, character select and onboarding, match polish, tunnels and HUD, readable bounds |
+| I40 | 0.29.0 | Feature | 2026-10-13 | Ianis | CM · M1 | Promotes X39.17 (the 3D view and the X39.04–X39.17 line, bootcamp lobby); approved as the base without the first-time-player table session its spec called for. Source now in src/ with a build; 2D world renderer retired, WebGL2 required |
 
 I40 onward are in the live register.
 
@@ -121,6 +122,49 @@ The I23 review recorded them as unresolved.
   - Out-of-bounds deaths at the ends (X38.11).
 - The sign-off playtest is logged in [Playtests/2026-10-06.md](Playtests/2026-10-06.md).
 - Closed report: the first-round tutorial showed Phase as R2. It was not reproduced in X38.11, where the bubble reads the live binding; the builds before X38.08 default Phase to R2. Closed on 2026-10-06.
+
+**I40.** Promotes X39.17, decided in the workflow-overhaul grilling session of 2026-10-13
+([docs/workflow-overhaul.md](../docs/workflow-overhaul.md), decision 3). It holds the whole X39.01 → X39.17 chain
+except X39.06, the 2D side branch, which is rejected. X39.17 was approved as the base without the first-time-player
+table session its spec called for, and no X39 experiment has had its table playtest yet. Their A/B settings stay in
+the build for those sessions. The rows, notes and specs are in the [archive](Build_Register_Archive.md#experiments).
+- **Source.** The first build cut from `src/` (with `tools/new-integration.mjs`). Rules are identical to X39.17.
+  The 2D world renderer is retired: WebGL2 is required, and without it the page shows a note and does not start.
+  The pause-menu tag and the results `prototype` name are corrected (X39.17's said X39.09 and X39.16).
+- **Baseline changes from GDD v0.3.** Each was an experiment-only deviation in the X39 line. A GDD v0.4 should absorb
+  them, as v0.3 absorbed I39's.
+  - View (§1 View, LOCKED for HTML; §17 "No 3D"): a fixed, shared 3D camera during play, as decided on 2026-10-13. The
+    simulation stays 2D; the camera may move outside play. (X39.04)
+  - Flow: instant resume (`resumeDelay` 0); no traffic during the countdown when waves are on. (X39.01)
+  - Health and damage: 200 HP; Heavy 50, harder and longer throws with an impact bonus (`damageTune` C3). (X39.01,
+    X39.09)
+  - Traffic: authored waves by default (`trafficMode`, with Classic, Steady and Random), per-vehicle speed and
+    damage, slow-lane trucks, and a car-hit stagger with traffic grace in place of the fling. (X39.01, X39.02)
+  - Parts: flying parts deal damage; picking one up restarts its lifetime (`partPickRefresh`). (X39.04, X39.05)
+  - Melee and taunts (§5, §11): longer reach and wider arcs; a Taunt action on the D-pad that grants rewards; the
+    zone and its text reworded as an election. (X39.05, X39.08)
+  - Controls: tap and hold attacks on one button. (X39.08)
+  - Defence: a moving shield that destroys cars for stamina, and parry no longer touches cars (X39.08). Block and Phase
+    share one guard meter that only defence spends (`guardRecharge` Continuous; X39.09), except that a missed parry
+    costs stamina (`parryWhiffScope`; X39.11).
+  - Push (§4, §13): Push/Dash with no charges, charging in steps, a 0.4 s cooldown under `pushLimit` Animation, and
+    the charge read from the body pose instead of a ring. (X39.10, X39.11, X39.16)
+  - Grapple (§5): `grabMode` Snap, a self-firing aimed throw after a windup, with no hold, drag, mash-out or default
+    counter, and windup invulnerability. (X39.15)
+  - Arena: the median is back as the Mayor's podium, reversing the 2026-10-04 "Avenue median: Removed" decision
+    (X39.09). One authored street-furniture layout replaces `obstacleDensity` (X39.10).
+  - HUD and cues: no HUD cards (`hudStyle`); HP read from the body plus a floor HP ring (`hpCue`); a guard icon over
+    the head (`guardCue`); billboards carry the vote % and the round lamps. (X39.10, X39.13, X39.14)
+  - Lobby (§12, §17): the bootcamp replaces the join screen, character select, ready and hold-to-start, the Controls
+    and Tips overlays and the tutorial toggle. Its instructors and Straw Candidates are scripted training props, not bots.
+    (X39.17)
+  - Playtest logger: a session log auto-saved per match, with markers and post-match ratings. (X39.12)
+- **Table playtests still owed** (each spec's settling test, now run against I40 by flipping its setting):
+  C1–C4 (`guardRecharge`, `damageTune`, podium width), C5–C7, C8 (`hudStyle`, `pushLimit`), X39.11
+  (`parryWhiffScope`, `pushCooldown`), X39.12 (a session file), X39.13 (`hpCue`), X39.14 (`guardCue`),
+  X39.15 (`grabMode`), X39.16 (charge pose), X39.17 (first-time players in the lobby), and X39.01–X39.03
+  (traffic modes; X39.03 on the 30 Hz TV setup).
+
 
 ## 2026-10-07 playtest candidates
 
@@ -280,8 +324,12 @@ C1–C9 come from the [2026-10-07 playtest](Playtests/2026-10-07.md). Each one i
 | X39.16 | `39-experiment-16-charge-pose` | Ianis | X39.15 | Charge read from the body: the charge ring off by default (it sat under the HP ring), a stronger charge pose (`chargePoseScale` 1.5×) and a white body flash at full; Push/Dash charges in steps (tap 0.35, mid 0.65 at 0.35 s, full at 0.8 s; `pushChargeSteps`, smooth curve one tap away); an optional max hold (`pushMaxHold`, off) that fires or decays to tap; `pushesTap`/`pushesMid`/`pushesFull` and max-hold stats; rules otherwise identical ([spec](Specs/shipped/X39.16-charge-pose.md)) | Adopted → I40 |
 | X39.17 | `39-experiment-17-bootcamp-lobby` | Ianis | X39.16 | Candidate C9: a playable bootcamp lobby replaces character select. Players join in place from a recruitment bus and gather on a ready stage to start. A Wardrobe, lockers and physical Traffic and Grab levers replace the card picks. Stations (push lane, sparring, throw range, crossing drill, Mini Seal) have four scripted instructors who give one tip at a time. The election text is on a plaque, and the controls are on an HQ screen ([spec](Specs/shipped/X39.17-bootcamp-lobby.md)) | Adopted → I40 |
 | X40.01 | `40-experiment-01-block-break-refill` | Ianis | I40 | [Block refills during its lockout](Specs/shipped/X40.01-block-break-refill.md) (C10): Block's meter refills through its break lockout, as Phase's does | Adopted → I41 |
+| X41.01 | `41-experiment-01-hq-room` | Ianis | I41 | [Lobby rebuild L1](Specs/shipped/X41.01-hq-room.md): a compact Campaign HQ room under its own close camera replaces the bootcamp (readability: characters 15–20% of screen height, six large labels, a lit door with ready mats) | **Parked**: moved to the `lobby` branch on 2026-10-16 with the bootcamp; revisit when that branch merges back |
+| X41.02 | `41-experiment-02-status-strip` | Ianis | I41 | [Lobby rebuild L2](Specs/shipped/X41.02-status-strip.md): a bottom screen-edge strip, one slot per player, with a next-step line, replaces the over-head tags, ready pills and hint pill | **Parked**: moved to the `lobby` branch on 2026-10-16 with the bootcamp; revisit when that branch merges back |
 
 ### Experiment notes
+
+**X41.01, X41.02.** The lobby rebuild's L1 and L2, built on I41 on 2026-10-13. The 2026-10-16 playtest moved the bootcamp and the lobby rebuild off main: I42 restores character select, and both experiments continue on the `lobby` branch without their designer check. [Brief](Specs/lobby-rebuild.md).
 
 **X39.17.** Agreed in a grilling session on 2026-10-11 from candidate C9, with [research](Research/2026-10-11-warm-up-lobbies-in-party-games.md) on playable lobbies in party games and an in-chat layout sheet. Built from X39.16 in two passes: pass 1 is the parade ground's layout, collision and look, checked on the game's own screenshots before pass 2 adds the stations' behaviour, the instructors, the choices and the data. It is adopted once a table session with first-time players finds and uses every verb in the lobby without being told, and plays a cleaner first match than under X39.16 with round-1 bubbles on. Deviations for this experiment only: GDD §17's no-bots rule allows the instructors and Straw Candidates as scripted, non-AI training props; GDD §12's join screen, character select, ready and hold-to-start, Tips overlay and per-player tutorial toggle are replaced by the lobby; and AGENTS.md's simple join screen gives way to joining inside the lobby. Pass 1 (2026-10-11) builds the lobby in the match's own world and camera: the town hall row as the barracks with CANDIDATE and BOOTCAMP banners, one eastbound drill lane between tunnel portals, fences, the bus and pads, the Wardrobe, the HQ desk, the sparring pit, the push lane, the throw range, the plaque, the ready stage, the levers, the lockers and the Mini Seal. Players join by pressing in place. With 2+ joined and all on the ready stage, POLLS OPEN IN 3 starts the match. Back to Bootcamp returns here. The designer rejected pass 1's town-square look on review. A second grilling (2026-10-11) moved the lobby to an army camp in a forest clearing out of town. The map went through four in-chat versions to plan v4, which is now built as a grey blockout in the game's camera for approval before any art. See the [spec](Specs/shipped/X39.17-bootcamp-lobby.md).
 

@@ -2,7 +2,7 @@
 // scope; shared builds never contain it. From the browser pane (javascript_tool) or tools/smoke.mjs:
 //   DBG('code')       evaluates code in the game's scope and returns the last expression's value (no bare `return`)
 //   DBG.state()       phase, flow, round and each player's position, health, fill and round wins
-//   DBG.start(n)      fakes n pads, enters the bootcamp, joins n players and starts a match (intro card off)
+//   DBG.start(n)      fakes n pads, opens character select, joins and readies n players and starts a match (intro card off)
 //   DBG.step(s)       runs s seconds of simulation at the fixed STEP, faster than real time
 //   DBG.endRound(i)   ends the round won by player i and opens the tally with its lock skipped
 //   DBG.finish(i)     plays the match out (player i wins each round) to the awards screen
@@ -21,7 +21,7 @@ const stepOnce=()=>{if(gameScene.hitStop>0){gameScene.hitStop=Math.max(0,gameSce
 const DBG=window.DBG=code=>eval(code);
 Object.assign(DBG,{
   state(){
-    return{phase,flow,round,paused,bootOn,matchOver,
+    return{phase,flow,round,paused,matchOver,
       players:players.map(p=>({id:p.id,name:p.name,x:Math.round(p.x),y:Math.round(p.y),hp:p.hp,alive:p.alive,fill:p.fill,roundWins:p.roundWins})),
       cars:cars.length};
   },
@@ -34,9 +34,10 @@ Object.assign(DBG,{
   press(pad,button,down=true){let b=fakePads[pad].buttons[button];b.pressed=b.touched=down;b.value=down?1:0;updatePadEdges()},
   start(n=2){
     DBG.pads(n);settings.introCard=false;
-    if(!bootOn)bootEnter();
-    for(let i=0;i<n;i++)if(!joined.some(j=>j.type==='pad'&&j.pad===i))bootJoin({type:'pad',pad:i});
-    bootStartMatch();
+    openJoin();
+    for(let i=0;i<n;i++)joinPad(i);
+    for(let j of joined)if(!j.ready)toggleReady(j);
+    startMatch();
     return DBG.state();
   },
   step(s=1){for(let k=Math.round(s/STEP);k>0&&inMatchPlay()&&!paused;k--)stepOnce();return DBG.state()},

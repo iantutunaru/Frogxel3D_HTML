@@ -4,7 +4,7 @@ function die(p,cause,vehicle,car){if(!p.alive)return;p.carGraceT=0;{let wp=waveP
  deathStyleFor(p,vehicle,car,credit,kind);roundDeaths[p.deathStyle]=(roundDeaths[p.deathStyle]||0)+1;
  if(ko){p.stats.combatDeaths++;for(let a of credit)a.stats.combatKOs++}else if(oob){p.stats.oobDeaths++;for(let a of credit)a.stats.ringOuts++}else for(let a of credit)a.stats.trafficKillsCaused++;
  if(kind==='throw')for(let a of credit)a.stats.throwKills++;
- p.hp=0;Object.assign(p,COMBAT_RESET,{deathCredit:credit,alive:false,respawn:bootOn?(p.npc==='dummy'?2:BOOT_RESPAWN):settings.respawnDelay,
+ p.hp=0;Object.assign(p,COMBAT_RESET,{deathCredit:credit,alive:false,respawn:settings.respawnDelay,
   phaseState:freshPhase()});p.lastPhaseCars.clear();p.block.blocking=false;p.block.parryT=0;p.block.parryOnly=false;p.stats.deaths++;p.deathVariant=null;
   deathFeedback(gameScene,p,vehicle,car?car.angle:Math.atan2(p.fy,p.fx),credit,kind);
   if(p.deathStyle==='heavy'&&p.deathVariant==='head')for(let a of credit)a.stats.headsOff++;logEv('death',p,{cause:vehicle,by:credit.map(a=>a.id),kind,

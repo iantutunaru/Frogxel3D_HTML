@@ -1,4 +1,4 @@
-// Street-sign frame (HUD cards and the win card): a plate in the player's dark tint with diagonal stripes, a white
+// Street-sign frame (lobby cards, HUD cards and the win card): a plate in the player's dark tint with diagonal stripes, a white
 // inner border, a colour bar and two bolts. The bust's head breaks out over the top; below that it stays inside.
 function drawSignFrame(x,W,H,o){let sil=o.mode==='sil',c=sil?PORTRAIT_SIL_FRAME:o.color,dark=sil?'#141a21':mixHex(o.color,PAL.ink,.5),
   x0=W*.07,y0=H*.3,w=W*.86,h=H*.66,rr=W*.08,b=W*.035,plate=()=>{x.beginPath();x.roundRect(x0,y0,w,h,rr)},
@@ -17,10 +17,13 @@ const PORTRAIT_BREATH_STEPS=24;let portraitRaf=0;
 function portraitHTML(slot,mode,sp=AV_SPECIES[slot],frame='none'){return `<canvas class="portrait" data-slot="${slot}" data-sp="${sp}" data-mode="${mode}" data-frame="${frame}"></canvas>`}
 function drawPortrait(cv,now){let slot=+cv.dataset.slot,mode=cv.dataset.mode,sp=cv.dataset.sp,frame=cv.dataset.frame,t=now*.001+slot*.83,
   dpr=renderDpr(),w=Math.round(cv.clientWidth*dpr),h=Math.round(cv.clientHeight*dpr);if(!w||!h)return;
- let dmg=mode==='idle'?+(cv.dataset.dmg||0):0,shown=mode==='idle'&&t%3.6<.14?'blink':mode,breathes=mode==='idle'||mode==='win',step=breathes?Math.round((t*2.4/TAU%1)*PORTRAIT_BREATH_STEPS):0,sweat=dmg>=3?Math.floor(t*8):0,key=[w,h,sp,frame,shown,step,dmg,sweat].join();
+ let dmg=mode==='idle'?+(cv.dataset.dmg||0):0,shown=mode==='idle'&&t%3.6<.14?'blink':mode,breathes=mode==='idle'||mode==='win',step=breathes?Math.round((t*2.4/TAU%1)*PORTRAIT_BREATH_STEPS):0,sweat=dmg>=3?Math.floor(t*8):0,look=portraitLook(cv),key=[w,h,sp,frame,shown,step,dmg,sweat,look].join();
  if(cv._k===key)return;cv._k=key;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
- let x=cv.getContext('2d'),o={sp,color:dmg>=2?hexMix(colors[slot],'#0f1318',.18):colors[slot],mode:shown,dmg,t,look:null,breath:breathes?Math.sin(step/PORTRAIT_BREATH_STEPS*TAU):0};x.clearRect(0,0,w,h);
+ let x=cv.getContext('2d'),o={sp,color:dmg>=2?hexMix(colors[slot],'#0f1318',.18):colors[slot],mode:shown,dmg,t,look,breath:breathes?Math.sin(step/PORTRAIT_BREATH_STEPS*TAU):0};x.clearRect(0,0,w,h);
  if(frame==='sign')drawSignFrame(x,w,h,o);else drawBust3D(x,w,h,o)}
+// Character select portraits look toward the mouse (lookTarget), easing there and back; elsewhere they look ahead.
+function portraitLook(cv){if(!cv.closest('#join'))return null;let tgt=lookTarget(),cur=cv._lk||[0,0],want=[0,0];if(tgt){let b=cv.getBoundingClientRect(),dx=tgt.x-(b.left+b.width/2),dy=tgt.y-(b.top+b.height*.42),d=Math.hypot(dx,dy)||1,k=Math.min(1,d/160);want=[dx/d*k,dy/d*k]}
+ cur=[cur[0]+(want[0]-cur[0])*.15,cur[1]+(want[1]-cur[1])*.15];cv._lk=cur;return cur.map(v=>Math.round(v*10)/10)}
 const portraitEls=document.getElementsByClassName('portrait');
 function drawPortraits(now=performance.now()){for(const cv of portraitEls)drawPortrait(cv,now)}
 function startPortraits(){cancelAnimationFrame(portraitRaf);portraitRaf=requestAnimationFrame(frameTick)}

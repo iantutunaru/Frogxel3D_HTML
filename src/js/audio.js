@@ -28,15 +28,15 @@ function musicShaker(t,vol){if(!noiseBuffer){noiseBuffer=audioCtx.createBuffer(1
  let src=audioCtx.createBufferSource(),f=audioCtx.createBiquadFilter(),g=audioCtx.createGain();src.buffer=noiseBuffer;f.type='highpass';f.frequency.value=6500;
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+.07);
   src.connect(f).connect(g).connect(musicGain);src.start(t,Math.random()*.5);src.stop(t+.08)}
-function inMenuScreen(){return $('#mainMenu').classList.contains('active')||$('#keybinds').classList.contains('active')}
-function musicWanted(){return settings.music&&audioOn&&!paused&&(inMenuScreen()||$('#game').classList.contains('active')&&(phase==='countdown'||phase==='play'||phase==='roundEnd'||phase==='camp'))}
+function inMenuScreen(){return $('#mainMenu').classList.contains('active')||$('#join').classList.contains('active')||$('#keybinds').classList.contains('active')}
+function musicWanted(){return settings.music&&audioOn&&!paused&&(inMenuScreen()||$('#game').classList.contains('active')&&(phase==='countdown'||phase==='play'||phase==='roundEnd'))}
 function musicLevel(){return settings.musicVolume*.45}
 function musicTick(){applyVolumes();if(!musicWanted()||!userGestured){musicNext=0;musicStep=0;if(musicGain&&audioCtx)musicGain.gain.setTargetAtTime(0,
  audioCtx.currentTime,.05);return}try{audioCtx??=new(window.AudioContext||window.webkitAudioContext)();if(!musicGain){musicGain=audioCtx.createGain();
  musicGain.gain.value=0;musicGain.muffle=audioCtx.createBiquadFilter();musicGain.muffle.type='lowpass';musicGain.muffle.frequency.value=20000;
  musicGain.connect(musicGain.muffle).connect(busFor('music'))}
  let now=audioCtx.currentTime,e8=60/MUSIC_BPM/2;if(!(musicGain.ducking>now))musicGain.gain.setTargetAtTime(musicLevel(),now,.08);if(musicNext<now)musicNext=now+.05;
- while(musicNext<now+.35){if(bootOn){bootMarch(musicNext,musicStep,e8);musicNext+=e8;musicStep++;continue}let i=musicStep%64,bar=GUITAR_BARS[Math.floor(i/8)],k=i%8,stroke=STRUM[k],t=musicNext;
+ while(musicNext<now+.35){let i=musicStep%64,bar=GUITAR_BARS[Math.floor(i/8)],k=i%8,stroke=STRUM[k],t=musicNext;
   if(stroke){let notes=stroke==='D'?bar.ch.slice(1):bar.ch.slice(1).reverse(),acc=stroke==='D'?(k===0||k===6?.34:.26):.17;notes.forEach((m,n)=>musicPluck(t+n*(stroke==='D'?.013:.009),m,acc*(stroke==='U'&&n>1?.8:1),stroke==='D'?.62:.34,stroke==='D'?2600:3400))}
   if(k===0||k===4)musicPluck(t,bar.b,.55,1.05,900);
   musicShaker(t,k%2?.022:.013);

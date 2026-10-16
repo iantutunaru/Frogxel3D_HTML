@@ -1,5 +1,5 @@
 // Coverage sweep: finds code that never runs. Builds with --dev, drives headless Chrome through every screen
-// (main menu, settings categories and previews, key bindings, audio, bootcamp, a match drawn in real
+// (main menu, settings categories and previews, tips, controls, key bindings, audio, character select, a match drawn in real
 // time, pause, tally, stats, awards) and reports what V8's block coverage never executed, mapped to src/ lines.
 //
 //   node tools/coverage.mjs                 uncovered bytes per src/ file, and functions never called
@@ -36,8 +36,11 @@ async function sweep(page, dbg) {
   const cats = await dbg(`[...$$('#cats button')].map(b=>b.dataset.cat)`);
   for (const c of cats) await tryStep(`settings ${c}`, `$$('#cats button').find(b=>b.dataset.cat==='${c}').click();updateSettingsUI()`, 500);
   await tryStep('audio', `goMainMenu();openAudio('menu')`, 600);
-  await tryStep('key bindings', `$('#audioPanel').classList.remove('open');openKeybinds()`, 800);
-  await tryStep('bootcamp', `goMainMenu();DBG.pads(2);bootEnter()`, 1500);
+  await tryStep('key bindings', `$('#audioPanel').classList.remove('open');openKeybinds('menu')`, 800);
+  await tryStep('join', `goMainMenu();show('join')`, 600);
+  await tryStep('tips', `toggleTips(true)`, 600);
+  await tryStep('controls', `toggleControls(true)`, 600);
+  await tryStep('join cards', `toggleControls(false);DBG.pads(2);joinPad(0);joinPad(1);toggleReady(joined[0])`, 1500);
   await tryStep('match', `leaveMatch('menu');DBG.start(2)`, 4000);
   await tryStep('play', `DBG.step(6)`, 3000);
   await tryStep('pause', `pauseMatch('keyboard')`, 800);

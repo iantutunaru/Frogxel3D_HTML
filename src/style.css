@@ -29,12 +29,21 @@
     @keyframes bump{0%{transform:scale(1)}35%{transform:scale(1.28)}100%{transform:scale(1)}}
     @keyframes stripes{to{background-position:28px 0}}
 
+    /* Shared by the tips overlay and the settings screen. */
+    .rules{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}.rules .rule:not(.pick){padding:9px 10px;gap:9px}.rules .rule:not(.pick) svg{width:38px;height:38px}
+    /* The two abilities share one tile under a label: each player picks one of them on their join card. */
+    .rule.pick{position:relative;flex-direction:column;align-items:stretch;gap:6px;padding:9px 12px 7px;box-shadow:inset 0 0 0 1px var(--line2)}
+    .rule.pick .pick-row{display:flex;gap:10px;align-items:center}.rule.pick svg{width:30px;height:30px}
+    .rule.pick b{font-size:13px;line-height:1.2}.rule.pick .pick-row span{display:block;font-size:11px;line-height:1.2}
+    .rule.pick .pick-label{position:absolute;top:-9px;left:50%;translate:-50% 0;white-space:nowrap;padding:3px 9px;border-radius:99px;background:var(--bg2);box-shadow:inset 0 0 0 1px var(--line2);font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
     /* Two-option setting (gamepad button): a hidden range input carries the value, the buttons set it. */
     .mode-desc{margin:2px 0 6px;font-size:13px;color:var(--muted)}
     .seg{display:flex;gap:6px}.seg button{padding:.35rem .9rem;font-size:13px}.seg button.on{background:var(--hi);color:var(--ink)}
+    .rule{display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:14px;background:var(--panel)}
+    .rule svg{flex:none;width:46px;height:46px}.rule b{display:block;font-size:14px}.rule span{font-size:12px;color:var(--muted)}
     canvas.portrait{display:block;pointer-events:none}
 
-    /* Storybook screens (main menu and Key Bindings): cream paper, plum ink,
+    /* Storybook screens (main menu, character select, Key Bindings and their overlays): cream paper, plum ink,
        soft grey keycaps and chunky rounded type. Settings, Audio, pause, results and the HUD keep the dark arcade UI. */
     .cream,.mm{--cream:#f7f1e6;--paper:#fffaf0;--ink:#3a2e3f;--text:#3a2e3f;--muted:#94877d;--panel:#fffdf8;--panel2:#efe6d6;--bg2:#fffaf0;--line:#e9dfcf;
      --line2:#d6c9b3;--hi:#3a2e3f;--keycap:#aaa39b;--keyshadow:#857e76;--plum:#4a2252;color:var(--text);
@@ -65,10 +74,95 @@
     .mm-ver{position:absolute;left:26px;bottom:18px;z-index:2;font:800 13px system-ui;color:#a39684;letter-spacing:.1em;text-transform:uppercase}
     .mm-confirm{position:absolute;right:26px;bottom:16px;z-index:2;display:flex;align-items:center;gap:6px;font:900 14px system-ui;color:#8d8078;text-transform:uppercase;letter-spacing:.12em}
 
+    /* Character select: white cards outlined in the player's colour over cream; empty slots are dashed. The critter
+       canvas fills the card's middle; a READY! stamp lands across it once ready. */
+    .cs{flex-direction:column;align-items:center;padding:16px 22px}
+    .cs-wrap{width:min(1320px,100%);height:100%;display:flex;flex-direction:column;gap:12px}
+    .cs-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+    .cs-head h2{margin:0;font:900 34px/1 "Arial Black","Segoe UI Black",system-ui,sans-serif;letter-spacing:.02em;text-transform:uppercase;color:#5a4e55}
+    .cs-head span{display:flex;align-items:center;gap:6px;color:var(--muted);font-weight:800}
+    .join-grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+    .slot{--pc:#fff;position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:0;padding:12px 12px 14px;border-radius:24px;background:#fffdf8;border:4px dashed #d9cdb9;text-align:center;transition:background .2s,box-shadow .2s}
+    .slot.joined{border:5px solid var(--pc);background:linear-gradient(180deg,color-mix(in srgb,var(--pc) 24%,#fff),#fffdf8 72%);box-shadow:0 9px 0 color-mix(in srgb,var(--pc) 40%,#cdbfa8),0 18px 28px rgba(90,60,40,.16)}
+    .slot.ready{box-shadow:0 9px 0 color-mix(in srgb,var(--pc) 40%,#cdbfa8),0 0 0 7px color-mix(in srgb,var(--pc) 28%,transparent),0 18px 28px rgba(90,60,40,.16)}
+    .slot.holding{animation:holdpulse .6s ease-in-out infinite}
+    @keyframes holdpulse{50%{box-shadow:0 9px 0 color-mix(in srgb,var(--pc) 40%,#cdbfa8),0 0 0 12px color-mix(in srgb,var(--pc) 45%,transparent)}}
+    .slot .ptag{position:absolute;top:10px;left:14px;font:900 18px system-ui;color:var(--pc);text-shadow:0 1px 0 #fff}
+    .slot:not(.joined) .ptag{color:#b9ad9c}
+    .critter-wrap{position:relative;flex:1;min-height:110px;width:100%;margin-top:18px}
+    canvas.critter{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+    .slot.joined canvas.critter{animation:pop .3s}
+    .ready-stamp{position:absolute;left:50%;top:66%;translate:-50% -50%;rotate:-12deg;display:none;padding:4px 16px 6px;border:5px solid var(--pc);
+     border-radius:14px;background:#fffdf8e8;color:var(--pc);font:900 clamp(22px,3vw,38px)/1 "Arial Black","Segoe UI Black",system-ui,sans-serif;
+     letter-spacing:.04em;text-transform:uppercase;box-shadow:0 4px 0 rgba(60,40,30,.15);pointer-events:none}
+    .slot.ready .ready-stamp{display:block;animation:stampIn .35s cubic-bezier(.2,1.6,.4,1)}
+    @keyframes stampIn{0%{scale:2.6;opacity:0}100%{scale:1;opacity:1}}
+    .slot .species{display:flex;align-items:center;gap:2px;padding:1px 3px;border-radius:9px;background:#fff;box-shadow:inset 0 0 0 2px var(--pc);font:900 12px system-ui;letter-spacing:.12em;white-space:nowrap}
+    .slot .species b{min-width:6.2em;text-align:center}.slot .species.flip b{animation:pop .25s}
+    .cream .slot .sp-arrow,.cream .slot .sp-arrow:hover,.cream .slot .sp-arrow:focus-visible,.cream .slot .sp-arrow:disabled{padding:2px 7px;font-size:11px;border-radius:7px;background:none;box-shadow:none;color:var(--pc)}
+    .cream .slot .sp-arrow:hover,.cream .slot .sp-arrow:focus-visible{background:color-mix(in srgb,var(--pc) 22%,transparent)}.cream .slot .sp-arrow:disabled{opacity:.25}
+    .slot .pname{font:900 24px/1.1 "Arial Black","Segoe UI Black",system-ui,sans-serif;letter-spacing:.03em;text-transform:uppercase;color:#5a4e55}
+    .slot:not(.joined) .pname{color:#c4b8a6}
+    .slot .device{font:800 12px system-ui;letter-spacing:.14em;text-transform:uppercase;color:var(--pc)}
+    .slot .prompt{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 6px;margin-top:4px;padding:6px 8px;border-radius:12px;font:800 14px system-ui;color:var(--muted)}
+    .cream .slot button.prompt,.cream .slot button.prompt:hover{background:none;box-shadow:none}.cream .slot button.prompt:hover{background:color-mix(in srgb,var(--pc) 14%,transparent)}
+    .slot .prompt .pp{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.slot .prompt b{color:var(--ink);font-weight:900}.slot .prompt em{font-style:normal;opacity:.6}.slot .prompt .key{margin-right:-2px}
+    .slot .join-prompt{margin:auto 0 6px}.slot:not(.joined) .critter-wrap{flex:1}
+    /* Loadout chip (top, next to the tag): ▲▼ (or a click) flips it. Tutorial chip (top right): Light, X or a click. */
+    .cream .slot .loadout{position:absolute;top:8px;left:46px;display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:99px;font:900 12px system-ui;letter-spacing:.12em;background:color-mix(in srgb,var(--pc) 22%,#fff);box-shadow:inset 0 0 0 2px var(--pc);color:var(--ink)}
+    .cream .slot .loadout:hover,.cream .slot .loadout:focus-visible{background:color-mix(in srgb,var(--pc) 38%,#fff);box-shadow:inset 0 0 0 2px var(--pc)}
+    .slot .loadout i{font-style:normal;font-size:10px;color:var(--pc)}.slot .loadout.flip{animation:pop .25s}
+    .cream .slot .loadout:disabled{opacity:.65;background:color-mix(in srgb,var(--pc) 22%,#fff);color:var(--ink);box-shadow:inset 0 0 0 2px var(--pc)}
+    .cream .slot .tut-chip{position:absolute;top:8px;right:10px;display:inline-flex;align-items:center;gap:5px;padding:2px 8px 2px 3px;border-radius:99px;font:900 11px system-ui;letter-spacing:.08em;text-transform:uppercase;background:#fff;color:var(--muted);box-shadow:inset 0 0 0 2px var(--line2)}
+    .cream .slot .tut-chip .key{height:19px;min-width:19px;font-size:10px;margin:0;box-shadow:0 2px 0 var(--keyshadow)}
+    .cream .slot .tut-chip.on{background:var(--pc);color:#fff;box-shadow:none}
+    .cream .slot .tut-chip:disabled{opacity:.6;background:#fff;color:var(--muted);box-shadow:inset 0 0 0 2px var(--line2)}.cream .slot .tut-chip.on:disabled{background:var(--pc);color:#fff;box-shadow:none}
+    @media(max-width:1240px){.cream .slot .loadout{left:38px;gap:3px;padding:2px 6px;letter-spacing:.04em}.cream .slot .tut-chip{right:6px;letter-spacing:0;padding-right:6px}}
+    /* Footer: Back, the start circle in the centre, Controls and Tips. */
+    .cs-foot{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px}
+    .foot-right{display:flex;justify-content:flex-end;align-items:center;gap:10px}
+    /* Traffic chip, beside the start circle: the shared traffic mode, cycled by a ready player's Light. */
+    .foot-left{display:flex;align-items:center;gap:12px;min-width:0}
+    .cream .traffic-chip,.cream .traffic-chip:hover,.cream .traffic-chip:focus-visible{margin-left:auto;display:grid;justify-items:end;gap:2px;max-width:270px;
+     padding:8px 14px;border-radius:16px;text-align:right;background:#fffdf8;color:var(--ink);box-shadow:inset 0 0 0 3px var(--line2),0 4px 0 #cfc2ad}
+    .cream .opt-line{align-self:center;margin-left:14px;font:800 13px system-ui;color:#7a6c62;letter-spacing:.02em}.opt-line b{color:var(--ink)}
 .pcard .pump{display:none;flex:none;width:calc(1.9*var(--u));height:calc(1.9*var(--u));min-width:14px;min-height:14px;padding:2px;border-radius:50%;
  background:conic-gradient(#ff7a00 calc(var(--pk,0)*1turn),#e6d9c6 0)}.pcard .pump svg{display:block;width:100%;height:100%;border-radius:50%;
  background:#fffdf8}.pcard.pumped .pump{display:block}.pcard.tall .pump{width:calc(var(--gw)*.08);height:calc(var(--gw)*.08)}
  .kb-label.off,.kb-cell.off{opacity:.38}
+.traffic-chip.armed{box-shadow:inset 0 0 0 3px var(--ink),0 4px 0 #cfc2ad}.cream .grab-chip,.cream .grab-chip:hover,.cream .grab-chip:focus-visible{margin:0 auto 0 0;max-width:250px;justify-items:start;text-align:left}.traffic-chip.flip{animation:pop .25s}
+    .traffic-chip .tc-top{font:900 11px system-ui;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+    .traffic-chip b{font:900 22px/1 "Arial Black","Segoe UI Black",system-ui,sans-serif;letter-spacing:.03em}
+    .traffic-chip .tc-desc{font:800 12px/1.2 system-ui;color:var(--ink)}.traffic-chip .tc-hint{font:800 11px system-ui;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}.traffic-chip .tc-hint b{font:900 11px system-ui;color:var(--ink);letter-spacing:.05em}
+    .start-wrap{display:flex;flex-direction:column;align-items:center;gap:6px}
+    .cream .start-circle,.cream .start-circle:hover,.cream .start-circle:focus-visible{position:relative;display:grid;place-items:center;width:116px;height:116px;padding:0;border-radius:50%;background:#fffdf8;color:var(--ink);overflow:hidden;box-shadow:inset 0 0 0 5px var(--ink),0 6px 0 #cfc2ad}
+    .cream .start-circle:disabled,.cream .start-circle:disabled:hover{background:#efe6d6;color:#8f8275;box-shadow:inset 0 0 0 5px #cfc2ad;cursor:not-allowed}
+    #startCanvas{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;pointer-events:none}
+    .sc-label{position:relative;display:flex;flex-direction:column;align-items:center;line-height:1}
+    .sc-label b{font:900 26px/1 "Arial Black","Segoe UI Black",system-ui,sans-serif;letter-spacing:.03em}
+    .sc-label small{margin-top:5px;max-width:92px;font:800 11px/1.15 system-ui;white-space:normal;text-align:center}
+    .start-hint{display:flex;align-items:center;gap:5px;font:800 12px system-ui;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+    @media(max-height:800px){.cs{padding:10px 18px}.cs-wrap{gap:8px}.cs-head h2{font-size:28px}
+     .cream .start-circle,.cream .start-circle:hover,.cream .start-circle:focus-visible{width:98px;height:98px}.sc-label b{font-size:21px}
+     .slot .pname{font-size:20px}.slot .prompt{font-size:13px;padding:3px 6px}}
+    /* Overlays over character select: tips and controls. */
+    .tips-overlay{position:absolute;inset:0;z-index:5;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(70,50,40,.38)}.tips-overlay.open{display:flex}
+    .tips-card{width:min(1080px,94vw);max-height:94vh;overflow:auto;background:var(--paper);border-radius:24px;padding:20px 24px;box-shadow:0 24px 70px rgba(60,40,30,.35),inset 0 0 0 3px var(--line)}
+    .tips-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}.tips-head h2{margin:0;font:900 28px "Arial Black","Segoe UI Black",system-ui,sans-serif;letter-spacing:.02em;text-transform:uppercase;color:#5a4e55}
+    .tips-overlay .rules{grid-template-columns:repeat(3,1fr);gap:12px}.tips-overlay .rule{padding:12px 14px;background:#fff;box-shadow:inset 0 0 0 2px var(--line)}
+    .tips-overlay .rule.pick .pick-label{background:var(--paper);box-shadow:inset 0 0 0 2px var(--line)}
+    canvas.tip-ico{flex:none;width:64px;height:64px;border-radius:14px}canvas.tip-ico.small{width:42px;height:42px;border-radius:10px}
+    .tips-pick{margin:14px 0 0;color:var(--muted);font-weight:700}.tips-pick b{color:var(--text)}
+    .ctl-card{width:min(1000px,94vw)}.tips-head #ctlBinds{margin-right:4px}
+    .ctl-table{display:grid;gap:5px}
+    .ctl-row{display:grid;grid-template-columns:48px minmax(0,1.7fr) repeat(3,minmax(0,1fr));align-items:center;gap:12px;padding:3px 10px;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 2px var(--line)}
+    .ctl-row.ctl-head{padding:0 10px;background:none;box-shadow:none}
+    .ctl-col{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;padding:5px 4px;border-radius:10px}.ctl-col.on{background:#fff0c2}
+    .ctl-head .ctl-col{flex-direction:column;align-items:center;gap:0;font:900 13px system-ui;letter-spacing:.08em;text-transform:uppercase;color:#5a4e55}.ctl-head .ctl-col small{font:800 11px system-ui;letter-spacing:.06em;color:var(--muted)}
+    .ctl-name b{display:flex;align-items:center;gap:8px;font:900 16px system-ui}.ctl-name em{padding:1px 7px;border-radius:99px;background:var(--panel2);
+     font:900 9px system-ui;font-style:normal;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}.ctl-name span{display:block;font-size:12px;
+     color:var(--muted);line-height:1.25}
+    canvas.ctl-ico{width:48px;height:48px;border-radius:12px;display:block}
     /* Key Bindings: big title, a table of keycaps (the selected one red, as in the reference), the mascot on the right. */
     .kb-screen{justify-content:center}
     .kb-wrap{position:relative;width:min(1200px,100%);height:100%;padding:clamp(20px,4.5vh,44px) 56px 22px;display:flex;flex-direction:column;gap:clamp(10px,2.2vh,22px)}

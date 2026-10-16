@@ -78,7 +78,10 @@ function updateSettingsUI(){for(let el of $$('[data-exp]'))el.hidden=!EXP[el.dat
  $('#hudStyleDesc').textContent=HUD_DESC[settings.hudStyle];$('#hpCueDesc').textContent=HP_CUE_DESC[settings.hpCue];
  $('#guardCueDesc').textContent=GUARD_CUE_DESC[settings.guardCue];$('#pushLimitDesc').textContent=PUSH_LIMIT_DESC[settings.pushLimit];
  $('#whiffScopeDesc').textContent=WHIFF_SCOPE_DESC[settings.parryWhiffScope];document.body.classList.toggle('hud-critter',critterHud());
- for(let el of $$('[data-setting]')){let k=el.dataset.setting;
+ $('#drainRule').textContent=`Timers pause · outside, they ${settings.zoneDrainRate>0?'drain':'hold'}`;
+ $('#blockHint').textContent=(shieldsCars()?'Walk with it · cars smash on it · tap on impact to parry':'Tap on impact to parry')+(guardCue14()?' · cracked: one push breaks it':'');
+ $('#phaseHint').textContent=(shieldsCars()&&settings.blockCarCost>0?'Pass through critters & cars (cars cost stamina)':'Pass through critters & cars')+(guardCue14()?' · grey: not yet':'');
+ $('#fightRule').textContent=fightRuleText();renderOptLine();for(let el of $$('[data-setting]')){let k=el.dataset.setting;
  if(el.type==='checkbox')el.checked=settings[k];else el.value=settings[k];let o=el.parentElement.querySelector('output');if(o)o.textContent=fmtSetting(k,
  settings[k])}for(let b of $$('[data-seg] button'))b.classList.toggle('on',String(settings[b.parentElement.dataset.seg])===b.dataset.v);
  for(let el of $$('[data-terrain]'))el.hidden=!terrainActive(el.dataset.terrain);for(let el of $$('[data-needs]'))el.classList.toggle('off',

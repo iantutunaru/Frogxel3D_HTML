@@ -63,58 +63,47 @@ Milestones apply from build 37 onward. Dates are first commits.
 
 | ID | Version | Class | Date | Owner | Era | Summary |
 | --- | --- | --- | --- | --- | --- | --- |
-| I40 | 0.29.0 | Feature | 2026-10-13 | Ianis | CM · M1 | Promotes X39.17 (the 3D view and the X39.04–X39.17 line, bootcamp lobby); approved as the base without the first-time-player table session its spec called for. Source now in src/ with a build; 2D world renderer retired, WebGL2 required |
 | I41 | 0.30.0 | Feature | 2026-10-13 | Ianis | CM · M1 | Adopts X40.01 (Block refills during its break lockout) without its table playtest, by the designer's call on 2026-10-13, so the lobby rebuild can branch from it |
+| I42 | 0.31.0 | Feature | 2026-10-16 | Ianis | CM · M1 | Character select returns (play → choose your critter → go): the bootcamp lobby and the X41.01/X41.02 lobby rebuild leave main for the `lobby` branch, after the 2026-10-16 playtest |
 
 ### Integration notes
+
+**I42.** Decided in a grilling session on 2026-10-16 after two X41.02 playtests
+([notes](Playtests/2026-10-16.md)): main goes back to Play → character select → go. "Choose your critter" returns as
+it was before X39.17 (restored from `4cdda22`): critter and Block/Phase pick, the Tutorial chip, the Traffic and Grab
+chips, Controls and Tips, and hold to start (`startHoldTime` 3 s, back in the settings' Lobby category). Quit Match and
+the awards' Character Select return to it. The bootcamp lobby (X39.17) and the lobby rebuild (X41.01, X41.02, Parked)
+leave main for the `lobby` branch, so the results JSON drops its `lobby` block and the settings lose the bootcamp's
+`lobby*` keys and `tutorialBubbles`. Rules are identical to I41.
+- **Baseline changes from GDD v0.3** (carried from I40, whose full note is in the
+  [archive](Build_Register_Archive.md)). A GDD v0.4 should absorb them:
+  - View (§1, §17): a fixed, shared 3D camera during play over the 2D simulation. (X39.04)
+  - Flow: instant resume; no traffic during the countdown with waves on. (X39.01)
+  - Health and damage: 200 HP; Heavy 50, harder and longer throws with an impact bonus (`damageTune` C3). (X39.01,
+    X39.09)
+  - Traffic: authored waves by default, per-vehicle speed and damage, slow-lane trucks, a car-hit stagger. (X39.01,
+    X39.02)
+  - Parts: flying parts deal damage; picking one up restarts its lifetime. (X39.04, X39.05)
+  - Melee and taunts (§5, §11): longer reach and wider arcs; a Taunt action with rewards; the election wording.
+    (X39.05, X39.08)
+  - Controls: tap and hold attacks on one button. (X39.08)
+  - Defence: a moving shield that destroys cars; one guard meter for Block and Phase (`guardRecharge` Continuous),
+    a missed parry costs stamina (X39.08, X39.09, X39.11); Block refills during its break lockout (X40.01).
+  - Push (§4, §13): Push/Dash without charges, stepped charging, a 0.4 s cooldown, the charge read from the body pose.
+    (X39.10, X39.11, X39.16)
+  - Grapple (§5): `grabMode` Snap, a self-firing aimed throw with no hold, drag, mash-out or default counter. (X39.15)
+  - Arena: the Mayor's podium on the median; one authored street-furniture layout. (X39.09, X39.10)
+  - HUD and cues: no HUD cards; HP on the body plus a floor ring; a guard icon over the head; billboards with the vote
+    % and round lamps. (X39.10, X39.13, X39.14)
+  - Playtest logger: a session log per match, with markers and ratings. (X39.12)
+  - The I40 lobby deviation (§12, §17: the bootcamp in place of character select) no longer applies on main.
+- **Table playtests still owed:** as listed in I40's note, less X39.17 (it left with the bootcamp), plus X40.01's.
 
 **I41.** Adopts X40.01 (C10) on 2026-10-13 without the table playtest its spec called for, by the designer's call,
 so the lobby rebuild experiments branch from the settled guard rule. Under Continuous, Block's meter refills
 through its break lockout. The "Block refills while Broken" setting (on) and the Quick re-breaks stat stay as the A/B
-switch for that owed playtest. Otherwise identical to I40: its GDD v0.3 deviations and owed playtests still apply,
-with X40.01 added. [Spec](Specs/shipped/X40.01-block-break-refill.md).
-
-**I40.** Promotes X39.17, decided in the workflow-overhaul grilling session of 2026-10-13
-([docs/workflow-overhaul.md](../docs/workflow-overhaul.md), decision 3). It holds the whole X39.01 → X39.17 chain
-except X39.06, the 2D side branch, which is rejected. X39.17 was approved as the base without the first-time-player
-table session its spec called for, and no X39 experiment has had its table playtest yet. Their A/B settings stay in
-the build for those sessions. The rows, notes and specs are in the [archive](Build_Register_Archive.md#experiments).
-- **Source.** The first build cut from `src/` (with `tools/new-integration.mjs`). Rules are identical to X39.17.
-  The 2D world renderer is retired: WebGL2 is required, and without it the page shows a note and does not start.
-  The pause-menu tag and the results `prototype` name are corrected (X39.17's said X39.09 and X39.16).
-- **Baseline changes from GDD v0.3.** Each was an experiment-only deviation in the X39 line. A GDD v0.4 should absorb
-  them, as v0.3 absorbed I39's.
-  - View (§1 View, LOCKED for HTML; §17 "No 3D"): a fixed, shared 3D camera during play, as decided on 2026-10-13. The
-    simulation stays 2D; the camera may move outside play. (X39.04)
-  - Flow: instant resume (`resumeDelay` 0); no traffic during the countdown when waves are on. (X39.01)
-  - Health and damage: 200 HP; Heavy 50, harder and longer throws with an impact bonus (`damageTune` C3). (X39.01,
-    X39.09)
-  - Traffic: authored waves by default (`trafficMode`, with Classic, Steady and Random), per-vehicle speed and
-    damage, slow-lane trucks, and a car-hit stagger with traffic grace in place of the fling. (X39.01, X39.02)
-  - Parts: flying parts deal damage; picking one up restarts its lifetime (`partPickRefresh`). (X39.04, X39.05)
-  - Melee and taunts (§5, §11): longer reach and wider arcs; a Taunt action on the D-pad that grants rewards; the
-    zone and its text reworded as an election. (X39.05, X39.08)
-  - Controls: tap and hold attacks on one button. (X39.08)
-  - Defence: a moving shield that destroys cars for stamina, and parry no longer touches cars (X39.08). Block and Phase
-    share one guard meter that only defence spends (`guardRecharge` Continuous; X39.09), except that a missed parry
-    costs stamina (`parryWhiffScope`; X39.11).
-  - Push (§4, §13): Push/Dash with no charges, charging in steps, a 0.4 s cooldown under `pushLimit` Animation, and
-    the charge read from the body pose instead of a ring. (X39.10, X39.11, X39.16)
-  - Grapple (§5): `grabMode` Snap, a self-firing aimed throw after a windup, with no hold, drag, mash-out or default
-    counter, and windup invulnerability. (X39.15)
-  - Arena: the median is back as the Mayor's podium, reversing the 2026-10-04 "Avenue median: Removed" decision
-    (X39.09). One authored street-furniture layout replaces `obstacleDensity` (X39.10).
-  - HUD and cues: no HUD cards (`hudStyle`); HP read from the body plus a floor HP ring (`hpCue`); a guard icon over
-    the head (`guardCue`); billboards carry the vote % and the round lamps. (X39.10, X39.13, X39.14)
-  - Lobby (§12, §17): the bootcamp replaces the join screen, character select, ready and hold-to-start, the Controls
-    and Tips overlays and the tutorial toggle. Its instructors and Straw Candidates are scripted training props, not bots.
-    (X39.17)
-  - Playtest logger: a session log auto-saved per match, with markers and post-match ratings. (X39.12)
-- **Table playtests still owed** (each spec's settling test, now run against I40 by flipping its setting):
-  C1–C4 (`guardRecharge`, `damageTune`, podium width), C5–C7, C8 (`hudStyle`, `pushLimit`), X39.11
-  (`parryWhiffScope`, `pushCooldown`), X39.12 (a session file), X39.13 (`hpCue`), X39.14 (`guardCue`),
-  X39.15 (`grabMode`), X39.16 (charge pose), X39.17 (first-time players in the lobby), and X39.01–X39.03
-  (traffic modes; X39.03 on the 30 Hz TV setup).
+switch for that owed playtest. Otherwise identical to I40: its GDD v0.3 deviations and owed playtests (I40 note in
+the [archive](Build_Register_Archive.md)) still apply, with X40.01 added. [Spec](Specs/shipped/X40.01-block-break-refill.md).
 
 ### Planned
 
@@ -128,15 +117,11 @@ Each entry here is that build's spec. There is no separate issue tracker; see `d
 
 | ID | Planned version | Class | Spec | Status |
 | --- | --- | --- | --- | --- |
-| X42.NN (after I42) | `0.31.0+X42.NN` | Experiments | [Lobby rebuild](Specs/lobby-rebuild.md) L3–L5 (toy stations; join, ready and volunteers; kickoff), building on X41.01 once it is adopted. L3 is due before the weekend playtest | draft |
-| X41.01 | `0.30.0+X41.01` | Experiment | [X41.01 — Campaign HQ room](Specs/X41.01-hq-room.md) | shipped |
-| X41.02 | `0.30.0+X41.02` | Experiment | [X41.02 — Lobby status strip](Specs/X41.02-status-strip.md) | shipped |
+| lobby branch | — | Experiments | [Lobby rebuild](Specs/lobby-rebuild.md) L1–L5 (Campaign HQ room, status strip, toy stations, join and ready, kickoff) continue on the `lobby` branch, off main since I42 | parked (branch) |
 
 ## Experiments
 
 | ID | File | Owner | Based on | Tests | Status |
 | --- | --- | --- | --- | --- | --- |
-| X41.01 | `41-experiment-01-hq-room` | Ianis | I41 | Lobby rebuild L1: a compact Campaign HQ room under its own close camera replaces the bootcamp (readability: characters 15–20% of screen height, six large labels, a lit door with ready mats) | Open |
-| X41.02 | `41-experiment-02-status-strip` | Ianis | I41 | Lobby rebuild L2: a bottom screen-edge strip, one slot per player, with a next-step line, replaces the over-head tags, ready pills and hint pill | Open |
 
 ### Experiment notes

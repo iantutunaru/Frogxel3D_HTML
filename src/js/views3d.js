@@ -141,7 +141,7 @@ function liftOv(o,px){if(!px)return;let m=o.getTransform();m.f-=px*ovD;o.setTran
 const GUARD_ICON=10,GUARD_ICON_GAP=12;
 function crTop(p){return(CR_TOP[avSpecies(p)]||CR.top)*crR(p)}
 function drawOverlay3D(t){let o=ovBegin(),saved=ctx,sc=gameScene;ctx=o;
- try{for(let p of players)overlayPlayer(o,p,t);bootOverlay(o,t);
+ try{for(let p of players)overlayPlayer(o,p,t);
   for(let f of sc.fx){o.save();
    if(f.kind==='star'||f.kind==='num'){bbAt(o,f.x,f.kind==='num'?0:18,f.y,f.x,f.y);drawFxOver(o,{fx:[f],remains:[],drops:[]},[])}
    o.restore()}
@@ -154,7 +154,7 @@ function drawOverlay3D(t){let o=ovBegin(),saved=ctx,sc=gameScene;ctx=o;
 // One player's upright cues: the health bar at the feet (the 2D one, in the avatar's own frame), then over the head the
 // out-of-bounds digit, the tutorial bubble, or else the name tag, with the grab ring and the car-threat badge beside
 // it.
-function overlayPlayer(o,p,t){if(!p.alive||p.room)return;let r=p.r*ZOOM,V=PLAYER_VISUAL_SCALE*settings.critterScale/ZOOM,top=Math.max(crTop(p),carryTop(p));
+function overlayPlayer(o,p,t){if(!p.alive)return;let r=p.r*ZOOM,V=PLAYER_VISUAL_SCALE*settings.critterScale/ZOOM,top=Math.max(crTop(p),carryTop(p));
  o.save();bbAt(o,p.x,0,p.y,p.x,p.y);o.translate(p.x,p.y);o.scale(V,V);drawHealthBar(o,p,9,r*1.7);o.restore();
  // The guard icon over the head, above the stars; the digit, bubble, name tag and megaphone stack above it (lift).
  let gi=guardIconState(p),gs=GUARD_ICON*settings.guardIconScale,lift=gi?gs*2.5+4:0;
@@ -164,7 +164,7 @@ function overlayPlayer(o,p,t){if(!p.alive||p.room)return;let r=p.r*ZOOM,V=PLAYER
    o.textBaseline='middle';o.lineJoin='round';o.lineWidth=fs*.16;o.strokeStyle=PAL.ink;o.strokeText(n,0,y);o.fillStyle=on?'#fff':p.color;o.fillText(n,0,y);
    o.restore()}
  else if(p.tut){o.save();bbAt(o,p.x,top+6,p.y,p.x,p.y+(-2.45*r*PLAYER_VISUAL_SCALE-8)/ZOOM);liftOv(o,lift);drawTutorialBubble(p);o.restore()}
- else if(settings.nameTags&&!p.noTag&&!(EXP.statusStrip&&bootOn)){let tag=p.tag||p.name.split(' ')[0];o.save();pxAt(o,p.x,top,p.y);liftOv(o,lift);o.font='900 13px system-ui,sans-serif';
+ else if(settings.nameTags){let tag=p.name.split(' ')[0];o.save();pxAt(o,p.x,top,p.y);liftOv(o,lift);o.font='900 13px system-ui,sans-serif';
   let w=o.measureText(tag).width+12;o.translate(0,-13);o.fillStyle=PAL.ink;o.beginPath();o.roundRect(-w/2,-9,w,19,8);o.fill();o.fillStyle=p.color;o.beginPath();
   o.roundRect(-w/2+2,-7,w-4,15,6);o.fill();o.fillStyle='#fff';o.textAlign='center';o.textBaseline='middle';o.lineWidth=3;o.strokeStyle=PAL.ink;o.strokeText(tag,
   0,1);o.fillText(tag,0,1);o.restore()}

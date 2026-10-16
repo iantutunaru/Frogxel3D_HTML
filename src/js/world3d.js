@@ -4,22 +4,22 @@
 // The deck stands 116u so the bores clear the ice-cream truck's cone (81u) under a 96u roof.
 const DECAL_S=.75,FLOOR_S=1.25,DECK_H=116,DECK_SLAB=20,DECK_LEN=1900;
 function rows3D(){let u=buildingUnit(),v=fenceV();return{u,v,yT:H/2-v,yB:H/2+v,F:FACADE_U*u,D:2.4*u}}
-function staticKey3D(){return JSON.stringify([bootOn,floorSpan(),W,H,MAIN_ROAD_HALF,MEDIAN_HALF,MEDIAN_HALF?daisR():0,PLAYER_R,settings.sideEdges,settings.oobDepth,INKW(),Math.round(hallPlan().cy),obstacles.map(o=>[o.kind,o.ax|0,o.ay|0,o.bx|0,o.by|0,o.role||''])])}
+function staticKey3D(){return JSON.stringify([W,H,MAIN_ROAD_HALF,MEDIAN_HALF,MEDIAN_HALF?daisR():0,PLAYER_R,settings.sideEdges,settings.oobDepth,INKW(),Math.round(hallPlan().cy),obstacles.map(o=>[o.kind,o.ax|0,o.ay|0,o.bx|0,o.by|0,o.role||''])])}
 function outRect3D(){return{x0:-DECK_LEN-300,z0:-1700,x1:W+DECK_LEN+300,z1:H+1300,s:.2}}
 // The world mesh is also keyed by the south camps' roof spots (southFlatSpots), so a window resize that moves a south
 // board rebuilds the roofs under it; the ground textures are kept unless the layout changes.
-function ensureStatics(){prepVehicles();let key=staticKey3D(),spots=bootOn?[]:southFlatSpots(),gk=key+'|'+spots.join();if(gk===R3.geoKey&&R3.statics)return;
+function ensureStatics(){prepVehicles();let key=staticKey3D(),spots=southFlatSpots(),gk=key+'|'+spots.join();if(gk===R3.geoKey&&R3.statics)return;
  if(key===R3.staticKey&&R3.statics){for(let m of [...R3.statics,...R3.extras||[]])freeMesh(m);R3.geoKey=gk;worldMeshes(spots);return}R3.staticKey=key;R3.geoKey=gk;
  for(let m of [...R3.statics||[],...R3.extras||[]])freeMesh(m);for(let k of ['ground','outer','apron'])freeMesh(R3[k]);
   for(let gr of R3.grounds||[])freeMesh(gr.mesh);for(let k of ['floorTex','outerTex','decalTex','apronTex'])if(R3[k])gl.deleteTexture(R3[k]);
   for(let gr of R3.grounds||[])gl.deleteTexture(gr.tex);
  let o=outRect3D(),r=rows3D(),E=TUNNEL_EXT;
- R3.floorTex=makeTex(bootOn?buildBootFloor3D():buildFloor3D(),true);R3.outerTex=makeTex(buildOuter3D(o),true);
- R3.decalCanvas??=document.createElement('canvas');R3.decalCanvas.width=Math.round((W+2*E)*DECAL_S);R3.decalCanvas.height=Math.round((floorSpan()[1]-floorSpan()[0])*DECAL_S);R3.dctx=R3.decalCanvas.getContext('2d');R3.decalTex=makeTex(R3.decalCanvas,false);
- R3.ground=quadMesh(-E,floorSpan()[0],W+E,floorSpan()[1]);
+ R3.floorTex=makeTex(buildFloor3D(),true);R3.outerTex=makeTex(buildOuter3D(o),true);
+ R3.decalCanvas??=document.createElement('canvas');R3.decalCanvas.width=Math.round((W+2*E)*DECAL_S);R3.decalCanvas.height=Math.round(H*DECAL_S);R3.dctx=R3.decalCanvas.getContext('2d');R3.decalTex=makeTex(R3.decalCanvas,false);
+ R3.ground=quadMesh(-E,0,W+E,H);
  // The street-level town past the floor (groundsMeshes) and the far lawn under it, both with the cuttings left open.
- let o4=[o.x0,o.z0,o.x1,o.z1],og=geo();for(let q of rectsMinus(o4,bootOn?[]:cuttingHoles()))groundQuad(og,q[0],q[1],q[2],q[3],-.6,-.6,o4);R3.outer=upload(og);R3.grounds=bootOn?[]:groundsMeshes(r);
- let ar={x0:-GROUNDS_EXT,y0:r.yB+LOW_D*r.u-4,x1:W+GROUNDS_EXT,y1:H+1300};R3.apronTex=makeTex(buildApronCanvas(ar),true);R3.apron=bootOn?null:quadMesh(ar.x0,ar.y0,ar.x1,ar.y1,.3);
+ let o4=[o.x0,o.z0,o.x1,o.z1],og=geo();for(let q of rectsMinus(o4,cuttingHoles()))groundQuad(og,q[0],q[1],q[2],q[3],-.6,-.6,o4);R3.outer=upload(og);R3.grounds=groundsMeshes(r);
+ let ar={x0:-GROUNDS_EXT,y0:r.yB+LOW_D*r.u-4,x1:W+GROUNDS_EXT,y1:H+1300};R3.apronTex=makeTex(buildApronCanvas(ar),true);R3.apron=quadMesh(ar.x0,ar.y0,ar.x1,ar.y1,.3);
  worldMeshes(spots);R3.lightVP=lightFor(-760,W+760,-520,H+300,340,SUN,-DECK_H)}
 // The street-level grounds past the floor, each a texture (buildGrounds3D) on its own geometry: the town hall's grounds
 // behind the north building line, across the whole width, laid just over the floor; and on each side, from the north
@@ -30,7 +30,7 @@ const GROUNDS_S=FLOOR_S;
 function groundsMeshes(r){let G=GROUNDS_EXT,E=TUNNEL_EXT,out=[],far=DECK_LEN-E,
   mk=(R,fill)=>{let T=[R.x0,R.y0,R.x1,R.y1],g=geo();fill(g,T);out.push({mesh:upload(g),tex:makeTex(buildGrounds3D(R),true)})};
  mk({x0:-G,y0:GROUNDS_BACK,x1:W+G,y1:r.yT},(g,T)=>groundQuad(g,T[0],T[1],T[2],T[3],.3,.3,T));
- for(let s of bootOn?[]:[-1,1]){let X=d=>s<0?-E-d:W+E+d,R=s<0?{x0:-G,y0:r.yT,x1:-E,y1:H}:{x0:W+E,y0:r.yT,x1:W+G,y1:H};
+ for(let s of [-1,1]){let X=d=>s<0?-E-d:W+E+d,R=s<0?{x0:-G,y0:r.yT,x1:-E,y1:H}:{x0:W+E,y0:r.yT,x1:W+G,y1:H};
   mk(R,(g,T)=>{for(let q of rectsMinus(T,cuttingHoles()))groundQuad(g,q[0],q[1],q[2],q[3],0,0,T);let [c0,c1]=cutSpan(),n=16;
    for(let i=0;i<n;i++){let a=X(RAMP_LEN*i/n),b=X(RAMP_LEN*(i+1)/n),xa=Math.min(a,b),xb=Math.max(a,b);groundQuad(g,xa,c0,xb,c1,rampY(xa),rampY(xb),T)}
    let a=X(RAMP_LEN),b=X(far);groundQuad(g,Math.min(a,b),c0,Math.max(a,b),c1,-DECK_H,-DECK_H,T)})}
@@ -122,8 +122,6 @@ function buildWorld3D(spots=[]){let g=geo(),h=geo(),xg=geo(),xh=geo(),ow=INKW(),
  // ridge-mounted pole by each south camp (spots). The street-level town runs on past the mouths, the avenue down into
  // the underpass (underpass3D), the south row with it and the town hall's grounds behind the fence (hallGrounds3D).
  let r=rows3D(),E=TUNNEL_EXT,clip=b=>{let x0=Math.max(-E,b.x),x1=Math.min(W+E,b.x+b.w);return x1-x0>.4*r.u?{...b,x:x0,w:x1-x0}:null};
- // In the lobby the forest clearing (bootWorld3D) replaces the town rows, the underpass and the grounds.
- if(bootOn){let smoke=bootWorld3D(B,box);return{g,h,xg,xh,smoke}}
  roofLog=[];for(let b0 of buildingRow(r.u,0,W,0)){let b=clip(b0);if(b)b.hall?hall3D(B,box,b,r,X):shop3D(B,box,b,r)}roofParapets(B,roofLog);roofLog=null;
  let smoke=southRow3D(S,X,r,southBuildings(r),spots);
  underpass3D(B,box,X,r);if(MEDIAN_HALF>0)podium3D(B,box);if(settings.sideEdges<=0)kerbWalls3D(box,r);for(let ob of obstacles)furniture3D(B,ob);

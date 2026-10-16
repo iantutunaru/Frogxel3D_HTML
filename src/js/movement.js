@@ -11,7 +11,6 @@ function updatePlayers(dt){
   p.pushT=Math.max(0,p.pushT-dt);p.pushFlash=Math.max(0,p.pushFlash-dt);p.immuneFlash=Math.max(0,(p.immuneFlash||0)-dt);p.blockHitFx=Math.max(0,
    p.blockHitFx-dt);p.blockBreakFx=Math.max(0,p.blockBreakFx-dt);p.parryFx=Math.max(0,(p.parryFx||0)-dt);p.whiffFx=Math.max(0,(p.whiffFx||0)-dt);
    p.phaseDenyFx=Math.max(0,(p.phaseDenyFx||0)-dt);stepCombatTimers(p,dt);
-  if(p.room){p.vx=p.vy=p.kx=p.ky=0;continue}
   if(!p.alive){p.stats.timeDead+=dt;p.respawn-=dt;if(p.respawn<=0)respawn(p);continue}stepCharges(p,dt);if(onMedian(p))p.stats.timeOnMedian+=dt;regenHealth(p,dt);
   // busy: a strike or grab in progress, a flinch, or either side of a grapple. Block and Phase cannot start while busy.
   settleKnockback(p);let i=inputFor(p);if(p.taunt&&tauntCancelPress(i))cancelTaunt(p);let knocked=isKnockedBack(p),il=len(i.x,i.y),max=settings.moveSpeed,
@@ -57,12 +56,12 @@ function updatePlayers(dt){
  resolvePushLungeContacts();resolveStrikes();resolvePlayers();settleObstacleOverlaps();
  for(let p of players)if(p.alive)settleKnockback(p);
  for(let p of players){if(!p.alive)continue;if(p.knockActive&&!isKnockedBack(p)){p.knockActive=false;p.thrown=false;p.knockKind=''}if(p.immuneOnLand&&!isKnockedBack(p)){p.immuneOnLand=false;p.grabImmuneT=Math.max(p.grabImmuneT,settings.snapImmunity)}
-  if(p.trail){p.trail=p.trail.filter(q=>simTime-q.t<TRAIL_LIFE);if(!p.trail.length&&!p.thrown)p.trail=null}if(p.protected&&!p.stageSafe&&!p.room){let s=spawnOf(p);if(len(p.x-s.x,p.y-s.y)>SPAWN_R)p.protected=false}}
+  if(p.trail){p.trail=p.trail.filter(q=>simTime-q.t<TRAIL_LIFE);if(!p.trail.length&&!p.thrown)p.trail=null}if(p.protected){let s=spawnOf(p);if(len(p.x-s.x,p.y-s.y)>SPAWN_R)p.protected=false}}
 }
 function stopAtPlayer(p){p.vx=0;p.vy=0}
 // After all movement: a lunge that ended over a Hurdle lands clear of it, and anything shoved into furniture by a
 // player collision is pushed back out.
-function settleObstacleOverlaps(){for(let p of players){if(!p.alive||p.pushLunge||p.room)continue;let r=playerWallRadius(p);if(p.frameLunging&&overlapsObstacle(p,r,HURDLE))landClearOfHurdle(p);if(pushOutOfObstacles(p,r,BLOCK_WALK))pushOutOfWalls(p,r,playerWallMargin(p))}}
+function settleObstacleOverlaps(){for(let p of players){if(!p.alive||p.pushLunge)continue;let r=playerWallRadius(p);if(p.frameLunging&&overlapsObstacle(p,r,HURDLE))landClearOfHurdle(p);if(pushOutOfObstacles(p,r,BLOCK_WALK))pushOutOfWalls(p,r,playerWallMargin(p))}}
 function removeKnockbackInto(p,nx,ny){let amount=p.kx*nx+p.ky*ny;if(amount>0){p.kx-=nx*amount;p.ky-=ny*amount}}
 // A planted blocker is anchored: walking bodies that meet one take the whole separation. Knocked-back bodies
 // still yield to everyone, as before. Phasers pass through everyone; a phase that ends inside another player resolves
