@@ -210,17 +210,3 @@ function drawShieldCarPreview(){
   "A shield that can't pay breaks, and the vehicle hits · a phaser pays the same per car",
   'Parry counters pushes, strikes and parts only: it never touches a car'].forEach((l,i)=>x.fillText(l,8,128+i*18))
 }
-// Tap/hold timeline (Tap/Hold): a tap's release fires Light; a hold past heavyHoldTime starts Heavy, whose wind-up
-// already counts the held time.
-function drawTapHoldPreview(){let c=$('#tapHoldPreview');if(!c)return;let x=c.getContext('2d'),m=settings.attackMode,L=strikeCfg('light'),Hv=strikeCfg('heavy'),hold=settings.heavyHoldTime,T=Math.max(.7,Hv.startup+Hv.active+.1),px=v=>70+v/T*410;
- x.clearRect(0,0,500,150);x.fillStyle='#13161a';x.fillRect(0,0,500,150);x.font='bold 12px system-ui';
- if(m!=='tap'){x.fillStyle='#eee';x.fillText(m==='heavy'?'Heavy only: the attack button (G or ., pad X) always swings Heavy.':'Split (X39.07): Light on G or . (pad X), Heavy on T or ; (pad Y).',
-  12,40);x.fillStyle='#bbb';x.font='12px system-ui';
-  x.fillText(m==='heavy'?'Light is gone; the Heavy key and pad Y do nothing.':'Hold does nothing special: each press is its own strike.',12,62);return}
- x.strokeStyle='#555';x.lineWidth=1;for(let v=0;v<=T+1e-9;v+=.1){x.beginPath();x.moveTo(px(v),18);x.lineTo(px(v),112);x.stroke();x.fillStyle='#888';x.font='10px system-ui';x.fillText(`${v.toFixed(1)}s`,px(v)-8,124)}
- let bar=(y,a,b,col,txt)=>{x.fillStyle=col;x.fillRect(px(a),y,Math.max(2,px(b)-px(a)),18);if(txt){x.fillStyle='#13161a';x.font='bold 11px system-ui';x.fillText(txt,px(a)+4,y+13)}},tap=Math.min(.08,hold*.6);
- x.fillStyle='#eee';x.font='bold 12px system-ui';x.fillText('Tap',12,42);x.fillText('Hold',12,90);
- bar(30,0,tap,'#9ecbff','');bar(30,tap,tap+L.startup,'#d7e8ff','');bar(30,tap+L.startup,tap+L.startup+L.active,'#ffd23f','LIGHT');
- bar(78,0,hold,'#9ecbff','held');bar(78,hold,Hv.startup,'#ffb35c','wind-up');bar(78,Hv.startup,Hv.startup+Hv.active,'#ff6a3d','HEAVY');
- x.setLineDash([5,4]);x.strokeStyle='#fff';x.beginPath();x.moveTo(px(hold),20);x.lineTo(px(hold),110);x.stroke();x.setLineDash([]);x.fillStyle='#fff';x.font='11px system-ui';x.fillText(`${hold}s: release before → Light · still held → Heavy`,Math.min(px(hold)+6,300),16);
- x.fillStyle='#bbb';x.fillText('Blue: button down. The hold is part of Heavy\'s wind-up, so Heavy is no slower than a Heavy press.',12,143)}

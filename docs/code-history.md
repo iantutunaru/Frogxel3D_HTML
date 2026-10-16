@@ -649,6 +649,10 @@ The pause menu shares the look. */
 
 ## src/js/combat.js
 
+combat.js left the build in kungfu-combat S2 (K04): its old strikes went with their callers; the guard cues moved
+to guard.js, the grab targets and damage tunes to grapple.js, `die`, `respawn` and `applyDamage` to push.js, `lowHp`
+to avatar2d.js. The duel's own strikes are in duel-strike.js.
+
 **REACT_TIME**
 ```
 // X38.07: living players within reactionRadius of a death pull a horror face for REACT_TIME (cosmetic only).

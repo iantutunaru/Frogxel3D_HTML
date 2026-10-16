@@ -8,7 +8,7 @@
 // the retarget's (Stance spread planted, Spread lifted), so feet keep hip width, and each step lifts duelStepLift × higher
 // than the human's (a 13 cm walking step would barely leave a chibi's floor). The crouch-walk is sunk to the crouch's
 // head height (duelSink × duelSneakSink): every joint but the feet drops, the knees half as far, and the IK bends them.
-const DUEL_LOCO=new Set(['walking','running','crouched_walking']);
+const DUEL_LOCO=new Set(['walking','running','crouched_walking']),DUEL_CHEER_AT=.6;
 // Clip windows in the clip's own frames: [first, last].
 const DUEL_CLIPS={air:['jump',16,33],land:['jump',33,44],crouch:['standing_to_crouched',4,19],rise:['crouch_to_stand',22,62]};
 const duelContactCache={};
@@ -24,9 +24,13 @@ function duelSink(){if(duelSinkCm!=null)return duelSinkCm;let lib=animLib(),w=li
 // A sampled pose's per-clip change: the crouch-walk's sink.
 function duelMod(name,P){if(name!=='crouched_walking')return;let d=duelSink()*settings.duelSneakSink;if(!d)return;
  for(let j=0;j<ANIM_NJ;j++){let n=ANIM_J[j];if(n==='ftL'||n==='ftR')continue;P[j*3+1]-=n==='knL'||n==='knR'?d/2:d}}
-// The clip the movement state wants: {key, clip, t0 (s), speed, loop, blend}. null while taunting (the old pose draws).
+// The clip the movement state wants: {key, clip, t0 (s), speed, loop, blend, ss (a strike's startup speed)}. null while
+// taunting (the old pose draws). A strike plays its clip (keyed by its serial, so a fresh jab restarts it); the round's
+// winner cheers (Victory) from 0.6 s into the KO hold.
 function duelWant(p){let m=p.mv,S=settings,U=duelU(),sp=len(p.vx,p.vy),win=(k,dur,blend)=>{let [clip,a,b]=DUEL_CLIPS[k];return{key:k,clip,t0:a/ANIM_FPS,speed:(b-a)/ANIM_FPS/Math.max(.04,dur),blend}};
  if(p.taunt)return null;
+ if(m.atk){let c=duelMoveCfg(m.atk.i);return{key:'atk'+m.atk.n,clip:c.clip,blend:.06,ss:Math.max(.1,c.ss)}}
+ if(duelKO?.winner===p&&duelKO.t>=DUEL_CHEER_AT&&m.st==='ground')return{key:'victory',clip:'victory',blend:.25};
  if(m.st==='roll'){let [a,b]=DUEL_ROLL[m.roll.clip];return{key:'roll',clip:m.roll.clip,t0:a/ANIM_FPS,speed:(b-a)/ANIM_FPS/m.roll.dur,blend:.08}}
  if(m.st==='air')return win('air',S.duelJumpTime,.06);
  if(m.landT>0&&sp<S.duelWalkSpeed*U*.3)return win('land',S.duelLandTime,.04);
@@ -37,24 +41,36 @@ function duelWant(p){let m=p.mv,S=settings,U=duelU(),sp=len(p.vx,p.vy),win=(k,du
  return{key:'idle',clip:'fighting_idle',loop:true,blend:.2}}
 // Advances the fighter's clip player by dt, switching clips when the wanted one changes; loops play at the stride rate.
 function duelAnimStep(p,dt){let m=p.mv??=duelFresh(),w=duelWant(p),pl=m.pl;if(!w)return;
- if(w.key!==m.key){animPlay(pl,w.clip,{blend:w.blend,loop:!!w.loop});pl.t=w.t0||0;pl.speed=w.speed||1;m.key=w.key;m.keyT=0}
+ if(w.key!==m.key){animPlay(pl,w.clip,{blend:w.blend,loop:!!w.loop});pl.t=w.t0||0;pl.speed=w.speed||1;pl.ss=w.ss??null;m.key=w.key;m.keyT=0}
  if(DUEL_LOCO.has(pl.clip)){let v=len(p.vx,p.vy)/crR(p);pl.speed=clamp(settings.duelCadence*v/(ANIM_TUNE.hs*duelContact(pl.clip)),.3,8)}
  m.keyT+=dt;animStep(pl,dt)}
+// The head tuck (S2): Mixamo's fighting crouch lowers the chibi's head only from 1.95 R to about 1.6 R (its body is
+// rigid on hips 0.3 R up), so a jab would still find it. While crouched, the head sinks into the shoulders by
+// duelHeadTuck R: fully on the crouch-walk, and on the crouch and rise clips by how far their own head has dropped.
+let duelCrouchHeadCm=null;
+function duelTuckK(name,P){if(name==='crouched_walking')return 1;if(name!=='standing_to_crouched'&&name!=='crouch_to_stand')return 0;let lib=animLib(),c=lib.standing_to_crouched;
+ duelCrouchHeadCm??=c?c.pose[(c.frames-1)*ANIM_NJ*3+AJ.head*3+1]:0;let rest=lib[name].rest[2];return clamp((rest-P[AJ.head*3+1])/Math.max(1,rest-duelCrouchHeadCm),0,1)}
 // The fighter's human pose (cm) with its per-clip changes, faded as animPose fades; returns the walk clips' weight
-// in it (0–1), which scales the stride spread.
-const duelTmp=new Float32Array(ANIM_NJ*3);
+// in it (0–1), which scales the stride spread, and leaves the crouch's tuck weight (0–1) in duelPoseTuck.
+const duelTmp=new Float32Array(ANIM_NJ*3);let duelPoseTuck=0;
 function duelPose(pl,out){let lib=animLib(),c=lib[pl.clip];if(!c)return-1;animSample(c,pl.t,animLoops(pl,c),out);duelMod(pl.clip,out);let w=DUEL_LOCO.has(pl.clip)?1:0,
-  f=pl.from&&lib[pl.from.clip];
+  f=pl.from&&lib[pl.from.clip],tk=duelTuckK(pl.clip,out);
  if(f&&pl.fadeDur>0){let k=clamp(pl.fade/pl.fadeDur,0,1);k=k*k*(3-2*k);animSample(f,pl.from.t,pl.from.loop,duelTmp);duelMod(pl.from.clip,duelTmp);
-  for(let j=0;j<out.length;j++)out[j]=duelTmp[j]+(out[j]-duelTmp[j])*k;w=(DUEL_LOCO.has(pl.from.clip)?1:0)*(1-k)+w*k}
- return w}
+  tk=duelTuckK(pl.from.clip,duelTmp)*(1-k)+tk*k;for(let j=0;j<out.length;j++)out[j]=duelTmp[j]+(out[j]-duelTmp[j])*k;w=(DUEL_LOCO.has(pl.from.clip)?1:0)*(1-k)+w*k}
+ duelPoseTuck=tk;return w}
+// The retargeted pose a fighter draws and is hit with: the retarget, the head tuck (a.tuck, R) and a punch's lift.
+function duelRetarget(p,c,sp,w){let a=animRetarget(duelPoseBuf,c,sp,duelAnimT(w));a.tuck=duelPoseTuck*settings.duelHeadTuck;duelLift(p,a,sp);return a}
+// The retarget's tuning for a pose whose walk clips weigh w (duelPose): their stride spread and step lift.
+function duelAnimT(w){return w>0?{...ANIM_TUNE,stride:ANIM_TUNE.hs/Math.max(.1,settings.duelCadence),strideW:w,lift:settings.duelStepLift}:ANIM_TUNE}
 // Draws a fighter: the baked pose retargeted onto its critter at its height, facing as the sim faces (eased, as
-// playerCritter eases it). A taunt draws through the old pose system.
+// playerCritter eases it), with its hit reaction and, while striking, its eyes on the opponent (src/js/duel-strike.js).
+// topDy (world units) is how far the head sits below its standing height, so the name tag follows a crouch. A taunt
+// draws through the old pose system. A KO'd fighter is its remains only.
 const duelPoseBuf=new Float32Array(ANIM_NJ*3);
-function duelCritter(list,p,t,dt){let m=p.mv??=duelFresh(),want=Math.atan2(-p.fy,p.fx),sp=avSpecies(p),R=crR(p),tt=p.taunt;
+function duelCritter(list,p,t,dt){if(!p.alive)return;let m=p.mv??=duelFresh(),want=Math.atan2(-p.fy,p.fx),sp=avSpecies(p),R=crR(p),tt=p.taunt;
  p.yaw3=p.yaw3==null?want:p.yaw3+wrapAngle(want-p.yaw3)*Math.min(1,dt*20);
  let o={sp,color:avatarColor(p),x:p.x,z:p.y,y:p.z||0,yaw:p.yaw3,R,t,seed:p.id,sil:rgb(p.color),face:tt?(tt.rude&&tt.kind!=='butt'?'annoyed':'happy'):null};
  if(tt){critter3D(list,{...o,pose:'taunt',taunt:{kind:tt.kind,k:tt.t/tt.dur,rude:tt.rude}});return}
  let w=duelPose(m.pl,duelPoseBuf),c=animLib()[m.pl.clip];if(w<0||!c){critter3D(list,{...o,pose:'idle'});return}
- let T=w>0?{...ANIM_TUNE,stride:ANIM_TUNE.hs/Math.max(.1,settings.duelCadence),strideW:w,lift:settings.duelStepLift}:ANIM_TUNE;
- critter3D(list,{...o,pose:'idle',anim:animRetarget(duelPoseBuf,c,sp,T)})}
+ let a=duelRetarget(p,c,sp,w),[HY]=crHeadY(sp);duelReact(a,m.react);duelEyes(p,a,p.yaw3,dt);
+ m.topDy=Math.min(0,ap3(animBody(a),[0,HY-a.tuck,0])[1]-HY)*R;critter3D(list,{...o,pose:'idle',anim:a})}

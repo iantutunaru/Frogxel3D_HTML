@@ -25,7 +25,8 @@ function hexMix(a,b,k){let p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),A=p(
 // hurtK is the share of health lost, which darkens the body (hurtColor) and drives its droop (critter3D).
 function dmgTier(p){if(!settings.fxDamageLook||!p.alive||p.hp==null)return 0;return tierAt(hpFrac(p))}
 function tierAt(k){let [a,b,c]=[settings.hpTier1,settings.hpTier2,settings.hpTier3].map(v=>v/100).sort((m,n)=>n-m);return k<c?3:k<b?2:k<a?1:0}
-function hpFrac(p){return p.hp==null?1:clamp(p.hp/settings.maxHealth,0,1)}
+function hpFrac(p){return p.hp==null?1:clamp(p.hp/(p.hpMax||settings.maxHealth),0,1)}
+function lowHp(p){return p.alive&&p.hp>0&&hpFrac(p)<settings.hpTier3/100}
 function hurtK(p){return settings.fxDamageLook&&p.alive?1-hpFrac(p):0}
 // Exhausted: washed out, lighter and greyer, where injury darkens.
 function paleColor(c){return hexMix(hexMix(c,'#c9cdd2',.55),'#ffffff',.3)}

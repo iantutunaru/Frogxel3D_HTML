@@ -5,8 +5,9 @@
 //                     height z, speed v (R/s), movement state st and clip (kungfu-combat)
 //   DBG.start(n)      fakes n pads, opens character select, joins and readies n players and starts a match (intro card off)
 //   DBG.step(s)       runs s seconds of simulation at the fixed STEP, faster than real time
-//   DBG.endRound(i)   ends the round won by player i and opens the tally with its lock skipped
+//   DBG.endRound(i)   ends the round won by player i and opens the tally with its lock skipped (the duel: a KO, DBG.ko)
 //   DBG.finish(i)     plays the match out (player i wins each round) to the awards screen
+//   DBG.play(), DBG.face(i, j, d), DBG.attack(pad), DBG.ko(i, j)   the duel's rounds and strikes (kungfu-combat, below)
 //   DBG.pads(n)       fakes n connected standard pads; DBG.press(pad, button, down) holds or releases a button
 //   DBG.teleport(i, x, y), DBG.car(lane, type, progress)
 //   DBG.lab(clip, f, o) opens the Anim Lab paused on a clip's frame (camera, focus, retarget mode)
@@ -45,6 +46,7 @@ Object.assign(DBG,{
   },
   step(s=1){for(let k=Math.round(s/STEP);k>0&&inMatchPlay()&&!paused;k--)stepOnce();return DBG.state()},
   endRound(i=0){
+    if(DUEL){DBG.ko(i,1-i);if(flow==='tally')flowAt-=FLOW_LOCK*1000;return DBG.state()}
     while(phase==='countdown')stepOnce();
     if(phase!=='play')throw Error(`DBG.endRound: phase is ${phase}`);
     endRound(players[i],'dbg');clearTimeout(flowTimer);showTally();flowAt-=FLOW_LOCK*1000;
@@ -59,6 +61,14 @@ Object.assign(DBG,{
     }
     return DBG.state();
   },
+  // kungfu-combat duel: play() steps until the round is in play (the intro over, no KO hold), stopping at a match's end;
+  // face(i, j, d) puts player i d R in front of player j along x, each facing the other; attack(pad) taps a fake pad's X
+  // for one step; ko(i, j) has player i jab player j out from 5 health, then plays the KO hold out.
+  play(){for(let g=0;g<4000&&inMatchPlay()&&!(phase==='play'&&!duelKO);g++)stepOnce();return DBG.state()},
+  face(i=0,j=1,d=2.2){let a=players[i],b=players[j],U=duelU();Object.assign(a,{x:b.x-d*U,y:b.y,fx:1,fy:0,vx:0,vy:0});Object.assign(b,{fx:-1,fy:0});snapPrev();return DBG.state()},
+  attack(pad=0){DBG.press(pad,2,true);stepOnce();DBG.press(pad,2,false)},
+  ko(i=0,j=1){DBG.play();if(phase!=='play')throw Error(`DBG.ko: phase is ${phase}`);DBG.face(i,j);players[j].hp=5;DBG.attack(players[i].input.pad);
+    for(let g=0;g<600&&!duelKO;g++)stepOnce();if(!duelKO)throw Error('DBG.ko: no KO');for(let g=0;g<4000&&duelKO;g++)stepOnce();return DBG.state()},
   teleport(i,x,y){Object.assign(players[i],{x,y});snapPrev();return DBG.state().players[i]},
   car(lane=0,type='car',progress=0){let c=makeCar(trafficLanes[lane],progress,type);cars.push(c);return c},
   freeze(){cancelAnimationFrame(portraitRaf);portraitRaf=0},

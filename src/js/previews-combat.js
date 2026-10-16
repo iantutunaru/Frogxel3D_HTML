@@ -5,30 +5,6 @@ function pvCombatFrog(slot,x,y,fx){let p=pvFrog(slot,x,y);p.fx=fx;p.fy=0;p.sp=AV
 // Knockback distance travelled t seconds after a hit of speed v (friction KNOCKBACK_FRICTION), and the speed left.
 function pvSlide(v,t){let e=Math.exp(-KNOCKBACK_FRICTION*Math.max(0,t));return{d:v/KNOCKBACK_FRICTION*(1-e),v:v*e}}
 function pvGround(x,y0,h){x.fillStyle=PAL.land;x.fillRect(8,y0,484,h);x.fillStyle=PAL.slab;for(let i=0;i<484;i+=44)x.fillRect(8+i,y0,1.5,h)}
-// Strike preview: a light, a heavy, then a heavy into a raised Block, with the timing bars under them.
-function drawStrikePreview(){let c=$('#strikePreview');if(!c)return;let x=c.getContext('2d'),now=performance.now()*.001,L=strikeCfg('light'),Hv=strikeCfg('heavy'),
-  segs=[{kind:'light',c:L,block:false,label:'Light'},{kind:'heavy',c:Hv,block:false,label:'Heavy'},{kind:'heavy',c:Hv,block:true,label:'Heavy into Block'}].map(g=>({...g,dur:.25+g.c.startup+g.c.active+g.c.recovery+.9})),
-  total=segs.reduce((a,g)=>a+g.dur,0),lt=now%total,si=0;while(lt>segs[si].dur){lt-=segs[si].dur;si++}let g=segs[si],t=lt-.25,s=.9;
- x.clearRect(0,0,500,250);x.fillStyle='#13161a';x.fillRect(0,0,500,250);pvGround(x,8,134);
- let A0=100,gap=2*PLAYER_R+Math.min(25,L.reach*.6),a=pvCombatFrog(1,A0,110,1),q=pvCombatFrog(0,A0+gap,110,-1),th=g.c.startup,hp=settings.maxHealth;
- if(si>=1)hp-=Math.min(hp,L.damage);if(si>=2)hp-=Math.min(hp,Hv.damage);
- if(t>=0&&t<g.c.startup+g.c.active+g.c.recovery)a.atk={kind:g.kind,t,hit:new Set()};
- if(g.kind==='heavy'&&t>th)a.x=Math.min(a.x+settings.heavyStep*clamp((t-th)/Math.max(.001,g.c.active),0,1),q.x-2*PLAYER_R);
- if(g.block){q.block.blocking=true;q.block.stamina=t>th+g.c.active*.5?Math.max(0,1-g.c.blockCost):1;q.blockHitFx=t>th?Math.max(0,BLOCK_HIT_FX-(t-th)):0}
- else if(t>th){let sl=pvSlide(g.c.knock,t-th),k=damageK(g.c.damage),dur=.08+.22*k;q.x+=sl.d;q.kx=sl.v;q.knockActive=true;hp-=Math.min(hp,g.c.damage);if(settings.fxDamageFlash&&t-th<dur){q.dmgFlashT=dur-(t-th);q.dmgFlashDur=dur;q.dmgFlashK=k}}
- q.hp=hp;q.hpLag=hp;x.save();x.translate(8,8);x.scale(s,s);x.translate(0,0);drawPlayer(a,x);drawPlayer(q,x);x.restore();
- x.font='bold 12px system-ui';x.fillStyle=PAL.ink;x.fillText(g.label+(g.block?` · Block pays ${Math.round(g.c.blockCost*100)}% stamina`:` · ${g.c.damage} hp, knockback ${g.c.knock}u/s`),16,26);
- // Timing bars: start-up (amber), active (red), recovery (grey); the playhead runs on the current strike's bar.
- let px=260,bars=[['Light',L,152],['Heavy',Hv,186]];x.font='11px system-ui';
- for(let [name,cfg,y] of bars){let tot=cfg.startup+cfg.active+cfg.recovery,cur=name.toLowerCase()===g.kind,X=v=>80+v*px;x.fillStyle=cur?'#eee':'#8d99a7';x.fillText(name,12,y+11);
-  x.fillStyle='#f6c85f';x.fillRect(X(0),y,cfg.startup*px,14);x.fillStyle='#ff5c6c';x.fillRect(X(cfg.startup),y,cfg.active*px,14);x.fillStyle='#5b6168';x.fillRect(X(cfg.startup+cfg.active),y,cfg.recovery*px,14);
-  x.fillStyle='#8d99a7';x.fillText(`${cfg.startup}s · ${cfg.active}s · ${cfg.recovery}s`,X(tot)+8,y+11);
-  if(cur&&t>=0&&t<=tot){x.fillStyle='#fff';x.fillRect(X(t)-1,y-4,2,22)}}
- x.fillStyle='#ddd';x.font='12px system-ui';
- [`Light ${L.damage} hp · ${settings.lightArc}° · reach ${L.reach}u · ${hitsToKO(L.damage)} to KO · walk ${Math.round(settings.lightMoveScale*100)}%`,
-  `Heavy ${Hv.damage} hp · ${settings.heavyArc}° · reach ${Hv.reach}u + ${settings.heavyStep}u step · ${hitsToKO(Hv.damage)} to KO · turn ${settings.heavyTurnRate}°/s`,
-  attackCostsOn()?`Stamina: light ${Math.round(settings.staminaLightCost*100)}% · heavy ${Math.round(settings.staminaHeavyCost*100)}% · grab ${Math.round(settings.staminaGrabCost*100)}% of the Block or Phase meter`:'Shared stamina off: attacks are free'].forEach((v,
-  i)=>x.fillText(v,8,222+i*15))}
 // Grapple preview, following grabMode. Current: grab, drag and throw; grab and mash free; grab and counter.
 function drawGrapplePreview(){let c=$('#grapplePreview');if(!c)return;let x=c.getContext('2d');if(grabSnapOn())drawSnapPreview(x);else if(grabNone())drawNoGrabPreview(x);else drawCurrentGrapplePreview(x)}
 // Snap: a grab (into a raised Block) swings the victim round to the aim and throws, with the arrow and trail; two grabs
@@ -164,10 +140,10 @@ function drawWavePreview(){let c=$('#wavePreview');if(!c)return;c.hidden=!wavesO
   x.fillText(`${p.on?'■':'□'} ${p.name} · ${TIER_NAMES[p.tier][0]} · ${p.cars.length} veh · ${wpCache.plans[i].end.toFixed(1)}s`,8+col*246,yy)})}
  // Only the open category's previews are drawn each frame; the rest catch up when their tab opens.
  const PREVIEW_DRAWS=[['indicatorPreview',drawIndicatorPreview],['guardCuePreview',drawGuardCuePreview],['hallPreview',drawHallPreview],['boundsPreview',
-  drawBoundsPreview],['oobPreview',drawOobPreview],['strikePreview',drawStrikePreview],['grapplePreview',drawGrapplePreview],['damagePreview',
+  drawBoundsPreview],['oobPreview',drawOobPreview],['grapplePreview',drawGrapplePreview],['damagePreview',
   drawDamagePreview],['carDamagePreview',drawCarDamagePreview],['avatarPreview',drawAvatarPreview],['comicPreview',drawComicPreview],['pushPreview',
   drawPushPreview],['chargePosePreview',drawChargePosePreview],['chargePreview',drawChargePreview],['chargeTimeline',drawChargeTimeline],['blockPreview',
-  drawBlockPreview],['shieldCarPreview',drawShieldCarPreview],['tapHoldPreview',drawTapHoldPreview],['phaseMeterPreview',drawPhaseMeterPreview],
+  drawBlockPreview],['shieldCarPreview',drawShieldCarPreview],['phaseMeterPreview',drawPhaseMeterPreview],
   ['phaseCrossPreview',drawPhaseCrossPreview],['deathPreview',drawDeathPreview],['slapPreview',drawSlapPreview],['cameraPreview',drawCameraPreview],
   ['outlinePreview',drawOutlinePreview]];
  function pvOn(id){return!!document.getElementById(id)?.closest(EXP.settingsRework?'.cat.active,#sxPv':'.cat.active')}

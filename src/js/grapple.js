@@ -90,3 +90,31 @@ function rescueFrom(target,by,dir){let gp=grapple(target);if(!gp)return;let othe
 // × mass (taxi and sports car 1, truck 2) × speed ÷ carSpeed, and a survivor is thrown at 45°, forward with the vehicle
 // and toward the side of the lane they were on, at carHitForce per point of damage, with no stagger and no grace.
 const VEHICLE_MASS={car:1,sport:1,truck:2};
+
+// ---------- Damage tunes, grab targets and combat constants (from combat.js, which left the build in kungfu-combat S2;
+// dead on the branch until S5's grab rework) ----------
+// C3 damage tune (damageTune): 'c3' uses the sliders; 'x39.08' sets Heavy 100, throws of 20 at the Push force, no
+// impact.
+const DAMAGE_TUNES=['c3','x39.08'],X8_DAMAGE={heavy:100,throw:20};
+function damageC3(){return settings.damageTune!=='x39.08'}
+function heavyDmg(){return damageC3()?settings.heavyDamage:X8_DAMAGE.heavy}
+function throwDmg(){return damageC3()?settings.throwDamage:X8_DAMAGE.throw}
+function throwForceNow(){return damageC3()?settings.throwForce:settings.pushForce}
+function throwImpactOn(){return damageC3()&&settings.throwImpactDamage>0}
+// Snap has its own, longer start-up (snapStartup), so a quick hit can stop it; Current and None keep grabStartup.
+function grabStartupTime(){return grabSnapOn()?settings.snapStartup:settings.grabStartup}
+const GRAB_ARC=Math.PI*2/3,HOLD_TURN=Math.PI*3,SNAP_TURN=Math.PI*4,CLASH_KNOCK=350,TRAIL_LIFE=.35,RESCUE_KNOCK=500,BREAK_KNOCK=500,TIRED_FX=.6,THROW_FX=.25,SPIN_FX=.3,MASH_FX=.12;
+function grapple(p){return p.holding?{g:p,v:p.holding}:p.heldBy?{g:p.heldBy,v:p}:null}
+function turnFacing(p,tx,ty,maxTurn){let cur=Math.atan2(p.fy,p.fx),d=Math.atan2(ty,tx)-cur;d=Math.atan2(Math.sin(d),Math.cos(d));let a=cur+clamp(d,-maxTurn,maxTurn);p.fx=Math.cos(a);p.fy=Math.sin(a)}
+// q is in p's arc when the gap between the bodies is within reach and q's body overlaps the arc's angle.
+function inArc(p,q,arc,reach){let dx=q.x-p.x,dy=q.y-p.y,d=len(dx,dy);if(d-p.r-q.r>reach)return false;if(d<.001)return true;let off=Math.acos(clamp((dx*p.fx+dy*p.fy)/d,-1,1));return off<=arc/2+Math.asin(clamp(q.r/d,0,1))}
+// Grapple. A grab takes the nearest valid player in reach and in front: alive, solid, unprotected, not knocked back,
+// not already in a grapple, and past their grab immunity. It ignores Block and parry windows, and ends a stun.
+function grabbable(q){return q.alive&&!isPhasing(q)&&!q.protected&&!isKnockedBack(q)&&!q.holding&&!q.heldBy&&q.grabImmuneT<=0}
+// Guard-breaker only (grabGuardOnly): a grab connects only on a critter who is blocking, Broken or Exhausted (gcDown)
+// or parry-stunned. The nearest valid critter in reach is the target; the nearest one refused for not guarding is
+// remembered so a miss can flash them immune.
+function guardBreakable(q){return q.block.blocking||!!q.gcDown||q.stunT>0}
+function grabTarget(g){let best=null,bd=Infinity,refused=null,rd=Infinity;for(let q of players){if(q===g||!grabbable(q)||!inArc(g,q,GRAB_ARC,
+ settings.grabReach))continue;let d=len(q.x-g.x,q.y-g.y);if(settings.grabGuardOnly&&!guardBreakable(q)){if(d<rd){rd=d;refused=q}continue}if(d<bd){bd=d;best=q}}
+ return{best,refused}}

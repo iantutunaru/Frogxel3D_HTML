@@ -266,7 +266,9 @@ function validateSettings(incoming){let next={...settings},adjusted=[],skipped=[
   if(QUALITY_MODES.includes(value))next[k]=value;else skipped.push(k);continue}if(k==='attackMode'){if(ATTACK_MODES.includes(value))next[k]=value;
   else skipped.push(k);continue}if(k==='blockVsCars'){if(SHIELD_CAR_MODES.includes(value))next[k]=value;else skipped.push(k);continue}if(k==='wavePatterns'){
   let r=validatePatterns(value);if(!r)skipped.push(k);else{next[k]=r.list;
-  if(r.dropped)adjusted.push(`wavePatterns: ${r.dropped} invalid entr${r.dropped===1?'y':'ies'} dropped`)}continue}if(typeof v==='boolean'){
+  if(r.dropped)adjusted.push(`wavePatterns: ${r.dropped} invalid entr${r.dropped===1?'y':'ies'} dropped`)}continue}
+  // A choice row on the Settings screen (the duel's) keeps only one of its own values.
+  let row=SX_HOME[k];if(row?.o){if(row.o.some(([ov])=>ov===value))next[k]=value;else skipped.push(k);continue}if(typeof v==='boolean'){
   if(typeof value==='boolean')next[k]=value;else skipped.push(k);continue}if(typeof value!=='number'||!Number.isFinite(value)){skipped.push(k);continue}
   let ctl=$(`[data-setting="${k}"]`),snapped=ctl?snapToControl(value,ctl):snapToRow(value,k);if(snapped!==value)adjusted.push(`${k} ${value}→${snapped}`);next[k]=snapped}return{settings:next,
   adjusted,skipped,ignored}}

@@ -29,16 +29,15 @@ HUD, UI overlays, the 3D floor's decal texture and settings previews; the world 
 | `join.js` | `show`, `clamp`, `beep`, `toast`; the join cards |
 | `menus.js` | main menu (paper, band onto the 3D town, gag, debris), Tips, Controls, Key Bindings, Audio menu, pad menu steps |
 | `settings.js` | pattern import, `bindSettings`, `fmtSetting`, `updateSettingsUI`, taunt and zone previews |
-| `guard.js` | guard/block rules (cooldown, parry, block drain) and guard cue previews |
-| `previews-defence.js` | indicator, hall, block, shield-car and tap/hold previews |
+| `guard.js` | guard/block rules (cooldown, parry, block drain), guard cue previews, the guard cues and icon (from combat.js) |
+| `previews-defence.js` | indicator, hall, block and shield-car previews |
 | `phase.js` | phase rules (`stepPhase`) and the phase previews; the knockback steer preview |
 | `previews-moves.js` | road, obstacle, charge, push, comic and avatar previews; `pushDistanceFor`, `pushForceFor` |
-| `previews-combat.js` | strike, grapple, snap, damage, wave and bounds previews |
+| `previews-combat.js` | grapple, snap, damage, wave and bounds previews |
 | `arena.js` | spawns, `applyZoom`, road geometry, obstacles, fences, `placeLayout`, collisions |
 | `players.js` | `makePlayer`, round bases, camp slogans, intro card, `startRound`, input, tutorials, knockback |
-| `push.js` | push lunge and contacts, parry, charge |
-| `combat.js` | `die`, `respawn`, damage tables, combat timers, guard icon, strikes, `applyDamage` |
-| `grapple.js` | grab, snap, hold, grab dash, throw, impacts, counters |
+| `push.js` | push lunge and contacts, parry, charge; King of the Hill's `die`, `respawn`, `applyDamage` (from combat.js) |
+| `grapple.js` | grab, snap, hold, grab dash, throw, impacts, counters, grab targets, damage tunes |
 | `feedback.js` | car damage, combat feedback (sound/fx per event), taunts |
 | `movement.js` | `updatePlayers`, `resolvePlayers` |
 | `duel.js` | kungfu-combat: the 1v1 duel that replaces King of the Hill's sim (`DUEL` in core.js): input, walk, run, jump, crouch, roll, height (`p.z`), the dummy, collisions, `duelArena`, the duel's flow (`duelPlayers`, `duelStartRound`) |
@@ -68,7 +67,9 @@ HUD, UI overlays, the 3D floor's decal texture and settings previews; the world 
 | `critters3d.js` | `critter3D` (with `o.anim`, a baked clip's pose), crowns, `playerCritter` |
 | `anim.js` | kungfu-combat: baked clips (`animLib`), the clip player with fades, a queue and per-move startup speed, `animRetarget` (Landmark with IK elbows and knees, or Limb reach; head against the chest; `ANIM_TUNE`), `ANIM_MOVES` frame data |
 | `anim-data-N.js` | baked Mixamo tracks written by `tools/bake-anims.mjs`: never edit or read them |
-| `duel-anim.js` | kungfu-combat: each fighter's clip from its movement state (`duelWant`), stride-matched walk clips, the crouch-walk sink, `duelCritter` |
+| `duel-anim.js` | kungfu-combat: each fighter's clip from its movement state (`duelWant`), stride-matched walk clips, the crouch-walk sink and head tuck, `duelCritter` |
+| `duel-strike.js` | kungfu-combat S2: the Attack string, hit spheres against hurt zones (`duelShape`, `duelHits`), damage, hit-stun, knockback, KO, procedural hit reactions, eyes on the opponent, the dummy's rhythm |
+| `duel-match.js` | kungfu-combat S2: rounds (intro, KO hold, double KO, match end), the health-bar HUD, the duel's awards and stats panel |
 | `duel-world.js` | kungfu-combat: the dojo yard floor, fences, the contact disc (`duelGround`) and the framing camera (`duelCam`) |
 | `vehicles3d.js` | lofts, liveries, vehicle parts and kit, `car3D` |
 | `effects3d.js` | 3D remains, effects, speech, taunts, swipes, seal, cues |

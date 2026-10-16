@@ -87,10 +87,10 @@ function csHoldSources(){let now=performance.now();if(lobbyBlocker())csArmAt=Inf
 
 // Match options: a draft of the rows, saved with Ⓐ or discarded with Ⓑ. owner is 'pad:N', 'kb:N' or null (Tab, M or
 // a click: either keyboard drives it).
-// kungfu-combat: the duel's only option is the dev-only sparring dummy.
-const CS_OPT_GROUPS=DUEL?[['Duel',['duelDummy']]]:[['Match',['roundWins','roundTimeLimit','trafficMode','grabMode','tutorialBubbles']],['Combat',['inputBuffer','attackOutOfBlock','attackOutOfPhase']]];
+// kungfu-combat: the duel's options: rounds to win and the dev-only sparring dummy with its rhythm.
+const CS_OPT_GROUPS=DUEL?[['Duel',['roundWins','duelDummy','duelDummyAttack']]]:[['Match',['roundWins','roundTimeLimit','trafficMode','grabMode','tutorialBubbles']],['Combat',['inputBuffer','attackOutOfBlock','attackOutOfPhase']]];
 const CS_ON_OFF={vals:()=>[true,false],fmt:v=>v?'On':'Off'};
-const CS_EXTRA={duelDummy:{label:'Sparring dummy (dev)',...CS_ON_OFF},tutorialBubbles:{label:'Tutorial bubbles',...CS_ON_OFF},inputBuffer:{label:'Input buffer',...CS_ON_OFF}};
+const CS_EXTRA={duelDummy:{label:'Sparring dummy (dev)',...CS_ON_OFF},duelDummyAttack:{label:'Dummy attacks',vals:()=>['off','steady','random'],fmt:v=>({off:'Off',steady:'Steady',random:'Random'})[v]},tutorialBubbles:{label:'Tutorial bubbles',...CS_ON_OFF},...DUEL&&{roundWins:{label:'Rounds to win',vals:()=>[1,2,3,4,5],fmt:v=>`First to ${v}`,desc:()=>'Round wins a fighter needs to take the duel'}},inputBuffer:{label:'Input buffer',...CS_ON_OFF}};
 const CS_OPT_ROWS=CS_OPT_GROUPS.flatMap(([g,ks])=>ks.map(k=>({g,k,...(CS_EXTRA[k]||RULE_ROWS.find(r=>r.k===k))})));
 let opt={open:false,owner:null,slot:null,sel:0,draft:{},flick:{}};
 function csOpenOpt(owner,slot=null){if(opt.open)return;if(!joined.length){lockedBeep();toast('Join first');return}

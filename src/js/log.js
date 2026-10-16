@@ -122,14 +122,14 @@ const AWARD_FILLERS=[{id:'pacifist',title:'Pacifist',ok:t=>!t.combatKOs,fmt:()=>
  fmt:t=>`${(t.timeInZone||0).toFixed(1)}s in the zone`},{id:'trophy',title:'Participation Trophy',ok:()=>true,fmt:()=>'showed up!'},{id:'sport',
  title:'Good Sport',ok:()=>true,fmt:()=>'smiled through it'}];
 function computeAwards(){let T=matchTotals(),won=Object.fromEntries(players.map(p=>[p.name,[]]));
- if(players.length>1)for(let a of AWARDS){if(a.on&&!a.on())continue;let vals=players.map(p=>({p,v:+a.v(T[p.name])||0})).sort((x,y)=>a.min?x.v-y.v:y.v-x.v),best=vals[0],next=vals[1];
+ if(players.length>1)for(let a of DUEL?DUEL_AWARDS:AWARDS){if(a.on&&!a.on())continue;let vals=players.map(p=>({p,v:+a.v(T[p.name])||0})).sort((x,y)=>a.min?x.v-y.v:y.v-x.v),best=vals[0],next=vals[1];
   if(a.min?best.v>=next.v:best.v<=next.v||best.v<=0)continue;let lead=a.min?(next.v-best.v)/Math.max(next.v,1):(best.v-next.v)/best.v;won[best.p.name].push({id:a.id,title:a.title,value:Math.round(best.v*10)/10,detail:a.fmt(best.v),score:Math.round((a.w||1)*(.5+lead)*1000)/1000})}
  let used=new Set();for(let p of players){let list=won[p.name].sort((x,y)=>y.score-x.score);list.forEach((w,i)=>w.shown=i<3);if(list.length)continue;
-  let t=T[p.name],f=AWARD_FILLERS.find(f=>!used.has(f.id)&&f.ok(t))||AWARD_FILLERS.at(-1);used.add(f.id);list.push({id:f.id,title:f.title,filler:true,
+  let t=T[p.name],f=AWARD_FILLERS.find(f=>!used.has(f.id)&&!(DUEL&&f.id==='tourist')&&f.ok(t))||AWARD_FILLERS.at(-1);used.add(f.id);list.push({id:f.id,title:f.title,filler:true,
   detail:f.fmt(t),score:0,shown:true})}
  return won}
 function showAwards(){flow='awards';flowAt=performance.now();awardSel=0;matchAwards=computeAwards();let w=roundWinner,last=roundData.at(-1);
- $('#awards').style.setProperty('--wc',w.color);$('#awTitle').textContent=`${w.name.split(' ')[1].toUpperCase()} IS MAYOR!`;$('#awMoral').innerHTML=settings.moralCard&&last?.moral?`<span>The moral of the story</span>${last.moral}`:'';
+ $('#awards').style.setProperty('--wc',w.color);$('#awTitle').textContent=`${w.name.split(' ')[1].toUpperCase()} ${DUEL?'WINS THE DUEL':'IS MAYOR'}!`;$('#awMoral').innerHTML=settings.moralCard&&last?.moral?`<span>The moral of the story</span>${last.moral}`:'';
  $('#awCards').innerHTML=players.slice().sort((a,b)=>a.slot-b.slot).map((p,i)=>{let place=1+players.filter(q=>q.roundWins>p.roundWins).length,pills=matchAwards[p.name].filter(a=>a.shown).map((a,j)=>`<div class="aw-pill" style="--j:${j}">${a.title}<small>${a.detail}</small></div>`).join('');
   return `<div class="aw-card${p===w?' win':''}" style="--pc:${p.color};--i:${i}"><div class="aw-disc">${portraitHTML(p.slot,p===w?'win':'idle',p.sp)}${p===w?`<span class="aw-crown">${CROWN_SVG}</span>`:`<span class="aw-flag">${place}</span>`}</div>${pills}</div>`}).join('');
  renderAwardButtons();setTimeout(()=>{if(flow==='awards')renderAwardButtons()},FLOW_LOCK*1000+20);buildStats();$('#awards').classList.add('show');drawPortraits();beep(784,.1,'triangle',.05,.1);beep(988,.1,'triangle',.05,.22);beep(1319,.35,'triangle',.05,.34);logFinalize(true,'complete')}

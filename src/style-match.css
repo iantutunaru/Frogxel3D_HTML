@@ -178,3 +178,19 @@
     .arow .abar{width:70px;height:8px;border-radius:99px;background:#0005;overflow:hidden}.arow .abar u{display:block;height:100%;background:currentColor}
     /* kungfu-combat: the duel has no clock, score or meters yet; the cards keep the name. */
     body.duel #clockBlock,body.duel .pcard .mid,body.duel .pcard .pips{display:none}
+    /* kungfu-combat S2: the duel's health bars along the top, P1 left, P2 mirrored right, each draining toward its own
+       edge, a white lag chunk behind, a gold pip per round won (src/js/duel-match.js). */
+    #duelHud{display:none;position:absolute;left:0;right:0;top:12px;padding:0 16px;justify-content:space-between;gap:24px;pointer-events:none;z-index:3}
+    body.duel #duelHud{display:flex}
+    #duelHud .dh{--h:1;--l:1;flex:0 1 38%;display:flex;flex-direction:column;gap:5px;font:900 14px/1 system-ui,sans-serif;color:#fff;text-shadow:0 2px 0 #0008}
+    #duelHud .dh.east{align-items:flex-end}
+    #duelHud .dh-top{display:flex;gap:8px;align-items:center;letter-spacing:.08em;text-transform:uppercase}
+    #duelHud .dh-top b{background:var(--ink);color:var(--pc);border-radius:6px;padding:2px 7px;text-shadow:none}
+    #duelHud .dh-bar{position:relative;width:100%;height:18px;border-radius:99px;background:rgba(15,19,24,.55);box-shadow:inset 0 0 0 2px var(--ink),0 3px 0 #0006;overflow:hidden}
+    #duelHud .dh-bar i{position:absolute;top:0;bottom:0;left:0;border-radius:inherit}.east .dh-bar i{left:auto;right:0}
+    #duelHud .dh-lag{width:calc(var(--l)*100%);background:#fff;opacity:.85}
+    #duelHud .dh-hp{width:calc(var(--h)*100%);background:var(--pc);box-shadow:inset 0 -4px 0 #0003}
+    #duelHud .dh.low .dh-hp{background:#ff4f5e;animation:dhPulse .6s infinite alternate}@keyframes dhPulse{to{filter:brightness(1.35)}}
+    #duelHud .dh.dead{opacity:.55}
+    #duelHud .dh-pips{display:flex;gap:6px}#duelHud .dh-pips i{width:14px;height:14px;border-radius:50%;background:rgba(15,19,24,.5);box-shadow:inset 0 0 0 2px var(--ink)}
+    #duelHud .dh-pips i.won{background:#ffcf3f}

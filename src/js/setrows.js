@@ -140,8 +140,8 @@ const SX_TABS=[
   {s:'Safety',rows:[
    {k:'phaseSafeExit',l:'Safe exit',c:1,h:'Turning solid inside a vehicle waits until clear. Off: it kills'},
    {k:'phaseMinEnter',l:'Minimum meter to enter',r:[0,0.5,0.05]}]}]},
-{id:'combat',g:'fighting',name:'Combat',pv:['tapHoldPreview','strikePreview','grapplePreview','damagePreview'],secs:[
-  {s:'Controls',h:'Attack G or . (pad X) · Heavy T or ; (pad Y), Split only · Grab R or L (pad B or LB): Snap throws at once, Current again to throw',pv:'tapHoldPreview',rows:[
+{id:'combat',g:'fighting',name:'Combat',pv:['grapplePreview','damagePreview'],secs:[
+  {s:'Controls',h:'Attack G or . (pad X) · Heavy T or ; (pad Y), Split only · Grab R or L (pad B or LB): Snap throws at once, Current again to throw',rows:[
    {k:'attackMode',l:'Attack buttons',o:[['tap','Tap/Hold'],['heavy','Heavy only'],['split','Split (X39.07)']]},
    {k:'heavyHoldTime',l:'Hold for Heavy after',r:[0.1,0.4,0.01],n:'tapAttack',h:'Tap/hold attack: holding this long makes a Heavy. The hold counts toward the wind-up'}]},
   {s:'Mash-friendly input',h:'X42.01',x:'mashMelee',rows:[
@@ -158,7 +158,7 @@ const SX_TABS=[
    {k:'healthRegen',l:'Health regeneration',r:[0,30,1]},
    {k:'healthRegenDelay',l:'Regeneration delay',r:[0,10,0.5],h:'After taking damage'},
    {k:'slamDamage',l:'Slam damage',r:[0,40,1],h:'When knockback slams a critter into an obstacle'}]},
-  {s:'Light attack',pv:'strikePreview',rows:[
+  {s:'Light attack',rows:[
    {k:'lightDamage',l:'Damage',r:[1,200,1]},
    {k:'lightStartup',l:'Start-up',r:[0,0.5,0.01]},
    {k:'lightActive',l:'Active',r:[0.02,0.4,0.01]},
@@ -168,7 +168,7 @@ const SX_TABS=[
    {k:'lightKnockback',l:'Knockback',r:[0,2500,25]},
    {k:'lightFlinch',l:'Victim flinch',r:[0,1,0.05]},
    {k:'lightMoveScale',l:'Walk speed while attacking',r:[0,1,0.05]}]},
-  {s:'Heavy attack',pv:'strikePreview',rows:[
+  {s:'Heavy attack',rows:[
    {k:'heavyDamage',l:'Damage',r:[1,300,1],n:'c3',h:'C3'},
    {k:'heavyStartup',l:'Wind-up',r:[0.05,1.2,0.01]},
    {k:'heavyActive',l:'Active',r:[0.02,0.4,0.01]},
@@ -179,7 +179,7 @@ const SX_TABS=[
    {k:'heavyKnockback',l:'Knockback',r:[0,4000,25]},
    {k:'heavyFlinch',l:'Victim flinch',r:[0,1.5,0.05]},
    {k:'heavyTurnRate',l:'Turning during the wind-up',r:[0,720,15]}]},
-  {s:'Strikes against Block',pv:'strikePreview',rows:[
+  {s:'Strikes against Block',rows:[
    {k:'blockLightCost',l:'Stamina per light',r:[0,1,0.05],h:'Block stamina per light attack absorbed'},
    {k:'blockHeavyCost',l:'Stamina per heavy',r:[0,1,0.05],h:'Block stamina per heavy attack absorbed'}]},
   {s:'Grapple',h:'Grab mode (X39.15)',pv:'grapplePreview',rows:[

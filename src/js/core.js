@@ -138,8 +138,15 @@ const WAVE_PATTERNS=freezeDeep([
  // dev-only sparring dummy.
  const DUEL_DEFAULTS={duelWalkSpeed:6,duelRunSpeed:14,duelCrouchSpeed:3,duelAccelTime:.2,duelStopTime:.1,duelRunDelay:.4,duelRunTilt:.9,
   duelJumpHeight:1.2,duelJumpTime:.6,duelAirSteer:.25,duelLandTime:.1,duelCrouchDown:.15,duelCrouchUp:.2,duelSneakSink:1,duelRollTime:.55,duelRollDist:6,
-  duelCadence:1,duelStepLift:3,duelCamPitch:38,duelCamMargin:3,duelCamClose:.25,duelCamEase:.3,duelArenaSize:32,duelDummy:true};
- const DEFAULTS=Object.freeze({startHoldTime:3,...DUEL_DEFAULTS,...EXP.mashMelee&&{attackOutOfBlock:true,attackOutOfPhase:true,inputBufferTime:.15,snapMashBreak:3,snapMashCut:.2},...EXP.csRework&&{tutorialBubbles:false,inputBuffer:true},resumeDelay:0,debugOverlay:false,fxLungeAim:false,screenShake:true,roundWins:2,roundTimeLimit:0,respawnDelay:2,
+  duelCadence:1,duelStepLift:3,duelCamPitch:38,duelCamMargin:3,duelCamClose:.25,duelCamEase:.3,duelArenaSize:32,duelDummy:true,
+  // S2 striking (src/js/duel-strike.js): per move (Jab, Hook, Kick) its damage, startup speed, lunge (R) and knockback (R);
+  // per zone (Head, Torso, Legs) a damage ×, hit-stun (s) and hit-stop (ms); the string's chain point (frames after the
+  // active frames); the KO's hit-stop, slow motion and the round's hold; the dummy's rhythm.
+  duelHp:100,duelDmgJab:14,duelDmgHook:20,duelDmgKick:30,duelSsJab:2,duelSsHook:1.5,duelSsKick:2.5,duelLungeJab:.3,duelLungeHook:.4,duelLungeKick:.6,
+  duelKnockJab:.4,duelKnockHook:.6,duelKnockKick:2.5,duelXHead:1.3,duelXTorso:1,duelXLegs:.8,duelStunHead:.5,duelStunTorso:.55,duelStunLegs:.35,
+  duelStopHead:90,duelStopTorso:70,duelStopLegs:50,duelReact:1,duelChain:3,duelSnapRange:6,duelEyesOn:true,duelKoStop:250,duelKoSlow:.5,duelKoSlowX:.3,
+  duelLiftJab:1,duelLiftHook:0,duelHeadTuck:.6,duelRoundHold:2.5,duelIntro:1.5,duelDummyAttack:'steady',duelDummyEvery:1.5,duelDummyMin:.8,duelDummyMax:2.5,duelDummyString:1};
+ const DEFAULTS=Object.freeze({startHoldTime:3,...DUEL_DEFAULTS,...EXP.mashMelee&&{attackOutOfBlock:true,attackOutOfPhase:true,inputBufferTime:.15,snapMashBreak:3,snapMashCut:.2},...EXP.csRework&&{tutorialBubbles:false,inputBuffer:true},resumeDelay:0,debugOverlay:false,fxLungeAim:false,screenShake:true,roundWins:DUEL?3:2,roundTimeLimit:0,respawnDelay:2,
   zoneRadius:90,zoneFillTime:20,zoneDrainRate:0,moveSpeed:255,acceleration:1040,iceFriction:1.5,pushForce:2000,pushMomentumScale:.42,pushRecovery:1.1,
   pushCharges:2,pushMinGap:.2,pushChargeEnabled:true,pushChargeMin:.35,pushChargeTime:.8,pushChargeCurve:8,pushChargeMoveScale:.6,fxChargeRing:false,
   pushChargeSteps:true,pushStepMidTime:.35,pushStepMidStrength:.65,chargePoseScale:1.5,fxChargeFlash:true,pushMaxHold:0,pushMaxHoldAction:'fire',

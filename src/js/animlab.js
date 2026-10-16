@@ -3,7 +3,8 @@
 // the decision tool of the branch's testing chats, not part of a match. One baked clip plays on the raw Mixamo
 // skeleton (scaled uniformly, left limbs blue, right orange) and on a rat, cat, frog and penguin in a row, retargeted
 // live (ANIM_TUNE). Play, pause, scrub, speed, loop; a fade to another clip and the jab → hook → roundhouse string;
-// the hit sphere riding the move's limb, grey in startup, red while active, pale blue in recovery; the move's frames
+// the hit sphere riding the move's limb, grey in startup, red while active, pale blue in recovery; the duel's hurt
+// zones (Hurt zones, S2); the move's frames
 // edited live (with the startup's playback speed) and copied out as an ANIM_MOVES line. The root channel shows as dots on the floor, and with Root motion
 // the figures travel along it. Rendered on the shared offscreen context (UG) into the Lab's own canvas.
 const LAB_SPECIES=['rat','cat','frog','penguin'],LAB_COLORS=['#ff5c7c','#3fa7ff','#4cc95a','#ffb02e'],LAB_GAP=3.8,LAB_FOV=30*Math.PI/180,
@@ -13,7 +14,7 @@ const LAB_SPECIES=['rat','cat','frog','penguin'],LAB_COLORS=['#ff5c7c','#3fa7ff'
   ['hips','upL'],['upL','knL'],['knL','ftL'],['hips','upR'],['upR','knR'],['knR','ftR'],['head','nose']],
  LAB_SLIDERS=[['hs','Spread R/cm',.008,.03,.001],['ls','Stance spread R/cm',0,.03,.001],['arm','Arm reach',.3,1.6,.02],['leg','Leg reach',.15,1.6,.01],
   ['lean','Body lean ×',0,1,.05],['twist','Twist cap °',0,180,5],['head','Head ×',0,1,.05],['neck','Neck cap °',0,120,5],['blend','Fade s',0,.4,.01]];
-const lab={open:false,built:false,pl:null,play:true,cam:'side',yaw:0,pitch:.14,zoom:1,focus:-1,axis:[1,0,0],face:0,root:false,skel:true,last:0,raf:0,drag:null,slots:[],vp:null};
+const lab={open:false,built:false,pl:null,play:true,cam:'side',yaw:0,pitch:.14,zoom:1,focus:-1,axis:[1,0,0],face:0,root:false,hurt:true,skel:true,last:0,raf:0,drag:null,slots:[],vp:null};
 function labR(){return PLAYER_R*PLAYER_VISUAL_SCALE*settings.critterScale}
 function labMove(name=lab.pl?.clip){return ANIM_MOVES[name]??=animGuess(name)}
 function labFrameNo(){let c=animLib()[lab.pl.clip],f=Math.round(lab.pl.t*ANIM_FPS),n=c.frames-1;return animLoops(lab.pl,c)&&n>0?((f%n)+n)%n:clamp(f,0,n)}
@@ -32,7 +33,7 @@ function labBuild(){if(lab.built)return;lab.built=true;let lib=animLib(),names=O
   <h3>Retarget</h3><div class="lab-row seg" id="labMode"><button type="button" data-m="zone">Landmark</button><button type="button" data-m="limb">Limb reach</button></div>
   ${LAB_SLIDERS.map(([k,n,a,b,s])=>`<label class="lab-sl">${n}<input type="range" data-k="${k}" min="${a}" max="${b}" step="${s}"><output></output></label>`).join('')}
   <label class="lab-sl">Facing °<input type="range" id="labFace" min="-180" max="180" step="15"><output></output></label>
-  <div class="lab-chk"><label><input type="checkbox" id="labStraight"> Straight limbs</label><label><input type="checkbox" id="labSkel" checked> Skeleton</label><label><input type="checkbox" id="labRoot"> Root motion</label></div>
+  <div class="lab-chk"><label><input type="checkbox" id="labStraight"> Straight limbs</label><label><input type="checkbox" id="labSkel" checked> Skeleton</label><label><input type="checkbox" id="labRoot"> Root motion</label><label><input type="checkbox" id="labHurt" checked> Hurt zones</label></div>
   <button type="button" id="labCopyTune">Copy retarget tuning</button>
   <h3>Frame data (30 fps)</h3><div class="lab-fd"><label>Startup<input type="number" min="0" data-f="s"></label><label>Active<input type="number" min="0" data-f="a"></label><label>Recovery<input type="number" min="0" data-f="r"></label>
   <label>Limb<select data-f="limb">${['haL','haR','ftL','ftR'].map(l=>`<option>${l}</option>`).join('')}</select></label><label>Radius<input type="number" min=".05" max="1" step=".02" data-f="rad"></label>
@@ -47,7 +48,7 @@ function labBuild(){if(lab.built)return;lab.built=true;let lib=animLib(),names=O
  $('#labString').onclick=()=>{$('#labLoop').checked=false;animPlay(lab.pl,LAB_STRING[0],{queue:LAB_STRING.slice(1)});lab.pl.loop=null;lab.play=true};
  $('#labMode').onclick=e=>{let b=e.target.closest('[data-m]');if(b)ANIM_TUNE.mode=b.dataset.m};
  for(let i of $$('#animLab [data-k]'))i.oninput=()=>{ANIM_TUNE[i.dataset.k]=+i.value};$('#labFace').oninput=e=>{lab.face=+e.target.value};
- $('#labStraight').onchange=e=>{ANIM_TUNE.straight=e.target.checked};$('#labSkel').onchange=e=>{lab.skel=e.target.checked;labLineup()};$('#labRoot').onchange=e=>{lab.root=e.target.checked};
+ $('#labStraight').onchange=e=>{ANIM_TUNE.straight=e.target.checked};$('#labSkel').onchange=e=>{lab.skel=e.target.checked;labLineup()};$('#labRoot').onchange=e=>{lab.root=e.target.checked};$('#labHurt').onchange=e=>{lab.hurt=e.target.checked};
  for(let i of $$('#animLab [data-f]'))i.oninput=()=>{let mv=labMove(),k=i.dataset.f;mv[k]=k==='limb'?i.value:Math.max(0,+i.value||0)};
  $('#labGuess').onclick=()=>{ANIM_MOVES[lab.pl.clip]=animGuess(lab.pl.clip);labForm()};
  $('#labCopy').onclick=()=>{let m=labMove();labClip(`${lab.pl.clip}:{s:${m.s},a:${m.a},r:${m.r},limb:'${m.limb}',rad:${m.rad},ss:${m.ss||1}},`,'Frame data copied')};
@@ -98,9 +99,14 @@ function labDraw(){let cv=$('#labView'),d=renderDpr(),w=Math.max(1,Math.round(cv
    let hd=J('head');P(list,SHAPE.ball,M4.mul(Mr,M4.t(hd[0],hd[1]+.18,hd[2])),[.2,.24,.2],rgb('#3b3f4a'),{ow:0});
    if(hitCol)sph(Mr,J(limb),mv.rad*.7,hitCol);continue}
   let a=animRetarget(HP,c,s.sp);critter3D(list,{sp:s.sp,color:LAB_COLORS[LAB_SPECIES.indexOf(s.sp)],x,z,yaw,R,pose:'idle',t:lab.last*.001,anim:a,seed:i,sil:rgb(LAB_COLORS[LAB_SPECIES.indexOf(s.sp)])});
-  if(hitCol)sph(Mr,limb[0]==='h'?a.hand[limb[2]]:a.foot[limb[2]],mv.rad,hitCol)}
+  if(hitCol)sph(Mr,limb[0]==='h'?a.hand[limb[2]]:a.foot[limb[2]],mv.rad,hitCol);if(lab.hurt)labHurt(list,Mr,a,s.sp)}
  let img=smallRender(w,h,list,{vp:lab.vp,eye}),x2=cv.getContext('2d');x2.setTransform(1,0,0,1,0,0);x2.clearRect(0,0,w,h);x2.drawImage(img,0,0,w,h,0,0,w,h);
  x2.setTransform(d,0,0,d,0,0);x2.font='800 13px system-ui';x2.textAlign='center';x2.fillStyle='#2b3442';
  for(let s of lab.slots){let q=labProject(s.x,-.2*R,s.z);if(q)x2.fillText(s.sp||'Mixamo',q.x,q.y+16)}}
+// The duel's hurt zones (DUEL_HURT, as duelShape tests them), see-through green: the head sphere, the torso from hips
+// to shoulders and each leg's thigh and shin, the capsules drawn as stretched spheres.
+function labHurt(list,M,a,sp){let X=animBody(a),[HY]=crHeadY(sp),col=[.2,.85,.45,.18],cap=(p,q,r)=>{let g=seg(p,q);P(list,SHAPE.sphere,M4.mul(M,g.m),[r,g.l/2+r,r],col,{pass:'t',ow:0,cast:false})};
+ labSphere(list,M,ap3(X,[0,HY,0]),DUEL_HURT.head,col);cap(ap3(X,[0,CR_HIP[1],0]),ap3(X,[0,1.02,0]),DUEL_HURT.torso);
+ for(let k of ['L','R']){let g=a.leg[k];cap(g.hip,g.k,DUEL_HURT.legs);cap(g.k,g.f,DUEL_HURT.legs)}}
 // A see-through hit sphere at figure point p (radius r, figure units) under the root frame M.
 function labSphere(list,M,p,r,col){P(list,SHAPE.sphere,M4.mul(M,M4.t(p[0],p[1],p[2])),[r,r,r],col,{pass:'t',ow:0,cast:false})}

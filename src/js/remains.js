@@ -148,10 +148,6 @@ function stepInteraction(scene,dt){if(scene!==gameScene)return;let R=PLAYER_VISU
    if(pc.kickT<=0&&pc.thrownBy!==p&&pc.z<p.r*R&&d<p.r+pc.r*.45){let sp=len(p.vx||0,p.vy||0)+len(p.kx||0,p.ky||0)*.5,k=settings.kickStrength+sp*.6;pc.vx=dx/d*k;
     pc.vy=dy/d*k;pc.vz=Math.max(pc.vz,110+sp*.25);pc.va+=rand(-10,10);pc.kickT=KICK_GAP;if(pc.flop)for(let g of RM_FLOPS)pc.flop[g].w+=rand(-8,8);kickFeedback(pc)}}
   if(pc.gone)continue;if(pc.flyT>0)pc.flyT-=dt;else{pc.thrownBy=null;pc.armed=false}
-  for(let a of players){let k=a.atk;if(!a.alive||!k||k.kind==='grab'||attackStage(k)!=='active')continue;let c=strikeCfg(k.kind);if((k.punted??=new Set()).has(pc))continue;
-   if(inArc(a,{x:pc.x,y:pc.y,r:pc.r*.5},c.arc,c.reach)){k.punted.add(pc);let s=settings.puntStrength*(k.kind==='heavy'?1.6:1);pc.vx=a.fx*s;pc.vy=a.fy*s;
-    pc.vz=s*.45;if(PICK_KINDS.has(pc.kind)){pc.thrownBy=a;pc.flyT=BONK_TIME;pc.armed=true}pc.va=(Math.random()<.5?-1:1)*rand(10,16);
-    if(pc.flop)for(let g of RM_FLOPS)pc.flop[g].w+=rand(-12,12);kickFeedback(pc,true)}}
   if(pc.z<pc.r*1.2)for(let car of cars)if(carOverlaps({x:pc.x,y:pc.y,r:pc.r*.5},car)&&!(pc.carHit?.has(car))){(pc.carHit??=new Set()).add(car);
    let sp=car.speed*rand(1.1,1.5),side=rand(-.5,.5);pc.vx=Math.cos(car.angle+side)*sp;pc.vy=Math.sin(car.angle+side)*sp;pc.vz=rand(260,420);pc.va=rand(-18,18);
    if(pc.flop)for(let g of RM_FLOPS)pc.flop[g].w+=rand(-14,14);if(pc.full)spray(scene,pc.x,pc.y,pc.r*.5,6,car.angle,sp*.5);kickFeedback(pc,true)}}}

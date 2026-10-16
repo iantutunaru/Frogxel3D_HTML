@@ -153,8 +153,8 @@ function drawOverlay3D(t){let o=ovBegin(),saved=ctx,sc=gameScene;ctx=o;
  finally{ctx=saved}}
 // One player's upright cues: the health bar at the feet (the 2D one, in the avatar's own frame), then over the head the
 // out-of-bounds digit, the tutorial bubble, or else the name tag, with the grab ring and the car-threat badge beside
-// it.
-function overlayPlayer(o,p,t){if(!p.alive)return;let r=p.r*ZOOM,V=PLAYER_VISUAL_SCALE*settings.critterScale/ZOOM,top=Math.max(crTop(p),carryTop(p))+(p.z||0);
+// it. A duel fighter's stack drops with its head (mv.topDy: a crouch).
+function overlayPlayer(o,p,t){if(!p.alive)return;let r=p.r*ZOOM,V=PLAYER_VISUAL_SCALE*settings.critterScale/ZOOM,top=Math.max(crTop(p),carryTop(p))+(p.z||0)+(p.mv?.topDy||0);
  o.save();bbAt(o,p.x,0,p.y,p.x,p.y);o.translate(p.x,p.y);o.scale(V,V);drawHealthBar(o,p,9,r*1.7);o.restore();
  // The guard icon over the head, above the stars; the digit, bubble, name tag and megaphone stack above it (lift).
  let gi=guardIconState(p),gs=GUARD_ICON*settings.guardIconScale,lift=gi?gs*2.5+4:0;

@@ -5,18 +5,19 @@ Keep this file under 3 KB: status, next step, commands, gotchas. Everything else
 
 ## Status (2026-10-16)
 
-- Design agreed: [spec](Game%20Brief/Specs/kungfu-combat.md). It overrides LOCKED GDD v0.3 and AGENTS.md rules on
-  this branch only (its Deviations table): jump, combos, dev dummy, 1v1 duel, framing camera, no Push, no Phase.
+- [Spec](Game%20Brief/Specs/kungfu-combat.md): overrides LOCKED GDD v0.3 and AGENTS.md rules on this branch only
+  (its Deviations table).
 - S0 done (K01, K02): **go** on the bake.
-- **S1 done: `K03-duel-movement.html`** (test passed): the 1v1 duel (`DUEL` in core.js, `src/js/duel*.js`) replaces King of the
-  Hill: walk, run, jump, crouch, crouch-walk, roll, framing camera, dojo yard, dev dummy, Settings › Duel
-  ([S1 note](Game%20Brief/Specs/kungfu-combat.md#s1-build-note-k03-2026-10-16)). Old combat files stay as dead code.
-- `main` holds I42 and X42.01–06 (built, untested); the `lobby` branch is parked. See main's HANDOFF.
+- S1 done (K03, test passed): the 1v1 duel (`DUEL` in core.js, `src/js/duel*.js`) replaces King of the Hill.
+- **S2 built: `K04-duel-striking.html`** (untested): the Attack string, hit spheres against hurt zones, reactions,
+  damage, KO, rounds first to 3, health HUD, awards, the dummy's rhythm
+  ([S2 note](Game%20Brief/Specs/kungfu-combat.md#s2-build-note-k04-2026-10-16)). combat.js left the build; guard,
+  phase, push, grapple and mash stay as dead code.
+- `main` holds I42 and X42.01–06; the `lobby` branch is parked.
 
 ## Next
 
-**S2 build chat** (striking): the Attack string, hit spheres against hurt zones, procedural hit reactions, damage, KO
-and rounds, a dummy that attacks on a rhythm, as K04; then its testing chat. Watch items: the spec's S0 test and S1 note.
+**S2 testing chat** on K04: notes become candidates (K05) or the test passes; then S3 (ragdoll, get-up, stomp).
 
 ## Commands (repo root; usage in each script's header)
 
@@ -38,7 +39,8 @@ with `DBG(...)` (API in `tools/dbg.js`; `DBG.lab(clip, frame, o)` for the Lab), 
 2. Every `src/js` file must parse alone (end on a statement boundary); all share one strict IIFE scope.
 3. `EXP.<name>` must be listed in `src/experiments.js`. K builds turn every open experiment on.
 4. `--dev` builds auto-pause only on Esc. `npm run check`'s smoke turns every flag on (as K builds); a `--dev` build
-   needs `--exp 42.01,…,42.06` for that. `DBG.start(1)` starts against the dummy.
+   needs `--exp 42.01,…,42.06` for that. `DBG.start(1)` starts against the dummy; rounds open with an intro, so
+   `DBG.play()` steps to play; `DBG.face`, `DBG.attack`, `DBG.ko` drive strikes.
 5. `new-experiment.mjs` skips every `X<build>.NN` the register mentions: don't name future IDs there.
 6. The browser pane at an emulated 1280×720 draws small; `tools/lab-shots.mjs` gives full-size Lab shots.
 7. Search, don't read: `docs/code-history.md` (120 KB) and `Game Brief/Build_Register_Archive.md` (60 KB).

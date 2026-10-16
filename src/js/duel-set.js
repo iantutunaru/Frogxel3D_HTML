@@ -33,7 +33,50 @@ const DUEL_TAB={id:'duel',g:'fighting',name:'Duel',pv:[],secs:[
   {k:'duelCamEase',l:'Camera easing',r:[0,1,0.05],h:'Seconds the camera takes to catch up'}]},
  {s:'Arena',rows:[
   {k:'duelArenaSize',l:'Arena size',r:[16,34,1],b:1,h:'R across the fenced square'},
-  {k:'duelDummy',l:'Sparring dummy (dev)',c:1,b:1,h:'One player can start alone against a standing dummy. Also under Match options'}]}]};
+  {k:'duelDummy',l:'Sparring dummy (dev)',c:1,b:1,h:'One player can start alone against a standing dummy. Also under Match options'},
+  {k:'duelDummyAttack',l:'Dummy attacks',o:[['off','Off'],['steady','Steady'],['random','Random']],b:1,h:'Steady strikes every interval while you are in its range; Random waits a random time between the two limits'},
+  {k:'duelDummyEvery',l:'Dummy interval',r:[.5,4,.1],b:1,h:'Seconds between the dummy\'s strings (Steady), counted while you are in range'},
+  {k:'duelDummyMin',l:'Dummy random from',r:[.3,4,.1],h:'Shortest wait (Random)'},
+  {k:'duelDummyMax',l:'Dummy random to',r:[.5,6,.1],h:'Longest wait (Random)'},
+  {k:'duelDummyString',l:'Dummy string length',o:[[1,'1: jab'],[2,'2: jab, hook'],[3,'3: full string'],[0,'Random']],b:1,h:'How many hits of the jab, hook, roundhouse string each attack throws'}]},
+ {s:'Strikes',rows:[
+  {k:'duelSsJab',l:'Jab startup speed',r:[.5,4,.1],b:1,h:'How fast the jab\'s wind-up plays (× the clip). The rest of the move plays at 1×'},
+  {k:'duelSsHook',l:'Hook startup speed',r:[.5,4,.1],b:1,h:'How fast the hook\'s wind-up plays (× the clip)'},
+  {k:'duelSsKick',l:'Roundhouse startup speed',r:[.5,4,.1],b:1,h:'How fast the roundhouse\'s wind-up plays (× the clip)'},
+  {k:'duelChain',l:'String chain point',r:[0,12,1],b:1,h:'Frames after a hit\'s active frames where a queued Attack starts the next hit, cutting the recovery. Attack pressed any time during a hit queues the next'},
+  {k:'duelSnapRange',l:'Snap range',r:[2,12,.5],h:'R between body centres within which each hit turns to face the opponent'},
+  {k:'duelLungeJab',l:'Jab lunge',r:[0,1.5,.05],h:'R the jab steps forward during its wind-up'},
+  {k:'duelLungeHook',l:'Hook lunge',r:[0,1.5,.05],h:'R the hook steps forward'},
+  {k:'duelLungeKick',l:'Roundhouse lunge',r:[0,1.5,.05],h:'R the roundhouse steps forward'},
+  {k:'duelLiftJab',l:'Jab height lift',r:[0,1.5,.05],b:1,h:'R the jab\'s fist rises toward the head at full reach. Mixamo\'s jab lands at a human\'s shoulder, the critter\'s chest'},
+  {k:'duelLiftHook',l:'Hook height lift',r:[0,1.5,.05],h:'R the hook\'s fist rises at full reach'},
+  {k:'duelHeadTuck',l:'Crouch head tuck',r:[0,1,.05],b:1,h:'R the head sinks into the shoulders while crouched, so a jab at the head passes over. Mixamo\'s crouch alone lowers the big head only a little'},
+  {k:'duelEyesOn',l:'Eyes on the opponent',c:1,b:1,h:'During a strike the head turns toward the opponent (within the neck\'s reach), so the hook does not look away'}]},
+ {s:'Hits',rows:[
+  {k:'duelHp',l:'Health',r:[40,300,5],b:1,h:'Health per round; it refills each round'},
+  {k:'duelDmgJab',l:'Jab damage',r:[0,60,1],b:1,h:'Damage before the zone ×'},
+  {k:'duelDmgHook',l:'Hook damage',r:[0,60,1],b:1},
+  {k:'duelDmgKick',l:'Roundhouse damage',r:[0,80,1],b:1},
+  {k:'duelXHead',l:'Head damage ×',r:[.5,2,.05],h:'Head hits snap the head back'},
+  {k:'duelXTorso',l:'Torso damage ×',r:[.5,2,.05],h:'Torso hits fold the chest and slide the body back'},
+  {k:'duelXLegs',l:'Legs damage ×',r:[.5,2,.05],h:'Leg hits dip the hips and buckle the leg'},
+  {k:'duelStunHead',l:'Head hit-stun',r:[0,1.2,.05],b:1,h:'Seconds the struck fighter cannot act. Longer than the gap to the next hit, a landed jab carries the string'},
+  {k:'duelStunTorso',l:'Torso hit-stun',r:[0,1.2,.05],b:1},
+  {k:'duelStunLegs',l:'Legs hit-stun',r:[0,1.2,.05],b:1},
+  {k:'duelKnockJab',l:'Jab knockback',r:[0,4,.1],h:'R the struck fighter slides back'},
+  {k:'duelKnockHook',l:'Hook knockback',r:[0,4,.1]},
+  {k:'duelKnockKick',l:'Roundhouse knockback',r:[0,6,.1],h:'The roundhouse ends the exchange with distance'},
+  {k:'duelStopHead',l:'Head hit-stop',r:[0,250,5],h:'Milliseconds the game freezes on the hit; shake and rumble scale with the zone'},
+  {k:'duelStopTorso',l:'Torso hit-stop',r:[0,250,5]},
+  {k:'duelStopLegs',l:'Legs hit-stop',r:[0,250,5]},
+  {k:'duelReact',l:'Hit reaction ×',r:[0,2,.05],h:'How far the struck zone is pushed along the hit before it springs back'}]},
+ {s:'KO and rounds',rows:[
+  {k:'roundWins',l:'Rounds to win',r:[1,5,1],b:1,h:'First to this many round wins takes the match'},
+  {k:'duelIntro',l:'Round intro',r:[.5,3,.1],h:'Seconds of ROUND n, then FIGHT!, before each round; nobody moves'},
+  {k:'duelKoStop',l:'KO hit-stop',r:[0,600,10],h:'Milliseconds the game freezes on the knockout blow'},
+  {k:'duelKoSlow',l:'KO slow motion',r:[0,2,.05],h:'Seconds of slow motion after the knockout'},
+  {k:'duelKoSlowX',l:'KO slow motion speed',r:[.1,1,.05],h:'Game speed during the KO slow motion'},
+  {k:'duelRoundHold',l:'Round end hold',r:[1,5,.1],h:'Seconds from the KO to the next round. The winner cheers after 0.6 s'}]}]};
 {let keep=SX_TABS.filter(t=>!DUEL_HIDDEN.has(t.id));SX_TABS.length=0;SX_TABS.push(...keep);
  let rules=SX_TABS.find(t=>t.id==='rules');if(rules)rules.secs=rules.secs.filter(s=>s.s==='Lobby');
  let ctl=SX_TABS.find(t=>t.id==='controls');if(ctl)for(let s of ctl.secs)s.rows=s.rows.filter(r=>r.btn);

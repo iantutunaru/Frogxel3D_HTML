@@ -23,7 +23,8 @@ function callout({sub='',big='',note='',color='#fff',count=false},ms){let c=$('#
  c.innerHTML=`${sub?`<div class="sub">${sub}</div>`:''}<div class="big${count?' count':''}">${big}</div>${note?`<div class="note">${note}</div>`:''}`;
  c.classList.add('show');clearTimeout(c.t);if(ms!=null)c.t=setTimeout(()=>c.classList.remove('show'),ms)}
 function hideCallout(){let c=$('#callout');clearTimeout(c.t);c.classList.remove('show')}
-function updateCountdownCallout(){if(phase!=='countdown'||paused||resumeTime>0)return;let n=Math.ceil(phaseTime);if(n>0&&n!==shownCount){shownCount=n;callout({
+// The duel's round intro has its own callout (duelStartRound), not the digits.
+function updateCountdownCallout(){if(DUEL||phase!=='countdown'||paused||resumeTime>0)return;let n=Math.ceil(phaseTime);if(n>0&&n!==shownCount){shownCount=n;callout({
  sub:critterHud()?`ROUND ${round} · FIRST TO ${settings.roundWins}`:`ROUND ${round}`,big:String(n),count:true},null);beep(440,.08,'square',.04)}}
 function inMatchPlay(){return phase==='countdown'||phase==='play'}
 // updateFlow runs first so a round that ends in this step receives no further simulation.

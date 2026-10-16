@@ -83,7 +83,8 @@ function critter3D(list,o){let R=o.R,pl=crPal(o.color),sp=o.sp,t=o.t,A3=o.anim,p
  if(o.dazed){let idle=pose==='idle';roll+=Math.sin(t*(idle?4:5.5))*(idle?.17:.07);if(idle){lean+=.05+.05*Math.sin(t*2.3);sy*=.97;sx*=1.02}}
  if(o.face==='tired'&&(pose==='idle'||pose==='walk')){lean+=.18;dx+=.04;sy*=.97}
  if(pose==='idle'||pose==='walk'){let h=(o.hurt||0)*settings.hurtDroop;lean+=.2*h;dx+=.05*h;if(o.dmg>=3){let k=.9+.05*Math.abs(Math.sin(t*7.5));roll+=Math.sin(t*2.2)*.07;sy*=k;sx*=1+(1-k)*.8}}
- // A baked clip (o.anim, from animRetarget) sets the body's offset, lift and turn, and every limb.
+ // A baked clip (o.anim, from animRetarget) sets the body's offset, lift and turn, and every limb; its tuck (R) sinks the
+ // head into the shoulders (the duel's crouch).
  if(A3){sx=sy=1;lean=A3.lean;roll=A3.roll;dx=A3.dx;lift=0;w=wl=swing=0}
  let bob=Math.abs(Math.sin(ph))*.07*wl,tilt=o.tilt?M4.axis(o.tilt.z,0,-o.tilt.x,o.tilt.a):IDENT,
   root=o.root||M4.ch(M4.t(o.x,(o.y||0)+lift*R,o.z),tilt,M4.ry(o.yaw),M4.s(R*(1+.35*sq),R*(1-.3*sq),R*(1+.35*sq))),
@@ -143,7 +144,7 @@ function critter3D(list,o){let R=o.R,pl=crPal(o.color),sp=o.sp,t=o.t,A3=o.anim,p
  if(pose==='taunt'&&o.taunt?.kind==='finger'&&!peng){G='armR';let h=hands.R,up=o.taunt.rude?1:-1;add(SHAPE.sphere,at(frames.armR,h[0]+.03,h[1]+up*.2,h[2]),[.06,.15,.06],rat?pl.p:isCat?pl.w:pl.b,{ow:.6})}
  // Head: everything above the neck nods with the walk. Its markings, mouth and injuries are painted (hA, hB); points of
  // a front view map onto the head's surface (onFace: a frame on the surface, +x out of it, +y up it).
- G='head';let Hm=frames.head=J(M4.ch(Bm,M4.t(0,frog?-.3:0,0),M4.t(0,1.25,0),A3?M4.ch(M4.ry(A3.hy),M4.rz(-A3.nod),M4.rx(A3.tilt)):M4.rz(Math.sin(ph*2)*.03*w),M4.t(0,-1.25,0)),'head'),fc=AV_FACE[sp],H2=fc.head,HC=frog?[0,1.84,0]:[0,1.95,0],HR=frog?[.8,.62,.98]:[.84,.8,.84],
+ G='head';let Hm=frames.head=J(M4.ch(Bm,M4.t(0,(frog?-.3:0)-(A3?.tuck||0),0),M4.t(0,1.25,0),A3?M4.ch(M4.ry(A3.hy),M4.rz(-A3.nod),M4.rx(A3.tilt)):M4.rz(Math.sin(ph*2)*.03*w),M4.t(0,-1.25,0)),'head'),fc=AV_FACE[sp],H2=fc.head,HC=frog?[0,1.84,0]:[0,1.95,0],HR=frog?[.8,.62,.98]:[.84,.8,.84],
   surf=(x2,y2,push=0)=>{let d=skinFront(x2,y2,H2),n=nrm3([d[0]/HR[0],d[1]/HR[1],d[2]/HR[2]]);return{p:[0,1,2].map(k=>HC[k]+d[k]*HR[k]+n[k]*push),n}},
   onFace=(x2,y2,push,rot)=>{let s=surf(x2,y2,push),n=s.n,e1=nrm3(cross3([0,1,0],n)),e2=cross3(n,e1);return M4.ch(Hm,M4.basis(s.p,n,e2,[-e1[0],-e1[1],-e1[2]]),rot||IDENT)},
   face=o.face,smug=face==='smug',normal=!face||face==='blink'||face==='happy',rasp=pose==='taunt'&&!!o.taunt&&!o.taunt.rude&&(o.taunt.kind==='swear'||o.taunt.kind==='beckon'&&o.taunt.k>.5),tongue=!peng&&(rasp||face==='dead'||face==='tired'),mface=peng?'n':tongue?'tongue':normal?'n':face;

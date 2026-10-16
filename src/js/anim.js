@@ -60,8 +60,9 @@ function animLoops(pl,c){return pl.loop??c.loop}
 function animPlay(pl,name,o={}){let lib=animLib();if(!lib[name])return;if(pl.clip&&lib[pl.clip])pl.from={clip:pl.clip,t:pl.t,loop:animLoops(pl,lib[pl.clip])};pl.clip=name;pl.t=0;
  pl.fade=0;pl.fadeDur=o.blend??ANIM_TUNE.blend;pl.loop=o.loop??null;if(o.queue)pl.queue=o.queue.slice()}
 // Advances by dt; a queued clip starts one fade before the current one ends, so the fade finishes on its last frame.
-// A move's startup plays at its startup speed (ANIM_MOVES ss); the rest of the clip at 1.
-function animStep(pl,dt){let lib=animLib(),c=lib[pl.clip];if(!c)return;let mv=ANIM_MOVES[pl.clip],r=dt*pl.speed,d=r*(mv?.ss&&pl.t*ANIM_FPS<mv.s?mv.ss:1);
+// A move's startup plays at its startup speed (the player's own ss when set, as the duel sets it from Settings, else
+// ANIM_MOVES ss); the rest of the clip at 1.
+function animStep(pl,dt){let lib=animLib(),c=lib[pl.clip];if(!c)return;let mv=ANIM_MOVES[pl.clip],ss=pl.ss??mv?.ss,r=dt*pl.speed,d=r*(ss&&mv&&pl.t*ANIM_FPS<mv.s?ss:1);
  pl.t+=d;if(pl.from)pl.from.t+=r;pl.fade+=Math.abs(r);
  if(pl.from&&pl.fade>=pl.fadeDur)pl.from=null;
  if(!animLoops(pl,c)&&pl.queue.length&&pl.t>=c.dur-ANIM_TUNE.blend)animPlay(pl,pl.queue.shift());

@@ -34,7 +34,6 @@ function avMid(r){return(AV_FOOT+AV_TOP/2)*r}
 function avView(p){let h=Math.abs(p.fx)/(len(p.fx,p.fy)||1),side=p.avView==='side'?h>Math.cos(AV_SWITCH+AV_HYST):h>Math.cos(AV_SWITCH-AV_HYST);
  if(Math.abs(p.fx)>.2)p.avFlip=p.fx<0?-1:1;return p.avView=side?'side':p.fy>0?'front':'back'}
 function avPose(p){if(p.poseOverride)return p.poseOverride;if(p.heldBy)return 'held';if(p.stunT>0)return 'stun';if(isKnockedBack(p))return 'knock';if(p.flinchT>0)return 'flinch';if(p.holding)return 'hold';if(p.throwFxT>0)return 'throw';
- if(p.atk){let a=p.atk,st=attackStage(a);if(a.kind==='grab')return 'reach';if(a.kind==='heavy')return st==='startup'?'windup':'swing';let c=strikeCfg('light');return a.t>c.startup+c.active+.08?'idle':'jab'}
  if(p.pushLunge||p.pushFlash>0)return 'push';if(p.block?.blocking)return 'block';if(p.chargeT!=null&&settings.pushChargeEnabled)return 'charge';return len(p.vx||0,p.vy||0)>20?'walk':'idle'}
 // Avatar player: ground shadow, a hitbox ring in the player's colour and the orange knockback ring on the ground; the
 // avatar; then the facing notch (with the charge fill) and push flash on top so facing up never hides them; then the
@@ -100,24 +99,12 @@ function drawOobCue(x,p){if(!p.alive||!(p.oobT>0))return;let r=p.r*ZOOM*PLAYER_V
  x.save();frogFrame(x,p);x.lineWidth=14;x.strokeStyle='rgba(15,19,24,.45)';x.beginPath();x.arc(0,0,r*1.15+10,0,TAU);x.stroke();x.lineWidth=on?10:7;x.strokeStyle=on?'#fff':p.color;x.stroke();
  let fs=Math.round(OOB_DIGIT*(1+.5*u)),y=(AV_TOP+AV_FOOT)*r-fs*.5-8;x.font=`900 ${fs}px system-ui,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.lineWidth=fs*.16;x.strokeStyle=PAL.ink;x.strokeText(n,0,y);x.fillStyle=on?'#fff':p.color;x.fillText(n,0,y);x.restore()}
 // Combat cues around the hitbox, drawn by both player styles in the player's scaled frame (r is the drawn body radius;
-// W turns world units into this frame). Heavy wind-up: the swing's wedge outlined in the player's colour and an orange
-// ring closing onto the body, flashing white at the end. Active swing: a white arc trail (wider and orange-edged for a
-// heavy) that fades through recovery. Grab start-up: two hands reaching. A grabber carries a white ring of hold time
-// left (not under Snap, where the throw arrow counts down); a held victim a ring in their colour that fills with each
+// W turns world units into this frame). (The old strike and grab-reach cues left with combat.js in kungfu-combat S2.)
+// A grabber carries a white ring of hold time left (not under Snap, where the throw arrow counts down); a held victim a ring in their colour that fills with each
 // mash press, rimmed gold while a counter is open (Snap: only the gold rim, when snapCounter is on). A refused attack
 // flashes the meter ring grey (tired); in the danger zone (lowHp) the hitbox pulses red, or under the floor HP ring the
 // ring itself does.
 function drawCombatCues(x,r,p){let a=p.atk,face=Math.atan2(p.fy,p.fx),W=ZOOM/PLAYER_VISUAL_SCALE,t=performance.now()*.001;x.save();x.lineCap='round';
- if(a&&a.kind!=='grab'){let c=strikeCfg(a.kind),st=attackStage(a),R=(p.r*2+c.reach)*W,half=c.arc/2,heavy=a.kind==='heavy';x.rotate(face);
-  if(st==='startup'&&heavy){let u=clamp(a.t/Math.max(.001,c.startup),0,1),r0=r*1.6;x.beginPath();x.arc(0,0,R,-half,half);x.arc(0,0,r0,half,-half,true);
-   x.closePath();x.globalAlpha=.06+.14*u;x.fillStyle=p.color;x.fill();x.globalAlpha=.25+.45*u;x.setLineDash([6,8]);x.lineWidth=2.5;x.strokeStyle=PAL.ink;
-   x.stroke();x.setLineDash([]);
-   x.globalAlpha=.35+.65*u;x.lineWidth=4+4*u;x.strokeStyle=u>.8&&Math.sin(t*60)>0?'#fff':'#ffb347';x.beginPath();x.arc(0,0,r*(2.2-1.05*u),0,TAU);x.stroke()}
-  else if(st!=='startup'){let u=st==='active'?0:clamp((a.t-c.startup-c.active)/Math.max(.001,c.recovery),0,1),fade=1-u;if(heavy&&st==='active'){x.globalAlpha=.2;x.fillStyle='#fff';x.beginPath();x.moveTo(0,0);x.arc(0,0,R,-half,half);x.closePath();x.fill()}
-   x.globalAlpha=fade*(st==='active'?1:.55);x.lineWidth=(heavy?14:8)*fade+2;x.strokeStyle='#fff';x.beginPath();x.arc(0,0,R*.9,-half,half);x.stroke();x.lineWidth=heavy?5:3;x.strokeStyle=heavy?'#ffb347':p.color;x.beginPath();x.arc(0,0,R*.9,-half*.8,half*.8);x.stroke()}
-  x.rotate(-face);x.globalAlpha=1}
- if(a&&a.kind==='grab'&&attackStage(a)!=='recovery'){let u=clamp(a.t/Math.max(.001,grabStartupTime()),0,1),R=r+(p.r+settings.grabReach*u)*W;x.rotate(face);
-  x.fillStyle='#fff';x.strokeStyle=PAL.ink;x.lineWidth=2;for(let sd of [-1,1]){x.beginPath();x.arc(R,sd*r*.45,r*.22,0,TAU);x.fill();x.stroke()}x.rotate(-face)}
  if(p.holding&&!p.snapHold){let k=clamp(p.holdT/settings.grabHoldTime,0,1);x.lineWidth=5;x.strokeStyle='rgba(15,19,24,.4)';x.beginPath();x.arc(0,0,r+10,0,TAU);x.stroke();x.lineWidth=3;x.strokeStyle='#fff';x.beginPath();x.arc(0,0,r+10,-Math.PI/2,-Math.PI/2+k*TAU);x.stroke()}
  if(p.heldBy&&p.heldBy.snapHold&&!snapMashOn()){if(p.canCounter&&p.counterT>0){x.strokeStyle=PARRY_GOLD;x.lineWidth=4;x.beginPath();x.arc(0,0,r+24,0,TAU);x.stroke()}}
  else if(p.heldBy){let k=clamp((p.mash||0)/mashGoal(p),0,1),R=r+14;x.lineWidth=8;x.strokeStyle='rgba(15,19,24,.55)';x.beginPath();x.arc(0,0,R,0,TAU);x.stroke();x.lineWidth=5;x.strokeStyle=p.color;x.beginPath();x.arc(0,0,R,-Math.PI/2,-Math.PI/2+k*TAU);x.stroke();

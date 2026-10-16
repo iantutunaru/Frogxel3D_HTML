@@ -121,3 +121,39 @@ function creditKind(p){return p.knockActive&&p.pushedBy?(p.knockKind||'push'):p.
 function deathStyleFor(p,vehicle,car,credit,kind){let a=credit[0],kd=len(p.kx||0,p.ky||0);
  p.deathDir=car?car.angle:kd>20?Math.atan2(p.ky,p.kx):a?Math.atan2(p.y-a.y,p.x-a.x):Math.atan2(p.fy,p.fx);
  p.deathStyle=vehicle==='oob'?'oob':vehicle==='ko'?(p.lastDamageKind==='heavy'?'heavy':p.lastDamageKind==='part'?'part':p.lastDamageKind==='throw'||kind==='throw'?'throw':'light'):car&&p.lastPhaseCars?.has(car)?'phase':vehicle==='truck'?'truck':vehicle==='sport'?'sport':'car'}
+
+// ---------- Death, damage and respawn (from combat.js, which left the build in kungfu-combat S2). King of the Hill's;
+// the duel has its own (src/js/duel-strike.js). Dead on the branch until S5 ----------
+function die(p,cause,vehicle,car){if(!p.alive)return;p.carGraceT=0;{let wp=wavePhase();if(wp==='rush')p.stats.rushDeaths++;else if(wp)p.stats.lullDeaths++}
+ breakGrapple(p);if(vehicle==='truck')p.stats.truckDeaths++;else if(vehicle==='sport')p.stats.sportCarDeaths++;else if(vehicle==='car')p.stats.carDeaths++;
+ dropCarry(p);let oob=vehicle==='oob',credit=oob?(p.oobCredit||[]).filter(a=>a!==p):deathCredit(p),kind=oob?'push':creditKind(p),ko=vehicle==='ko';
+ deathStyleFor(p,vehicle,car,credit,kind);roundDeaths[p.deathStyle]=(roundDeaths[p.deathStyle]||0)+1;
+ if(ko){p.stats.combatDeaths++;for(let a of credit)a.stats.combatKOs++}else if(oob){p.stats.oobDeaths++;for(let a of credit)a.stats.ringOuts++}else for(let a of credit)a.stats.trafficKillsCaused++;
+ if(kind==='throw')for(let a of credit)a.stats.throwKills++;
+ p.hp=0;Object.assign(p,COMBAT_RESET,{deathCredit:credit,alive:false,respawn:settings.respawnDelay,
+  phaseState:freshPhase()});p.lastPhaseCars.clear();p.block.blocking=false;p.block.parryT=0;p.block.parryOnly=false;p.stats.deaths++;p.deathVariant=null;
+  deathFeedback(gameScene,p,vehicle,car?car.angle:Math.atan2(p.fy,p.fx),credit,kind);
+  if(p.deathStyle==='heavy'&&p.deathVariant==='head')for(let a of credit)a.stats.headsOff++;logEv('death',p,{cause:vehicle,by:credit.map(a=>a.id),kind,
+  style:p.deathStyle});deathReactions(p)}
+// Living players within reactionRadius of a death pull a horror face for REACT_TIME (cosmetic only).
+const REACT_TIME=.8,ANNOY_TIME=.4;
+function deathReactions(p){if(!settings.reactions)return;for(let q of players)if(q!==p&&q.alive&&len(q.x-p.x,q.y-p.y)<=settings.reactionRadius)q.horrorT=REACT_TIME}
+function respawn(p){let s=spawnOf(p);Object.assign(p,COMBAT_RESET,freshCharges(),{hp:settings.maxHealth,hpLag:settings.maxHealth,x:s.x,y:s.y,alive:true,protected:true,respawn:0,block:freshBlock(),phaseState:freshPhase(),pushT:0});faceCenter(p)}
+function stepCombatTimers(p,dt){if(p.pumpT>0)p.stats.timePumped+=Math.min(dt,p.pumpT);for(let k of ['flinchT','grabImmuneT','tiredFx','throwFxT','spinFx','mashFx','horrorT','annoyT','pumpT','guardReadyFx','refreshFx','campPulse'])p[k]=Math.max(0,(p[k]||0)-dt)}
+// Regeneration (healthRegen per second, off at 0) waits healthRegenDelay after the last damage.
+function regenHealth(p,dt){if(settings.healthRegen>0&&p.hp<settings.maxHealth&&simTime-p.lastDamageT>=settings.healthRegenDelay)p.hp=Math.min(settings.maxHealth,p.hp+settings.healthRegen*dt);if(p.hp>settings.maxHealth)p.hp=settings.maxHealth}
+function markHit(q,by,kind){q.lastHitBy=by;q.lastHitT=simTime;q.lastHitKind=kind;if(q.tauntCut===simTime){q.tauntCut=-1;tauntPunished(q,by.filter(a=>a&&a!==q))}
+ if(q.carGraceT>0){let rivals=by.filter(a=>a&&a!==q);if(rivals.length){q.carGraceT=0;q.stats.graceCancelsSuffered++;
+ for(let a of rivals)a.stats.graceCancelsCaused++}}}
+// Cancels whatever the player was doing: a push charge (free), a strike or grab in progress, a push lunge.
+function interruptAction(q){if(q.chargeT!=null)cancelCharge(q);q.atk=null;q.tapT=null;if(q.pushLunge)q.pushLunge=null;if(q.taunt){if(tauntRewardsOn()&&simTime>=q.tauntReadyT)q.stats.tauntRewardsCut++;q.taunt=null;q.tauntCut=simTime}}
+// Damage from any source. kind: 'light', 'heavy', 'throw', 'car' or 'slam'. Spawn protection blocks it. Reaching 0
+// dies: a car kill keeps its vehicle's death, everything else is a KO.
+// Pumped: the attacker's tauntDamageBuff adds to everything they deal, and the victim's tauntDefenceBuff takes its
+// share off everything they take, cars and slams included.
+function applyDamage(p,amount,kind,by,car){if(!p.alive||p.protected||amount<=0)return;
+ if(by&&by!==p&&by.pumpT>0&&settings.tauntDamageBuff>0){let extra=amount*settings.tauntDamageBuff;by.stats.buffDamage+=extra;amount+=extra}
+ if(p.pumpT>0&&settings.tauntDefenceBuff>0){let cut=amount*settings.tauntDefenceBuff;p.stats.damagePrevented+=cut;amount-=cut}p.lastDamageKind=kind;dropCarry(p);let dealt=Math.min(amount,p.hp);p.hp-=amount;p.lastDamageT=simTime;
+ let s=p.stats;s.damageTaken+=dealt;if(kind==='car')s.damageTakenCars+=dealt;else if(kind==='throw')s.damageTakenThrows+=dealt;else if(kind==='light'||kind==='heavy')s.damageTakenStrikes+=dealt;if(by&&by!==p)by.stats.damageDealt+=dealt;
+ logEv('damage',p,{by:by&&by!==p?by.id:-1,k:kind,amt:dp1(dealt),...(car?{car:car.type}:{})});damageFeedback(gameScene,p,amount,kind);
+ if(p.hp<=1e-9){p.hp=0;if(kind==='car')die(p,VEHICLES[car.type].cause,car.type,car);else die(p,'KO','ko',null)}}

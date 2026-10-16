@@ -32,7 +32,7 @@ function soleLeader(){let best=Math.max(...players.map(p=>p.fill)),top=players.f
 function updateRoundTime(){if(phase!=='play'||!settings.roundTimeLimit)return;if(!overtime&&phaseTime<settings.roundTimeLimit-1e-9)return;let leader=soleLeader();
  if(leader){endRound(leader,overtime?'overtime':'timeout');return}
  if(!overtime){overtime=true;logEv('overtime');callout({sub:'TIED AT TIME',big:'OVERTIME',note:'NEXT LEAD WINS'},1400);beep(300,.18,'sawtooth',.05);beep(300,.18,'sawtooth',.05,.24)}}
-function updateFlow(dt){if(phase==='countdown'){phaseTime-=dt;if(phaseTime<=0){phase='play';phaseTime=0;logEv('go');callout({big:'GO!'},700);beep(720,.13)}}else if(phase==='play')phaseTime+=dt}
+function updateFlow(dt){if(phase==='countdown'){phaseTime-=dt;if(phaseTime<=0){phase='play';phaseTime=0;logEv('go');callout({big:DUEL?'FIGHT!':'GO!'},700);beep(720,.13)}}else if(phase==='play')phaseTime+=dt}
 // score is the fill in seconds at the round's end, to one decimal.
 function roundResultPlayers(){return players.map(p=>({name:p.name,baseSlot:p.baseSlot,character:p.sp,loadout:p.ability,...p.stats,
  averageCharge:p.stats.pushes?Math.round(p.stats.chargeSum/p.stats.pushes*1000)/1000:0,lungeDistance:Math.round(p.stats.lungeDistance),
@@ -58,7 +58,7 @@ function isCrowned(p){return crownId!=null&&p.id===crownId&&players.includes(p)}
 function flowReady(){return performance.now()-flowAt>=FLOW_LOCK*1000}
 function hideFlow(){flow=null;statsOpen=false;rateUI=null;clearTimeout(flowTimer);for(let id of ['#tally','#ratings','#awards','#statsPanel'])$(id).classList.remove('show')}
 function showTally(){if(phase!=='roundEnd'||flow)return;matchLive=false;hideCallout();flow='tally';flowAt=performance.now();matchOver=roundWinner.roundWins>=settings.roundWins;draw3D();drawExt();
- let first=roundWinner.name.split(' ')[1].toUpperCase();$('#tally').classList.toggle('final',matchOver);$('#tally').style.setProperty('--wc',roundWinner.color);$('#tallyRound').textContent=matchOver?`${first} IS MAYOR!`:`${first} TAKES OFFICE!`;
+ let first=roundWinner.name.split(' ')[1].toUpperCase();$('#tally').classList.toggle('final',matchOver);$('#tally').style.setProperty('--wc',roundWinner.color);$('#tallyRound').textContent=DUEL?`${first} WINS THE DUEL!`:matchOver?`${first} IS MAYOR!`:`${first} TAKES OFFICE!`;
  $('#tallyRows').innerHTML=players.slice().sort((a,b)=>a.slot-b.slot).map((p,i)=>{let pips='';for(let k=0;k<settings.roundWins;k++)pips+=`<i class="${k<p.roundWins?'won':''}${p===roundWinner&&k===p.roundWins-1?' fresh':''}"></i>`;
   return `<div class="trow${p===roundWinner?' win':''}" style="--pc:${p.color};--i:${i}"><span class="tag">${p.name.split(' ')[0]}</span><div class="tbar"><div class="tport">${portraitHTML(p.slot,
    p===roundWinner?'win':'idle',p.sp)}${p.id===crownId?`<span class="tcrown">${CROWN_SVG}</span>`:''}</div><div class="tpips">${pips}</div></div></div>`}
@@ -71,7 +71,7 @@ function rematch(){for(let p of players)p.roundWins=0;campSlogans();round=1;roun
 function leaveMatch(to){hideFlow();crownId=null;matchAwards=null;returnToLobby();if(to==='menu')goMainMenu()}
 // The stats panel: the required per-player table for the match so far (totals over the completed rounds), then the
 // last round's detailed tables.
-function buildStats(){let byScore=players.slice().sort((a,b)=>b.score-a.score),t=v=>`${v.toFixed(1)}s`,T=matchTotals();
+function buildStats(){if(DUEL){duelBuildStats(matchTotals());return}let byScore=players.slice().sort((a,b)=>b.score-a.score),t=v=>`${v.toFixed(1)}s`,T=matchTotals();
  $('#spTitle').textContent=(matchOver?'Match stats':`Match stats · after round ${round}`)+` · Traffic: ${trafficLabel()}`;$('#spDetail').textContent=`Round ${round} in detail`;
  $('#scoreRows').innerHTML=`<table class="results-table"><thead><tr><th>Player</th><th>Round wins</th><th>Score (zone fill)</th><th>Prizes banked</th>
   <th>Prizes dropped</th><th>Deaths</th><th>Pushes landed</th><th>Carrier interceptions</th><th>Time carrying</th><th>Ring-outs</th>
@@ -180,10 +180,10 @@ function resultsObj(){return({...BUILD,prototype:PROTOTYPE_FILE,exportedAt:new D
  performance:perfJSON()})}
 // Copy Results JSON carries the current match's log as well (the match in progress, or the one just finished).
 function resultsJSON(){let o=resultsObj();if(mlog)o.log=logPayload(mlog);return logStringify(o)}
-// Match totals per player: every numeric field summed over the completed rounds, plus round wins and comebacks (a round
+// Match totals per player: every numeric field summed over the completed rounds (the longest* fields take the most), plus round wins and comebacks (a round
 // won while some other player had more round wins).
 function matchTotals(){let T={},wins={};for(let p of players){T[p.name]={roundWins:p.roundWins,comebacks:0};wins[p.name]=0}
- for(let d of roundData){for(let q of d.players){let t=T[q.name];if(!t)continue;for(let [k,v] of Object.entries(q))if(typeof v==='number'&&k!=='baseSlot'&&k!=='averageCharge')t[k]=(t[k]||0)+v}
+ for(let d of roundData){for(let q of d.players){let t=T[q.name];if(!t)continue;for(let [k,v] of Object.entries(q))if(typeof v==='number'&&k!=='baseSlot'&&k!=='averageCharge')t[k]=k.startsWith('longest')?Math.max(t[k]||0,v):(t[k]||0)+v}
   let w=wins[d.winner]??0;if(Object.entries(wins).some(([n,v])=>n!==d.winner&&v>w)&&T[d.winner])T[d.winner].comebacks++;wins[d.winner]=w+1}return T}
 // Match awards. Each award goes to the one player who leads its stat (fewest, for Survivor), scored by the size
 // of the lead; ties give it to nobody. A card shows the player's three best (by score); players with none get a filler.

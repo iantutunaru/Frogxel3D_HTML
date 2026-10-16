@@ -105,7 +105,7 @@ function protectPopFeedback(scene,p){if(!settings.fxProtectBubble)return;scene.f
 function stepFx(scene,dt,list){if(dt<=0)return;
  for(let f of scene.fx){f.t+=dt;if(f.kind==='star'){f.vy+=700*dt;f.x+=f.vx*dt;f.y+=f.vy*dt}if(f.kind==='bit'||f.kind==='panel'){let d=Math.exp(-5*dt);f.vx*=d;f.vy*=d;f.x+=f.vx*dt;f.y+=f.vy*dt;if(f.spin){f.spin*=d;f.rot+=f.spin*dt}}}
  scene.fx=scene.fx.filter(f=>f.t<f.life);stepInteraction(scene,dt);stepRemains(scene,dt,list);
- for(let p of list){p.dmgFlashT=Math.max(0,(p.dmgFlashT||0)-dt);if(p.hp!=null){p.hpLag??=p.hp;if(p.hp>=p.hpLag)p.hpLag=p.hp;else if((p.hpLagHold=Math.max(0,(p.hpLagHold||0)-dt))<=0)p.hpLag=Math.max(p.hp,p.hpLag-dt*settings.maxHealth*.8)}
+ for(let p of list){p.dmgFlashT=Math.max(0,(p.dmgFlashT||0)-dt);if(p.hp!=null){p.hpLag??=p.hp;if(p.hp>=p.hpLag)p.hpLag=p.hp;else if((p.hpLagHold=Math.max(0,(p.hpLagHold||0)-dt))<=0)p.hpLag=Math.max(p.hp,p.hpLag-dt*(p.hpMax||settings.maxHealth)*.8)}
   p.koT=Math.max(0,(p.koT||0)-dt);p.cardFxT=Math.max(0,(p.cardFxT||0)-dt);if(p.cardFxT<=0)p.cardFx='';p.landT=Math.max(0,(p.landT||0)-dt);
   if(p.alive&&!p.wasAlive){p.deathFx=null;respawnFeedback(scene,p)}
   else if(p.alive&&p.wasProtected&&!p.protected)protectPopFeedback(scene,p);

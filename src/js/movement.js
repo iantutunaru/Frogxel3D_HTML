@@ -35,10 +35,9 @@ function updatePlayers(dt){
    p.kx*=knockDecay;p.ky*=knockDecay;moveWalkingPlayer(p,dt);settleKnockback(p);continue}
   // A parry stun roots the player in place: no walking, turning, Push or held Block until it runs out.
   if(p.stunT>0){p.stunT=Math.max(0,p.stunT-dt);p.stats.timeStunned+=dt;p.vx=0;p.vy=0;moveWalkingPlayer(p,dt);continue}
-  // A flinch roots the victim like a stun. A grabber walks the victim; a strike or grab in progress runs its own movement.
+  // A flinch roots the victim like a stun. A grabber walks the victim.
   if(p.flinchT>0){p.vx=0;p.vy=0;moveWalkingPlayer(p,dt);continue}
   if(p.holding){holdStep(p,i,il,dt);continue}
-  if(p.atk){attackStep(p,i,il,dt);continue}
   // Taunts: the taunter walks (tauntMoveSlow); a hit, grab, push or car ends it early (interruptAction), and the
   // player's own Push, attack, Grab or ability cancels it (above).
   if(p.taunt){tauntStep(p,dt,i);continue}
@@ -46,7 +45,6 @@ function updatePlayers(dt){
   if(mashOn()&&(i.light||i.heavy||i.grab)&&!p.carry&&!p.pushLunge&&(blocking||ph.on)&&leaveGuard(p))blocking=false;
   if(p.carry&&(i.light||i.heavy||i.grab)){if(blocking||ph.on)beep(150,.05,'triangle',.02);else throwPart(p)}
   else if(blocking||ph.on||p.pushLunge){if(i.light||i.heavy||i.grab){beep(150,.05,'triangle',.02);if(mashOn())p.stats.pressesEaten++}}
-  else{let kind=attackPress(p,i,dt),held=p.tapHeld;p.tapHeld=0;if(kind&&startAttack(p,i,il,kind)){if(kind==='heavy'&&held>0){p.atk.t=Math.min(held,settings.heavyStartup*.95);p.stats.heavyHolds++}else if(kind==='light'&&settings.attackMode==='tap')p.stats.lightTaps++;attackStep(p,i,il,0);continue}}
   // Current input sets facing before actions so Push uses the pressed direction.
   if(!p.pushLunge&&il>.1){p.fx=i.x/il;p.fy=i.y/il}
   if(!blocking){if(ph.on){if(i.push)beep(150,.05,'triangle',.02)}else pushInput(p,i,dt)}if(p.chargeT!=null&&!p.pushLunge)max*=settings.pushChargeMoveScale;if(ph.on)max*=settings.phaseMoveScale;
@@ -54,7 +52,7 @@ function updatePlayers(dt){
    let slipDecay=Math.exp(-settings.iceFriction*dt);p.vx*=slipDecay;p.vy*=slipDecay}let speed=len(p.vx,p.vy);if(speed>max){p.vx=p.vx/speed*max;
    p.vy=p.vy/speed*max}}else{p.vx=i.x*max;p.vy=i.y*max}if(blocking){p.vx*=settings.blockMoveScale;p.vy*=settings.blockMoveScale}moveWalkingPlayer(p,dt)}
  }
- resolvePushLungeContacts();resolveStrikes();resolvePlayers();settleObstacleOverlaps();
+ resolvePushLungeContacts();resolvePlayers();settleObstacleOverlaps();
  for(let p of players)if(p.alive)settleKnockback(p);
  for(let p of players){if(!p.alive)continue;if(p.knockActive&&!isKnockedBack(p)){p.knockActive=false;p.thrown=false;p.knockKind=''}if(p.immuneOnLand&&!isKnockedBack(p)){p.immuneOnLand=false;p.grabImmuneT=Math.max(p.grabImmuneT,settings.snapImmunity)}
   if(p.trail){p.trail=p.trail.filter(q=>simTime-q.t<TRAIL_LIFE);if(!p.trail.length&&!p.thrown)p.trail=null}if(p.protected){let s=spawnOf(p);if(len(p.x-s.x,p.y-s.y)>SPAWN_R)p.protected=false}}

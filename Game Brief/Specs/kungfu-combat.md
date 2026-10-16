@@ -1,6 +1,6 @@
 Status: agreed 2026-10-16 (grilled in 34 questions); S0 built as K01 and fixed as K02, and its test passed on K02
-(2026-10-16): **go** on the bake. S1 built as K03 and its test passed (2026-10-16). S2 is next, on the
-`kungfu-combat` branch.
+(2026-10-16): **go** on the bake. S1 built as K03 and its test passed (2026-10-16). S2 built as K04 (2026-10-16);
+its test is next, on the `kungfu-combat` branch.
 
 # Kung fu combat (Lugaru-style experiment)
 
@@ -157,7 +157,9 @@ A scripted dummy behind a dev flag so the designer can test solo: it stands (S1)
   `push.js`, `guard.js`, `phase.js` and `mash.js` stay in the repo but out of the build.
   **Amended in S1's grilling:** those five files feed 160 symbols to 25 other files (HUD, effects, previews, menus), so
   they stay in the build as dead code: the duel never calls them. Each leaves the build in the slice that replaces its
-  callers (S2 damage and HUD, S4 guard, S5 grab and push).
+  callers (S2 damage and HUD, S4 guard, S5 grab and push). **S2:** combat.js left; its old strikes went with their dead
+  callers, and the rest moved to the files that leave later (guard cues to guard.js, grab and damage tunes to
+  grapple.js, King of the Hill's death and damage to push.js).
 - King of the Hill, traffic and the old combat previews on the settings screen may break or be hidden on the branch.
   The X42 UI (menus, character select, settings) stays.
 - Every source file stays under about 40 KB; `npm run check` keeps passing, with `tools/smoke.mjs` adapted to the
@@ -334,6 +336,61 @@ keyboard and pad, pause and settings) and found everything working, with no note
 Duel: walk 6, run 14, crouch-walk 3 R/s; jump 1.2 R over 0.6 s; roll 6 R in 0.55 s; Cadence × 1, Step lift × 3;
 camera 38°, margin 3 R, closest 0.25; arena 32 R). The known gaps above stay open.
 
+## S2 build note (K04, 2026-10-16)
+
+`prototypes/K04-duel-striking.html` (`0.31.0+K04`, every X42 flag on). S2's grilling (16 questions, two rounds and
+one mid-build) settled it; every value is in **Settings › Duel** (Strikes, Hits, KO and rounds; the dummy under
+Movement):
+
+- **String:** Attack (G, `.`, pad X) on the ground throws jab → hook → roundhouse through the clip player, each with its
+  startup speed (jab ×2, hook ×1.5, roundhouse ×2.5). A press any time during a hit queues the next, which starts
+  3 frames after the active frames (String chain point), cutting the recovery; whiffed hits chain too. Nothing cancels a
+  move; the roundhouse always recovers fully. Running brakes into the jab; crouched, rolling or airborne, Attack does
+  nothing (S5). Each hit snaps to face the opponent within 6 R and lunges 0.3, 0.4 or 0.6 R.
+- **Hits:** a 0.32 R sphere rides the move's hand or foot (`ANIM_MOVES` frames) and tests the other fighter's hurt zones
+  on its drawn pose (`duelShape`): head sphere 0.55 R, torso capsule 0.6 R (hips to shoulders), a 0.35 R capsule per
+  leg; head first. Hits on one step land together, so moves trade; a hit cuts the victim's move (a counter-hit).
+- **Found in the build (Q16):** Mixamo's jab lands at a human's shoulder, the chibi's chest (1.05 R), and the crouch
+  only lowers the big head from 1.95 R to about 1.6 R (the body is rigid on hips 0.3 R up), so a jab could not whiff
+  over a crouch. Fixes: **Jab height lift** (+1.0 R at full reach, eased in and out: the jab is a head hit) and **Crouch
+  head tuck** (0.6 R: the head sinks into the shoulders while crouched, to about 1.1 R). Both are duel-side: the Anim
+  Lab shows neither.
+- **Damage:** health 100 per round; jab 14, hook 20, roundhouse 30; head ×1.3, torso ×1, legs ×0.8. Measured from the
+  usual range: jab (head) 18, hook (torso) 20, roundhouse (head) 39, so a landed string does 77 and 4–6 hits KO.
+- **Hit-stun and knockback:** head 0.5 s, torso 0.55, legs 0.35, no input; knockback jab 0.4, hook 0.6, roundhouse 2.5 R
+  over 0.2 s. The jab-to-hook gap measures about 0.48 s, so a landed jab just carries the string.
+- **Reactions** (procedural, Hit reaction ×): head nods and tilts away 35°, torso folds 25°, legs dip the hips 0.12 R
+  and buckle the struck knee; each peaks at once (held through the hit-stop) and springs back with one undershoot over
+  0.25, 0.3 or 0.2 s. Hit-stop 90, 70, 50 ms; shake and rumble by zone; the strike's sound, flash and particles.
+  **Eyes on the opponent** (on): during a strike the head turns to the opponent within the neck cap (the hook's watch
+  item).
+- **KO and rounds:** 0 health plays `koFeedback` → `spawnRemains` (the roundhouse 'heavy', the punches 'light') with a
+  250 ms hit-stop, then 0.5 s at 0.3× speed. A K.O. callout; the winner plays Victory from 0.6 s; after a 2.5 s hold the
+  next round starts with its intro (ROUND n, then FIGHT!, 1.5 s, nobody moves). A trade that KOs both is a double K.O.:
+  no point, the round replays. First to 3 (Rounds to win; Match options too) ends on the round tally ("X WINS THE
+  DUEL!", the only tally), ratings if on, then the awards; Rematch and the pause menu work as before.
+- **HUD:** a health bar per fighter along the top (P1 left, P2 mirrored), in the fighter's colour over a white lag
+  chunk, red and pulsing under 30%, with a gold pip per round won. The name tag drops with the crouch's head.
+- **Stats and results:** each round goes into `completedRounds` (winner, `ko` or `doubleKO`, duration, stats). Shared
+  fields stay (score = rounds won, deaths = KOs taken, the prize, push and carrier fields 0); the duel adds strikes,
+  strikesLanded, whiffs, headHits, torsoHits, legsHits, hitsTaken, longestString, counterHits. The stats panel shows the
+  shared table, a Striking table and the rounds. Awards: Head Hunter, Untouchable, Whiff Merchant, Combo Artist.
+- **Sparring dummy:** Dummy attacks Off, Steady (1.5 s) or Random (0.8–2.5 s), counted only while you stand within its
+  snap range; Dummy string length 1 (default), 2, 3 or Random. It lunges like a fighter (planted otherwise), takes hits
+  and can be KO'd, so a solo match reaches the awards.
+- **Anim Lab:** Hurt zones (on) draws the hurt zones in see-through green.
+- **Tools:** `DBG.play()`, `face()`, `attack()`, `ko()`; the smoke check adds the string, a head hit, a whiff over a
+  crouch, a KO, a double K.O., rounds to the tally and awards, the results JSON, rematch and the dummy's rhythm.
+
+**Known gaps:** the Lab's startup speed (`ANIM_MOVES` ss) and the duel's (Settings) are separate copies; the KO'd
+fighter's remains are kept inside the avenue, not the dojo fences (unchecked); Key Bindings' ability row still offers
+Block and Phase pad buttons (S1). The roundhouse often counts as a head hit at close range (its foot reaches the chin).
+
+**Open for the S2 test:** startup speeds against real hits; the chain point and whether the string should be a true
+combo; damage and hits to KO; hit-stun, knockback and the reactions' size; hit-stop, shake and rumble per zone; the jab
+lift and head tuck (read and fairness); eyes on the opponent; the intro, KO hold and slow motion; the dummy's rhythm;
+the watch items above (the hook's back turn, the roundhouse's head tilt).
+
 ## Tickets
 
 - [x] Design grilling (2026-10-16): this spec
@@ -343,7 +400,7 @@ camera 38°, margin 3 R, closest 0.25; arena 32 R). The known gaps above stay op
   defaults stand
 - [x] S1 build: movement, camera, arena, idle dummy (K03, 2026-10-16; see the S1 build note)
 - [x] S1 test (2026-10-16): passed on K03, no notes; K03's defaults stand
-- [ ] S2 build: striking, hit zones, KO and rounds, rhythm dummy
+- [x] S2 build: striking, hit zones, KO and rounds, rhythm dummy (K04, 2026-10-16; see the S2 build note)
 - [ ] S2 test
 - [ ] S3 build: knockdown ragdoll and get-up
 - [ ] S3 test
