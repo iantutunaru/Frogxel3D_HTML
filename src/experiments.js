@@ -12,4 +12,5 @@ export default [
   {id: '42.02', flag: 'csRework', slug: 'character-select-rework', title: 'Character select rework', with: ['42.01']},
   {id: '42.03', flag: 'menuStage', slug: 'menu-stage', title: 'Menu stage', with: ['42.01', '42.02']},
   {id: '42.04', flag: 'padIcons', slug: 'pad-icons', title: 'Pad icon prompts', with: ['42.01', '42.02', '42.03']},
+  {id: '42.05', flag: 'uiStage', slug: 'ui-stage', title: 'UI stage scaling', with: ['42.01', '42.02', '42.03', '42.04']},
 ];

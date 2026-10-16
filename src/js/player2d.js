@@ -16,7 +16,7 @@ function drawSignFrame(x,W,H,o){let sil=o.mode==='sil',c=sil?PORTRAIT_SIL_FRAME:
 const PORTRAIT_BREATH_STEPS=24;let portraitRaf=0;
 function portraitHTML(slot,mode,sp=AV_SPECIES[slot],frame='none'){return `<canvas class="portrait" data-slot="${slot}" data-sp="${sp}" data-mode="${mode}" data-frame="${frame}"></canvas>`}
 function drawPortrait(cv,now){let slot=+cv.dataset.slot,mode=cv.dataset.mode,sp=cv.dataset.sp,frame=cv.dataset.frame,t=now*.001+slot*.83,
-  dpr=renderDpr(),w=Math.round(cv.clientWidth*dpr),h=Math.round(cv.clientHeight*dpr);if(!w||!h)return;
+  dpr=renderDpr()*(EXP.uiStage&&cv.closest('.cx-stage,.ui-stage')?._s||1),w=Math.round(cv.clientWidth*dpr),h=Math.round(cv.clientHeight*dpr);if(!w||!h)return;
  let dmg=mode==='idle'?+(cv.dataset.dmg||0):0,shown=mode==='idle'&&t%3.6<.14?'blink':mode,breathes=mode==='idle'||mode==='win',step=breathes?Math.round((t*2.4/TAU%1)*PORTRAIT_BREATH_STEPS):0,sweat=dmg>=3?Math.floor(t*8):0,look=portraitLook(cv),key=[w,h,sp,frame,shown,step,dmg,sweat,look].join();
  if(cv._k===key)return;cv._k=key;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
  let x=cv.getContext('2d'),o={sp,color:dmg>=2?hexMix(colors[slot],'#0f1318',.18):colors[slot],mode:shown,dmg,t,look,breath:breathes?Math.sin(step/PORTRAIT_BREATH_STEPS*TAU):0};x.clearRect(0,0,w,h);

@@ -13,7 +13,7 @@ HUD, UI overlays, the 3D floor's decal texture and settings previews; the world 
 | `style.css` | CSS: shared UI, storybook screens (main menu, character select, overlays, Key Bindings), settings |
 | `style-match.css` | CSS: game layout, 3D view, perf overlay, match clock, player cards, HUD meters and stamps |
 | `style-flow.css` | CSS: Audio panel, round tally, awards, player ratings, on-critter HUD |
-| `style-cs.css` | CSS: X42.02's character select, Match options and How to Play stage; X42.03's main menu and Key Bindings on it (`.mst`) |
+| `style-cs.css` | CSS: X42.02's character select, Match options and How to Play stage; X42.03's main menu and Key Bindings on it (`.mst`); X42.05's 1280×720 overlay stage (`.ui-stage`, `.ust`) |
 | `settings.html` | settings screen: header, JSON box, category nav; Score, Lobby, Round, Movement, Push/Dash, Block |
 | `settings-rules.html` | settings categories Phase, Combat, Traffic |
 | `settings-view.html` | settings categories Streets to Playtest Log; closes the settings screen |
@@ -41,7 +41,7 @@ HUD, UI overlays, the 3D floor's decal texture and settings previews; the world 
 | `movement.js` | `updatePlayers`, `resolvePlayers` |
 | `mash.js` | X42.01 (`EXP.mashMelee`): input buffer, attacks out of Block and Phase, Snap mash-out and throw cut, mash wiggle |
 | `rules.js` | X42.01: character select's Match rules panel and footer chip, the cards' buffer chip, their help texts |
-| `csx.js` | X42.02 (`EXP.csRework`): three-row character select, Match options with Save, How to Play, the scaled stage; X42.03 (`EXP.menuStage`) puts the main menu and Key Bindings on it |
+| `csx.js` | X42.02 (`EXP.csRework`): three-row character select, Match options with Save, How to Play, the scaled stage; X42.03 (`EXP.menuStage`) puts the main menu and Key Bindings on it; X42.05 (`EXP.uiStage`) puts the audio menu, tally, awards, ratings, Stats panel and pause menu on a 1280×720 stage (`uiStageInit`) |
 | `padicons.js` | X42.04 (`EXP.padIcons`): pad prompts as X42.02's round Xbox icons (`padIco`), their canvas twin for the tutorial bubble (`padIconCanvas`), the page's fixed pad keycaps swapped at load |
 | `traffic.js` | routes, vehicle types and lanes, waves, out of bounds, threats, shield cars |
 | `match.js` | zone, round time, flow (tally, next round, rematch), stats, results JSON |
@@ -49,7 +49,7 @@ HUD, UI overlays, the 3D floor's decal texture and settings previews; the world 
 | `draw2d-town.js` | interpolation; 2D floor layers for the 3D decal texture: zone floor, spawns, beds, ground decor; building sizes |
 | `draw2d-road.js` | 2D floor layers and previews: side edges, ground, plazas, minimap, road, median, telegraphs |
 | `avatar2d.js` | species, avatar units, face anchors, crowns, gore colours, health tiers and body colour |
-| `player2d.js` | sign frames and portraits (busts are `drawBust3D`), `drawPlayerAvatar`, defence and combat cues, HP ring |
+| `player2d.js` | sign frames and portraits (busts are `drawBust3D`; on a stage they draw at its scale under X42.05), `drawPlayerAvatar`, defence and combat cues, HP ring |
 | `remains.js` | remains, decals, gore, carrying parts, comic bursts, iris |
 | `audio.js` | voice blips, music, volumes, audio wake |
 | `fx.js` | scene, shake, death and other feedback effects, respawn drop-in, bursts |

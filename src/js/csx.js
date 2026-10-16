@@ -21,9 +21,11 @@ function csBtn(k,dir){if(k==='view')return `<i class="cx-btn view">${CS_VIEW}</i
  let shape=/^[lr]b$/.test(k)?'sh':/^[lr]t$/.test(k)?'tr':k;return `<i class="cx-btn ${shape}">${k.toUpperCase()}</i>`}
 function csBadge(slot){return 'P'+(slot+1)}
 
-// Stage: every .cx-stage scales uniformly to fit the window, centred.
-function csFit(){let S=Math.min(innerWidth/CS_W,innerHeight/CS_H),x=(innerWidth-CS_W*S)/2,y=(innerHeight-CS_H*S)/2;
- for(let st of $$('.cx-stage'))st.style.transform=`translate(${x}px,${y}px) scale(${S})`}
+// Stage: every .cx-stage scales uniformly to fit the window, centred. X42.05's 1280×720 .ui-stage fills the same box
+// (1.5× the scale). Each stage keeps its scale in _s for the portraits drawn on it.
+function csFit(){let S=Math.min(innerWidth/CS_W,innerHeight/CS_H),x=(innerWidth-CS_W*S)/2,y=(innerHeight-CS_H*S)/2,u=S*CS_W/1280;
+ for(let st of $$('.cx-stage')){st.style.transform=`translate(${x}px,${y}px) scale(${S})`;st._s=S}
+ for(let st of $$('.ui-stage')){st.style.transform=`translate(${x}px,${y}px) scale(${u})`;st._s=u}}
 
 // Builds the new screens once, before init.js binds its handlers: the character select stage beside the hidden old
 // markup, the How to Play screen (the tips grid moves into it, keeping its live texts) and its main-menu pill.
@@ -145,3 +147,9 @@ function menuStageInit(){if(!EXP.menuStage)return;let mm=$('#mainMenu'),kb=$('#k
  for(let [el,k] of [[kb.querySelector('#kbBack kbd:nth-of-type(2)'),'b'],[kb.querySelector('.kb-hint .key.round'),'a']])if(el)el.outerHTML=csBtn(k);
  mm.classList.add('mst');kb.classList.add('mst');csFit()}
 menuStageInit();
+// X42.05 (uiStage, built on X42.04): the audio menu, round tally, awards, rating cards, Stats panel and pause menu move
+// onto a 1280×720 stage, so each looks as it does in a 1280×720 window at any size. The overlay itself (dim and blur)
+// still fills the window, and the stage lets clicks through to it, so clicking beside a panel still closes it.
+function uiStageInit(){if(!EXP.uiStage)return;for(let id of ['audioPanel','pauseMenu','tally','awards','ratings','statsPanel']){let ov=$('#'+id),
+ st=document.createElement('div');st.className='ui-stage';st.append(...ov.childNodes);ov.append(st);ov.classList.add('ust')}csFit()}
+uiStageInit();

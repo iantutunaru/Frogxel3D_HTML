@@ -104,3 +104,21 @@
     .pad-ico .cx-btn.tr{height:2.6em;border-radius:1.05em 1.05em .45em .45em}
     .pad-ico .cx-btn svg{width:76%;height:76%}.pad-ico .cx-btn.view svg{width:55%;height:55%}.toast .pad-ico{margin:-.35em .1em}
     .pz-hint .pad-ico .cx-btn,.toast .pad-ico .cx-btn,.rt-hint .pad-ico .cx-btn{box-shadow:0 0 0 .12em rgba(255,255,255,.75)}
+    /* X42.05 (uiStage): the audio menu, round tally, awards, rating cards, Stats panel and pause menu on a 1280×720
+       stage that csFit scales to the window. Fixed sizes stay; sizes that followed the window take their 1280×720
+       values. The overlay behind still fills the window, and clicks pass the stage through to it. */
+    .ui-stage{position:absolute;left:0;top:0;width:1280px;height:720px;box-sizing:border-box;transform-origin:0 0;pointer-events:none}.ui-stage>*{pointer-events:auto}
+    .flow.ust{padding:0}.flow.ust>.ui-stage{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px 24px 94px}
+    .audio-overlay.ust>.ui-stage,.stats-panel.ust>.ui-stage{display:flex;align-items:center;justify-content:center}.stats-panel.ust>.ui-stage{padding:24px}
+    .audio-overlay.ust .audio-panel{width:480px}.audio-overlay.ust .audio-panel h2{font-size:43px}
+    .ust .fpill,.ust .fpill:focus-visible{font-size:24px}.ust .fpill.small-pill,.ust .fpill.small-pill:focus-visible{font-size:14px}
+    .ust .flow-foot{left:64px;right:64px;bottom:36px}
+    .ust .tally-head{gap:12px}.ust .laurel{width:86px}.ust .trophy{width:137px}.ust .tally-round{font-size:19px}.ust .tally-rows{gap:12px;width:900px}
+    .ust .trow{grid-template-columns:40px 1fr;gap:18px}.ust .trow .tag{font-size:16px}.ust .tbar{gap:24px;height:68px}.ust .tpips{gap:24px}.ust .tpips i{width:33px}
+    .ust.awards h1{font-size:65px}.ust .aw-moral{font-size:14px;max-width:760px}.ust .aw-cards{gap:23px}.ust .aw-card{width:205px;padding-top:12px;gap:8px}
+    .ust .aw-flag{font-size:16px}.ust .aw-pill{padding:7px 8px;font-size:14px}.ust .aw-pill small{font-size:10px}
+    .ust.ratings h1{font-size:50px}.ust .rt-sub{font-size:13px}.ust .rt-cards{gap:20px}.ust .rt-card{width:243px}.ust .rt-name{font-size:15px}
+    .ust .rt-row{font-size:11.5px}.ust .rt-dots i{height:19px;font-size:11px}.ust .rt-done{font-size:14px}.ust .rt-timer{width:600px}
+    .ust .sp-card{width:1100px;max-height:634px}
+    .ust .pz-head{left:128px;top:79px}.ust .pz-head h2{font-size:86px}.ust .pz-build{margin-top:10px;font-size:11.5px}.ust #pausedBy,.ust #pauseTraffic,.ust #pauseLog{font-size:11.5px}
+    .ust .pz-pills{right:205px;top:317px;gap:10px}.ust .pz-pills .fpill,.ust .pz-pills .fpill:focus-visible{font-size:39px}.ust .pz-hint{left:128px;bottom:58px}

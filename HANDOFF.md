@@ -11,14 +11,15 @@ build. Keep this file under 3 KB: status, next step, commands, gotchas. Everythi
   ([spec](Game%20Brief/Specs/X42.01-mash-friendly-melee.md)) mash-friendly melee, Match rules panel; **X42.02**
   ([spec](Game%20Brief/Specs/X42.02-character-select-rework.md)) three-row character select, Match options, How to
   Play; **X42.03** ([spec](Game%20Brief/Specs/X42.03-menu-stage.md)) main menu and Key Bindings on the stage;
-  **X42.04** ([spec](Game%20Brief/Specs/X42.04-pad-icons.md)) pad prompts as icons.
+  **X42.04** ([spec](Game%20Brief/Specs/X42.04-pad-icons.md)) pad prompts as icons; **X42.05**
+  ([spec](Game%20Brief/Specs/X42.05-ui-stage.md)) overlays on a scaled stage.
 - **`lobby` branch**: the bootcamp and the lobby rebuild (X41.01, X41.02, parked on main), no deadline. It holds
   main up to I42 through an ours-merge, so a plain `git merge main` brings only later work; X42.01's and X42.02's
   character select will conflict there with the bootcamp.
 
 ## Next
 
-Playtest X42.01–02 at the table, X42.03–04 at the desk (X42.04's file has all four). Settle them
+Playtest X42.01–02 at the table, X42.03–05 at the desk (X42.05's file has all five). Settle them
 (X42.01's panel half goes if X42.02 is adopted), cut I43. A GDD v0.4 should absorb the baseline changes.
 
 ## Commands (repo root; usage in each script's header)
