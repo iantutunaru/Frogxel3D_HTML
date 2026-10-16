@@ -1,6 +1,6 @@
 Status: agreed 2026-10-16 (grilled in 34 questions); S0 built as K01 and fixed as K02, and its test passed on K02
-(2026-10-16): **go** on the bake. S1 built as K03 and its test passed (2026-10-16). S2 built as K04 (2026-10-16);
-its test is next, on the `kungfu-combat` branch.
+(2026-10-16): **go** on the bake. S1 built as K03 and its test passed (2026-10-16). S2 built as K04 and its test passed
+(2026-10-16). S3 is next, on the `kungfu-combat` branch.
 
 # Kung fu combat (Lugaru-style experiment)
 
@@ -391,6 +391,12 @@ combo; damage and hits to KO; hit-stun, knockback and the reactions' size; hit-s
 lift and head tuck (read and fairness); eyes on the opponent; the intro, KO hold and slow motion; the dummy's rhythm;
 the watch items above (the hook's back turn, the roundhouse's head tilt).
 
+**S2 test (K04, 2026-10-16): passed.** The designer played K04's manual test cases (striking, hit zones, reactions, KO
+and rounds, the dummy's rhythm, settings, keyboard and pad, layout) and found everything working, with no notes. K04's
+defaults stand (Settings › Duel: health 100; jab 14, hook 20, roundhouse 30; head ×1.3, torso ×1, legs ×0.8; startup
+speeds ×2, ×1.5, ×2.5; chain point 3 frames; hit-stun 0.5, 0.55, 0.35 s; jab lift 1.0 R, head tuck 0.6 R; eyes on the
+opponent on; KO hold 2.5 s; the dummy Steady, 1.5 s, one jab). The known gaps above stay open.
+
 ## Tickets
 
 - [x] Design grilling (2026-10-16): this spec
@@ -401,7 +407,7 @@ the watch items above (the hook's back turn, the roundhouse's head tilt).
 - [x] S1 build: movement, camera, arena, idle dummy (K03, 2026-10-16; see the S1 build note)
 - [x] S1 test (2026-10-16): passed on K03, no notes; K03's defaults stand
 - [x] S2 build: striking, hit zones, KO and rounds, rhythm dummy (K04, 2026-10-16; see the S2 build note)
-- [ ] S2 test
+- [x] S2 test (2026-10-16): passed on K04, no notes; K04's defaults stand
 - [ ] S3 build: knockdown ragdoll and get-up
 - [ ] S3 test
 - [ ] S4 build: reversal and block

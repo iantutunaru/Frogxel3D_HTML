@@ -9,7 +9,7 @@ Keep this file under 3 KB: status, next step, commands, gotchas. Everything else
   (its Deviations table).
 - S0 done (K01, K02): **go** on the bake.
 - S1 done (K03, test passed): the 1v1 duel (`DUEL` in core.js, `src/js/duel*.js`) replaces King of the Hill.
-- **S2 built: `K04-duel-striking.html`** (untested): the Attack string, hit spheres against hurt zones, reactions,
+- **S2 done: `K04-duel-striking.html`** (test passed): the Attack string, hit spheres against hurt zones, reactions,
   damage, KO, rounds first to 3, health HUD, awards, the dummy's rhythm
   ([S2 note](Game%20Brief/Specs/kungfu-combat.md#s2-build-note-k04-2026-10-16)). combat.js left the build; guard,
   phase, push, grapple and mash stay as dead code.
@@ -17,7 +17,7 @@ Keep this file under 3 KB: status, next step, commands, gotchas. Everything else
 
 ## Next
 
-**S2 testing chat** on K04: notes become candidates (K05) or the test passes; then S3 (ragdoll, get-up, stomp).
+**S3 build chat** (knockdown): ragdoll, ground state, get-up choices, stomp, as K05; then its testing chat.
 
 ## Commands (repo root; usage in each script's header)
 
