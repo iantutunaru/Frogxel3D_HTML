@@ -1,7 +1,8 @@
 // ---------- Duel (kungfu-combat, S1: movement) ----------
 // The 1v1 duel replaces King of the Hill's simulation on this branch (simulate calls duelStep): no zone, traffic,
 // clock or rounds yet. The 2D sim keeps its circle bodies and gains a height: p.z (world units above the floor) and
-// p.vz. Each fighter's movement state is p.mv (duelFresh): st is 'ground', 'air' or 'roll'; crouch is the held crouch;
+// p.vz. Each fighter's movement state is p.mv (duelFresh): st is 'ground', 'air', 'roll', or S3's 'down' and 'getup'
+// (src/js/duel-down.js); crouch is the held crouch;
 // run the automatic run; spd the ground speed (walls stop the body, not the speed, so a run slides along a fence); holdT how long a direction has been held (the keyboard's run trigger); landT the landing
 // squash left; the roll's clip, direction, time and progress along the clip's own travel curve; pl the clip player
 // (src/js/duel-anim.js picks its clip from this state). Walls, arena and camera: src/js/duel-world.js.
@@ -14,7 +15,7 @@ function duelU(){return PLAYER_R*PLAYER_VISUAL_SCALE}
 // The jump: its launch speed and gravity from its height and air time (world units, seconds).
 function duelJump(){let h=settings.duelJumpHeight*duelU(),T=Math.max(.1,settings.duelJumpTime);return{vz:4*h/T,g:8*h/T/T}}
 function duelFresh(){return{st:'ground',crouch:false,run:false,spd:0,holdT:0,landT:0,roll:null,airSpeed:0,pl:animPlayer('fighting_idle'),key:'',keyT:0,
- atk:null,stun:0,kb:null,react:null,wait:null,eyes:0,topDy:0}}
+ atk:null,stun:0,kb:null,react:null,wait:null,eyes:0,topDy:0,down:null,getup:null}}
 const DUEL_IDLE={x:0,y:0,mag:0,pad:false,jump:false,crouch:false,crouchEdge:false,attack:false,taunt:-1};
 // Pad: A jumps, B crouches (held), X attacks, the D-pad taunts. Keyboard: the Push key jumps, the Heavy key crouches. A stick's
 // tilt is its length past the 0.18 dead zone, kept raw so a full tilt reads 1.
@@ -27,9 +28,11 @@ function duelInput(p){let j=p.input,o={...DUEL_IDLE};
 // One fixed step: the round's clock (duelRoundStep, which slows the step in a KO's slow motion), each living fighter
 // moves, bodies and walls resolve, each clip player advances, then the strikes' active frames test their hits.
 function duelStep(dt){dt*=duelRoundStep(dt);let frozen=phase!=='play'||!!duelKO;
- for(let p of players){p.mv??=duelFresh();if(!p.alive)continue;duelReactStep(p,dt);if(p.dummy)duelDummy(p,frozen,dt);else duelMove(p,frozen?DUEL_IDLE:duelInput(p),dt)}
+ for(let p of players){p.mv??=duelFresh();if(!p.alive){if(p.mv.down)duelDownStep(p,DUEL_IDLE,dt);continue}duelReactStep(p,dt);if(p.dummy)duelDummy(p,frozen,dt);else duelMove(p,frozen?DUEL_IDLE:duelInput(p),dt)}
  duelCollide();for(let p of players)if(p.alive)duelAnimStep(p,dt);duelHits()}
-function duelMove(p,i,dt){let m=p.mv,S=settings,U=duelU();m.landT=Math.max(0,m.landT-dt);duelKnockStep(p,dt);
+function duelMove(p,i,dt){let m=p.mv,S=settings,U=duelU();m.landT=Math.max(0,m.landT-dt);
+ // Down and getting up (S3, src/js/duel-down.js).
+ if(m.st==='down'){duelDownStep(p,i,dt);return}if(m.st==='getup'){duelGetupStep(p,i,dt);return}duelKnockStep(p,dt);
  // Hit-stun: no input (a stunned crouch stays down); the knockback slides the body. A move plays out with no new input.
  if(m.stun>0){m.stun=Math.max(0,m.stun-dt);i={...DUEL_IDLE,crouch:m.crouch}}
  if(m.atk&&m.st==='ground'){duelStrikeStep(p,i,dt);return}m.atk=null;let want=i.mag>.1;
@@ -42,8 +45,9 @@ function duelMove(p,i,dt){let m=p.mv,S=settings,U=duelU();m.landT=Math.max(0,m.l
   if(want){let tx=i.x/i.mag*m.airSpeed,ty=i.y/i.mag*m.airSpeed,dx=tx-p.vx,dy=ty-p.vy,d=len(dx,dy),a=S.duelAirSteer*S.duelRunSpeed*U/Math.max(.05,S.duelAccelTime)*dt;
    if(d>a){dx*=a/d;dy*=a/d}p.vx+=dx;p.vy+=dy}
   p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.z<=0&&p.vz<0){p.z=0;p.vz=0;m.st='ground';m.landT=S.duelLandTime;m.spd=len(p.vx,p.vy)}return}
- // Attack on the ground, standing or running (the run brakes into the jab); crouched it does nothing until S5's sweep.
- if(i.attack&&!m.crouch&&!i.crouch&&m.stun<=0){duelStartStrike(p,0);duelStrikeStep(p,DUEL_IDLE,dt);return}
+ // Attack on the ground, standing or running (the run brakes into the jab), or the stomp next to a downed opponent;
+ // crouched it does nothing until S5's sweep.
+ if(i.attack&&!m.crouch&&!i.crouch&&m.stun<=0){let st=duelStompFoe(p);duelStartStrike(p,st?3:0);if(st)duelStompAim(p,st);duelStrikeStep(p,DUEL_IDLE,dt);return}
  if(i.taunt>=0&&S.tauntLevel>0&&!p.taunt&&!m.crouch){startTaunt(p,i.taunt);tauntStep(p,0);return}
  // Crouch pressed while moving rolls; a direction pushed while crouched crouch-walks.
  if(i.crouchEdge&&want){duelStartRoll(p,i);return}
@@ -61,7 +65,7 @@ function duelMove(p,i,dt){let m=p.mv,S=settings,U=duelU();m.landT=Math.max(0,m.l
 const DUEL_ROLL={stand_to_roll:[14,60],run_to_rolling:[15,60]};
 function duelStartRoll(p,i){let m=p.mv,d={x:i.x/i.mag,y:i.y/i.mag},clip=m.run&&len(p.vx,p.vy)>settings.duelWalkSpeed*duelU()*1.05?'run_to_rolling':'stand_to_roll';
  if(p.taunt)cancelTaunt(p);m.st='roll';m.crouch=false;m.roll={clip,d,t:0,dur:Math.max(.1,settings.duelRollTime),k:0};p.fx=d.x;p.fy=d.y}
-function duelRollK(clip,u){let c=animLib()[clip],[a,b]=DUEL_ROLL[clip];if(!c)return u;let r0=animRoot(c,a/ANIM_FPS)[0],r1=animRoot(c,b/ANIM_FPS)[0],
+function duelRollK(clip,u,win=DUEL_ROLL[clip]){let c=animLib()[clip],[a,b]=win;if(!c)return u;let r0=animRoot(c,a/ANIM_FPS)[0],r1=animRoot(c,b/ANIM_FPS)[0],
  r=animRoot(c,(a+(b-a)*u)/ANIM_FPS)[0];return r1>r0?clamp((r-r0)/(r1-r0),0,1):u}
 function duelRollStep(p,i,dt){let m=p.mv,r=m.roll,dist=settings.duelRollDist*duelU();r.t+=dt;let k=duelRollK(r.clip,clamp(r.t/r.dur,0,1)),s=(k-r.k)*dist;r.k=k;
  p.x+=r.d.x*s;p.y+=r.d.y*s;p.vx=dt>0?r.d.x*s/dt:0;p.vy=dt>0?r.d.y*s/dt:0;
@@ -70,17 +74,18 @@ function duelRollStep(p,i,dt){let m=p.mv,r=m.roll,dist=settings.duelRollDist*due
 // strikes on its rhythm (duelDummyAttack, src/js/duel-strike.js). It is planted: bodies that meet it take the whole
 // separation (duelCollide); only its strikes' lunges and a hit's knockback move it.
 const DUMMY_TURN=5;
-function duelDummy(p,frozen,dt){let m=p.mv;p.vx=p.vy=0;duelKnockStep(p,dt);if(m.stun>0){m.stun=Math.max(0,m.stun-dt);m.wait=null}
+function duelDummy(p,frozen,dt){let m=p.mv;p.vx=p.vy=0;if(m.st==='down'){duelDownStep(p,frozen?DUEL_IDLE:duelDummyDown(p),dt);return}
+ if(m.st==='getup'){duelGetupStep(p,DUEL_IDLE,dt);return}duelKnockStep(p,dt);if(m.stun>0){m.stun=Math.max(0,m.stun-dt);m.wait=null}
  if(m.atk){duelStrikeStep(p,DUEL_IDLE,dt);return}if(!frozen&&duelDummyAttack(p,dt)){duelStrikeStep(p,DUEL_IDLE,dt);return}
  let q=duelFoe(p);if(!q||m.stun>0)return;
  let want=Math.atan2(q.y-p.y,q.x-p.x),now=Math.atan2(p.fy,p.fx),d=wrapAngle(want-now),a=now+clamp(d,-DUMMY_TURN*dt,DUMMY_TURN*dt);p.fx=Math.cos(a);p.fy=Math.sin(a)}
 // Living bodies push apart (height ignored) and lose the speed they push into each other with, the dummy never moves,
 // then every fighter stays inside the arena's fences.
-function duelCollide(){for(let pass=0;pass<3;pass++)for(let a=0;a<players.length;a++)for(let b=a+1;b<players.length;b++){let p=players[a],q=players[b];if(!p.alive||!q.alive)continue;let
+function duelCollide(){for(let pass=0;pass<3;pass++)for(let a=0;a<players.length;a++)for(let b=a+1;b<players.length;b++){let p=players[a],q=players[b];if(!p.alive||!q.alive||p.mv?.st==='down'||q.mv?.st==='down')continue;let
   dx=q.x-p.x,dy=q.y-p.y,d=len(dx,dy),min=p.r+q.r;if(d>=min)continue;let n=d>.001?{x:dx/d,y:dy/d}:{x:a%2?1:-1,y:0},o=min-d,
   kp=p.dummy?0:q.dummy?1:.5,into=(b,s)=>{let v=(b.vx*n.x+b.vy*n.y)*s;if(v>0){b.vx-=n.x*v*s;b.vy-=n.y*v*s}};
   p.x-=n.x*o*kp;p.y-=n.y*o*kp;q.x+=n.x*o*(1-kp);q.y+=n.y*o*(1-kp);into(p,1);into(q,-1)}
- let A=duelArena();for(let p of players){let r=playerWallRadius(p),x=clamp(p.x,A.x0+r,A.x1-r),y=clamp(p.y,A.y0+r,A.y1-r);
+ let A=duelArena();for(let p of players){if(p.mv?.down)continue;let r=playerWallRadius(p),x=clamp(p.x,A.x0+r,A.x1-r),y=clamp(p.y,A.y0+r,A.y1-r);
   if(x!==p.x)p.vx=0;if(y!==p.y)p.vy=0;p.x=x;p.y=y}}
 // The arena: a square duelArenaSize R across on the avenue's centre, kept inside the building rows.
 function duelArena(){let h=Math.min(settings.duelArenaSize*duelU()/2,fenceV()-PLAYER_R);return{x0:W/2-h,y0:H/2-h,x1:W/2+h,y1:H/2+h,h,cx:W/2,cy:H/2}}

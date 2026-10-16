@@ -65,10 +65,12 @@ HUD, UI overlays, the 3D floor's decal texture and settings previews; the world 
 | `world3d.js` | grounds, floor, shops, roofs, town hall |
 | `town3d.js` | south row, balustrades, underpass, podium, kerbs, furniture, backdrop |
 | `critters3d.js` | `critter3D` (with `o.anim`, a baked clip's pose), crowns, `playerCritter` |
-| `anim.js` | kungfu-combat: baked clips (`animLib`), the clip player with fades, a queue and per-move startup speed, `animRetarget` (Landmark with IK elbows and knees, or Limb reach; head against the chest; `ANIM_TUNE`), `ANIM_MOVES` frame data |
+| `anim.js` | kungfu-combat: baked clips (`animLib`), the clip player with fades, a queue and per-move startup speed (`animSs`: the duel's moves read Settings), `animRetarget` (Landmark with IK elbows and knees, or Limb reach; head against the chest; `ANIM_TUNE`; S3's whole-body retarget for the get-up clips), `animMix`, `ANIM_MOVES` frame data |
 | `anim-data-N.js` | baked Mixamo tracks written by `tools/bake-anims.mjs`: never edit or read them |
+| `ragdoll.js` | kungfu-combat S3: the 3D ragdoll (Verlet particles on the 7-part rig): `ragFromPose`, `ragLaunch`, `ragStep`, `ragPose` (a critter3D pose), `ragShape` (its hurt zones), back or front |
 | `duel-anim.js` | kungfu-combat: each fighter's clip from its movement state (`duelWant`), stride-matched walk clips, the crouch-walk sink and head tuck, `duelCritter` |
 | `duel-strike.js` | kungfu-combat S2: the Attack string, hit spheres against hurt zones (`duelShape`, `duelHits`), damage, hit-stun, knockback, KO, procedural hit reactions, eyes on the opponent, the dummy's rhythm |
+| `duel-down.js` | kungfu-combat S3: knockdown into the ragdoll, the down clock, the get-ups (in place, roll away, the get-up kick), the stomp, who may be hit, the KO's gore on the ragdoll, the floor cue, the dummy's get-up |
 | `duel-match.js` | kungfu-combat S2: rounds (intro, KO hold, double KO, match end), the health-bar HUD, the duel's awards and stats panel |
 | `duel-world.js` | kungfu-combat: the dojo yard floor, fences, the contact disc (`duelGround`) and the framing camera (`duelCam`) |
 | `vehicles3d.js` | lofts, liveries, vehicle parts and kit, `car3D` |
@@ -76,5 +78,5 @@ HUD, UI overlays, the 3D floor's decal texture and settings previews; the world 
 | `civic3d.js` | campaign boards and faces, civic props, poles, clock, street |
 | `render3d.js` | zone ring, decals, throw cues, `renderScene`, `draw3D`, perf, camera, `layout3D`, `initRenderer` |
 | `views3d.js` | small views, settings previews, menu 3D, upright overlay, iris |
-| `animlab.js` | kungfu-combat: the Anim Lab (main menu pill or `#lab`) |
+| `animlab.js` | kungfu-combat: the Anim Lab (main menu pill or `#lab`), with S3's Ragdoll button |
 | `init.js` | global key and gamepad handlers, DOM handlers, start-up |

@@ -145,7 +145,13 @@ const WAVE_PATTERNS=freezeDeep([
   duelHp:100,duelDmgJab:14,duelDmgHook:20,duelDmgKick:30,duelSsJab:2,duelSsHook:1.5,duelSsKick:2.5,duelLungeJab:.3,duelLungeHook:.4,duelLungeKick:.6,
   duelKnockJab:.4,duelKnockHook:.6,duelKnockKick:2.5,duelXHead:1.3,duelXTorso:1,duelXLegs:.8,duelStunHead:.5,duelStunTorso:.55,duelStunLegs:.35,
   duelStopHead:90,duelStopTorso:70,duelStopLegs:50,duelReact:1,duelChain:3,duelSnapRange:6,duelEyesOn:true,duelKoStop:250,duelKoSlow:.5,duelKoSlowX:.3,
-  duelLiftJab:1,duelLiftHook:0,duelHeadTuck:.6,duelRoundHold:2.5,duelIntro:1.5,duelDummyAttack:'steady',duelDummyEvery:1.5,duelDummyMin:.8,duelDummyMax:2.5,duelDummyString:1};
+  duelLiftJab:1,duelLiftHook:0,duelHeadTuck:.6,duelRoundHold:2.5,duelIntro:1.5,duelDummyAttack:'steady',duelDummyEvery:1.5,duelDummyMin:.8,duelDummyMax:2.5,duelDummyString:1,
+  // S3 knockdown (src/js/duel-down.js, ragdoll.js): which moves knock down; the ragdoll's launch (×), pop (R), spin
+  // (rad/s), bounce, limb looseness and settle time (s); the KO's launch ×; down times and get-up times (s); the
+  // roll's distance (R); the stomp's range (R), damage and startup speed; the get-up kick's damage and knockback; the dummy's.
+  duelKdJab:false,duelKdHook:false,duelKdKick:true,duelRagLaunch:1,duelRagUp:.8,duelRagSpin:3,duelRagBounce:.35,duelRagLoose:.7,duelRagSettle:.8,duelKoLaunch:1.5,
+  duelDownMin:.5,duelDownAuto:1.5,duelGetBack:.8,duelGetFront:1,duelGetRoll:.55,duelGetRollDist:4,duelGetKick:.7,duelStompRange:1.6,duelDmgStomp:20,duelSsStomp:2.1,
+  duelDmgKickUp:12,duelKnockKickUp:1.5,duelLungeKickUp:.8,duelDummyGetup:'random',duelDummyStomps:true};
  const DEFAULTS=Object.freeze({startHoldTime:3,...DUEL_DEFAULTS,...EXP.mashMelee&&{attackOutOfBlock:true,attackOutOfPhase:true,inputBufferTime:.15,snapMashBreak:3,snapMashCut:.2},...EXP.csRework&&{tutorialBubbles:false,inputBuffer:true},resumeDelay:0,debugOverlay:false,fxLungeAim:false,screenShake:true,roundWins:DUEL?3:2,roundTimeLimit:0,respawnDelay:2,
   zoneRadius:90,zoneFillTime:20,zoneDrainRate:0,moveSpeed:255,acceleration:1040,iceFriction:1.5,pushForce:2000,pushMomentumScale:.42,pushRecovery:1.1,
   pushCharges:2,pushMinGap:.2,pushChargeEnabled:true,pushChargeMin:.35,pushChargeTime:.8,pushChargeCurve:8,pushChargeMoveScale:.6,fxChargeRing:false,

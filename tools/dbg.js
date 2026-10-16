@@ -8,6 +8,7 @@
 //   DBG.endRound(i)   ends the round won by player i and opens the tally with its lock skipped (the duel: a KO, DBG.ko)
 //   DBG.finish(i)     plays the match out (player i wins each round) to the awards screen
 //   DBG.play(), DBG.face(i, j, d), DBG.attack(pad), DBG.ko(i, j)   the duel's rounds and strikes (kungfu-combat, below)
+//   DBG.down(j, i), DBG.settle(j), DBG.stand(i)   S3's knockdown (kungfu-combat, below)
 //   DBG.pads(n)       fakes n connected standard pads; DBG.press(pad, button, down) holds or releases a button
 //   DBG.teleport(i, x, y), DBG.car(lane, type, progress)
 //   DBG.lab(clip, f, o) opens the Anim Lab paused on a clip's frame (camera, focus, retarget mode)
@@ -65,10 +66,15 @@ Object.assign(DBG,{
   // face(i, j, d) puts player i d R in front of player j along x, each facing the other; attack(pad) taps a fake pad's X
   // for one step; ko(i, j) has player i jab player j out from 5 health, then plays the KO hold out.
   play(){for(let g=0;g<4000&&inMatchPlay()&&!(phase==='play'&&!duelKO);g++)stepOnce();return DBG.state()},
-  face(i=0,j=1,d=2.2){let a=players[i],b=players[j],U=duelU();Object.assign(a,{x:b.x-d*U,y:b.y,fx:1,fy:0,vx:0,vy:0});Object.assign(b,{fx:-1,fy:0});snapPrev();return DBG.state()},
+  face(i=0,j=1,d=2.2){DBG.stand(i);DBG.stand(j);let a=players[i],b=players[j],U=duelU();Object.assign(a,{x:b.x-d*U,y:b.y,fx:1,fy:0,vx:0,vy:0});Object.assign(b,{fx:-1,fy:0});snapPrev();return DBG.state()},
   attack(pad=0){DBG.press(pad,2,true);stepOnce();DBG.press(pad,2,false)},
   ko(i=0,j=1){DBG.play();if(phase!=='play')throw Error(`DBG.ko: phase is ${phase}`);DBG.face(i,j);players[j].hp=5;DBG.attack(players[i].input.pad);
     for(let g=0;g<600&&!duelKO;g++)stepOnce();if(!duelKO)throw Error('DBG.ko: no KO');for(let g=0;g<4000&&duelKO;g++)stepOnce();return DBG.state()},
+  // S3: down(j, i) knocks player j down as player i's roundhouse would, from i's side; settle(j) steps until j's body
+  // has settled (and returns its down state); stand(i) puts a downed or rising fighter back on its feet at once.
+  down(j=1,i=0){let q=players[j],p=players[i],dx=q.x-p.x,dy=q.y-p.y,d=len(dx,dy)||1;duelKnockdown(q,{x:dx/d,y:dy/d},duelMoveCfg(2),p);return DBG.state().players[j]},
+  settle(j=1){let m=players[j].mv;for(let g=0;g<600&&m.down&&!m.down.set;g++)stepOnce();let d=m.down;return d&&{set:d.set,landed:ragLanded(d.rg),setT:d.setT,t:+d.t.toFixed(2)}},
+  stand(i){let p=players[i],m=p.mv;if(!m||!p.alive||m.st!=='down'&&m.st!=='getup')return;Object.assign(m,{st:'ground',down:null,getup:null,atk:null,topDy:0});p.z=0},
   teleport(i,x,y){Object.assign(players[i],{x,y});snapPrev();return DBG.state().players[i]},
   car(lane=0,type='car',progress=0){let c=makeCar(trafficLanes[lane],progress,type);cars.push(c);return c},
   freeze(){cancelAnimationFrame(portraitRaf);portraitRaf=0},

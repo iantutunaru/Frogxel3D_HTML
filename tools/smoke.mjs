@@ -8,8 +8,10 @@
 // Steps (kungfu-combat): main menu; the Anim Lab; settings export, edit and import (and the build-ID warning); the duel
 // against the sparring dummy from one pad: walk, run, jump, roll, crouch, crouch-walk and the fences; a third player
 // refused; restart; a duel of two pads with no dummy: the jab → hook → roundhouse string, a head hit, a jab whiffing
-// over a crouch, a KO, a double KO, rounds to the tally and awards, the results JSON and rematch; the dummy striking on
-// its rhythm; quit to character select and the main menu.
+// over a crouch, S3's knockdown (the roundhouse floors the victim, which lands on its back; only the stomp hits it, once;
+// each get-up: in place, roll away, the get-up kick), a KO, a double KO, rounds to the tally and awards, the results
+// JSON and rematch; the dummy striking on its rhythm, knocked down and getting up; quit to character select and the
+// main menu. The Anim Lab's Ragdoll button.
 // Gameplay feel stays a manual check.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -77,6 +79,10 @@ async function main() {
     $('#labBack').click();({c,ok,menu:$('#mainMenu').classList.contains('active')})`);
   step('Anim Lab plays the string and scrubs', lab2.ok && lab2.c !== 'left_jab', `on ${lab2.c} after 2.5 s`);
   step('Anim Lab back to the main menu', lab2.menu);
+  const lab3 = await dbg(`DBG.lab('fighting_idle',10,{cam:'side'});$('#labRagThen').value='place';$('#labRag').click();let n=0,got=[];
+    while(lab.rag&&n<600){labRagStep(1/60);n++;for(let s of lab.rag?.slots||[])if(s?.gu&&!got.some(x=>x.startsWith(s.sp)))got.push(s.sp+':'+s.gu.k)}
+    let info=got.join(' ');$('#labBack').click();({done:!lab.rag,info,s:(n/60).toFixed(1)})`);
+  step('Anim Lab ragdoll: knocked down, lands, gets up', lab3.done && /:back|:front/.test(lab3.info), `${lab3.info} in ${lab3.s} s`);
 
   // Settings: export, change one value, import it back; then a foreign build ID must warn.
   const rt = await dbg(`show('settings');bindSettings();$('#exportSettings').click();
@@ -147,6 +153,30 @@ async function main() {
   const duck = await dbg(`let a=players[0],b=players[1];DBG.step(1);b.hp=b.hpMax;DBG.face(0,1);DBG.press(1,1,true);DBG.step(.5);let w0=a.stats.whiffs,hp=b.hp;
     DBG.attack(0);DBG.step(1);DBG.press(1,1,false);({whiffs:a.stats.whiffs-w0,lost:hp-b.hp})`);
   step('a jab whiffs over a crouch', duck.whiffs === 1 && duck.lost === 0, `${duck.whiffs} whiff, ${duck.lost} damage`);
+
+  // S3 knockdown. The roundhouse floors P2, who lands on its back; the HUD tags it DOWN; a jab passes over the body,
+  // a stomp lands once.
+  const kd = await dbg(`DBG.step(1);let a=players[0],b=players[1],k0=a.stats.knockdowns;b.hp=b.hpMax;b.x=W/2;b.y=H/2;DBG.face(0,1);DBG.attack(0);
+    for(let g=0;g<480&&b.mv.st!=='down';g++){let k=a.mv.atk;if(k&&k.i<2&&!k.next)DBG.attack(0);else stepOnce()}let st=b.mv.st,s=DBG.settle(1);updateHUD();
+    for(let g=0;g<200&&a.mv.atk;g++)stepOnce();({st,s,kd:a.stats.knockdowns-k0,tag:$('#duelHud .dh.down .dh-down')?.textContent||''})`);
+  step('the roundhouse knocks down: a ragdoll that lands on its back', kd.st === 'down' && kd.s?.set && kd.s.landed === 'back' && kd.kd === 1, `${kd.st}, ${kd.s?.landed} after ${kd.s?.t} s`);
+  step('the HUD tags the downed fighter', kd.tag === 'DOWN');
+  const stomp = await dbg(`let a=players[0],b=players[1],U=duelU(),s=ragShape(b.mv.down.rg);Object.assign(a,{x:s.hip[0]-U,y:s.hip[1],fx:1,fy:0});
+    let h0=b.hp;DBG.attack(0);let first=a.mv.atk&&DUEL_MOVES[a.mv.atk.i];for(let g=0;g<200&&!b.mv.down?.stomped&&b.mv.st==='down';g++)stepOnce();
+    let h1=b.hp;for(let g=0;g<200&&a.mv.atk;g++)stepOnce();let lay=b.mv.down&&ragLanded(b.mv.down.rg);DBG.attack(0);let second=a.mv.atk&&DUEL_MOVES[a.mv.atk.i];DBG.step(.5);
+    ({first,second,lay,dmg:Math.round(h0-h1),again:Math.round(h1-b.hp),stomps:a.stats.stompsLanded})`);
+  step('the stomp hits the downed body, once', stomp.first === 'stomp' && stomp.dmg === settings0('duelDmgStomp') && stomp.stomps === 1 && stomp.again === 0 && stomp.lay === 'back', `${stomp.first} ${stomp.dmg}, then ${stomp.second} ${stomp.again}; still on its ${stomp.lay}`);
+  const up = await dbg(`let b=players[1],m=b.mv;for(let g=0;g<600&&m.st!=='ground';g++)stepOnce();DBG.step(.3);b.x=W/2;b.y=H/2;let n0=b.stats.getupPlace;DBG.face(0,1);DBG.down(1,0);DBG.settle(1);
+    for(let g=0;g<600&&m.st==='down';g++)stepOnce();let k=m.getup?.k,c=m.pl.clip;for(let g=0;g<600&&m.st==='getup';g++)stepOnce();
+    ({k,c,st:m.st,n:b.stats.getupPlace-n0})`);
+  step('nothing chosen: gets up in place from the back', up.k === 'back' && up.c === 'getting_up_from_back' && up.st === 'ground' && up.n === 1, `${up.c}, then ${up.st}`);
+  const roll = await dbg(`let b=players[1],m=b.mv;DBG.step(.3);b.x=W/2;b.y=H/2;DBG.face(0,1);DBG.down(1,0);DBG.settle(1);DBG.step(settings.duelDownMin+.05);let x0=b.x,y0=b.y;
+    let g=navigator.getGamepads()[1];g.axes[1]=1;stepOnce();let k=m.getup?.kind;for(let n=0;n<600&&m.st==='getup';n++)stepOnce();g.axes[1]=0;
+    ({k,st:m.st,d:+(len(b.x-x0,b.y-y0)/duelU()).toFixed(1),n:b.stats.getupRoll})`);
+  step('a direction while down rolls away', roll.k === 'roll' && roll.st === 'ground' && Math.abs(roll.d - settings0('duelGetRollDist')) < 1 && roll.n === 1, `${roll.d} R`);
+  const kick = await dbg(`let a=players[0],b=players[1],m=b.mv,U=duelU();DBG.step(.3);b.x=W/2;b.y=H/2;DBG.face(0,1);DBG.down(1,0);DBG.settle(1);DBG.step(settings.duelDownMin+.05);
+    Object.assign(a,{x:b.x-1.7*U,y:b.y,fx:1,fy:0});let h=a.hp;DBG.attack(1);let k=m.getup?.kind,c=m.pl.clip;DBG.step(1.2);({k,c,st:m.st,dmg:Math.round(h-a.hp),n:b.stats.getupKick})`);
+  step('Attack while down: the get-up kick lands', kick.k === 'kick' && kick.c === 'kick_up' && kick.st === 'ground' && kick.dmg > 0 && kick.n === 1, `${kick.c}, ${kick.dmg} damage`);
   const ko = await dbg(`DBG.step(1);DBG.face(0,1);players[1].hp=5;DBG.attack(0);for(let g=0;g<600&&!duelKO;g++)stepOnce();
     ({alive:players[1].alive,wins:players[0].roundWins,call:$('#callout').textContent,end:roundData.at(-1)?.endReason})`);
   step('a KO: the struck fighter comes apart, P1 takes the round', !ko.alive && ko.wins === 1 && ko.call.includes('K.O.') && ko.end === 'ko', ko.call);
@@ -172,6 +202,9 @@ async function main() {
   const dum = await dbg(`leaveMatch('select');joined=[];settings.duelDummyAttack='steady';DBG.start(1);DBG.play();DBG.face(0,1,2.4);DBG.step(3.2);
     ({strikes:players[1].stats.strikes,hp:players[0].hp})`);
   step('the dummy attacks on its rhythm', dum.strikes >= 1 && dum.hp < 100, `${dum.strikes} strikes, P1 at ${Math.round(dum.hp)}`);
+  const dd = await dbg(`settings.duelDummyAttack='off';let d=players[1],m=d.mv;DBG.face(0,1,2.4);DBG.down(1,0);let s=DBG.settle(1);let k=null;
+    for(let g=0;g<900&&m.st!=='ground';g++){stepOnce();k??=m.getup?.kind}({landed:s?.landed,k,st:m.st,got:d.stats.getupPlace+d.stats.getupRoll+d.stats.getupKick})`);
+  step('the dummy is knocked down and gets up', dd.landed && dd.k && dd.st === 'ground' && dd.got === 1, `landed on its ${dd.landed}, ${dd.k}`);
 
   const back = await dbg(`leaveMatch('menu');({live:matchLive,menu:$('#mainMenu').classList.contains('active')})`);
   step('back to the main menu', back.menu && !back.live, back.live ? 'match still live' : '');

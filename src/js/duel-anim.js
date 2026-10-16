@@ -25,10 +25,10 @@ function duelSink(){if(duelSinkCm!=null)return duelSinkCm;let lib=animLib(),w=li
 function duelMod(name,P){if(name!=='crouched_walking')return;let d=duelSink()*settings.duelSneakSink;if(!d)return;
  for(let j=0;j<ANIM_NJ;j++){let n=ANIM_J[j];if(n==='ftL'||n==='ftR')continue;P[j*3+1]-=n==='knL'||n==='knR'?d/2:d}}
 // The clip the movement state wants: {key, clip, t0 (s), speed, loop, blend, ss (a strike's startup speed)}. null while
-// taunting (the old pose draws). A strike plays its clip (keyed by its serial, so a fresh jab restarts it); the round's
+// taunting (the old pose draws) or down (the ragdoll draws); a get-up's comes from duelGetupWant. A strike plays its clip (keyed by its serial, so a fresh jab restarts it); the round's
 // winner cheers (Victory) from 0.6 s into the KO hold.
 function duelWant(p){let m=p.mv,S=settings,U=duelU(),sp=len(p.vx,p.vy),win=(k,dur,blend)=>{let [clip,a,b]=DUEL_CLIPS[k];return{key:k,clip,t0:a/ANIM_FPS,speed:(b-a)/ANIM_FPS/Math.max(.04,dur),blend}};
- if(p.taunt)return null;
+ if(p.taunt||m.st==='down')return null;if(m.st==='getup')return duelGetupWant(p);
  if(m.atk){let c=duelMoveCfg(m.atk.i);return{key:'atk'+m.atk.n,clip:c.clip,blend:.06,ss:Math.max(.1,c.ss)}}
  if(duelKO?.winner===p&&duelKO.t>=DUEL_CHEER_AT&&m.st==='ground')return{key:'victory',clip:'victory',blend:.25};
  if(m.st==='roll'){let [a,b]=DUEL_ROLL[m.roll.clip];return{key:'roll',clip:m.roll.clip,t0:a/ANIM_FPS,speed:(b-a)/ANIM_FPS/m.roll.dur,blend:.08}}
@@ -65,12 +65,14 @@ function duelAnimT(w){return w>0?{...ANIM_TUNE,stride:ANIM_TUNE.hs/Math.max(.1,s
 // Draws a fighter: the baked pose retargeted onto its critter at its height, facing as the sim faces (eased, as
 // playerCritter eases it), with its hit reaction and, while striking, its eyes on the opponent (src/js/duel-strike.js).
 // topDy (world units) is how far the head sits below its standing height, so the name tag follows a crouch. A taunt
-// draws through the old pose system. A KO'd fighter is its remains only.
+// draws through the old pose system. A fighter down (or KO'd) draws its ragdoll; a get-up fades from it.
 const duelPoseBuf=new Float32Array(ANIM_NJ*3);
-function duelCritter(list,p,t,dt){if(!p.alive)return;let m=p.mv??=duelFresh(),want=Math.atan2(-p.fy,p.fx),sp=avSpecies(p),R=crR(p),tt=p.taunt;
- p.yaw3=p.yaw3==null?want:p.yaw3+wrapAngle(want-p.yaw3)*Math.min(1,dt*20);
+function duelCritter(list,p,t,dt){let m=p.mv??=duelFresh();if(!p.alive&&!m.down)return;let want=Math.atan2(-p.fy,p.fx),sp=avSpecies(p),R=crR(p),tt=p.taunt;
+ p.yaw3=p.yaw3==null||m.down?want:p.yaw3+wrapAngle(want-p.yaw3)*Math.min(1,dt*20);
  let o={sp,color:avatarColor(p),x:p.x,z:p.y,y:p.z||0,yaw:p.yaw3,R,t,seed:p.id,sil:rgb(p.color),face:tt?(tt.rude&&tt.kind!=='butt'?'annoyed':'happy'):null};
+ if(m.down){duelDownCritter(list,p,o);return}
  if(tt){critter3D(list,{...o,pose:'taunt',taunt:{kind:tt.kind,k:tt.t/tt.dur,rude:tt.rude}});return}
  let w=duelPose(m.pl,duelPoseBuf),c=animLib()[m.pl.clip];if(w<0||!c){critter3D(list,{...o,pose:'idle'});return}
- let a=duelRetarget(p,c,sp,w),[HY]=crHeadY(sp);duelReact(a,m.react);duelEyes(p,a,p.yaw3,dt);
+ let a=duelRetarget(p,c,sp,w),[HY]=crHeadY(sp),g=m.getup;duelReact(a,m.react);duelEyes(p,a,p.yaw3,dt);
+ if(g&&g.from&&g.t<DUEL_GETUP_MIX){let k=g.t/DUEL_GETUP_MIX;a=animMix(g.from,a,k*k*(3-2*k))}
  m.topDy=Math.min(0,ap3(animBody(a),[0,HY-a.tuck,0])[1]-HY)*R;critter3D(list,{...o,pose:'idle',anim:a})}

@@ -87,7 +87,9 @@ function stepRemains(scene,dt,list){let bx=boundsOf(list[0]||{}),fr=settings.gro
   let d=Math.exp(-(pc.z>0?.4:fr)*dt);pc.vx*=d;pc.vy*=d;pc.x+=pc.vx*dt;pc.y+=pc.vy*dt;pc.va*=Math.exp(-(pc.z>0?.3:fr*1.5)*dt);pc.a+=pc.va*dt;
   if(pc.x<0||pc.x>bx.w){pc.x=clamp(pc.x,0,bx.w);pc.vx*=-.5}if(pc.y<0||pc.y>bx.h){pc.y=clamp(pc.y,0,bx.h);pc.vy*=-.5}
   // In 3D the building fronts are walls too, so remains bounce off them and settle on the play side.
-  if(scene===gameScene){let fv=fenceV()-pc.r*.35;if(Math.abs(pc.y-H/2)>fv){pc.y=H/2+Math.sign(pc.y-H/2)*fv;pc.vy*=-.5}}
+  // The duel's dojo fences (kungfu-combat) keep them in the yard.
+  if(scene===gameScene&&DUEL){let A=duelArena(),m=pc.r*.35;if(pc.x<A.x0+m||pc.x>A.x1-m){pc.x=clamp(pc.x,A.x0+m,A.x1-m);pc.vx*=-.5}if(pc.y<A.y0+m||pc.y>A.y1-m){pc.y=clamp(pc.y,A.y0+m,A.y1-m);pc.vy*=-.5}}
+  else if(scene===gameScene){let fv=fenceV()-pc.r*.35;if(Math.abs(pc.y-H/2)>fv){pc.y=H/2+Math.sign(pc.y-H/2)*fv;pc.vy*=-.5}}
   if(pc.z<=0&&pc.kind==='body'){let tgt=Math.round((pc.a-Math.PI/2)/Math.PI)*Math.PI+Math.PI/2;pc.a+=(tgt-pc.a)*Math.min(1,dt*6)}
   if(pc.flop)for(let g of RM_FLOPS){let f=pc.flop[g];f.w+=(-70*f.a-5*f.w)*dt;f.a+=f.w*dt}
   let speed=len(pc.vx,pc.vy);

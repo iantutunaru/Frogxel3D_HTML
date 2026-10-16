@@ -3,21 +3,20 @@
 **Branch `kungfu-combat`**: a Lugaru-style 1v1 kung fu combat experiment, cut from `main` at X42.06 (I42 v0.31.0).
 Keep this file under 3 KB: status, next step, commands, gotchas. Everything else: `docs/INDEX.md`.
 
-## Status (2026-10-16)
+## Status (2026-10-17)
 
 - [Spec](Game%20Brief/Specs/kungfu-combat.md): overrides LOCKED GDD v0.3 and AGENTS.md rules on this branch only
   (its Deviations table).
-- S0 done (K01, K02): **go** on the bake.
-- S1 done (K03, test passed): the 1v1 duel (`DUEL` in core.js, `src/js/duel*.js`) replaces King of the Hill.
-- **S2 done: `K04-duel-striking.html`** (test passed): the Attack string, hit spheres against hurt zones, reactions,
-  damage, KO, rounds first to 3, health HUD, awards, the dummy's rhythm
-  ([S2 note](Game%20Brief/Specs/kungfu-combat.md#s2-build-note-k04-2026-10-16)). combat.js left the build; guard,
-  phase, push, grapple and mash stay as dead code.
+- S0–S2 done, tests passed (K01–K04): the bake, the 1v1 duel (`DUEL` in core.js, `src/js/duel*.js`) replacing King
+  of the Hill, the Attack string, hit zones, KO, rounds. guard, phase, push, grapple, mash: dead code until S4–S5.
+- **S3 built: `K05-duel-knockdown.html`**: ragdoll knockdowns and KOs (`ragdoll.js`), get-ups, the stomp
+  (`duel-down.js`), the Lab's Ragdoll button ([S3 note](Game%20Brief/Specs/kungfu-combat.md#s3-build-note-k05-2026-10-17)).
 - `main` holds I42 and X42.01–06; the `lobby` branch is parked.
 
 ## Next
 
-**S3 build chat** (knockdown): ragdoll, ground state, get-up choices, stomp, as K05; then its testing chat.
+**S3 testing chat** on K05 (the S3 note's "Open for the S3 test"); then the S4 build chat (reversal and block, the
+gate).
 
 ## Commands (repo root; usage in each script's header)
 
@@ -40,9 +39,10 @@ with `DBG(...)` (API in `tools/dbg.js`; `DBG.lab(clip, frame, o)` for the Lab), 
 3. `EXP.<name>` must be listed in `src/experiments.js`. K builds turn every open experiment on.
 4. `--dev` builds auto-pause only on Esc. `npm run check`'s smoke turns every flag on (as K builds); a `--dev` build
    needs `--exp 42.01,…,42.06` for that. `DBG.start(1)` starts against the dummy; rounds open with an intro, so
-   `DBG.play()` steps to play; `DBG.face`, `DBG.attack`, `DBG.ko` drive strikes.
+   `DBG.play()` steps to play; `DBG.face`, `DBG.attack`, `DBG.ko` drive strikes; `DBG.down`, `DBG.settle`,
+   `DBG.stand` knockdowns.
 5. `new-experiment.mjs` skips every `X<build>.NN` the register mentions: don't name future IDs there.
-6. The browser pane at an emulated 1280×720 draws small; `tools/lab-shots.mjs` gives full-size Lab shots.
+6. The browser pane draws small and caches pages (reload with `?v=N`); `tools/lab-shots.mjs` gives full-size Lab shots.
 7. Search, don't read: `docs/code-history.md` (120 KB) and `Game Brief/Build_Register_Archive.md` (60 KB).
 8. Tokens: a fresh chat per task and playtest round; past ~250k context, update this file and move on.
 9. Opus for design, grilling and 3D debugging; Sonnet (the subagent default) for tuning, docs and mechanical passes.

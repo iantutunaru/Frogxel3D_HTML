@@ -2,7 +2,7 @@
 // The arena (duelArena) is a dojo yard on the avenue's centre: packed sand inside a plank border, drawn into the floor
 // texture (drawDuelYard, from buildFloor3D), and a low wooden fence about 1 R tall on its edge (duelFences, each frame).
 // The avenue's furniture, signals, flagpoles and podium are left out (placeObstacles, worldMeshes), and no traffic runs.
-// The fences are the walls: duelCollide keeps every body inside them, with no bounce.
+// The fences are the walls: duelCollide keeps every body inside them, with no bounce; ragdolls and remains bounce off.
 const DUEL_WOOD='#a8754b',DUEL_WOOD_DARK='#7c5233',DUEL_SAND='#ead3a2';
 function drawDuelYard(x){let A=duelArena(),U=duelU(),b=U*.75,w=2*A.h;x.save();
  x.fillStyle=DUEL_SAND;x.fillRect(A.x0,A.y0,w,w);
@@ -19,8 +19,8 @@ function drawDuelYard(x){let A=duelArena(),U=duelU(),b=U*.75,w=2*A.h;x.save();
  x.strokeStyle='rgba(90,60,30,.28)';x.lineWidth=U*.12;x.strokeRect(A.x0+b+U*.06,A.y0+b+U*.06,w-2*b-U*.12,w-2*b-U*.12);x.restore()}
 // The contact disc under each fighter, on the floor: the player's colour disc (as drawPlayerGround's), shrinking and
 // fading as the fighter rises, so ground position, height and who is who read at a glance (the sun's shadow falls to
-// the east).
-function duelGround(x,p){let R=crR(p),k=1/(1+(p.z||0)/(R*1.5)),r=p.r*PLAYER_VISUAL_SCALE*(.5+.5*k);x.save();x.translate(p.x,p.y);
+// the east). Down, it is the ragdoll's cue (duelDownCue).
+function duelGround(x,p){if(p.mv?.down)return duelDownCue(x,p);let R=crR(p),k=1/(1+(p.z||0)/(R*1.5)),r=p.r*PLAYER_VISUAL_SCALE*(.5+.5*k);x.save();x.translate(p.x,p.y);
  x.globalAlpha=.2+.3*k;x.fillStyle=p.color;x.beginPath();x.arc(0,0,r,0,TAU);x.fill();x.globalAlpha=.5+.5*k;x.lineWidth=5;x.strokeStyle='rgba(15,19,24,.35)';x.stroke();
  x.lineWidth=2.5;x.strokeStyle=p.color;x.stroke();x.restore()}
 // Posts about every 2 R round the edge, two rails between them; they cast shadows and take outlines like the town.

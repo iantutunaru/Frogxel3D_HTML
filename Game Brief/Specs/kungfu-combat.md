@@ -1,6 +1,6 @@
 Status: agreed 2026-10-16 (grilled in 34 questions); S0 built as K01 and fixed as K02, and its test passed on K02
 (2026-10-16): **go** on the bake. S1 built as K03 and its test passed (2026-10-16). S2 built as K04 and its test passed
-(2026-10-16). S3 is next, on the `kungfu-combat` branch.
+(2026-10-16). S3 built as K05 (2026-10-17); its test is next, on the `kungfu-combat` branch.
 
 # Kung fu combat (Lugaru-style experiment)
 
@@ -397,6 +397,65 @@ defaults stand (Settings › Duel: health 100; jab 14, hook 20, roundhouse 30; h
 speeds ×2, ×1.5, ×2.5; chain point 3 frames; hit-stun 0.5, 0.55, 0.35 s; jab lift 1.0 R, head tuck 0.6 R; eyes on the
 opponent on; KO hold 2.5 s; the dummy Steady, 1.5 s, one jab). The known gaps above stay open.
 
+## S3 build note (K05, 2026-10-17)
+
+`prototypes/K05-duel-knockdown.html` (`0.31.0+K05`, every X42 flag on). S3's grilling (16 questions, two rounds) settled
+it; every value is in **Settings › Duel › Knockdown** (`src/js/ragdoll.js`, `src/js/duel-down.js`):
+
+- **What knocks down:** a landed roundhouse (Knocks down toggles per move: roundhouse on, jab and hook off) and every
+  KO. No low-health rule. A knockdown replaces the hit-stun and knockback; the damage still lands.
+- **Ragdoll:** Verlet particles on the 7-part rig: a rigid torso (pelvis, neck, two belly and two back points, so it
+  rests on its back or front and rolls off its side), a head on a stiff neck that never folds into the chest, hands
+  and feet within limb reach, springing toward rest by Limb looseness (0.7). Launched along the hit at the move's
+  knockback (at least 1.5 R) over 0.4 s × Launch × (1), popped Launch up (0.8 R), spun about the axis across the hit
+  (Spin 3 rad/s), Bounce 0.35, floor drag; it bounces off the fences (a thud). It settles by Settle time (0.8 s;
+  measured 0.81 s, 3 R from the hit) and lies on its back when the belly faces up: a blow to the front lands it on
+  its back (20 of 20 in the open). **Found in the build:** the fighting stance turns the torso about 58° off the
+  facing, so a blow tipped it onto its side; the ragdoll now starts squared to the facing. Spin 5 (first guess)
+  turned it past its back onto its front; 3 lands on the back. A head spring fought the floor and fences and rolled
+  lying bodies over, so the head has none.
+- **Down:** no collision; only the stomp hits it (nothing hits a tumbling body). After the body settles, Min down
+  (0.5 s; the floor disc's ring fills over it, then flashes white) opens the choices: **Attack** the get-up kick,
+  **a direction** (held from before counts) roll away along it, **Jump or Crouch** get up in place; at Auto get-up
+  (1.5 s after settling) it gets up in place by itself. In place plays getting_up_from_back (frames 0–50, 0.8 s) or
+  getting_up_from_front (48–180, 1.0 s) by how it landed; roll away plays stand_to_roll 27–60 over 0.55 s and 4 R;
+  the get-up kick plays kick_up 0–36 over 0.7 s. Each fades from the ragdoll over 0.2 s and is invulnerable, except
+  the kick from its active frames on. A hit cuts a get-up (a counter-hit).
+- **Get-ups on the chibi:** the get-up clips play through a whole-body retarget (`ANIM_FULL`: the torso takes the
+  human's whole turn, lifted clear of the floor; limbs at the chibi's reach). **Found in the build:** kick_up is a
+  kip-up; on the big-headed chibi it becomes a headstand (hips about 2.1 R up) whose stubby feet never reached a
+  standing foe, so its feet reach as the standing kicks' do (× Spread) and it springs Get-up kick lunge (0.8 R) toward
+  the opponent: it lands at frames 13–17, mostly on the head, for 12 × the zone, 1.5 R knockback, no knockdown.
+- **Stomp:** Attack standing within Stomp range (1.6 R) of a downed fighter's hips; it faces the torso and steps up to
+  1 R either way so the foot comes down on it (stomp frames 19 + 4 + 14, startup ×2.1: 0.3 s to land, about 0.9 s in
+  all). The foot (0.4 R) hits the lying body's head or torso for a flat 20 (no zone ×), jolts the ragdoll and can KO
+  ('heavy'). One stomp lands per knockdown; Attack after it throws the jab, which passes over the body.
+- **KO:** the body is a ragdoll launched × KO launch (1.5, spin 1.2×) with the cute gore on it (koFeedback →
+  `duelKoRemains`): a heavy KO (roundhouse, stomp) pops the head off as a part (the neck spurts while it tumbles) or
+  an eye; × eyes; a pool where it settles. A round's winner who is down gets up in place as the body settles, then
+  cheers.
+- **Readability:** the floor disc stretches 1.5× under the lying body with the down ring; a DOWN tag on the health
+  bar; dizzy eyes while down. The camera is unchanged.
+- **Dummy:** Dummy get-up Random (In place, Roll away, Kick), 0.3 s after Min down, rolling away from you; Dummy
+  stomps on (its rhythm throws the stomp when you are down within its reach).
+- **Anim Lab:** Ragdoll (Launch ×, Hit from °, Then: stay down, get up, roll away, get-up kick) knocks the four
+  critters down from the shown frame and gets them up; a line says how each landed. The duel's startup speeds are
+  now one copy: the Lab plays and edits Settings › Duel's (S2's gap).
+- **Stats:** knockdowns, knockedDown, stompsLanded, getupPlace, getupRoll, getupKick (stats panel's Knockdowns table,
+  results JSON); the award **Floor Inspector** (most stomps).
+- **Also:** remains stay inside the dojo fences (S2's gap). `DBG.down(j, i)`, `DBG.settle(j)`, `DBG.stand(i)`; the
+  smoke check adds the knockdown, the DOWN tag, the stomp once, each get-up, the dummy's get-up and the Lab's button.
+
+**Known gaps:** the dummy is planted, so it stomps only when you land within 1.6 R of it (lower Launch × to test it);
+a body landing within about 2 R of a fence hits it in the air and usually lands on its front; a get-up kick from a
+front landing fades through a turn (kick_up starts on the back); the Lab's critters fall into the next slot at Hit from
+0°. Key Bindings' ability row still offers Block and Phase (S1).
+
+**Open for the S3 test:** the ragdoll's feel (launch, pop, spin, bounce, looseness, settle) and the KO launch; Min
+down and Auto get-up; each get-up's time, look and invulnerability; roll distance; the get-up kick's headstand look,
+reach and lunge; the stomp's range, step, timing and damage; the down cue; the dummy's get-up; the watch items above
+(the hook's back turn, the roundhouse's head tilt).
+
 ## Tickets
 
 - [x] Design grilling (2026-10-16): this spec
@@ -408,7 +467,7 @@ opponent on; KO hold 2.5 s; the dummy Steady, 1.5 s, one jab). The known gaps ab
 - [x] S1 test (2026-10-16): passed on K03, no notes; K03's defaults stand
 - [x] S2 build: striking, hit zones, KO and rounds, rhythm dummy (K04, 2026-10-16; see the S2 build note)
 - [x] S2 test (2026-10-16): passed on K04, no notes; K04's defaults stand
-- [ ] S3 build: knockdown ragdoll and get-up
+- [x] S3 build: knockdown ragdoll, get-ups, stomp (K05, 2026-10-17; see the S3 build note)
 - [ ] S3 test
 - [ ] S4 build: reversal and block
 - [ ] S4 test: **gate**, run the success test

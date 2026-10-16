@@ -56,7 +56,7 @@ function deathFeedback(scene,p,type,angle,credit,kind='push'){if(type==='ko'){ko
 function koFeedback(scene,p,angle,credit){if(scene.sound){sweep(760,110,.45,'square',.04);beep(196,.22,'triangle',.04,.28);beep(147,.3,'triangle',.04,.4);squelch(p.deathStyle||'light');voiceBlip(p,'die')}if(scene===gameScene)musicDuck();
  scene.hitStop=Math.max(scene.hitStop,settings.hitStopMs/1000*1.5);
  if(settings.screenShake){scene.shakeAmp=Math.max(scene.shakeT>0?scene.shakeAmp:0,1.2*settings.shakeIntensity);scene.shakeTime=.25;scene.shakeT=.25}
- p.deathFx=null;countRemains(scene,p,spawnRemains(scene,p,p.deathStyle||'light',p.deathDir??angle));
+ p.deathFx=null;countRemains(scene,p,(DUEL&&p.mv?.down?duelKoRemains:spawnRemains)(scene,p,p.deathStyle||'light',p.deathDir??angle));
  p.warnTicks=0;p.landT=0;if(settings.fxCardFeedback){p.cardFx='hit';p.cardFxT=CARD_FX_TIME}if(scene.rumble)padRumble(p,300,1,.7);
  deathComic(scene,p,p.deathStyle||'light');
  if(settings.fxKillCredit)for(let a of credit){a.koT=KO_TIME;a.koSeq=(a.koSeq||0)+1;if(scene.rumble)padRumble(a,90,0,.5)}}

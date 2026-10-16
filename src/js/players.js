@@ -9,6 +9,7 @@ function freshStats(){return{taunts:0,tauntsPunished:0,partHits:0,partDamage:0,c
  pushesIntoPhase:0,carsPhased:0,phaseEndDeaths:0,phaseSaves:0,phaseDenied:0,chargesCancelled:0,pushChargesSpent:0,chargeSum:0,fullChargePushes:0,tapPushes:0,
  pushesTap:0,pushesMid:0,pushesFull:0,maxHoldFires:0,maxHoldDecays:0,emptyPushPresses:0,pushesQueued:0,whiffMeterSpent:0,lungeDistance:0,
  strikes:0,strikesLanded:0,whiffs:0,headHits:0,torsoHits:0,legsHits:0,hitsTaken:0,longestString:0,counterHits:0,
+ knockdowns:0,knockedDown:0,stompsLanded:0,getupPlace:0,getupRoll:0,getupKick:0,
  lightAttacks:0,lightHits:0,heavyAttacks:0,heavyHits:0,strikesBlocked:0,strikesParried:0,damageDealt:0,damageTaken:0,damageTakenStrikes:0,damageTakenCars:0,
   damageTakenThrows:0,combatKOs:0,combatDeaths:0,carHitsSurvived:0,grabAttempts:0,grabsLanded:0,throws:0,throwKills:0,timesGrabbed:0,grabBreaks:0,counters:0,
   timesCountered:0,timeHeld:0,thirdPartyRescues:0,staminaRefusals:0,flinches:0,lightTaps:0,heavyHolds:0,grabDashes:0,grabMisses:0,grabRefused:0,grabClashes:0,

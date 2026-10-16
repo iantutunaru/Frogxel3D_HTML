@@ -84,11 +84,11 @@ function critter3D(list,o){let R=o.R,pl=crPal(o.color),sp=o.sp,t=o.t,A3=o.anim,p
  if(o.face==='tired'&&(pose==='idle'||pose==='walk')){lean+=.18;dx+=.04;sy*=.97}
  if(pose==='idle'||pose==='walk'){let h=(o.hurt||0)*settings.hurtDroop;lean+=.2*h;dx+=.05*h;if(o.dmg>=3){let k=.9+.05*Math.abs(Math.sin(t*7.5));roll+=Math.sin(t*2.2)*.07;sy*=k;sx*=1+(1-k)*.8}}
  // A baked clip (o.anim, from animRetarget) sets the body's offset, lift and turn, and every limb; its tuck (R) sinks the
- // head into the shoulders (the duel's crouch).
+ // head into the shoulders (the duel's crouch). A whole-body pose (A3.M: lying, a ragdoll) gives the body's matrix.
  if(A3){sx=sy=1;lean=A3.lean;roll=A3.roll;dx=A3.dx;lift=0;w=wl=swing=0}
  let bob=Math.abs(Math.sin(ph))*.07*wl,tilt=o.tilt?M4.axis(o.tilt.z,0,-o.tilt.x,o.tilt.a):IDENT,
   root=o.root||M4.ch(M4.t(o.x,(o.y||0)+lift*R,o.z),tilt,M4.ry(o.yaw),M4.s(R*(1+.35*sq),R*(1-.3*sq),R*(1+.35*sq))),
-  Bm=M4.ch(root,M4.t(dx,bob+(A3?A3.lift:0),A3?A3.dz:0),M4.t(0,.5,0),M4.rx(roll),M4.rz(-lean),A3?M4.ry(A3.tw):IDENT,M4.t(0,-.5,0),M4.s(sx,sy,sx)),
+  Bm=A3&&A3.M?M4.mul(root,A3.M):M4.ch(root,M4.t(dx,bob+(A3?A3.lift:0),A3?A3.dz:0),M4.t(0,.5,0),M4.rx(roll),M4.rz(-lean),A3?M4.ry(A3.tw):IDENT,M4.t(0,-.5,0),M4.s(sx,sy,sx)),
   col=c=>o.solid?o.solid:ghost?[c[0],c[1],c[2],alpha]:c,
   tier=o.dmg||0,gf=o.gore??goreFull(),sk=e=>e&&!o.solid?{a:e.a||null,b:e.b||null,roles:crRoles(o.color,e.r||'body',o.face,gf)}:null,
   add=(sh,m,d,c,e={})=>{let rm=rim&&!e.flat&&!e.owAbs;if(show(G))P(list,sh,m,d,col(c),{pass,ow:e.owAbs??(e.ow===0?0:ow*(e.ow??1)*(rm?rimW:1)),pull:e.pull,sil:o.sil,cast:!ghost&&(e.cast??true),mode:o.solid||e.flat?1:0,ink:o.solid?o.solidInk:rm?rim:e.ink,wob:o.wob,skin:sk(e.skin)})},
@@ -104,7 +104,7 @@ function critter3D(list,o){let R=o.R,pl=crPal(o.color),sp=o.sp,t=o.t,A3=o.anim,p
  // Feet step with the walk, and in any grounded pose while moving, by speed; the penguin's are orange. Ragdolls and a
  // severed leg keep a short shin.
  // A clip's legs run hip, knee, foot (or hip to foot, straight); the feet turn with the hips.
- if(A3)for(let s of [-1,1]){G=s<0?'legL':'legR';let L=frames[G]=root,g=A3.leg[s<0?'L':'R'],F=M4.ch(L,M4.t(...g.f),M4.ry(A3.fy));
+ if(A3)for(let s of [-1,1]){G=s<0?'legL':'legR';let L=frames[G]=root,g=A3.leg[s<0?'L':'R'],F=M4.ch(L,M4.t(...g.f),A3.Mr||M4.ry(A3.fy));
   if(A3.straight)limb(L,g.hip,g.f,.11,pl.b,{ow:.7});else{limb(L,g.hip,g.k,.11,pl.b,{ow:.7});limb(L,g.k,g.f,.1,pl.b,{ow:.7})}
   if(frog){add(SHAPE.sphere,at(F,.14,-.03,0),[.38,.07,.3],pl.f);for(let k of [-1,0,1])add(SHAPE.ball,at(F,.48,-.03,k*.15),[.07,.05,.07],pl.f,{ow:.5})}
   else add(SHAPE.sphere,at(F,peng?.16:rat?.14:.06,0,0),peng?[.36,.11,.24]:rat?[.34,.1,.16]:[.27,.13,.19],peng?pl.o:rat?pl.p:isCat?pl.w:pl.f)}

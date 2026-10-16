@@ -33,7 +33,7 @@ const JS_ORDER = [
   'core', 'join', 'menus', 'settings', 'guard', 'previews-defence', 'phase', 'previews-moves', 'previews-combat',
   'arena', 'players', 'push', 'grapple', 'feedback', 'movement', 'duel', 'mash', 'rules', 'csx', 'padicons', 'setrows', 'setrows2', 'duel-set', 'setx', 'traffic', 'match', 'log',
   'draw2d-town', 'draw2d-road', 'avatar2d', 'player2d', 'remains', 'audio', 'fx', 'hud', 'main',
-  'gl', 'skins', 'world3d', 'town3d', 'critters3d', 'anim', 'anim-data-*', 'duel-anim', 'duel-strike', 'duel-match', 'duel-world',
+  'gl', 'skins', 'world3d', 'town3d', 'critters3d', 'anim', 'anim-data-*', 'ragdoll', 'duel-anim', 'duel-strike', 'duel-down', 'duel-match', 'duel-world',
   'vehicles3d', 'effects3d', 'civic3d', 'render3d', 'views3d', 'animlab', 'init',
 ];
 

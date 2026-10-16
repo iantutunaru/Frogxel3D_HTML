@@ -60,9 +60,8 @@ function animLoops(pl,c){return pl.loop??c.loop}
 function animPlay(pl,name,o={}){let lib=animLib();if(!lib[name])return;if(pl.clip&&lib[pl.clip])pl.from={clip:pl.clip,t:pl.t,loop:animLoops(pl,lib[pl.clip])};pl.clip=name;pl.t=0;
  pl.fade=0;pl.fadeDur=o.blend??ANIM_TUNE.blend;pl.loop=o.loop??null;if(o.queue)pl.queue=o.queue.slice()}
 // Advances by dt; a queued clip starts one fade before the current one ends, so the fade finishes on its last frame.
-// A move's startup plays at its startup speed (the player's own ss when set, as the duel sets it from Settings, else
-// ANIM_MOVES ss); the rest of the clip at 1.
-function animStep(pl,dt){let lib=animLib(),c=lib[pl.clip];if(!c)return;let mv=ANIM_MOVES[pl.clip],ss=pl.ss??mv?.ss,r=dt*pl.speed,d=r*(ss&&mv&&pl.t*ANIM_FPS<mv.s?ss:1);
+// A move's startup plays at its startup speed (the player's own ss when set, else animSs); the rest of the clip at 1.
+function animStep(pl,dt){let lib=animLib(),c=lib[pl.clip];if(!c)return;let mv=ANIM_MOVES[pl.clip],ss=pl.ss??animSs(pl.clip),r=dt*pl.speed,d=r*(ss&&mv&&pl.t*ANIM_FPS<mv.s?ss:1);
  pl.t+=d;if(pl.from)pl.from.t+=r;pl.fade+=Math.abs(r);
  if(pl.from&&pl.fade>=pl.fadeDur)pl.from=null;
  if(!animLoops(pl,c)&&pl.queue.length&&pl.t>=c.dur-ANIM_TUNE.blend)animPlay(pl,pl.queue.shift());
@@ -78,8 +77,12 @@ function aj(P,j){let i=AJ[j]*3;return[P[i],P[i+1],P[i+2]]}
 function animY(y,hl,cl){let i=1;while(i<hl.length-1&&y>hl[i])i++;return cl[i-1]+(y-hl[i-1])*(cl[i]-cl[i-1])/(hl[i]-hl[i-1])}
 // The body's own frame: X carries a figure-unit point on the body (critter3D's Bm without the root) to the figure's
 // frame, Xi back. The body turns about (0, .5, 0), as in critter3D.
-function animBody(a){return M4.ch(M4.t(a.dx,a.lift,a.dz),M4.t(0,.5,0),M4.rx(a.roll),M4.rz(-a.lean),M4.ry(a.tw),M4.t(0,-.5,0))}
-function animBodyInv(a){return M4.ch(M4.t(0,.5,0),M4.ry(-a.tw),M4.rz(a.lean),M4.rx(-a.roll),M4.t(0,-.5,0),M4.t(-a.dx,-a.lift,-a.dz))}
+// A whole-body pose (a.M: a lying clip, a ragdoll, a mix) carries the body's matrix itself, rotation and offset only.
+function animBody(a){return a.M||M4.ch(M4.t(a.dx,a.lift,a.dz),M4.t(0,.5,0),M4.rx(a.roll),M4.rz(-a.lean),M4.ry(a.tw),M4.t(0,-.5,0))}
+function animBodyInv(a){return a.M?m4RigidInv(a.M):M4.ch(M4.t(0,.5,0),M4.ry(-a.tw),M4.rz(a.lean),M4.rx(-a.roll),M4.t(0,-.5,0),M4.t(-a.dx,-a.lift,-a.dz))}
+function m4RigidInv(m){let o=M4.id();for(let r=0;r<3;r++)for(let c=0;c<3;c++)o[c*4+r]=m[r*4+c];for(let r=0;r<3;r++)o[12+r]=-(o[r]*m[12]+o[4+r]*m[13]+o[8+r]*m[14]);return o}
+// A rigid matrix's rotation alone.
+function m4Rot(m){let o=Float32Array.from(m);o[12]=o[13]=o[14]=0;return o}
 const ap3=(m,p)=>M4.ap(m,p[0],p[1],p[2]).slice(0,3),wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a));
 // Two-bone IK: the middle joint of a limb from a to t with segments l1 and l2, bent toward pole (toward the direction
 // dflt when the pole lies on the line). Out of reach, the limb stretches straight, its segments in proportion.
@@ -89,7 +92,7 @@ function animIK(a,t,l1,l2,pole,dflt){let d=sub3(t,a),L=Math.hypot(...d);if(L<1e-
  return add3(a,add3(u.map(v=>v*x),n.map(v=>v*y)))}
 // Retargets a human pose P (cm) of clip c onto species sp: returns critter3D's o.anim. Hands and feet in the figure's
 // frame (hand, foot) are where the hit spheres ride.
-function animRetarget(P,c,sp,T=ANIM_TUNE){let [hipH,shH,headH,topH,ankH]=c.rest,hc=(headH+topH)/2,[HY,HR]=crHeadY(sp),hl=[0,hipH,shH,hc,topH],cl=[0,CR_HIP[1],1.02,HY,HY+HR],
+function animRetarget(P,c,sp,T=ANIM_TUNE){if(ANIM_FULL.has(c.name))return animRetargetFull(P,c,sp,T);let [hipH,shH,headH,topH,ankH]=c.rest,hc=(headH+topH)/2,[HY,HR]=crHeadY(sp),hl=[0,hipH,shH,hc,topH],cl=[0,CR_HIP[1],1.02,HY,HY+HR],
   Z=p=>[p[0]*T.hs,animY(p[1],hl,cl),p[2]*T.hs],dir=(a,b)=>nrm3(sub3(b,a)),
   hips=aj(P,'hips'),neck=aj(P,'neck'),up=dir(hips,neck),right=dir(aj(P,'shL'),aj(P,'shR')),hr=dir(aj(P,'upL'),aj(P,'upR')),
   yawOf=r=>{let f=cross3(up,r);return Math.atan2(r[0]-f[2],f[0]+r[2])},D=Math.PI/180,hipY=yawOf(hr),chY=yawOf(right),Zh=Z(hips),H=animHead(P),
@@ -109,12 +112,48 @@ function animRetarget(P,c,sp,T=ANIM_TUNE){let [hipH,shH,headH,topH,ankH]=c.rest,
    h=add3(Z(hH),ds);e=animIK(sh,h,la,la,add3(Z(hE),ds),[-.3,-1,0]);f=add3(H2(lg===1?hF:[hF[0],Math.min(ankH+(hF[1]-ankH)*lg,hipH*.8),hF[2]]),[0,gy,0]);kn=animIK(hip,f,ll,ll,H2(hK),[1,0,0])}
   a.arm[k]={e:ap3(Xi,e),h:ap3(Xi,h)};a.leg[k]={hip,k:kn,f};a.hand[k]=h;a.foot[k]=f}
  return a}
+// Whole-body clips (S3's get-ups): the human lies down and rises, which the standing retarget's lean scale and clamps
+// cannot show. The body takes the human torso's whole turn (up from the hips to the neck, right from the shoulder and
+// hip lines), its hips at the human's (Landmark heights), lifted until neither the torso nor the head sinks into the
+// floor; each limb keeps the human's direction at the chibi's own reach (as Limb reach does), hands and feet above
+// the floor. kick_up's feet instead reach as the standing kicks' do (the human's offset from the hip × Spread, the
+// knee by IK), so the kick reaches out. The head nods and tilts as in the standing retarget.
+const ANIM_FULL=new Set(['getting_up_from_back','getting_up_from_front','kick_up']),ANIM_FULL_FEET=new Set(['kick_up']),ANIM_TORSO=[.5,.56,.5];
+function animRetargetFull(P,c,sp,T){let [hipH,shH,headH,topH]=c.rest,[HY,HR]=crHeadY(sp),hl=[0,hipH,shH,(headH+topH)/2,topH],cl=[0,CR_HIP[1],1.02,HY,HY+HR],
+  dir=(a,b)=>nrm3(sub3(b,a)),hips=aj(P,'hips'),up=dir(hips,aj(P,'neck')),r0=add3(dir(aj(P,'shL'),aj(P,'shR')),dir(aj(P,'upL'),aj(P,'upR'))),
+  right=nrm3(sub3(r0,up.map(v=>v*dot3(r0,up)))),fwd=cross3(up,right),H=animHead(P),D=Math.PI/180,
+  pos=[hips[0]*T.hs,animY(hips[1],hl,cl),hips[2]*T.hs],Rb=M4.basis([0,0,0],fwd,up,right),uy=[fwd[1],up[1],right[1]],
+  low=y=>pos[1]+uy[1]*(y-CR_HIP[1]),ext=Math.hypot(ANIM_TORSO[0]*uy[0],ANIM_TORSO[1]*uy[1],ANIM_TORSO[2]*uy[2]);
+ pos[1]+=Math.max(0,ext-low(.7),HR*.95-low(HY));
+ let M=M4.ch(M4.t(...pos),Rb,M4.t(0,-CR_HIP[1],0)),Mi=m4RigidInv(M),
+  a={M,Mr:Rb,dx:0,lift:0,dz:0,lean:0,roll:0,tw:0,fy:0,straight:T.straight,arm:{},leg:{},hand:{},foot:{},
+   hy:clamp(H.yaw,-T.neck*D,T.neck*D),nod:clamp((H.nod-animHeadRef[0])*T.head,-.6,.6),tilt:clamp((H.tilt-animHeadRef[1])*T.head,-.5,.5)},
+  floor=q=>[q[0],Math.max(q[1],.08),q[2]],la=T.arm/2,ll=T.leg/2;
+ for(let [s,k] of [[-1,'L'],[1,'R']]){let sh=ap3(M,crShoulder(sp,s)),hip=ap3(M,[CR_HIP[0],CR_HIP[1],s*CR_HIP[2]]),
+   e=add3(sh,dir(aj(P,'sh'+k),aj(P,'el'+k)).map(v=>v*la)),h=floor(add3(e,dir(aj(P,'el'+k),aj(P,'ha'+k)).map(v=>v*la))),
+   kn=add3(hip,dir(aj(P,'up'+k),aj(P,'kn'+k)).map(v=>v*ll)),f=floor(add3(kn,dir(aj(P,'kn'+k),aj(P,'ft'+k)).map(v=>v*ll)));
+  if(ANIM_FULL_FEET.has(c.name)){f=floor(add3(hip,sub3(aj(P,'ft'+k),aj(P,'up'+k)).map(v=>v*T.hs)));kn=animIK(hip,f,ll,ll,kn,[1,0,0])}
+  a.arm[k]={e:ap3(Mi,e),h:ap3(Mi,h)};a.leg[k]={hip,k:kn,f};a.hand[k]=h;a.foot[k]=f}
+ return a}
+// Mixes two retargeted poses (k 0 → a, 1 → b) as a whole-body pose: the bodies' matrices (origin and axes lerped, the
+// axes squared up again), the limbs and the head's angles. The get-ups fade from the ragdoll this way.
+function animMix(a,b,k){if(k<=0)return a;if(k>=1)return b;let A=animBody(a),B=animBody(b),L=(x,y)=>x.map((v,i)=>v+(y[i]-v)*k),col=(m,c)=>[m[c*4],m[c*4+1],m[c*4+2]],
+  x=nrm3(L(col(A,0),col(B,0))),y0=L(col(A,1),col(B,1)),y=nrm3(sub3(y0,x.map(v=>v*dot3(y0,x)))),Rb=M4.basis([0,0,0],x,y,cross3(x,y)),
+  M=M4.ch(M4.t(...L(col(A,3),col(B,3))),Rb),o={M,Mr:Rb,dx:0,lift:0,dz:0,lean:0,roll:0,tw:0,fy:0,straight:b.straight,arm:{},leg:{},hand:{},foot:{},
+   hy:a.hy+(b.hy-a.hy)*k,nod:a.nod+(b.nod-a.nod)*k,tilt:a.tilt+(b.tilt-a.tilt)*k,tuck:(a.tuck||0)+((b.tuck||0)-(a.tuck||0))*k};
+ for(let s of ['L','R']){let e=L(a.arm[s].e,b.arm[s].e),h=L(a.arm[s].h,b.arm[s].h);o.arm[s]={e,h};o.hand[s]=ap3(M,h);
+  let g=a.leg[s],G=b.leg[s];o.leg[s]={hip:L(g.hip,G.hip),k:L(g.k,G.k),f:L(g.f,G.f)};o.foot[s]=o.leg[s].f}
+ return o}
 // Move frame data (startup, active, recovery frames at 30 fps, counted in the clip's own frames; the limb carrying the
 // hit; its sphere radius in R; ss, the startup's playback speed, so a slow Mixamo wind-up plays fast without being
 // trimmed), as the Anim Lab copies it out; S0's are animGuess's first guesses. A clip without an entry starts from animGuess.
+// The duel's own moves keep their startup speed in Settings › Duel (ANIM_SS_KEY), the one copy the Anim Lab also
+// plays and edits; other clips keep theirs here. stomp is S3's stomp on a downed fighter, kick_up its get-up kick.
 const ANIM_MOVES={
- left_jab:{s:16,a:3,r:13,limb:'haL',rad:.32,ss:2},right_hook:{s:12,a:3,r:16,limb:'haR',rad:.32,ss:1.5},roundhouse_kick:{s:22,a:3,r:26,limb:'ftR',rad:.32,ss:2.5},
-};
+ left_jab:{s:16,a:3,r:13,limb:'haL',rad:.32},right_hook:{s:12,a:3,r:16,limb:'haR',rad:.32},roundhouse_kick:{s:22,a:3,r:26,limb:'ftR',rad:.32},
+ stomp:{s:19,a:4,r:14,limb:'ftR',rad:.4},kick_up:{s:13,a:5,r:18,limb:'ftR',rad:.4,ss:1},
+},ANIM_SS_KEY={left_jab:'duelSsJab',right_hook:'duelSsHook',roundhouse_kick:'duelSsKick',stomp:'duelSsStomp'};
+function animSs(clip){let k=ANIM_SS_KEY[clip];return k?settings[k]:ANIM_MOVES[clip]?.ss}
 // A first guess: the active frames centre on the limb's farthest reach from the hips.
 function animGuess(name){let c=animLib()[name];if(!c)return null;let best={d:-1,f:0,limb:'haL'};
  for(let limb of ['haL','haR','ftL','ftR'])for(let f=0;f<c.frames;f++){let P=c.pose,i=f*ANIM_NJ*3,l=AJ[limb]*3,d=Math.hypot(P[i+l],P[i+l+2])+(limb[0]==='f'?Math.max(0,P[i+l+1]-20)*.5:0);if(d>best.d)best={d,f,limb}}
