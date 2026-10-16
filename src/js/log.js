@@ -65,7 +65,7 @@ function ratingsWanted(){return settings.logRatings&&logLive()}
 function showRatings(){flow='ratings';flowAt=performance.now();rateUI={t0:performance.now(),by:Object.fromEntries(players.map(p=>[p.id,{row:0,cur:3,vals:{},
  done:false}]))};renderRatings(true);$('#rtBar').style.transform='scaleX(1)';$('#ratings').classList.add('show');beep(660,.08,'triangle',.04);beep(880,.1,
  'triangle',.04,.1)}
-function rateHint(p){let j=p.input;if(j.type==='pad')return '◀ ▶ choose · Ⓐ rate · Ⓑ skip';let k=keysets[j.keyset],G=keyGlyph;return `${G(k.move.left)} ${G(k.move.right)} choose · ${G(k.push)} rate · ${G(k.grab)} skip`}
+function rateHint(p){let j=p.input;if(j.type==='pad')return EXP.padIcons?`◀ ▶ choose · ${padIco('A')} rate · ${padIco('B')} skip`:'◀ ▶ choose · Ⓐ rate · Ⓑ skip';let k=keysets[j.keyset],G=keyGlyph;return `${G(k.move.left)} ${G(k.move.right)} choose · ${G(k.push)} rate · ${G(k.grab)} skip`}
 function renderRatings(intro=false){if(!rateUI)return;$('#rtCards').classList.toggle('intro',intro);$('#rtCards').innerHTML=players.slice().sort((a,b)=>a.slot-b.slot).map((p,i)=>{let s=rateUI.by[p.id],
   rows=RATE_QS.map((q,r)=>{let v=s.vals[q.k],cur=!s.done&&r===s.row,dots=[1,2,3,4,
    5].map(n=>`<i data-p="${p.id}" data-r="${r}" data-v="${n}" class="${v===n?'on':''}${cur&&s.cur===n?' cursor':''}">${n}</i>`).join('');

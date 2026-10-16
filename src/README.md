@@ -42,6 +42,7 @@ HUD, UI overlays, the 3D floor's decal texture and settings previews; the world 
 | `mash.js` | X42.01 (`EXP.mashMelee`): input buffer, attacks out of Block and Phase, Snap mash-out and throw cut, mash wiggle |
 | `rules.js` | X42.01: character select's Match rules panel and footer chip, the cards' buffer chip, their help texts |
 | `csx.js` | X42.02 (`EXP.csRework`): three-row character select, Match options with Save, How to Play, the scaled stage; X42.03 (`EXP.menuStage`) puts the main menu and Key Bindings on it |
+| `padicons.js` | X42.04 (`EXP.padIcons`): pad prompts as X42.02's round Xbox icons (`padIco`), their canvas twin for the tutorial bubble (`padIconCanvas`), the page's fixed pad keycaps swapped at load |
 | `traffic.js` | routes, vehicle types and lanes, waves, out of bounds, threats, shield cars |
 | `match.js` | zone, round time, flow (tally, next round, rematch), stats, results JSON |
 | `log.js` | playtest log and session export, ratings, awards, stats panel, flow input |

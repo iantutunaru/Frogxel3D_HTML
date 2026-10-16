@@ -7,8 +7,8 @@ function beep(freq=400,dur=.07,type='square',vol=.04,delay=0){if(!audioOn)return
  g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(busFor(audioRoute));o.start(t);o.stop(t+dur)}catch{}}
 // UI cues: rising blip to join, falling to leave.
 function joinBlip(joining){if(joining){beep(520,.07,'triangle',.05);beep(780,.09,'triangle',.05,.07)}else{beep(520,.07,'triangle',.04);beep(330,.1,'triangle',.04,.07)}}
-function toast(s,ms=1700){let e=$('#toast');e.textContent=s;e.classList.add('show');clearTimeout(e.t);e.t=setTimeout(()=>e.classList.remove('show'),ms)}
-function keycaps(list,pad){return list.map(k=>`<i class="key${k.length>1?' wide':''}${pad&&['A','B','X','Y'].includes(k)?' round':''}">${k}</i>`).join('')}
+function toast(s,ms=1700,html){let e=$('#toast');e[html?'innerHTML':'textContent']=s;e.classList.add('show');clearTimeout(e.t);e.t=setTimeout(()=>e.classList.remove('show'),ms)}
+function keycaps(list,pad){return list.map(k=>pad&&EXP.padIcons&&PAD_ICO[k]?padIco(k):`<i class="key${k.length>1?' wide':''}${pad&&['A','B','X','Y'].includes(k)?' round':''}">${k}</i>`).join('')}
 // A joined entry's glyphs for one action: Push, Ability, Light (the tutorial toggle) or Move.
 function entryGlyph(j,what){if(j.type==='pad')return what==='push'?['A']:what==='ability'?abilityGlyph(j):what==='light'?['X']:what==='grab'?['LB']:what==='move'?PAD_GLYPHS.move:['?'];return keysets[j.keyset].glyphs[what]}
 // Lobby. A joined entry is {type, keyset|pad, slot, ability, sp, ready, tut}. Colour, name and spawn stay with the

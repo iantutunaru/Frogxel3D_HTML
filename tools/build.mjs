@@ -29,7 +29,7 @@ const BUDGET = 40 * 1024;
 // Run order. Every file in src/js must be listed exactly once.
 const JS_ORDER = [
   'core', 'join', 'menus', 'settings', 'guard', 'previews-defence', 'phase', 'previews-moves', 'previews-combat',
-  'arena', 'players', 'push', 'combat', 'grapple', 'feedback', 'movement', 'mash', 'rules', 'csx', 'traffic', 'match', 'log',
+  'arena', 'players', 'push', 'combat', 'grapple', 'feedback', 'movement', 'mash', 'rules', 'csx', 'padicons', 'traffic', 'match', 'log',
   'draw2d-town', 'draw2d-road', 'avatar2d', 'player2d', 'remains', 'audio', 'fx', 'hud', 'main',
   'gl', 'skins', 'world3d', 'town3d', 'critters3d',
   'vehicles3d', 'effects3d', 'civic3d', 'render3d', 'views3d', 'init',

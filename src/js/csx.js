@@ -14,10 +14,10 @@ const CS_VIEW='<svg viewBox="0 0 32 32"><rect x="5" y="7" width="15" height="12"
 const CS_BLOB='<svg class="cx-blob" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 2C75 1 98 20 98 50c0 28-21 48-49 48C22 98 2 77 2 50 2 22 24 3 50 2Z"/></svg>';
 // Pad buttons in Xbox names and colours: a, b, x, y round; lb/rb bumpers and lt/rt triggers dark; view; ls the left
 // stick (an arrow for dir up/down/left/right); dpad the cross.
-const CS_STICK_ROT={up:0,right:90,down:180,left:270};
+const CS_STICK_ROT={up:0,right:90,down:180,left:270},CS_DPAD_D='M12.5 5h7v7.5H27v7h-7.5V27h-7v-7.5H5v-7h7.5Z';
 function csBtn(k,dir){if(k==='view')return `<i class="cx-btn view">${CS_VIEW}</i>`;
  if(k==='ls')return `<i class="cx-btn pad"><svg viewBox="0 0 32 32"><g transform="rotate(${CS_STICK_ROT[dir]||0} 16 16)"><circle cx="16" cy="${dir?19:16}" r="6.5" fill="none" stroke="#fff" stroke-width="2.8"/>${dir?'<path d="M16 1.5 23 9.5H9Z" fill="#fff" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/>':''}</g></svg></i>`;
- if(k==='dpad')return '<i class="cx-btn pad"><svg viewBox="0 0 32 32"><path d="M12.5 5h7v7.5H27v7h-7.5V27h-7v-7.5H5v-7h7.5Z" fill="#fff" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg></i>';
+ if(k==='dpad')return `<i class="cx-btn pad"><svg viewBox="0 0 32 32"><path d="${CS_DPAD_D}" fill="#fff" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg></i>`;
  let shape=/^[lr]b$/.test(k)?'sh':/^[lr]t$/.test(k)?'tr':k;return `<i class="cx-btn ${shape}">${k.toUpperCase()}</i>`}
 function csBadge(slot){return 'P'+(slot+1)}
 
@@ -39,7 +39,7 @@ function csInit(){if(!csOn())return;let join=$('#join');join.classList.add('csx'
  $('#howBack').onclick=goMainMenu;
  $('#csxPlayers').onclick=e=>{let b=e.target.closest('[data-act]');if(!b)return;let j=joined.find(x=>x.slot===+b.dataset.slot);if(!j)return;
   if(b.dataset.act==='sp'){if(csStep(j)==='skin')stepCharacter(j,+b.dataset.d)}else csPickAbility(j,b.dataset.ab)};
- $('#csxLegend').onclick=e=>{let b=e.target.closest('[data-leg]');if(!b)return;let a=b.dataset.leg;if(a==='back'){if(joined.length){lockedBeep();toast('Everyone leaves with Ⓑ first')}else goMainMenu()}
+ $('#csxLegend').onclick=e=>{let b=e.target.closest('[data-leg]');if(!b)return;let a=b.dataset.leg;if(a==='back'){if(joined.length){lockedBeep();EXP.padIcons?toast(`Everyone leaves with ${padIco('B')} first`,1700,true):toast('Everyone leaves with Ⓑ first')}else goMainMenu()}
   else if(a==='opts')csOpenOpt(null);else if(a==='save')csSaveOpt();else if(a==='close')csCloseOpt()};
  $('#csxOpt').onclick=e=>{let r=e.target.closest('.cx-orow');if(!r)return;opt.sel=+r.dataset.i;let a=e.target.closest('[data-d]');if(a)csStepOpt(+a.dataset.d);else csRenderOpt()};
  let st=$('#csxStart');st.onpointerdown=e=>{if(e.button===0)mouseHold=true};for(let ev of ['pointerup','pointerleave','pointercancel'])st.addEventListener(ev,()=>{mouseHold=false});

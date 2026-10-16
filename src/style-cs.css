@@ -97,3 +97,10 @@
     .mst .kb-mascot{right:57px;bottom:90px;width:460px;height:476px}
     .mst .kb-foot{gap:24px}.mst .kb-foot>button{padding:16px 26px;border-radius:16px;font-size:20px}
     .mst .kb-restore{gap:9px;padding:9px 21px;font-size:21px}.mst .kb-restore span{gap:9px}.mst .kb-hint{gap:8px;font-size:20px}
+    /* X42.04 (padIcons): a pad icon inside a line of text, sized from that text (a circle 1.85× the letters). */
+    .pad-ico{display:inline-flex;vertical-align:middle;letter-spacing:0;text-transform:none}
+    .pad-ico .cx-btn{width:1.85em;height:1.85em;font-size:1em;box-shadow:0 .14em 0 rgba(60,40,30,.25)}
+    .pad-ico .cx-btn.sh,.pad-ico .cx-btn.tr{width:auto;min-width:2.25em;height:2.25em;padding:0 .5em;font-size:.82em}.pad-ico .cx-btn.sh{border-radius:.55em}
+    .pad-ico .cx-btn.tr{height:2.6em;border-radius:1.05em 1.05em .45em .45em}
+    .pad-ico .cx-btn svg{width:76%;height:76%}.pad-ico .cx-btn.view svg{width:55%;height:55%}.toast .pad-ico{margin:-.35em .1em}
+    .pz-hint .pad-ico .cx-btn,.toast .pad-ico .cx-btn,.rt-hint .pad-ico .cx-btn{box-shadow:0 0 0 .12em rgba(255,255,255,.75)}
