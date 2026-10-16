@@ -89,7 +89,7 @@ function updateSettingsUI(){for(let el of $$('[data-exp]'))el.hidden=!EXP[el.dat
  !needsOn(el.dataset.needs));$('#trafficModeDesc').textContent=TRAFFIC_INFO[settings.trafficMode].desc;
  $('#grabModeDesc').textContent=GRAB_MODE_DESC[settings.grabMode];placeLayout();drawPreviews();drawZonePreview();drawSteerPreview();drawScalePreview();
  drawRoadPreview();drawObstaclePreview();drawObstacleClassPreview();applyQuality();syncRenderMode();
- $('#qualityDesc').textContent=QUALITY_DESC[settings.quality];renderTauntPreview()}
+ $('#qualityDesc').textContent=QUALITY_DESC[settings.quality];renderTauntPreview();if(EXP.settingsRework)sxAfterUI()}
 // The lines each D-pad taunt can say at the current level, grawlix in colour.
 function tauntLineHTML(s){return [...s].map(c=>TAUNT_GRAWLIX.test(c)?`<i>${c}</i>`:c.replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[m])).join('')}
 function renderTauntPreview(){let el=$('#tauntPreview');if(!el)return;let lvl=settings.tauntLevel;if(!lvl){

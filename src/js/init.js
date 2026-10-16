@@ -33,6 +33,7 @@ window.addEventListener('gamepadconnected',e=>toast(`Gamepad ${e.gamepad.index+1
   if(inMenu){if(edge(PAD_UP))selectMenu(menuSel-1,'pad');if(edge(PAD_DOWN))selectMenu(menuSel+1,'pad');let ay=g.axes[1]||0,fl=padFlickY[g.index]||0;
    if(!fl&&Math.abs(ay)>.6){padFlickY[g.index]=Math.sign(ay);selectMenu(menuSel+Math.sign(ay),'pad')}else if(fl&&Math.abs(ay)<.3)padFlickY[g.index]=0;
    if(edge(0)){padPrev[g.index]=now;menuAction(MENU_ITEMS[menuSel]);return}}
+  else if(inSettings&&EXP.settingsRework){sxPad(g,prev,now);padPrev[g.index]=now;if(!$('#settings').classList.contains('active'))return;continue}
   else if(inSettings||inHow){if(edge(1)){padPrev[g.index]=now;goMainMenu();return}}
   else if(inJoin&&csOn()){if(csPad(g,edge)){padPrev[g.index]=now;return}}
   else if(flow==='ratings'){let m=padMenuStep(g,prev,now);padPrev[g.index]=now;ratePad(g.index,m);continue}

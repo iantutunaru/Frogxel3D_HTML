@@ -1,5 +1,5 @@
 function selectMenu(i,src){let bs=$$('#mainButtons button');menuSel=(i+bs.length)%bs.length;bs.forEach((b,k)=>b.classList.toggle('sel',k===menuSel));if(src==='key'||src==='pad'){lookAt.t=-1e9;beep(520,.04,'triangle',.03)}}
-function menuAction(id){beep(660,.07,'triangle',.04);if(id==='play')openJoin();else if(id==='binds')openKeybinds('menu');else if(id==='settings'){show('settings');bindSettings()}else if(id==='howto')openHowTo();else openAudio('menu')}
+function menuAction(id){beep(660,.07,'triangle',.04);if(id==='play')openJoin();else if(id==='binds')openKeybinds('menu');else if(id==='settings'){show('settings');bindSettings();sxOpen()}else if(id==='howto')openHowTo();else openAudio('menu')}
 function goMainMenu(){toggleTips(false);toggleControls(false);updateLogStatus();show('mainMenu');selectMenu(menuSel);drawExt()}
 function startMainMenu(){mm.t0=performance.now();mm.last=mm.t0;mm.gag={next:3+Math.random()*2,car:null,ped:{state:'stand',t:0}};mm.bursts=[];let b=$('#mainButtons');b.classList.remove('in');void b.offsetWidth;b.classList.add('in')}
 // Eyes ease toward the look target; returns the avDraw look vector for a critter whose head is at (hx, hy) on screen.
@@ -148,7 +148,7 @@ function kbPadKey(name){return EXP.menuStage?csBtn(name.toLowerCase()):`<i class
 let kbSel={r:0,c:0},kbListen=null,kbFrom='menu',kbHold={on:false,t0:0,done:false},kbMouseHold=false;
 function kbCols(r){return KB_ROWS[r][0]==='ability'?4:2}
 function openKeybinds(from){kbFrom=from;kbSel={r:0,c:0};kbListen=null;toggleControls(false);toggleTips(false);show('keybinds');renderKeybinds()}
-function closeKeybinds(){kbListen=null;if(kbFrom==='join'){show('join');renderJoin();toggleControls(true)}else goMainMenu();beep(500,.05,'triangle',.03)}
+function closeKeybinds(){kbListen=null;if(kbFrom==='join'){show('join');renderJoin();toggleControls(true)}else if(kbFrom==='settings'){show('settings');sxOpen()}else goMainMenu();beep(500,.05,'triangle',.03)}
 function renderKeybinds(){let cell=(r,c,inner,cls='')=>`<button type="button" class="kb-cell${cls}${kbSel.r===r&&kbSel.c===c?' sel':''}" data-r="${r}" data-c="${c}">${inner}</button>`;
  $('#kbTable').innerHTML=`<span></span><span class="kb-colh">${keysets[0].short}</span><span class="kb-colh">${keysets[1].short}</span><span class="kb-colh">Gamepad</span>`+KB_ROWS.map(([a,
   label],r)=>{let kb=c=>kbListen&&kbListen.set===c&&kbListen.action===a?cell(r,c,'<i class="key wide">Press a key…</i>',' listen'):cell(r,c,
