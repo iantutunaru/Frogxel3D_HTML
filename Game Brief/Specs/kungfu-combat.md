@@ -1,5 +1,6 @@
 Status: agreed 2026-10-16 (grilled in 34 questions); S0 built as K01 and fixed as K02, and its test passed on K02
-(2026-10-16): **go** on the bake. S1 built as K03 (2026-10-16); its test is next, on the `kungfu-combat` branch.
+(2026-10-16): **go** on the bake. S1 built as K03 and its test passed (2026-10-16). S2 is next, on the
+`kungfu-combat` branch.
 
 # Kung fu combat (Lugaru-style experiment)
 
@@ -328,6 +329,11 @@ Phase pad buttons (RB is Reverse/Block either way); tally, awards and the result
 **Open for the S1 test:** the feel of every speed and the jump; Cadence × and Step lift × (feet that slide or waddle);
 roll distance and time; camera pitch, margin and closest zoom; arena size; the watch items above.
 
+**S1 test (K03, 2026-10-16): passed.** The designer played K03's manual test cases (movement, camera, arena, dummy,
+keyboard and pad, pause and settings) and found everything working, with no notes. K03's defaults stand (Settings ›
+Duel: walk 6, run 14, crouch-walk 3 R/s; jump 1.2 R over 0.6 s; roll 6 R in 0.55 s; Cadence × 1, Step lift × 3;
+camera 38°, margin 3 R, closest 0.25; arena 32 R). The known gaps above stay open.
+
 ## Tickets
 
 - [x] Design grilling (2026-10-16): this spec
@@ -336,7 +342,7 @@ roll distance and time; camera pitch, margin and closest zoom; arena size; the w
 - [x] S0 test (2026-10-16): round 1 on K01 found three retarget faults → K02; round 2 on K02 passed → **go**, K02's
   defaults stand
 - [x] S1 build: movement, camera, arena, idle dummy (K03, 2026-10-16; see the S1 build note)
-- [ ] S1 test
+- [x] S1 test (2026-10-16): passed on K03, no notes; K03's defaults stand
 - [ ] S2 build: striking, hit zones, KO and rounds, rhythm dummy
 - [ ] S2 test
 - [ ] S3 build: knockdown ragdoll and get-up
