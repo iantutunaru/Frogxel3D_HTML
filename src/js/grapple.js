@@ -52,9 +52,9 @@ function moveGrabDash(g,dt){let d=g.grabDash,step=Math.min(dt,d.t),speed=setting
 // A throw: throwForce (the 'x39.08' damage tune: the full push force) along the grabber's facing, plus throwDamage. It
 // spends no push charge, and the thrown player steers at throwSteerScale. The thrower is credited for anything the
 // throw causes.
-function throwVictim(g){let v=g.holding,F=throwForceNow();releaseGrab(g);v.stats.timesThrown++;v.trail=[];v.trailColor=g.color;v.kx=g.fx*F;v.ky=g.fy*F;
+function throwVictim(g){let v=g.holding,cut=throwCut(g,v),F=throwForceNow()*cut;releaseGrab(g);v.throwCut=cut;if(cut<1)v.stats.throwDamageCut+=throwDmg()*(1-cut);v.stats.timesThrown++;v.trail=[];v.trailColor=g.color;v.kx=g.fx*F;v.ky=g.fy*F;
  v.knockActive=true;v.pushedBy=[g];v.knockKind='throw';v.thrown=true;v.impactDone=false;v.slamCounted=false;g.stats.throws++;logEv('throw',g,{q:v.id});
- g.throwFxT=THROW_FX;markHit(v,[g],'throw');throwFeedback(g,v);applyDamage(v,throwDmg(),'throw',g)}
+ g.throwFxT=THROW_FX;markHit(v,[g],'throw');throwFeedback(g,v);applyDamage(v,throwDmg()*cut,'throw',g)}
 // C3 throw impact: a thrown player still in flight who hits a wall, building, obstacle or car takes
 // throwImpactDamage, once per throw, credited to the thrower (pumped buffs apply). With throwBowling a player they fly
 // into takes it too and is knocked on along the flight (a shield absorbs it like a push; a phaser is passed through).
@@ -62,7 +62,7 @@ function throwVictim(g){let v=g.holding,F=throwForceNow();releaseGrab(g);v.stats
 function inFlight(p){return p.alive&&p.thrown&&p.knockKind==='throw'&&!p.impactDone&&isKnockedBack(p)}
 function thrower(p){return(p.pushedBy||[]).find(a=>a&&a!==p)||null}
 function impactHit(q,by,dmg){let before=q.hp;applyDamage(q,dmg,'throw',by);let dealt=Math.max(0,before-Math.max(0,q.hp));q.stats.impactsTaken++;if(by)by.stats.impactDamage+=dealt;return dealt}
-function throwImpact(p,kind,q=null){if(!throwImpactOn()||p.impactDone)return;p.impactDone=true;let by=thrower(p),dmg=settings.throwImpactDamage;
+function throwImpact(p,kind,q=null){if(!throwImpactOn()||p.impactDone)return;p.impactDone=true;let by=thrower(p),dmg=settings.throwImpactDamage*(p.throwCut??1);
  if(by){by.stats.throwImpacts++;by.stats[kind==='car'?'carImpacts':kind==='player'?'bowlingHits':'wallImpacts']++}
  impactFeedback(p,kind);impactHit(p,by,dmg)}
 function bowl(p,q,n){let by=thrower(p),speed=knockbackSpeed(p);throwImpact(p,'player',q);if(!q.alive||q.protected||snapLocked(q))return;
@@ -74,6 +74,7 @@ function impactFeedback(p,kind){gameScene.fx.push({kind:'stamp',x:p.x,y:p.y,text
 // The victim's turn: Grab inside the counter window flips the grapple; otherwise every button press fills the break.
 function heldStep(v,i,dt){v.stats.timeHeld+=dt;v.stats.timeHeldOrThrown+=dt;v.counterT=Math.max(0,v.counterT-dt);v.vx=v.vy=0;
  if(i.grab&&v.canCounter&&v.counterT>0){counterGrab(v);return}
+ if(i.mash&&v.heldBy.snapHold&&snapMashOn()){snapMashStep(v);return}
  if(i.mash&&!v.heldBy.snapHold){v.mash++;v.mashFx=MASH_FX;mashFeedback(v);if(v.mash>=settings.grabBreakPresses)breakFree(v)}}
 function counterGrab(v){let g=v.heldBy;releaseGrab(g);v.grabImmuneT=0;g.grabImmuneT=0;v.immuneOnLand=false;seize(v,g,false,false);v.stats.counters++;g.stats.timesCountered++;counterFeedback(v,g)}
 function breakFree(v){let g=v.heldBy;releaseGrab(g);v.stats.grabBreaks++;logEv('grabBreak',v,{q:g.id});let n=norm(v.x-g.x,v.y-g.y);for(let [p,s] of [[v,1],[g,

@@ -3,20 +3,21 @@
 A 2–4 player local party brawler (King of the Hill on a storybook City avenue), prototyped in HTML before a Unity
 build. Keep this file under 3 KB: status, next step, commands, gotchas. Everything else: `docs/INDEX.md`.
 
-## Status (2026-10-13)
+## Status (2026-10-16)
 
-- **I41 v0.30.0** (`prototypes/41-integration.html`): I40 plus X40.01 (Block refills during its lockout),
-  adopted without its table playtest. I40's GDD v0.3 deviations and owed playtests (I40 note in
-  `Game Brief/Build_Register.md`) still apply, X40.01 added.
-- Lobby rebuild ([brief](Game%20Brief/Specs/lobby-rebuild.md)), due before the weekend table playtest:
-  [X41.01 Campaign HQ room](Game%20Brief/Specs/X41.01-hq-room.md) and
-  [X41.02 status strip](Game%20Brief/Specs/X41.02-status-strip.md) are built, awaiting the designer check (X41.01 took the spec's fallback: the room replaces the world).
+- **I42 v0.31.0** (`prototypes/42-integration.html`): Play → character select → go again; the I42 note in
+  `Game Brief/Build_Register.md` lists the GDD v0.3 deviations and owed playtests.
+- **X42.01** ([spec](Game%20Brief/Specs/X42.01-mash-friendly-melee.md)): mash-friendly melee (attacks out of Block and
+  Phase, input buffer, Snap mash-out, slower grab, lighter throws) and a Match rules panel on character select. Built,
+  awaiting the table playtest. Evidence: [2026-10-16 playtests](Game%20Brief/Playtests/2026-10-16.md).
+- **`lobby` branch**: the bootcamp and the lobby rebuild (X41.01, X41.02, parked on main), no deadline. It holds
+  main up to I42 through an ours-merge, so a plain `git merge main` brings only later work; X42.01's character
+  select changes will conflict there with the bootcamp.
 
 ## Next
 
-Designer check of X41.01 and X41.02 (try `--exp 41.01,41.02` in `_dev/` too), adopt both, cut I42, then cut and build L3
-on I42 for the weekend. The brief's Step 3 has the timeline and fallbacks. A GDD v0.4 should absorb the baseline
-changes.
+Table playtest of X42.01 against its spec's settling test, then settle it (both halves may settle apart) and cut I43.
+A GDD v0.4 should absorb the baseline changes.
 
 ## Commands (repo root; usage in each script's header)
 

@@ -46,6 +46,7 @@ function fmtSetting(k,v){let f8=fmtX8(k,v);if(f8!=null)return f8;if(k==='hpTier1
  if(k==='lightArc'||k==='heavyArc')return `${v}°`;if(k==='heavyTurnRate')return v?`${v}°/s`:'locked';if(['lightKnockback',
  'heavyKnockback'].includes(k))return `${v}u/s`;if(['maxHealth','lightDamage','heavyDamage','throwDamage'].includes(k))return `${v} hp`;
  if(k==='slamDamage')return v?`${v} hp`:'off';if(k==='healthRegen')return v?`${v} hp/s`:'off';if(k==='grabBreakPresses')return `${v} press${v===1?'':'es'}`;
+ if(k==='snapMashBreak')return v?`${v} press${v===1?'':'es'}`:'never';if(k==='snapMashCut')return v?`−${Math.round(v*100)}% each`:'off';if(k==='inputBufferTime'||k==='startHoldTime')return v?`${v}s`:'off';
  if(k==='parryWhiffCost')return `${Math.round(v*100)}%`;
  if(k==='phaseMinEnter')return v?`${Math.round(v*100)}%`:'off';if(k==='carThreatLead')return `${v}s`;
  if(k==='pushChargeMin'||k==='pushChargeMoveScale')return `${Math.round(v*100)}%`;if(k==='pushChargeCurve')return `k ${v}`;
@@ -79,8 +80,8 @@ function updateSettingsUI(){for(let el of $$('[data-exp]'))el.hidden=!EXP[el.dat
  $('#guardCueDesc').textContent=GUARD_CUE_DESC[settings.guardCue];$('#pushLimitDesc').textContent=PUSH_LIMIT_DESC[settings.pushLimit];
  $('#whiffScopeDesc').textContent=WHIFF_SCOPE_DESC[settings.parryWhiffScope];document.body.classList.toggle('hud-critter',critterHud());
  $('#drainRule').textContent=`Timers pause · outside, they ${settings.zoneDrainRate>0?'drain':'hold'}`;
- $('#blockHint').textContent=(shieldsCars()?'Walk with it · cars smash on it · tap on impact to parry':'Tap on impact to parry')+(guardCue14()?' · cracked: one push breaks it':'');
- $('#phaseHint').textContent=(shieldsCars()&&settings.blockCarCost>0?'Pass through critters & cars (cars cost stamina)':'Pass through critters & cars')+(guardCue14()?' · grey: not yet':'');
+ $('#blockHint').textContent=(shieldsCars()?'Walk with it · cars smash on it · tap on impact to parry':'Tap on impact to parry')+(guardCue14()?' · cracked: one push breaks it':'')+(mashOn()&&settings.attackOutOfBlock?' · attack to drop it':'');
+ $('#phaseHint').textContent=(shieldsCars()&&settings.blockCarCost>0?'Pass through critters & cars (cars cost stamina)':'Pass through critters & cars')+(guardCue14()?' · grey: not yet':'')+(mashOn()&&settings.attackOutOfPhase?' · attack to turn solid':'');
  $('#fightRule').textContent=fightRuleText();renderOptLine();for(let el of $$('[data-setting]')){let k=el.dataset.setting;
  if(el.type==='checkbox')el.checked=settings[k];else el.value=settings[k];let o=el.parentElement.querySelector('output');if(o)o.textContent=fmtSetting(k,
  settings[k])}for(let b of $$('[data-seg] button'))b.classList.toggle('on',String(settings[b.parentElement.dataset.seg])===b.dataset.v);

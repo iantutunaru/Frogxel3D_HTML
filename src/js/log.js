@@ -9,7 +9,7 @@ function loggedStats(p,s){return new Proxy(s,{set(o,k,v){let old=o[k];o[k]=v;if(
 function settingsDiff(a,b){let d={};for(let k of Object.keys(DEFAULTS))if(JSON.stringify(a[k])!==JSON.stringify(b[k]))d[k]={from:b[k],to:a[k]};return d}
 function logMatchStart(){if(logLive())logFinalize(false,'replaced');let cur={...settings};
  mlog={index:session.matches.length+1,startedAt:new Date().toISOString(),t:0,steps:0,done:false,completed:false,endReason:null,
-  players:players.map(p=>{let j=p.input,pad=j.type==='pad';return{id:p.id,slot:p.slot,name:p.name,character:p.sp,loadout:p.ability,device:pad?'gamepad':'keyboard',...(pad?{pad:j.pad,padId:navigator.getGamepads?.()[j.pad]?.id??null}:{keyset:j.keyset,keys:{...keyBinds[j.keyset]}}),tutorial:!!j.tut}}),
+  players:players.map(p=>{let j=p.input,pad=j.type==='pad';return{id:p.id,slot:p.slot,name:p.name,character:p.sp,loadout:p.ability,device:pad?'gamepad':'keyboard',...(pad?{pad:j.pad,padId:navigator.getGamepads?.()[j.pad]?.id??null}:{keyset:j.keyset,keys:{...keyBinds[j.keyset]}}),tutorial:!!j.tut,...mashOn()&&{inputBuffer:j.buf!==false}}}),
   settingsDiff:{vsDefaults:settingsDiff(cur,DEFAULTS),vsPreviousMatch:session.prevSettings?settingsDiff(cur,session.prevSettings):null,keyBindingsChanged:JSON.stringify(keyBinds)!==JSON.stringify(DEFAULT_BINDS)},
   events:[],inputs:[],snapshots:[],markers:[],ratings:null,prev:null,g:null,near:new Map()};
  session.prevSettings=cur;updateLogStatus()}

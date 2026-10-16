@@ -16,7 +16,11 @@
       <section class="cat" data-cat="combat"><div class="cat-controls">
         <h3>Controls · Attack G or . (pad X) · Heavy T or ; (pad Y), Split only · Grab R or L (pad B or L1): Snap throws at once, Current again to throw</h3>
         <div class="control"><span>Attack buttons</span><span class="seg" data-seg="attackMode"><button type="button" data-v="tap">Tap/Hold</button><button type="button" data-v="heavy">Heavy only</button><button type="button" data-v="split">Split (X39.07)</button></span></div>
-        <label class="control" data-needs="tapAttack"><span>Hold for Heavy after (the hold counts toward the wind-up)</span><input data-setting="heavyHoldTime" type="range" min="0.1" max="0.3" step="0.01"><output></output></label>
+        <label class="control" data-needs="tapAttack"><span>Hold for Heavy after (the hold counts toward the wind-up)</span><input data-setting="heavyHoldTime" type="range" min="0.1" max="0.4" step="0.01"><output></output></label>
+        <h3 data-exp="mashMelee">Mash-friendly input (X42.01)</h3>
+        <label class="check" data-exp="mashMelee"><input data-setting="attackOutOfBlock" type="checkbox"> Attack out of Block: Attack or Grab while blocking drops the guard and starts the move</label>
+        <label class="check" data-exp="mashMelee"><input data-setting="attackOutOfPhase" type="checkbox"> Attack out of Phase: Attack or Grab while phasing turns you solid and starts the move</label>
+        <label class="control" data-exp="mashMelee"><span>Input buffer: a press made while busy waits this long for the first free frame (0: off; each player can also switch it off on their card)</span><input data-setting="inputBufferTime" type="range" min="0" max="0.3" step="0.01"><output></output></label>
         <h3>Damage tune · C3</h3>
         <div class="control"><span>Damage tune</span><span class="seg" data-seg="damageTune"><button type="button" data-v="c3">C3</button><button type="button" data-v="x39.08">X39.08</button></span></div>
         <p class="muted" style="font-size:12px;margin:.2rem 0 .4rem">X39.08: Heavy 100, throws deal 20 at the Push force, no impact damage. The Heavy damage, throw damage, throw force and impact settings apply under C3 only.</p>
@@ -61,6 +65,8 @@
         <label class="control" data-needs="grabPlayers"><span>Recovery after a missed grab</span><input data-setting="grabMissRecovery" type="range" min="0" max="1.5" step="0.05"><output></output></label>
         <label class="control" data-needs="grabSnap"><span>Snap wind-up before the throw (aim with the stick; neither critter can be hit)</span><input data-setting="snapWindup" type="range" min="0.1" max="0.6" step="0.05"><output></output></label>
         <label class="control" data-needs="grabSnap"><span>Snap: grab immunity after landing</span><input data-setting="snapImmunity" type="range" min="0" max="3" step="0.05"><output></output></label>
+        <label class="control" data-needs="grabSnap" data-exp="mashMelee"><span>Snap mash-out: presses during the wind-up that break free (0: never)</span><input data-setting="snapMashBreak" type="range" min="0" max="8" step="1"><output></output></label>
+        <label class="control" data-needs="grabSnap" data-exp="mashMelee"><span>Snap mash-out: each press cuts the throw's damage, force and impact by</span><input data-setting="snapMashCut" type="range" min="0" max="0.4" step="0.05"><output></output></label>
         <label class="check" data-needs="grabSnap"><input data-setting="snapCounter" type="checkbox"> Snap: the victim can counter with Grab inside the counter window</label>
         <label class="control" data-needs="grabHold"><span>Hold time before auto-release</span><input data-setting="grabHoldTime" type="range" min="0.5" max="6" step="0.25"><output></output></label>
         <label class="control" data-needs="grabHold"><span>Walk speed while dragging</span><input data-setting="grabDragScale" type="range" min="0" max="1" step="0.05"><output></output></label>

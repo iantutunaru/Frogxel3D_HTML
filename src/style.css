@@ -203,3 +203,15 @@
     .error{color:#ff8b8b;min-height:18px;font-size:13px}
     .pv-controls{gap:6px;margin-bottom:10px}.pv-controls .check{border:0;padding:0 6px;font-size:13px}.pv-controls button.on{background:var(--hi);color:var(--ink)}
 
+    /* X42.01 match rules: the footer chip (in place of the Traffic and Grab chips), the panel's rows and the card's buffer chip. */
+    .traffic-chip[hidden]{display:none!important}.cream .rules-chip,.cream .rules-chip:hover,.cream .rules-chip:focus-visible{flex:none;width:300px;max-width:300px}
+    .rules-chip b{font-size:14px;line-height:1.15;text-align:right}
+    .rules-card{width:min(780px,94vw)}.rules-by{font:800 13px system-ui;color:var(--muted);letter-spacing:.04em}
+    .rules-rows{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+    .rrow{display:grid;grid-template-columns:190px 240px 1fr;align-items:center;gap:14px;padding:8px 12px;border-radius:14px;background:#fff;
+     box-shadow:inset 0 0 0 2px var(--line);cursor:pointer}.rrow.sel{background:#fff8e6;box-shadow:inset 0 0 0 3px var(--ink)}
+    .rlabel{font:900 16px system-ui;color:var(--ink)}.rdesc{font:700 13px/1.25 system-ui;color:var(--muted)}
+    .rval{display:flex;align-items:center;gap:8px}.rval b{flex:1;text-align:center;font:900 18px/1 "Arial Black","Segoe UI Black",system-ui,sans-serif;color:var(--ink)}
+    .cream .rarrow{min-width:34px;height:30px;padding:0;border-radius:10px;font-size:13px}
+    .cream .slot .buf-chip{top:36px;z-index:3}.opt-line[hidden]{display:none}
+    .rules-opt{margin:0 0 10px;font:700 12px/1.4 system-ui;color:#7a6c62}.rules-opt b{color:var(--ink)}

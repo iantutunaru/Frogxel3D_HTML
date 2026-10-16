@@ -118,10 +118,14 @@ Each entry here is that build's spec. There is no separate issue tracker; see `d
 | ID | Planned version | Class | Spec | Status |
 | --- | --- | --- | --- | --- |
 | lobby branch | — | Experiments | [Lobby rebuild](Specs/lobby-rebuild.md) L1–L5 (Campaign HQ room, status strip, toy stations, join and ready, kickoff) continue on the `lobby` branch, off main since I42 | parked (branch) |
+| X42.01 | `0.31.0+X42.01` | Experiment | [X42.01 — Mash-friendly melee and match rules](Specs/X42.01-mash-friendly-melee.md) | shipped |
 
 ## Experiments
 
 | ID | File | Owner | Based on | Tests | Status |
 | --- | --- | --- | --- | --- | --- |
+| X42.01 | `42-experiment-01-mash-friendly-melee` | Ianis | I42 | From the 2026-10-16 playtests: attacks out of Block and Phase, an input buffer (per player on character select), heavyHoldTime 0.22, a Snap mash-out, a slower grab, lower throw damage, and a match rules panel on character select | Open |
 
 ### Experiment notes
+
+**X42.01.** Grilled on 2026-10-16 from that day's playtests ([notes](Playtests/2026-10-16.md)). One experiment, every change behind its own setting: attacks out of Block and Phase, an input buffer (switchable per player on their card), `heavyHoldTime` 0.22, a Snap mash-out (3 presses break free, each cuts the throw 20%), a 0.3 s Snap start-up and 0.6 s miss recovery, throws 40 + 20; and a Match rules panel on character select that replaces the Traffic and Grab chips. Deviations for this experiment only: GDD §3 (no attacking while blocking), §5 (phasers can't attack; Snap has no mash-out) and §12 (the card's Grab and the footer chips). The melee and panel halves may settle separately. [Spec](Specs/X42.01-mash-friendly-melee.md).

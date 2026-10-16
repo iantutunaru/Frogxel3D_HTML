@@ -119,8 +119,8 @@ function drawCombatCues(x,r,p){let a=p.atk,face=Math.atan2(p.fy,p.fx),W=ZOOM/PLA
  if(a&&a.kind==='grab'&&attackStage(a)!=='recovery'){let u=clamp(a.t/Math.max(.001,grabStartupTime()),0,1),R=r+(p.r+settings.grabReach*u)*W;x.rotate(face);
   x.fillStyle='#fff';x.strokeStyle=PAL.ink;x.lineWidth=2;for(let sd of [-1,1]){x.beginPath();x.arc(R,sd*r*.45,r*.22,0,TAU);x.fill();x.stroke()}x.rotate(-face)}
  if(p.holding&&!p.snapHold){let k=clamp(p.holdT/settings.grabHoldTime,0,1);x.lineWidth=5;x.strokeStyle='rgba(15,19,24,.4)';x.beginPath();x.arc(0,0,r+10,0,TAU);x.stroke();x.lineWidth=3;x.strokeStyle='#fff';x.beginPath();x.arc(0,0,r+10,-Math.PI/2,-Math.PI/2+k*TAU);x.stroke()}
- if(p.heldBy&&p.heldBy.snapHold){if(p.canCounter&&p.counterT>0){x.strokeStyle=PARRY_GOLD;x.lineWidth=4;x.beginPath();x.arc(0,0,r+24,0,TAU);x.stroke()}}
- else if(p.heldBy){let k=clamp((p.mash||0)/settings.grabBreakPresses,0,1),R=r+14;x.lineWidth=8;x.strokeStyle='rgba(15,19,24,.55)';x.beginPath();x.arc(0,0,R,0,TAU);x.stroke();x.lineWidth=5;x.strokeStyle=p.color;x.beginPath();x.arc(0,0,R,-Math.PI/2,-Math.PI/2+k*TAU);x.stroke();
+ if(p.heldBy&&p.heldBy.snapHold&&!snapMashOn()){if(p.canCounter&&p.counterT>0){x.strokeStyle=PARRY_GOLD;x.lineWidth=4;x.beginPath();x.arc(0,0,r+24,0,TAU);x.stroke()}}
+ else if(p.heldBy){let k=clamp((p.mash||0)/mashGoal(p),0,1),R=r+14;x.lineWidth=8;x.strokeStyle='rgba(15,19,24,.55)';x.beginPath();x.arc(0,0,R,0,TAU);x.stroke();x.lineWidth=5;x.strokeStyle=p.color;x.beginPath();x.arc(0,0,R,-Math.PI/2,-Math.PI/2+k*TAU);x.stroke();
   if(p.mashFx>0){x.globalAlpha=p.mashFx/MASH_FX;x.strokeStyle='#fff';x.lineWidth=3;x.beginPath();x.arc(0,0,R+6,0,TAU);x.stroke();x.globalAlpha=1}
   if(p.canCounter&&p.counterT>0){x.strokeStyle=PARRY_GOLD;x.lineWidth=4;x.beginPath();x.arc(0,0,R+10,0,TAU);x.stroke()}}
  if(p.tiredFx>0){x.globalAlpha=p.tiredFx/TIRED_FX;x.lineWidth=6;x.strokeStyle=PHASE_GREY;x.beginPath();x.arc(0,0,r+7,0,TAU);x.stroke();x.globalAlpha=1}

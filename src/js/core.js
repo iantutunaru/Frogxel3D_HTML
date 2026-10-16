@@ -81,7 +81,7 @@ const WHIFF_SCOPES=['all','x39.08'],WHIFF_SCOPE_DESC={
  all:'X39.11: a missed parry tap costs stamina in every guard mode, so mashing Block empties the guard by about the 5th or 6th tap. Raising stays free outside X39.08.',
  "x39.08":'X39.10: a missed tap costs stamina only in X39.08 guard mode; in Continuous and Cooldown mashing is free apart from the hold drain.'};
 function grabRuleText(){let g=settings.grabGuardOnly?' a guarding, Broken or stunned critter':'';
- return grabSnapOn()?`grab${g} to throw them at once: aim with the stick${settings.snapCounter?' · grabbed? Grab at once to counter':''}`:grabNone()?'no grabbing critters':`grab${g}, again to throw${settings.grabDashScale>0?' · Push/Dash with them':''} · mash to break free`}
+ return grabSnapOn()?`grab${g} to throw them at once: aim with the stick${settings.snapCounter?' · grabbed? Grab at once to counter':''}${mashOn()&&settings.snapMashBreak>0?' · grabbed? mash to break free':''}`:grabNone()?'no grabbing critters':`grab${g}, again to throw${settings.grabDashScale>0?' · Push/Dash with them':''} · mash to break free`}
 function fightRuleText(){let m=settings.attackMode,atk=m==='tap'?'Tap to slap · hold to bonk':m==='heavy'?'Bonk':'Light · heavy';return `${atk} · ${grabRuleText()} · grab a body part and throw it: it hurts and breaks · the crown takes 3 hits`}
 function optLineHTML(){return `Shield vs cars: <b>${shieldsCars()?'Destroy':'None'}</b> · Attack: <b>${ATTACK_INFO[settings.attackMode]}</b> · Taunts: <b>${settings.tauntLevel<=0?'Off':tauntRewardsOn()?'Pumped':'No reward'}</b> · Guard: <b>${GUARD_INFO[settings.guardRecharge]}</b> · Bowling: <b>${settings.throwBowling?'On':'Off'}</b> · Damage: <b>${damageC3()?'C3':'X39.08'}</b> · Podium: <b>${settings.medianWidth>0?'On':'Off'}</b> · HUD: <b>${HUD_INFO[settings.hudStyle]}</b> · Push/Dash: <b>${PUSH_LIMIT_INFO[settings.pushLimit]}${pushCharged()?'':settings.pushCooldown>0?` · ${settings.pushCooldown}s`:' · no cooldown'}</b> · Missed parry: <b>${settings.mashParry&&whiffCost()>0?`−${Math.round(whiffCost()*100)}%`:'free'}</b>`}
 function renderOptLine(){let el=$('#optLine');if(el)el.innerHTML=optLineHTML()}
@@ -129,7 +129,7 @@ const WAVE_PATTERNS=freezeDeep([
  {id:'convoy',name:'Convoy',tier:3,on:true,cars:[WV('outer','truck'),WV('middle','car'),WV('middle','car')]},
  {id:'roadblock',name:'Rolling roadblock',tier:3,on:true,cars:[WV('outer','truck',0,0),WV('outer','truck',0,1),WV('middle','car',1,0),WV('middle','car',1,1)]}]);
  const BUILD=Object.freeze({id:'I42',build:'42',version:'0.31.0',name:'42: Integration'});
- const DEFAULTS=Object.freeze({startHoldTime:3,resumeDelay:0,debugOverlay:false,fxLungeAim:false,screenShake:true,roundWins:2,roundTimeLimit:0,respawnDelay:2,
+ const DEFAULTS=Object.freeze({startHoldTime:3,...EXP.mashMelee&&{attackOutOfBlock:true,attackOutOfPhase:true,inputBufferTime:.15,snapMashBreak:3,snapMashCut:.2},resumeDelay:0,debugOverlay:false,fxLungeAim:false,screenShake:true,roundWins:2,roundTimeLimit:0,respawnDelay:2,
   zoneRadius:90,zoneFillTime:20,zoneDrainRate:0,moveSpeed:255,acceleration:1040,iceFriction:1.5,pushForce:2000,pushMomentumScale:.42,pushRecovery:1.1,
   pushCharges:2,pushMinGap:.2,pushChargeEnabled:true,pushChargeMin:.35,pushChargeTime:.8,pushChargeCurve:8,pushChargeMoveScale:.6,fxChargeRing:false,
   pushChargeSteps:true,pushStepMidTime:.35,pushStepMidStrength:.65,chargePoseScale:1.5,fxChargeFlash:true,pushMaxHold:0,pushMaxHoldAction:'fire',
@@ -146,9 +146,9 @@ const WAVE_PATTERNS=freezeDeep([
   maxHealth:200,killCreditTime:3,healthRegen:0,healthRegenDelay:4,slamDamage:0,carsLethal:false,taxiDamage:40,truckDamage:100,sportDamage:70,carHitThrow:25,carHitGrace:.8,
   lightDamage:34,lightStartup:.07,lightActive:.08,lightRecovery:.18,lightArc:110,lightReach:75,lightKnockback:250,lightFlinch:.15,lightMoveScale:.5,
   heavyDamage:50,heavyStartup:.4,heavyActive:.1,heavyRecovery:.45,heavyArc:140,heavyReach:110,heavyStep:60,heavyKnockback:1000,heavyFlinch:.35,heavyTurnRate:180,
-  blockLightCost:.2,blockHeavyCost:.6,attackMode:'tap',heavyHoldTime:.15,
-  grabStartup:.12,grabReach:45,grabMissRecovery:.4,grabHoldTime:2,grabDragScale:.5,damageTune:'c3',throwDamage:60,throwForce:3000,throwImpactDamage:30,throwBowling:false,throwSteerScale:.5,grabBreakPresses:6,grabCounterWindow:.2,grabImmunity:.6,grabDashScale:.4,
-  grabMode:'snap',grabGuardOnly:false,snapStartup:.2,snapActive:.1,snapWindup:.4,snapCounter:false,snapImmunity:1,fxThrowArrow:true,fxThrowTrail:true,
+  blockLightCost:.2,blockHeavyCost:.6,attackMode:'tap',heavyHoldTime:EXP.mashMelee?.22:.15,
+  grabStartup:.12,grabReach:45,grabMissRecovery:EXP.mashMelee?.6:.4,grabHoldTime:2,grabDragScale:.5,damageTune:'c3',throwDamage:EXP.mashMelee?40:60,throwForce:3000,throwImpactDamage:EXP.mashMelee?20:30,throwBowling:false,throwSteerScale:.5,grabBreakPresses:6,grabCounterWindow:.2,grabImmunity:.6,grabDashScale:.4,
+  grabMode:'snap',grabGuardOnly:false,snapStartup:EXP.mashMelee?.3:.2,snapActive:.1,snapWindup:.4,snapCounter:false,snapImmunity:1,fxThrowArrow:true,fxThrowTrail:true,
   sharedStamina:true,staminaLightCost:.1,staminaHeavyCost:.3,staminaGrabCost:.2,
   fxDamageFlash:true,fxHealthBars:true,fxDamageLook:true,fxDamageNumbers:false,comicScale:1.3,
   goreLevel:2,partLife:6,partPickRefresh:true,poolFade:12,footprints:true,footprintFade:4,maxParts:48,ragdollBounce:.35,groundFriction:3.5,kickStrength:240,

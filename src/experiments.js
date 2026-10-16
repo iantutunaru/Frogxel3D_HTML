@@ -7,4 +7,5 @@
 //   slug   file name part: prototypes/40-experiment-03-<slug>.html
 //   title  register and spec title
 export default [
+  {id: '42.01', flag: 'mashMelee', slug: 'mash-friendly-melee', title: 'Mash-friendly melee and match rules'},
 ];

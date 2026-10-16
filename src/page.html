@@ -25,7 +25,9 @@
   <section id="join" class="screen cream cs"><div class="cs-wrap">
     <div class="cs-head"><h2>Choose your critter</h2><span id="csSub">Push/Dash or <i class="key round">A</i> to join</span></div>
     <div id="joinGrid" class="join-grid"></div>
-    <div class="cs-foot"><div class="foot-left"><button id="csBack" type="button"><kbd>Esc</kbd><kbd>Ⓑ</kbd> Back</button><button id="trafficChip"
+    <div class="cs-foot"><div class="foot-left"><button id="csBack" type="button"><kbd>Esc</kbd><kbd>Ⓑ</kbd> Back</button><button id="rulesChip" class="traffic-chip rules-chip" type="button" hidden
+     title="Match rules: a ready player's Grab opens them (or M, or click)"><span class="tc-top">Match rules</span><b id="rulesSum"></b><span id="rulesSum2"
+     class="tc-desc"></span><span id="rulesHint" class="tc-hint"></span></button><button id="trafficChip"
      class="traffic-chip" type="button" title="Traffic mode for the match: a ready player's Light or X switches it (or click)"><span
      class="tc-top">Traffic</span><b id="trafficName">WAVES</b><span id="trafficDesc" class="tc-desc"></span><span id="trafficHint"
      class="tc-hint"></span></button><div id="optLine" class="opt-line"></div></div>
@@ -50,12 +52,18 @@
           <div class="pick-row"><canvas class="tip-ico small" data-tip="phase" width="112" height="112"></canvas><div><b>Hold to phase</b><span id="phaseHint">Pass through critters &amp; cars</span></div></div>
         </div>
       </div>
-      <p class="tips-pick">On your card: <b>◀ ▶</b> pick a critter · <b>▲ ▼</b> pick Block or Phase · <b>Light</b> tutorial on or off (once ready: traffic mode) · <b>Push/Dash</b> to ready · hold <b>Start</b> or <b>Enter</b> to play</p>
+      <p id="tipsPick" class="tips-pick">On your card: <b>◀ ▶</b> pick a critter · <b>▲ ▼</b> pick Block or Phase · <b>Light</b> tutorial on or off (once ready: traffic mode) · <b>Push/Dash</b> to ready · hold <b>Start</b> or <b>Enter</b> to play</p>
     </div></div>
     <div id="controlsOverlay" class="tips-overlay"><div class="tips-card ctl-card">
       <div class="tips-head"><h2>Controls</h2><span class="spacer"></span><button id="ctlBinds" type="button" class="small">Key Bindings…</button><button id="ctlClose" type="button" class="small"><kbd>C</kbd><kbd>Ⓨ</kbd> Close</button></div>
       <div id="ctlTable" class="ctl-table"></div>
-      <p class="tips-pick">On your card: <b>◀ ▶</b> pick a critter · <b>▲ ▼</b> pick Block or Phase · <b>Light</b> tutorial on or off (once ready: traffic mode) · <b>Push/Dash</b> ready · <b>Block / Phase</b> unready, then leave</p>
+      <p id="ctlPick" class="tips-pick">On your card: <b>◀ ▶</b> pick a critter · <b>▲ ▼</b> pick Block or Phase · <b>Light</b> tutorial on or off (once ready: traffic mode) · <b>Push/Dash</b> ready · <b>Block / Phase</b> unready, then leave</p>
+    </div></div>
+    <div id="rulesOverlay" class="tips-overlay"><div class="tips-card rules-card">
+      <div class="tips-head"><h2>Match rules</h2><span id="rulesBy" class="rules-by"></span><span class="spacer"></span><button id="rulesClose" type="button" class="small">Close</button></div>
+      <div id="rulesRows" class="rules-rows"></div>
+      <p id="rulesOpt" class="rules-opt"></p>
+      <p class="tips-pick"><b>▲ ▼</b> pick a rule · <b>◀ ▶</b> change it · <b>Grab</b>, <b>Block</b> or <b>B</b> closes · every change shows who made it</p>
     </div></div>
   </div></section>
 

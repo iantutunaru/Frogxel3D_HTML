@@ -13,7 +13,7 @@ function updatePlayers(dt){
    p.phaseDenyFx=Math.max(0,(p.phaseDenyFx||0)-dt);stepCombatTimers(p,dt);
   if(!p.alive){p.stats.timeDead+=dt;p.respawn-=dt;if(p.respawn<=0)respawn(p);continue}stepCharges(p,dt);if(onMedian(p))p.stats.timeOnMedian+=dt;regenHealth(p,dt);
   // busy: a strike or grab in progress, a flinch, or either side of a grapple. Block and Phase cannot start while busy.
-  settleKnockback(p);let i=inputFor(p);if(p.taunt&&tauntCancelPress(i))cancelTaunt(p);let knocked=isKnockedBack(p),il=len(i.x,i.y),max=settings.moveSpeed,
+  settleKnockback(p);let i=bufferInput(p,inputFor(p));if(p.taunt&&tauntCancelPress(i))cancelTaunt(p);let knocked=isKnockedBack(p),il=len(i.x,i.y),max=settings.moveSpeed,
    busy=!!(p.atk||p.holding||p.heldBy||p.flinchT>0||p.taunt),guard=stepBlock(p.block,i.block&&!busy,dt,p.stunT>0),blocking=p.block.blocking,ph=p.phaseState,
    ev=stepPhase(ph,i.phase&&!busy,dt,!busy&&!p.pushLunge&&p.stunT<=0&&(!knocked||settings.phaseDuringKnockback),settings.phaseSafeExit&&ph.on&&cars.some(car=>carOverlaps(p,car)));
   if(ev.entered)phaseEntered(p);if(ev.saved)phaseSaved(p);if(ev.denied)phaseDenied(p);if(ev.exited||ev.exhausted)phaseExited(p,ev.exhausted);if(ph.on)p.stats.timePhasing+=dt;
@@ -43,8 +43,9 @@ function updatePlayers(dt){
   // player's own Push, attack, Grab or ability cancels it (above).
   if(p.taunt){tauntStep(p,dt,i);continue}
   if(i.taunt>=0&&settings.tauntLevel>0){if(canTaunt(p,blocking,ph)){startTaunt(p,i.taunt);tauntStep(p,0);continue}beep(150,.05,'triangle',.02)}
+  if(mashOn()&&(i.light||i.heavy||i.grab)&&!p.carry&&!p.pushLunge&&(blocking||ph.on)&&leaveGuard(p))blocking=false;
   if(p.carry&&(i.light||i.heavy||i.grab)){if(blocking||ph.on)beep(150,.05,'triangle',.02);else throwPart(p)}
-  else if(blocking||ph.on||p.pushLunge){if(i.light||i.heavy||i.grab)beep(150,.05,'triangle',.02)}
+  else if(blocking||ph.on||p.pushLunge){if(i.light||i.heavy||i.grab){beep(150,.05,'triangle',.02);if(mashOn())p.stats.pressesEaten++}}
   else{let kind=attackPress(p,i,dt),held=p.tapHeld;p.tapHeld=0;if(kind&&startAttack(p,i,il,kind)){if(kind==='heavy'&&held>0){p.atk.t=Math.min(held,settings.heavyStartup*.95);p.stats.heavyHolds++}else if(kind==='light'&&settings.attackMode==='tap')p.stats.lightTaps++;attackStep(p,i,il,0);continue}}
   // Current input sets facing before actions so Push uses the pressed direction.
   if(!p.pushLunge&&il>.1){p.fx=i.x/il;p.fy=i.y/il}

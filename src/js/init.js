@@ -6,6 +6,7 @@ window.addEventListener('keydown',e=>{if(isFormField(e.target)&&e.code!=='Escape
  if($('#mainMenu').classList.contains('active')&&!isFormField(e.target)){let m=menuKey(e.code);if(m==='up'){e.preventDefault();selectMenu(menuSel-1,'key')}
   else if(m==='down'){e.preventDefault();selectMenu(menuSel+1,'key')}else if(m==='act'&&!e.repeat){e.preventDefault();menuAction(MENU_ITEMS[menuSel])}return}
  if(e.code==='Tab'&&$('#join').classList.contains('active')){e.preventDefault();if(!e.repeat)toggleTips();return}
+ if(e.code==='KeyM'&&mashOn()&&!boundTo('KeyM')&&$('#join').classList.contains('active')){e.preventDefault();if(!e.repeat){if(rulesOpen())closeRules();else openRules(null)}return}
  if(e.code==='KeyC'&&!boundTo('KeyC')&&$('#join').classList.contains('active')){e.preventDefault();if(!e.repeat)toggleControls();return}
  if(e.code==='F2'){e.preventDefault();if(!e.repeat){settings.perfOverlay=!settings.perfOverlay;if($('#settings').classList.contains('active'))updateSettingsUI();toast(`Performance overlay ${settings.perfOverlay?'on':'off'}`)}return}
  if(e.code==='F3'){e.preventDefault();if(!e.repeat){settings.debugOverlay=!settings.debugOverlay;if($('#settings').classList.contains('active'))updateSettingsUI();if(paused)renderPauseMenu();toast(`Debug overlay ${settings.debugOverlay?'on':'off'}`)}return}
@@ -13,7 +14,7 @@ window.addEventListener('keydown',e=>{if(isFormField(e.target)&&e.code!=='Escape
  if(flow&&$('#game').classList.contains('active')){e.preventDefault();if(e.repeat)return;let m=menuKey(e.code);flowInput({up:m==='up',down:m==='down',left:m==='left',right:m==='right',act:m==='act',back:m==='back',stats:e.code==='Tab'});return}
  if(e.code==='Escape'){if($('#game').classList.contains('active')&&inMatchPlay()){e.preventDefault();if(paused)resumeMatch();
   else if(resumeTime<=0)pauseMatch('keyboard')}else if($('#settings').classList.contains('active'))goMainMenu();
-  else if($('#join').classList.contains('active')){if(controlsOpen())toggleControls(false);else if(tipsOpen())toggleTips(false);else goMainMenu()}return}
+  else if($('#join').classList.contains('active')){if(rulesOpen())closeRules();else if(controlsOpen())toggleControls(false);else if(tipsOpen())toggleTips(false);else goMainMenu()}return}
  if(paused&&['Enter','NumpadEnter','Space'].includes(e.code))e.preventDefault();
  if((e.code==='Enter'||e.code==='NumpadEnter')&&$('#join').classList.contains('active'))e.preventDefault();
  let keyboardSet=keysets.findIndex(k=>k.keys.includes(e.code)||e.code===k.push||e.code===k.ability||e.code===k.light||e.code===k.heavy||e.code===k.grab||e.code===k.taunt);
@@ -35,18 +36,18 @@ window.addEventListener('gamepadconnected',e=>toast(`Gamepad ${e.gamepad.index+1
   else if(inResults){let m=padMenuStep(g,prev,now);padPrev[g.index]=now;flowInput({...m,stats:edge(8),start:edge(9)});continue}
   else if(inBinds){let m=padMenuStep(g,prev,now),ay=g.axes[1]||0,fl=padFlickY[g.index]||0;if(!fl&&Math.abs(ay)>.6){padFlickY[g.index]=Math.sign(ay);ay<0?m.up=true:m.down=true}else if(fl&&Math.abs(ay)<.3)padFlickY[g.index]=0;padPrev[g.index]=now;
    if(m.back){if(kbListen){kbListen=null;renderKeybinds()}else{closeKeybinds();return}}else if(!kbListen){for(let d of ['up','down','left','right'])if(m[d])kbNav(d);if(m.act)kbActivate()}continue}
-  else if(inJoin){let j=joined.find(x=>x.type==='pad'&&x.pad===g.index);if(edge(8))toggleTips();if(edge(PAD_Y))toggleControls();
+  else if(inJoin){let j=joined.find(x=>x.type==='pad'&&x.pad===g.index);if(rulesPad(g.index,edge,g)){padPrev[g.index]=now;continue}if(edge(8))toggleTips();if(edge(PAD_Y))toggleControls();
    if((tipsOpen()||controlsOpen())&&edge(1)){toggleTips(false);toggleControls(false)}else if(!j){if(edge(0))joinPad(g.index);if(edge(1)){padPrev[g.index]=now;
    goMainMenu();return}}else{if(edge(0))toggleReady(j);if(edge(1))backOut(j);if(edge(PAD_LEFT))stepCharacter(j,-1);if(edge(PAD_RIGHT))stepCharacter(j,1);
-   if(edge(PAD_UP)||edge(PAD_DOWN))flipLoadout(j);if(edge(PAD_X))toggleTutorial(j);if(edge(PAD_L1)){if(j.ready)cycleGrabMode();else lockedBeep()}
+   if(edge(PAD_UP)||edge(PAD_DOWN))flipLoadout(j);if(edge(PAD_X))toggleTutorial(j);if(edge(PAD_L1))joinGrabPress(j,'pad:'+g.index)
    let ax=g.axes[0]||0,f=padFlick[g.index]||0;if(!f&&Math.abs(ax)>.6){padFlick[g.index]=Math.sign(ax);stepCharacter(j,Math.sign(ax))}
    else if(f&&Math.abs(ax)<.3)padFlick[g.index]=0}}
   if(now[9]&&!prev[9])startPressed=true;padPrev[g.index]=now}},80);
 $('#grabChip').onclick=()=>{if(joined.some(j=>j.ready))cycleGrabMode();else{lockedBeep();toast('Ready up first, then Grab switches the grab mode')}};
  $('#trafficChip').onclick=()=>{if(joined.some(j=>j.ready))cycleTraffic();else{lockedBeep();toast('Ready up first, then Light switches traffic')}};
- $('#joinGrid').onclick=e=>{let b=e.target.closest('.loadout,.sp-arrow,.tut-chip,button.prompt');if(!b)return;let j=joined.find(x=>x.slot===+b.dataset.slot);
+ $('#joinGrid').onclick=e=>{let b=e.target.closest('.loadout,.sp-arrow,.buf-chip,.tut-chip,button.prompt');if(!b)return;let j=joined.find(x=>x.slot===+b.dataset.slot);
  if(!j)return;if(b.classList.contains('loadout'))flipLoadout(j);else if(b.classList.contains('sp-arrow'))stepCharacter(j,+b.dataset.dir);
- else if(b.classList.contains('tut-chip'))toggleTutorial(j);else toggleReady(j)};
+ else if(b.classList.contains('buf-chip'))toggleBuffer(j);else if(b.classList.contains('tut-chip'))toggleTutorial(j);else toggleReady(j)};
 $('#csControls').onclick=()=>toggleControls();$('#ctlClose').onclick=()=>toggleControls(false);$('#ctlBinds').onclick=()=>openKeybinds('join');$('#controlsOverlay').onclick=e=>{if(e.target===e.currentTarget)toggleControls(false)};
 $('#introCard').onclick=()=>{if(performance.now()-introAt>=INTRO_LOCK*1000)closeIntro()};$('#kbTable').onclick=e=>{let b=e.target.closest('.kb-cell');
  if(!b)return;kbSel={r:+b.dataset.r,c:+b.dataset.c};kbActivate()};$('#kbBack').onclick=closeKeybinds;$('#kbRestore').onpointerdown=e=>{
@@ -86,4 +87,4 @@ for(let b of $$('[data-pv-type]'))b.onclick=()=>{pv.type=b.dataset.pvType;pvRese
  slapReset()};$('#slapReplay').onclick=slapReset;$('#pvCredit').onchange=e=>{pv.credit=e.target.checked;pvReset()};$('#pvSound').onchange=e=>{
  pv.sound=e.target.checked};$('#pvReplay').onclick=pvReset;$('#pvDmg').oninput=e=>{pvDamage=+e.target.value;$('#pvDmgOut').textContent=pvDamage};
 $('#buildPill').textContent=`${BUILD.id} · v${BUILD.version}`;updateLogStatus();
-if(initRenderer()){layout();renderJoin();bindSettings();syncSoundLabels();selectMenu(0);startMainMenu();startPortraits()}
+if(initRenderer()){layout();renderJoin();bindSettings();bindRulesUI();rulesHelpTexts();syncSoundLabels();selectMenu(0);startMainMenu();startPortraits()}

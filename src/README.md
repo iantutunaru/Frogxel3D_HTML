@@ -38,6 +38,8 @@ HUD, UI overlays, the 3D floor's decal texture and settings previews; the world 
 | `grapple.js` | grab, snap, hold, grab dash, throw, impacts, counters |
 | `feedback.js` | car damage, combat feedback (sound/fx per event), taunts |
 | `movement.js` | `updatePlayers`, `resolvePlayers` |
+| `mash.js` | X42.01 (`EXP.mashMelee`): input buffer, attacks out of Block and Phase, Snap mash-out and throw cut, mash wiggle |
+| `rules.js` | X42.01: character select's Match rules panel and footer chip, the cards' buffer chip, their help texts |
 | `traffic.js` | routes, vehicle types and lanes, waves, out of bounds, threats, shield cars |
 | `match.js` | zone, round time, flow (tally, next round, rematch), stats, results JSON |
 | `log.js` | playtest log and session export, ratings, awards, stats panel, flow input |

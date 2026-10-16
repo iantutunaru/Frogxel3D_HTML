@@ -170,7 +170,7 @@ function buildStats(){let byScore=players.slice().sort((a,b)=>b.score-a.score),t
 function waveTotals(){let t={enabled:wavesOn(),rushesPlayed:0,patternsDrawn:{}};for(let d of roundData)if(d.waves){t.rushesPlayed+=d.waves.rushes;for(let [k,v] of Object.entries(d.waves.patterns))t.patternsDrawn[k]=(t.patternsDrawn[k]||0)+v}return t}
 function resultsObj(){return({...BUILD,prototype:PROTOTYPE_FILE,exportedAt:new Date().toISOString(),settings:{...settings,
  keyBindings:bindingsJSON()},match:{characters:Object.fromEntries(players.map(p=>[p.name,p.sp])),loadouts:Object.fromEntries(players.map(p=>[p.name,
- p.ability])),tutorials:Object.fromEntries(players.map(p=>[p.name,!!p.input.tut])),requiredRoundWins:settings.roundWins,roundTimeLimit:settings.roundTimeLimit,
+ p.ability])),tutorials:Object.fromEntries(players.map(p=>[p.name,!!p.input.tut])),...mashOn()&&{inputBuffers:Object.fromEntries(players.map(p=>[p.name,p.input.buf!==false]))},requiredRoundWins:settings.roundWins,roundTimeLimit:settings.roundTimeLimit,
  roundRestarts,crownHolder:players.find(p=>p.id===crownId)?.name??null,awards:matchAwards,traffic:{mode:settings.trafficMode},options:{
  guardRecharge:settings.guardRecharge,damageTune:settings.damageTune,podiumWidth:settings.medianWidth,hudStyle:settings.hudStyle,
  indicatorVisibility:settings.indicatorVisibility,hpCue:settings.hpCue,guardCue:settings.guardCue,hpTiers:[settings.hpTier1,settings.hpTier2,settings.hpTier3],

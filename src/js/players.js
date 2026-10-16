@@ -13,7 +13,7 @@ function freshStats(){return{taunts:0,tauntsPunished:0,partHits:0,partDamage:0,c
   timesCountered:0,timeHeld:0,thirdPartyRescues:0,staminaRefusals:0,flinches:0,lightTaps:0,heavyHolds:0,grabDashes:0,grabMisses:0,grabRefused:0,grabClashes:0,
   timesThrown:0,timeHeldOrThrown:0,tauntRewards:0,tauntRewardsCut:0,tauntsCancelled:0,tauntStaminaGained:0,buffDamage:0,damagePrevented:0,timePumped:0,
  oobDeaths:0,ringOuts:0,timeOutOfBounds:0,closeCalls:0,rushDeaths:0,lullDeaths:0,graceSaves:0,graceCancelsCaused:0,graceCancelsSuffered:0,
- throwImpacts:0,wallImpacts:0,carImpacts:0,bowlingHits:0,impactDamage:0,impactsTaken:0,guardCooldowns:0,timeGuarding:0}}
+ throwImpacts:0,wallImpacts:0,carImpacts:0,bowlingHits:0,impactDamage:0,impactsTaken:0,guardCooldowns:0,timeGuarding:0,...EXP.mashMelee&&{attackPresses:0,pressesEaten:0,pressesBuffered:0,blockAttacks:0,phaseAttacks:0,snapMashPresses:0,throwDamageCut:0}}}
 // Per-life combat state. knockActive marks a knockback in progress; pushedBy names who caused it; deathCredit names who
 // caused the last death. stunT is the time left in a parry stun. Melee: atk is the strike or grab in progress, flinchT
 // a hit's flinch, holding/heldBy link a grapple, lastHitBy/lastHitT/lastHitKind the last attacker for kill credit,
