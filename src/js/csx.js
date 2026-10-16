@@ -131,3 +131,9 @@ function csApplyOptions(){if(!csOn())return;for(let j of joined){j.tut=!!setting
 function csDropOpt(){opt.open=false;$('#csxOpt')?.classList.remove('open')}
 function openHowTo(){show('howto');drawTipIcons();csFit()}
 csInit();
+// X42.03 (menuStage, built on this experiment): the main menu's buttons and corner lines, and the whole Key Bindings
+// screen, move onto the stage. The main menu's canvas art (the band onto the live town) still fills the window.
+function menuStageInit(){if(!EXP.menuStage)return;let mm=$('#mainMenu'),kb=$('#keybinds'),stage=els=>{let st=document.createElement('div');st.className='cx-stage';
+ st.append(...els);return st};mm.append(stage(mm.querySelectorAll(':scope>:not(#mmCanvas)')));kb.append(stage([kb.querySelector('.kb-wrap')]));
+ mm.classList.add('mst');kb.classList.add('mst');csFit()}
+menuStageInit();

@@ -13,7 +13,7 @@ HUD, UI overlays, the 3D floor's decal texture and settings previews; the world 
 | `style.css` | CSS: shared UI, storybook screens (main menu, character select, overlays, Key Bindings), settings |
 | `style-match.css` | CSS: game layout, 3D view, perf overlay, match clock, player cards, HUD meters and stamps |
 | `style-flow.css` | CSS: Audio panel, round tally, awards, player ratings, on-critter HUD |
-| `style-cs.css` | CSS: X42.02's character select, Match options and How to Play stage |
+| `style-cs.css` | CSS: X42.02's character select, Match options and How to Play stage; X42.03's main menu and Key Bindings on it (`.mst`) |
 | `settings.html` | settings screen: header, JSON box, category nav; Score, Lobby, Round, Movement, Push/Dash, Block |
 | `settings-rules.html` | settings categories Phase, Combat, Traffic |
 | `settings-view.html` | settings categories Streets to Playtest Log; closes the settings screen |
@@ -41,7 +41,7 @@ HUD, UI overlays, the 3D floor's decal texture and settings previews; the world 
 | `movement.js` | `updatePlayers`, `resolvePlayers` |
 | `mash.js` | X42.01 (`EXP.mashMelee`): input buffer, attacks out of Block and Phase, Snap mash-out and throw cut, mash wiggle |
 | `rules.js` | X42.01: character select's Match rules panel and footer chip, the cards' buffer chip, their help texts |
-| `csx.js` | X42.02 (`EXP.csRework`): three-row character select, Match options with Save, How to Play, the scaled stage |
+| `csx.js` | X42.02 (`EXP.csRework`): three-row character select, Match options with Save, How to Play, the scaled stage; X42.03 (`EXP.menuStage`) puts the main menu and Key Bindings on it |
 | `traffic.js` | routes, vehicle types and lanes, waves, out of bounds, threats, shield cars |
 | `match.js` | zone, round time, flow (tally, next round, rematch), stats, results JSON |
 | `log.js` | playtest log and session export, ratings, awards, stats panel, flow input |
