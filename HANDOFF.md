@@ -1,27 +1,20 @@
 # Frogxel3D HTML prototype: handoff
 
-A 2–4 player local party brawler (King of the Hill on a storybook City avenue), prototyped in HTML before a Unity
-build. Keep this file under 3 KB: status, next step, commands, gotchas. Everything else: `docs/INDEX.md`.
+**Branch `kungfu-combat`**: a Lugaru-style 1v1 kung fu combat experiment, cut from `main` at X42.06 (I42 v0.31.0).
+Keep this file under 3 KB: status, next step, commands, gotchas. Everything else: `docs/INDEX.md`.
 
 ## Status (2026-10-16)
 
-- **I42 v0.31.0** (`prototypes/42-integration.html`): Play → character select → go again; the register's I42
-  note lists the GDD v0.3 deviations and owed playtests.
-- Built, untested, each on the last (`with` in experiments.js): **X42.01**
-  ([spec](Game%20Brief/Specs/X42.01-mash-friendly-melee.md)) mash-friendly melee, Match rules panel; **X42.02**
-  ([spec](Game%20Brief/Specs/X42.02-character-select-rework.md)) three-row character select, Match options, How to
-  Play; **X42.03** ([spec](Game%20Brief/Specs/X42.03-menu-stage.md)) main menu and Key Bindings on the stage;
-  **X42.04** ([spec](Game%20Brief/Specs/X42.04-pad-icons.md)) pad prompts as icons; **X42.05**
-  ([spec](Game%20Brief/Specs/X42.05-ui-stage.md)) overlays on a scaled stage; **X42.06**
-  ([spec](Game%20Brief/Specs/X42.06-settings-rework.md)) Settings, Basic and Advanced.
-- **`lobby` branch**: the bootcamp and the lobby rebuild (X41.01, X41.02, parked on main), no deadline. It holds
-  main up to I42 through an ours-merge, so a plain `git merge main` brings only later work; X42.01's and X42.02's
-  character select will conflict there with the bootcamp.
+- Design agreed: [spec](Game%20Brief/Specs/kungfu-combat.md). It overrides LOCKED GDD v0.3 and AGENTS.md rules on
+  this branch only (its Deviations table): jump, combos, dev dummy, 1v1 duel, framing camera, no Push, no Phase.
+- Clips: 26 Mixamo FBX in untracked `assets/animations/`. Builds here are `K01-…html`, `K02-…`.
+- `main` holds I42 and X42.01–06 (built, untested); the `lobby` branch is parked. See main's HANDOFF.
 
 ## Next
 
-Playtest X42.01–02 at the table, X42.03–06 at the desk (X42.06's file has all six). Settle them
-(X42.01's panel half goes if X42.02 is adopted), cut I43. A GDD v0.4 should absorb the baseline changes.
+**S0** (fresh Opus chat): `tools/bake-anims.mjs` (`three` FBXLoader as a dev dependency) bakes the clips into
+tracks in `src/`; the dev-only Anim Lab page; the retargeting check on jab, hook and roundhouse → go/no-go.
+Then an S0 testing chat. Slices S0–S6 and the gate: the spec's Slices.
 
 ## Commands (repo root; usage in each script's header)
 
