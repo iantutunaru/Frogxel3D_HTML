@@ -56,7 +56,7 @@ function startRound(){roundDeaths={};assignRoundBases();placeLayout();for(let p 
  simTime=0;seedTraffic();drawExt();phase='countdown';phaseTime=3;roundWinner=null;overtime=false;zoneScorerId=-1;zoneKingId=-1;zoneCount=0;zonePulse=null;
  clearScene(gameScene,players);shownCount=0;clearPause();hidePauseMenu();consumeInputEdges();show('game');buildHUD();updateHUD();last=performance.now();
  perfGrace(1000);matchLive=true;pauseDrawn=false;logRoundStart()}
-// The ability button (H or , on keyboard; R1 or R2 on a pad) drives only the player's own loadout: block or phase.
+// The ability button (H or , on keyboard; RB or RT on a pad) drives only the player's own loadout: block or phase.
 // Light, Heavy and Grab are edges; mash counts any button edge (Push, Light, Heavy, Grab or the ability) for breaking free.
 function inputFor(p){return inputRaw(p)}
 function inputRaw(p){let x=0,y=0,push=false,pushHeld=false,held=false,light=false,lightHeld=false,heavy=false,grab=false,abilityEdge=false,taunt=-1;

@@ -12,7 +12,13 @@ const CS_SHIELD='<svg viewBox="0 0 64 64"><path d="M32 5 54 13v17c0 15-10 25-22 
 const CS_GHOST='<svg viewBox="0 0 64 64"><path d="M14 56V28a18 18 0 0 1 36 0v28l-6-5-6 5-6-5-6 5-6-5Z" fill="currentColor" stroke="#3a2e3f" stroke-width="4" stroke-linejoin="round" stroke-dasharray="7 5"/><circle cx="25" cy="29" r="4" fill="#3a2e3f"/><circle cx="39" cy="29" r="4" fill="#3a2e3f"/></svg>';
 const CS_VIEW='<svg viewBox="0 0 32 32"><rect x="5" y="7" width="15" height="12" rx="3" fill="none" stroke="#fff" stroke-width="2.6"/><rect x="11" y="13" width="15" height="12" rx="3" fill="#fff" stroke="#fff" stroke-width="2.6"/></svg>';
 const CS_BLOB='<svg class="cx-blob" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 2C75 1 98 20 98 50c0 28-21 48-49 48C22 98 2 77 2 50 2 22 24 3 50 2Z"/></svg>';
-function csBtn(k){return k==='view'?`<i class="cx-btn view">${CS_VIEW}</i>`:`<i class="cx-btn ${k}">${k.toUpperCase()}</i>`}
+// Pad buttons in Xbox names and colours: a, b, x, y round; lb/rb bumpers and lt/rt triggers dark; view; ls the left
+// stick (an arrow for dir up/down/left/right); dpad the cross.
+const CS_STICK_ROT={up:0,right:90,down:180,left:270};
+function csBtn(k,dir){if(k==='view')return `<i class="cx-btn view">${CS_VIEW}</i>`;
+ if(k==='ls')return `<i class="cx-btn pad"><svg viewBox="0 0 32 32"><g transform="rotate(${CS_STICK_ROT[dir]||0} 16 16)"><circle cx="16" cy="${dir?19:16}" r="6.5" fill="none" stroke="#fff" stroke-width="2.8"/>${dir?'<path d="M16 1.5 23 9.5H9Z" fill="#fff" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/>':''}</g></svg></i>`;
+ if(k==='dpad')return '<i class="cx-btn pad"><svg viewBox="0 0 32 32"><path d="M12.5 5h7v7.5H27v7h-7.5V27h-7v-7.5H5v-7h7.5Z" fill="#fff" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg></i>';
+ let shape=/^[lr]b$/.test(k)?'sh':/^[lr]t$/.test(k)?'tr':k;return `<i class="cx-btn ${shape}">${k.toUpperCase()}</i>`}
 function csBadge(slot){return 'P'+(slot+1)}
 
 // Stage: every .cx-stage scales uniformly to fit the window, centred.
@@ -132,8 +138,10 @@ function csDropOpt(){opt.open=false;$('#csxOpt')?.classList.remove('open')}
 function openHowTo(){show('howto');drawTipIcons();csFit()}
 csInit();
 // X42.03 (menuStage, built on this experiment): the main menu's buttons and corner lines, and the whole Key Bindings
-// screen, move onto the stage. The main menu's canvas art (the band onto the live town) still fills the window.
+// screen, move onto the stage. The main menu's canvas art (the band onto the live town) still fills the window. Key
+// Bindings' footer shows Ⓑ and Ⓐ as pad icons.
 function menuStageInit(){if(!EXP.menuStage)return;let mm=$('#mainMenu'),kb=$('#keybinds'),stage=els=>{let st=document.createElement('div');st.className='cx-stage';
  st.append(...els);return st};mm.append(stage(mm.querySelectorAll(':scope>:not(#mmCanvas)')));kb.append(stage([kb.querySelector('.kb-wrap')]));
+ for(let [el,k] of [[kb.querySelector('#kbBack kbd:nth-of-type(2)'),'b'],[kb.querySelector('.kb-hint .key.round'),'a']])if(el)el.outerHTML=csBtn(k);
  mm.classList.add('mst');kb.classList.add('mst');csFit()}
 menuStageInit();

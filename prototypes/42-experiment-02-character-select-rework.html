@@ -519,14 +519,14 @@
     .cx-ring{position:relative;width:400px;height:400px;flex:none}
     .cx-blob{position:absolute;inset:0;width:100%;height:100%}.cx-blob path{fill:color-mix(in srgb,var(--pc) 38%,#fff)}
     .cx-pl.empty .cx-blob path{fill:none;stroke:#d9cdb9;stroke-width:1.6;stroke-dasharray:4 3}
-    .cx-ring canvas.critter{position:absolute;left:-40px;top:-40px;width:480px;height:480px;inset:auto;pointer-events:none}
+    .cx-ring canvas.critter{position:absolute;inset:-40px;width:480px;height:480px;pointer-events:none}
     .cx-pl.empty canvas.critter{opacity:.85}
     .cx-badge{position:absolute;top:2px;left:6px;z-index:3;width:84px;height:84px;border-radius:50%;display:grid;place-items:center;background:var(--pc);color:#fff;
      font:900 34px "Arial Black","Segoe UI Black",system-ui,sans-serif;box-shadow:0 5px 0 color-mix(in srgb,var(--pc) 55%,#5a4e55)}
     .cx-pl.empty .cx-badge{background:#cfc4b4;box-shadow:none}
     #join .cx-arw,#join .cx-arw:hover,#join .cx-arw:focus-visible{position:absolute;top:50%;translate:0 -50%;z-index:3;padding:0 4px;background:none;box-shadow:none;
      font:900 52px/1 system-ui;color:var(--pc);text-shadow:0 3px 0 rgba(60,40,30,.12)}
-    #join .cx-arw:active{transform:none}.cx-ring .cx-arw.l{left:-54px}.cx-ring .cx-arw.r{right:-54px}
+    #join .cx-arw:active{transform:none}.cx-ring .cx-arw.l{left:-20px}.cx-ring .cx-arw.r{right:-20px}
     .cx-stamp{position:absolute;left:50%;top:72%;translate:-50% -50%;rotate:-12deg;z-index:2;padding:6px 26px 10px;border:7px solid var(--pc);border-radius:20px;
      background:#fffdf8ee;color:var(--pc);font:900 62px/1 "Arial Black","Segoe UI Black",system-ui,sans-serif;text-transform:uppercase;box-shadow:0 6px 0 rgba(60,40,30,.15);
      animation:stampIn .35s cubic-bezier(.2,1.6,.4,1);pointer-events:none}
@@ -536,7 +536,7 @@
     .cx-tile svg{width:62px;height:62px}
     #join .cx-tile.on,#join .cx-tile.on:hover{background:var(--pc);color:#fff;scale:1.06;
      box-shadow:inset 0 0 0 4px color-mix(in srgb,var(--pc) 60%,#3a2e3f),0 6px 0 color-mix(in srgb,var(--pc) 50%,#bba98f)}
-    .cx-ab .cx-arw{font-size:40px!important}.cx-ab .cx-arw.l{left:-50px}.cx-ab .cx-arw.r{right:-50px}
+    .cx-ab .cx-arw{font-size:40px!important}.cx-ab .cx-arw.l{left:-40px}.cx-ab .cx-arw.r{right:-40px}
     .cx-pl.step-skin .cx-ab{opacity:.35;filter:grayscale(.6)}
     #join .cx-pl.step-ready .cx-tile:not(.on){display:none}#join .cx-pl.step-ready .cx-tile.on{flex:0 0 60%}
     .cx-row2{position:relative;display:grid;place-content:center;justify-items:center;gap:6px;overflow:hidden;cursor:pointer;background:#ece3d3;
@@ -544,13 +544,15 @@
     .cx-fill{position:absolute;left:0;top:0;bottom:0;width:0;background:#9fe0a0}
     .cx-msg{position:relative;display:flex;align-items:center;gap:22px;font:900 64px/1 "Arial Black","Segoe UI Black",system-ui,sans-serif;text-transform:uppercase;color:#b3a797}
     .cx-row2.go .cx-msg{color:#6a5d62}.cx-row2:not(.go) .cx-msg .cx-btn{filter:grayscale(1);opacity:.5}
-    .cx-sub{position:relative;min-height:30px;font:900 30px/1 "Arial Black","Segoe UI Black",system-ui,sans-serif;color:#a99c8c;text-transform:uppercase;letter-spacing:.03em}
+    .cx-sub{position:absolute;left:0;right:0;top:calc(50% + 52px);text-align:center;font:900 30px/1 "Arial Black","Segoe UI Black",system-ui,sans-serif;color:#a99c8c;text-transform:uppercase;letter-spacing:.03em}
     .cx-row3{display:flex;align-items:center;justify-content:center;gap:90px}
     .cream .cx-leg,.cream .cx-leg:hover,.cream .cx-leg:focus-visible{display:flex;align-items:center;gap:14px;padding:6px 12px;background:none;box-shadow:none;font:900 30px system-ui;color:#3a2e3f;letter-spacing:0}
     .cream button.cx-leg:hover{background:rgba(255,255,255,.6)}
     .cx-btn{display:inline-grid;place-items:center;width:58px;height:58px;border-radius:50%;color:#fff;font:900 30px/1 "Arial Black","Segoe UI Black",system-ui,sans-serif;
      font-style:normal;flex:none;box-shadow:0 4px 0 rgba(60,40,30,.25)}
-    .cx-btn.a{background:#5ec43e}.cx-btn.b{background:#ef4b4b}.cx-btn.view{background:#4a4048}.cx-btn.view svg{width:32px;height:32px}
+    .cx-btn.a{background:#5ec43e}.cx-btn.b{background:#ef4b4b}.cx-btn.x{background:#3d8bef}.cx-btn.y{background:#f2b81f}.cx-btn.view{background:#4a4048}.cx-btn.view svg{width:32px;height:32px}
+    .cx-btn.sh,.cx-btn.tr,.cx-btn.pad{background:#4a4048}.cx-btn.sh,.cx-btn.tr{width:auto;min-width:58px;padding:0 12px;font-size:24px}.cx-btn.sh{border-radius:16px}.cx-btn.tr{height:68px;border-radius:28px 28px 12px 12px}
+    .cx-btn.pad svg{width:76%;height:76%}
     .cx-msg .cx-btn{width:76px;height:76px;font-size:40px}
     /* Match options: a card over a dimmed Row 1. */
     .cx-dim{position:absolute;left:0;right:0;top:0;height:770px;display:none;place-items:center;z-index:10;background:rgba(70,50,40,.34)}.cx-dim.open{display:grid}
@@ -579,6 +581,33 @@
     .cx-how .pick-label{font:900 17px system-ui;letter-spacing:.18em;text-transform:uppercase;color:#94877d;background:none;box-shadow:none;padding:0}
     /* The toast sits above Row 3's legend on these screens. */
     body:has(#join.csx.active) .toast,body:has(#howto.active) .toast{bottom:auto;top:24px;padding:12px 26px;font-size:20px}
+
+    /* X42.03 (menuStage): the main menu's buttons and corner lines and the Key Bindings screen on the stage. Sizes are
+       today's at 1280×720 ×1.5, so a 720p window looks as before and bigger windows enlarge it. */
+    .mst .key{min-width:39px;height:39px;padding:0 9px;border-radius:10px;font-size:18px;box-shadow:0 4px 0 var(--keyshadow)}
+    .mst .key.round{width:39px;padding:0}.mst .key.wide{padding:0 14px}.mst kbd{padding:2px 9px;margin-right:7px;border-radius:7px;font-size:16px}
+    #mainMenu.mst>.cx-stage{z-index:2;pointer-events:none}#mainMenu.mst>.cx-stage>*{pointer-events:auto}
+    .mst .mm-buttons{right:144px;top:47%;gap:16px}
+    .mst .mm-buttons button{border-radius:12px;font-size:40px;box-shadow:0 7px 0 #1e7f8c,0 15px 27px rgba(40,90,100,.22)}
+    .mst .mm-buttons button:hover,.mst .mm-buttons button:focus-visible{box-shadow:0 7px 0 #1e7f8c,0 15px 27px rgba(40,90,100,.22)}
+    .mst .mm-buttons button.sel{box-shadow:0 0 0 6px var(--plum),0 12px 0 var(--plum),0 21px 33px rgba(74,34,82,.25)}
+    .mst .mm-ver{left:39px;bottom:27px;font-size:20px}
+    .mst .mm-log{left:39px;bottom:60px;gap:12px;font-size:18px}.mst .mm-log button.small{padding:12px 20px;border-radius:16px;font-size:20px}
+    .mst .mm-confirm{right:39px;bottom:24px;gap:9px;font-size:21px}
+    #keybinds.mst{padding:0}
+    .mst .kb-wrap{width:1800px;height:1080px;margin:0 auto;padding:49px 84px 33px;gap:24px}
+    .mst .kb-title{font-size:76px}
+    .mst .kb-table{grid-template-columns:315px 255px 255px auto;gap:8px 33px}
+    .mst .kb-colh{font-size:27px}.mst .kb-label{font-size:28px}
+    .cream.mst .kb-cell,.cream.mst .kb-cell:hover,.cream.mst .kb-cell:focus-visible{padding:5px;border-radius:15px}
+    .mst .kb-cell .key{height:50px;min-width:50px;padding:0 14px;border-radius:12px;font-size:22px}
+    .mst .kb-pad{gap:12px}.mst .kb-pad.fixed{gap:8px;opacity:1}.mst .kb-pad.off{opacity:.38}
+    .mst .kb-pad .cx-btn,.mst .kb-foot .cx-btn{width:46px;height:46px;font-size:22px;box-shadow:0 4px 0 rgba(60,40,30,.25)}
+    .mst .kb-pad .cx-btn.sh,.mst .kb-pad .cx-btn.tr{width:auto;min-width:46px;padding:0 10px;font-size:19px}.mst .kb-pad .cx-btn.sh{border-radius:13px}.mst .kb-pad .cx-btn.tr{height:54px;border-radius:22px 22px 9px 9px}.mst .kb-foot .cx-btn{width:38px;height:38px;font-size:19px}
+    .cream.mst .kb-cell.seg{gap:9px;padding:5px 6px 5px 15px;font-size:21px;box-shadow:inset 0 0 0 3px var(--line2)}.cream.mst .kb-cell.seg.sel{box-shadow:inset 0 0 0 4px #f0483e}
+    .mst .kb-mascot{right:57px;bottom:90px;width:460px;height:476px}
+    .mst .kb-foot{gap:24px}.mst .kb-foot>button{padding:16px 26px;border-radius:16px;font-size:20px}
+    .mst .kb-restore{gap:9px;padding:9px 21px;font-size:21px}.mst .kb-restore span{gap:9px}.mst .kb-hint{gap:8px;font-size:20px}
   </style>
 </head>
 <body>
@@ -724,7 +753,7 @@
       <section class="cat" data-cat="block"><div class="cat-controls">
         <h3>Controls · keyboard H or ,</h3>
         <div class="control"><span>Block on gamepad</span><input data-setting="blockPadButton" type="range" min="0" max="1" step="1" hidden><span class="seg"
-         data-seg="blockPadButton"><button type="button" data-v="0">R1</button><button type="button" data-v="1">R2</button></span><output></output></div>
+         data-seg="blockPadButton"><button type="button" data-v="0">RB</button><button type="button" data-v="1">RT</button></span><output></output></div>
         <h3>Guard meter · shared by Block and Phase</h3>
         <div class="control"><span>Guard recharge</span><span class="seg" data-seg="guardRecharge"><button type="button" data-v="continuous">Continuous</button><button type="button" data-v="cooldown">Cooldown</button><button type="button" data-v="x39.08">X39.08</button></span></div>
         <p id="guardModeDesc" class="mode-desc"></p>
@@ -764,7 +793,7 @@
       <section class="cat" data-cat="phase"><div class="cat-controls">
         <h3>Controls · keyboard H or ,</h3>
         <div class="control"><span>Phase on gamepad</span><input data-setting="phasePadButton" type="range" min="0" max="1" step="1" hidden><span class="seg"
-         data-seg="phasePadButton"><button type="button" data-v="0">R1</button><button type="button" data-v="1">R2</button></span><output></output></div>
+         data-seg="phasePadButton"><button type="button" data-v="0">RB</button><button type="button" data-v="1">RT</button></span><output></output></div>
         <h3>Meter · the shared guard meter (see Block &amp; Parry)</h3>
         <label class="control"><span>Phase drain speed (1.33: X39.08's 1.5 s meter)</span><input data-setting="phaseDrainScale" type="range" min="0.5" max="2" step="0.01"><output></output></label>
         <h3>While phasing</h3>
@@ -777,7 +806,7 @@
         <label class="control"><span>Minimum meter to enter</span><input data-setting="phaseMinEnter" type="range" min="0" max="0.5" step="0.05"><output></output></label>
       </div><div class="cat-previews"><canvas id="phaseMeterPreview" class="preview" width="500" height="226"></canvas><canvas id="phaseCrossPreview" class="preview" width="500" height="200"></canvas></div></section>
       <section class="cat" data-cat="combat"><div class="cat-controls">
-        <h3>Controls · Attack G or . (pad X) · Heavy T or ; (pad Y), Split only · Grab R or L (pad B or L1): Snap throws at once, Current again to throw</h3>
+        <h3>Controls · Attack G or . (pad X) · Heavy T or ; (pad Y), Split only · Grab R or L (pad B or LB): Snap throws at once, Current again to throw</h3>
         <div class="control"><span>Attack buttons</span><span class="seg" data-seg="attackMode"><button type="button" data-v="tap">Tap/Hold</button><button type="button" data-v="heavy">Heavy only</button><button type="button" data-v="split">Split (X39.07)</button></span></div>
         <label class="control" data-needs="tapAttack"><span>Hold for Heavy after (the hold counts toward the wind-up)</span><input data-setting="heavyHoldTime" type="range" min="0.1" max="0.4" step="0.01"><output></output></label>
         <h3 data-exp="mashMelee">Mash-friendly input (X42.01)</h3>
@@ -1144,7 +1173,7 @@
 
 <script>
 (()=>{'use strict';
-const EXP=Object.freeze({mashMelee:true,csRework:true});
+const EXP=Object.freeze({mashMelee:true,csRework:true,menuStage:false});
  // World zoom: the frog keeps a fixed on-screen size while the world grows around it. Internally the world keeps its
  // units (lanes, cars, speeds and distances are unchanged) and the frog's body shrinks to 1/ZOOM, while the arena shows
  // only the middle 1/ZOOM of the 2200×1800 base world and is drawn ZOOM× larger. applyZoom sets these per layout.
@@ -1185,11 +1214,11 @@ function validateBinds(o){if(!o||typeof o!=='object'||Array.isArray(o))return{ok
   for(let a of KEY_ACTIONS){let v=src[a];if(v===undefined)continue;if(typeof v!=='string'||!v)return{ok:false,why:`keyboard${i+1}.${a} is not a key code`};
   if(RESERVED_KEYS.has(v))return{ok:false,why:`${v} is reserved`};next[i][a]=v}}
  let seen=new Set();for(let b of next)for(let a of KEY_ACTIONS){if(seen.has(b[a]))return{ok:false,why:`${b[a]} is bound twice`};seen.add(b[a])}return{ok:true,binds:next}}
-// Standard gamepad mapping: A is button 0, B is 1, R1 (right bumper) is 5, R2 (right trigger, analogue) is 7, and the
-// D-pad's left and right are 14 and 15. Each player's ability is held on R1 or R2 (blockPadButton / phasePadButton: 0 R1,
-// 1 R2). On R2 it counts as held from PAD_TRIGGER_ON of its travel until it drops below PAD_TRIGGER_OFF, so a trigger
+// Standard gamepad mapping: A is button 0, B is 1, RB (right bumper) is 5, RT (right trigger, analogue) is 7, and the
+// D-pad's left and right are 14 and 15. Each player's ability is held on RB or RT (blockPadButton / phasePadButton: 0 RB,
+// 1 RT). On RT it counts as held from PAD_TRIGGER_ON of its travel until it drops below PAD_TRIGGER_OFF, so a trigger
 // resting near the threshold never chatters.
-// In play: X is Light (2), Y is Heavy (3), and B (1) or L1 (4) is Grab. Push (A) throws while holding someone.
+// In play: X is Light (2), Y is Heavy (3), and B (1) or LB (4) is Grab. Push (A) throws while holding someone.
 const PAD_X=2,PAD_Y=3,PAD_B=1,PAD_L1=4;
 const PAD_GLYPHS={move:['L-Stick'],push:['A'],fight:['X','Y','B']},PAD_R1=5,PAD_R2=7,PAD_UP=12,PAD_DOWN=13,PAD_LEFT=14,PAD_RIGHT=15,PAD_TRIGGER_ON=.5,PAD_TRIGGER_OFF=.4;
 // Ability loadouts: each player holds one, picked on the join card. Block is Block & Parry, Phase is Hold Phase.
@@ -1233,7 +1262,7 @@ function fightRuleText(){let m=settings.attackMode,atk=m==='tap'?'Tap to slap ·
 function optLineHTML(){return `Shield vs cars: <b>${shieldsCars()?'Destroy':'None'}</b> · Attack: <b>${ATTACK_INFO[settings.attackMode]}</b> · Taunts: <b>${settings.tauntLevel<=0?'Off':tauntRewardsOn()?'Pumped':'No reward'}</b> · Guard: <b>${GUARD_INFO[settings.guardRecharge]}</b> · Bowling: <b>${settings.throwBowling?'On':'Off'}</b> · Damage: <b>${damageC3()?'C3':'X39.08'}</b> · Podium: <b>${settings.medianWidth>0?'On':'Off'}</b> · HUD: <b>${HUD_INFO[settings.hudStyle]}</b> · Push/Dash: <b>${PUSH_LIMIT_INFO[settings.pushLimit]}${pushCharged()?'':settings.pushCooldown>0?` · ${settings.pushCooldown}s`:' · no cooldown'}</b> · Missed parry: <b>${settings.mashParry&&whiffCost()>0?`−${Math.round(whiffCost()*100)}%`:'free'}</b>`}
 function renderOptLine(){let el=$('#optLine');if(el)el.innerHTML=optLineHTML()}
 function padAbilityButton(ability){return settings[ABILITIES[ability].setting]?PAD_R2:PAD_R1}
-function abilityGlyph(j){return j.type==='pad'?[padAbilityButton(j.ability)===PAD_R2?'R2':'R1']:keysets[j.keyset].glyphs.ability}
+function abilityGlyph(j){return j.type==='pad'?[padAbilityButton(j.ability)===PAD_R2?'RT':'RB']:keysets[j.keyset].glyphs.ability}
 // Spawn index (top-left, top-right, bottom-right, bottom-left) to the HUD layer that holds that player's card.
 const SIDE_FOR_BASE=['#sideL','#sideR','#sideR','#sideL'];
  // Build stamp: shown in the title, the join pill and the HUD tag, and written into settings and results JSON.
@@ -1545,14 +1574,14 @@ const CTL_ROWS=[
  {ico:'push',name:'Push/Dash',desc:()=>(settings.pushChargeEnabled?'Hold to charge, release to lunge':'Shove')+(settings.grabDashScale>0?' · dashes while grabbing':' · throws while grabbing'),kb:i=>keysets[i].glyphs.push,pad:['A']},
  {ico:'block',name:'Block',tag:'Loadout',
   desc:()=>(settings.blockMoveScale>0?'Hold, walk slowly':'Hold')+(shieldsCars()?' · cars smash on it (costs stamina)':'')+' · tap on impact to parry'+(guardCue14()?' · a cracked shield over your head won\'t take a push':''),
-  kb:i=>keysets[i].glyphs.ability,pad:()=>[settings.blockPadButton?'R2':'R1']},
+  kb:i=>keysets[i].glyphs.ability,pad:()=>[settings.blockPadButton?'RT':'RB']},
  {ico:'phase',name:'Phase',tag:'Loadout',
   desc:()=>(shieldsCars()&&settings.blockCarCost>0?'Hold · pass through critters and cars (each car costs stamina)':'Hold · pass through critters and cars')+(guardCue14()?' · a grey ghost over your head: not yet':''),
-  kb:i=>keysets[i].glyphs.ability,pad:()=>[settings.phasePadButton?'R2':'R1']},
+  kb:i=>keysets[i].glyphs.ability,pad:()=>[settings.phasePadButton?'RT':'RB']},
  {ico:'light',name:()=>settings.attackMode==='split'?'Light':'Attack',desc:()=>({tap:'Tap for a quick slap · hold for a big bonk',heavy:'A slow, big bonk',split:'A quick slap'})[settings.attackMode],kb:i=>[keyGlyph(keysets[i].light)],pad:['X']},
  {ico:'heavy',name:'Heavy',show:()=>settings.attackMode==='split',desc:()=>'A slow, big bonk',kb:i=>[keyGlyph(keysets[i].heavy)],pad:['Y']},
  {ico:'grab',name:'Grab',desc:()=>grabSnapOn()?`Throws at once: aim with the stick while you swing them${settings.grabGuardOnly?' · only on a guarding, Broken, Exhausted or stunned critter':''}${settings.snapCounter?' · grabbed: Grab at once to counter':''}`:grabNone()?'Picks up body parts and the crown; press again to throw · critters can\'t be grabbed':`Again to throw${settings.grabDashScale>0?' · Push/Dash with them':''} · mash any button to break free${settings.grabGuardOnly?' · only on a guarding, Broken, Exhausted or stunned critter':''}`,
-  kb:i=>[keyGlyph(keysets[i].grab)],pad:['B','L1']},
+  kb:i=>[keyGlyph(keysets[i].grab)],pad:['B','LB']},
  {ico:'taunt',name:'Taunt',desc:()=>settings.tauntLevel<=0?'Off in Settings':(settings.tauntLevel>=2?'Trash-talk a rival (bleeped)':'Pull a cheeky face')+(settings.tauntMoveSlow<1?' on the move':'')+(tauntRewardsOn()?' · finish it to get pumped':' · leaves you open'),
   kb:i=>keysets[i].glyphs.taunt,pad:['D-pad']},
  {ico:'pause',name:'Pause',desc:()=>'',kb:()=>['Esc'],pad:['Start']}];
@@ -1596,13 +1625,16 @@ function drawStartCircle(t){let c=$('#startCanvas'),{x,w,h}=fitCanvas(c),on=!$('
  x.save();x.beginPath();x.arc(w/2,h/2,w/2,0,TAU);x.clip();for(let layer=0;layer<2;layer++){let y0=h*(1-lvl),ph=t*(layer?3:4.5)+layer*2;x.beginPath();x.moveTo(0,h);for(let px=0;px<=w;px+=3)x.lineTo(px,y0+Math.sin(px/w*TAU*1.4+ph)*amp*(layer?.7:1));x.lineTo(w,h);x.closePath();
   if(layer){let g=x.createLinearGradient(0,y0,0,h);g.addColorStop(0,'#86e89a');g.addColorStop(1,'#37b85a');x.fillStyle=g}else x.fillStyle='rgba(98,218,121,.4)';x.fill()}x.restore()}
 // Key Bindings page, opened from the main menu or the Controls overlay and returning there. Rows are actions,
-// columns Keyboard 1 and 2 (rebindable) and the gamepad (fixed, except the Block and Phase buttons, R1 or R2). Arrows,
+// columns Keyboard 1 and 2 (rebindable) and the gamepad (fixed, except the Block and Phase buttons, RB or RT). Arrows,
 // either keyboard's moves, the D-pad or a click select; Enter, Space, Push or A rebinds (then the next key binds; Esc
 // cancels). A key already used anywhere swaps with the edited one; reserved keys are refused. Holding Backspace (or
 // the button) for KB_HOLD restores the defaults. Esc, Ability or B goes back.
 const KB_ROWS=[['up','Move up'],['down','Move down'],['left','Move left'],['right','Move right'],['push','Push/Dash'],['ability','Block / Phase'],['light',
  'Light'],['heavy','Heavy'],['grab','Grab'],['taunt','Taunt']],KB_PAD={up:'L-Stick',down:'L-Stick',left:'L-Stick',right:'L-Stick',push:'A',light:'X',heavy:'Y',
- grab:'B · L1',taunt:'D-pad'},KB_HOLD=1;
+ grab:'B · LB',taunt:'D-pad'},KB_HOLD=1;
+// X42.03 (menuStage): the gamepad column as pad icons (csBtn), 'ls:dir' the stick with that direction's arrow.
+const KB_PAD_ICO={up:'ls:up',down:'ls:down',left:'ls:left',right:'ls:right',push:'a',light:'x',heavy:'y',grab:'b lb',taunt:'dpad'};
+function kbPadKey(name){return EXP.menuStage?csBtn(name.toLowerCase()):`<i class="key">${name}</i>`}
 let kbSel={r:0,c:0},kbListen=null,kbFrom='menu',kbHold={on:false,t0:0,done:false},kbMouseHold=false;
 function kbCols(r){return KB_ROWS[r][0]==='ability'?4:2}
 function openKeybinds(from){kbFrom=from;kbSel={r:0,c:0};kbListen=null;toggleControls(false);toggleTips(false);show('keybinds');renderKeybinds()}
@@ -1611,7 +1643,7 @@ function renderKeybinds(){let cell=(r,c,inner,cls='')=>`<button type="button" cl
  $('#kbTable').innerHTML=`<span></span><span class="kb-colh">${keysets[0].short}</span><span class="kb-colh">${keysets[1].short}</span><span class="kb-colh">Gamepad</span>`+KB_ROWS.map(([a,
   label],r)=>{let kb=c=>kbListen&&kbListen.set===c&&kbListen.action===a?cell(r,c,'<i class="key wide">Press a key…</i>',' listen'):cell(r,c,
   `<i class="key${keyGlyph(keyBinds[c][a]).length>1?' wide':''}">${keyGlyph(keyBinds[c][a])}</i>`);
-  let pad=a==='ability'?`<span class="kb-pad">${cell(r,2,`Block <i class="key">${settings.blockPadButton?'R2':'R1'}</i>`,' seg')}${cell(r,3,`Phase <i class="key">${settings.phasePadButton?'R2':'R1'}</i>`,' seg')}</span>`:`<span class="kb-pad fixed">${keycaps(KB_PAD[a].split(' · '),true)}</span>`;
+  let pad=a==='ability'?`<span class="kb-pad">${cell(r,2,`Block ${kbPadKey(settings.blockPadButton?'RT':'RB')}`,' seg')}${cell(r,3,`Phase ${kbPadKey(settings.phasePadButton?'RT':'RB')}`,' seg')}</span>`:`<span class="kb-pad fixed">${EXP.menuStage?KB_PAD_ICO[a].split(' ').map(k=>csBtn(...k.split(':'))).join(''):keycaps(KB_PAD[a].split(' · '),true)}</span>`;
   if(a==='heavy'&&settings.attackMode!=='split')return `<span class="kb-label off">${label} <small>(Split only)</small></span>${kb(0).replace('kb-cell','kb-cell off')}${kb(1).replace('kb-cell','kb-cell off')}${pad.replace('kb-pad','kb-pad off')}`;
   if(a==='light'&&settings.attackMode!=='split')label=settings.attackMode==='tap'?'Attack (tap/hold)':'Attack (Heavy)';
   return `<span class="kb-label">${label}</span>${kb(0)}${kb(1)}${pad}`}).join('')}
@@ -2864,7 +2896,7 @@ function startRound(){roundDeaths={};assignRoundBases();placeLayout();for(let p 
  simTime=0;seedTraffic();drawExt();phase='countdown';phaseTime=3;roundWinner=null;overtime=false;zoneScorerId=-1;zoneKingId=-1;zoneCount=0;zonePulse=null;
  clearScene(gameScene,players);shownCount=0;clearPause();hidePauseMenu();consumeInputEdges();show('game');buildHUD();updateHUD();last=performance.now();
  perfGrace(1000);matchLive=true;pauseDrawn=false;logRoundStart()}
-// The ability button (H or , on keyboard; R1 or R2 on a pad) drives only the player's own loadout: block or phase.
+// The ability button (H or , on keyboard; RB or RT on a pad) drives only the player's own loadout: block or phase.
 // Light, Heavy and Grab are edges; mash counts any button edge (Push, Light, Heavy, Grab or the ability) for breaking free.
 function inputFor(p){return inputRaw(p)}
 function inputRaw(p){let x=0,y=0,push=false,pushHeld=false,held=false,light=false,lightHeld=false,heavy=false,grab=false,abilityEdge=false,taunt=-1;
@@ -3636,7 +3668,13 @@ const CS_SHIELD='<svg viewBox="0 0 64 64"><path d="M32 5 54 13v17c0 15-10 25-22 
 const CS_GHOST='<svg viewBox="0 0 64 64"><path d="M14 56V28a18 18 0 0 1 36 0v28l-6-5-6 5-6-5-6 5-6-5Z" fill="currentColor" stroke="#3a2e3f" stroke-width="4" stroke-linejoin="round" stroke-dasharray="7 5"/><circle cx="25" cy="29" r="4" fill="#3a2e3f"/><circle cx="39" cy="29" r="4" fill="#3a2e3f"/></svg>';
 const CS_VIEW='<svg viewBox="0 0 32 32"><rect x="5" y="7" width="15" height="12" rx="3" fill="none" stroke="#fff" stroke-width="2.6"/><rect x="11" y="13" width="15" height="12" rx="3" fill="#fff" stroke="#fff" stroke-width="2.6"/></svg>';
 const CS_BLOB='<svg class="cx-blob" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 2C75 1 98 20 98 50c0 28-21 48-49 48C22 98 2 77 2 50 2 22 24 3 50 2Z"/></svg>';
-function csBtn(k){return k==='view'?`<i class="cx-btn view">${CS_VIEW}</i>`:`<i class="cx-btn ${k}">${k.toUpperCase()}</i>`}
+// Pad buttons in Xbox names and colours: a, b, x, y round; lb/rb bumpers and lt/rt triggers dark; view; ls the left
+// stick (an arrow for dir up/down/left/right); dpad the cross.
+const CS_STICK_ROT={up:0,right:90,down:180,left:270};
+function csBtn(k,dir){if(k==='view')return `<i class="cx-btn view">${CS_VIEW}</i>`;
+ if(k==='ls')return `<i class="cx-btn pad"><svg viewBox="0 0 32 32"><g transform="rotate(${CS_STICK_ROT[dir]||0} 16 16)"><circle cx="16" cy="${dir?19:16}" r="6.5" fill="none" stroke="#fff" stroke-width="2.8"/>${dir?'<path d="M16 1.5 23 9.5H9Z" fill="#fff" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/>':''}</g></svg></i>`;
+ if(k==='dpad')return '<i class="cx-btn pad"><svg viewBox="0 0 32 32"><path d="M12.5 5h7v7.5H27v7h-7.5V27h-7v-7.5H5v-7h7.5Z" fill="#fff" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg></i>';
+ let shape=/^[lr]b$/.test(k)?'sh':/^[lr]t$/.test(k)?'tr':k;return `<i class="cx-btn ${shape}">${k.toUpperCase()}</i>`}
 function csBadge(slot){return 'P'+(slot+1)}
 
 // Stage: every .cx-stage scales uniformly to fit the window, centred.
@@ -3755,6 +3793,14 @@ function csApplyOptions(){if(!csOn())return;for(let j of joined){j.tut=!!setting
 function csDropOpt(){opt.open=false;$('#csxOpt')?.classList.remove('open')}
 function openHowTo(){show('howto');drawTipIcons();csFit()}
 csInit();
+// X42.03 (menuStage, built on this experiment): the main menu's buttons and corner lines, and the whole Key Bindings
+// screen, move onto the stage. The main menu's canvas art (the band onto the live town) still fills the window. Key
+// Bindings' footer shows Ⓑ and Ⓐ as pad icons.
+function menuStageInit(){if(!EXP.menuStage)return;let mm=$('#mainMenu'),kb=$('#keybinds'),stage=els=>{let st=document.createElement('div');st.className='cx-stage';
+ st.append(...els);return st};mm.append(stage(mm.querySelectorAll(':scope>:not(#mmCanvas)')));kb.append(stage([kb.querySelector('.kb-wrap')]));
+ for(let [el,k] of [[kb.querySelector('#kbBack kbd:nth-of-type(2)'),'b'],[kb.querySelector('.kb-hint .key.round'),'a']])if(el)el.outerHTML=csBtn(k);
+ mm.classList.add('mst');kb.classList.add('mst');csFit()}
+menuStageInit();
 function addRoutePoint(points,x,y){let last=points.at(-1),s=last?last.s+len(x-last.x,y-last.y):0;points.push({x,y,s})}
 // A straight lane through center, offset to the right of its travel direction, reaching half units either way: a truck
 // length past each tunnel mouth (TUNNEL_EXT past the arena's ends), so every vehicle starts and ends hidden in a

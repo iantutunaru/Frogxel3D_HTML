@@ -84,14 +84,14 @@ const CTL_ROWS=[
  {ico:'push',name:'Push/Dash',desc:()=>(settings.pushChargeEnabled?'Hold to charge, release to lunge':'Shove')+(settings.grabDashScale>0?' · dashes while grabbing':' · throws while grabbing'),kb:i=>keysets[i].glyphs.push,pad:['A']},
  {ico:'block',name:'Block',tag:'Loadout',
   desc:()=>(settings.blockMoveScale>0?'Hold, walk slowly':'Hold')+(shieldsCars()?' · cars smash on it (costs stamina)':'')+' · tap on impact to parry'+(guardCue14()?' · a cracked shield over your head won\'t take a push':''),
-  kb:i=>keysets[i].glyphs.ability,pad:()=>[settings.blockPadButton?'R2':'R1']},
+  kb:i=>keysets[i].glyphs.ability,pad:()=>[settings.blockPadButton?'RT':'RB']},
  {ico:'phase',name:'Phase',tag:'Loadout',
   desc:()=>(shieldsCars()&&settings.blockCarCost>0?'Hold · pass through critters and cars (each car costs stamina)':'Hold · pass through critters and cars')+(guardCue14()?' · a grey ghost over your head: not yet':''),
-  kb:i=>keysets[i].glyphs.ability,pad:()=>[settings.phasePadButton?'R2':'R1']},
+  kb:i=>keysets[i].glyphs.ability,pad:()=>[settings.phasePadButton?'RT':'RB']},
  {ico:'light',name:()=>settings.attackMode==='split'?'Light':'Attack',desc:()=>({tap:'Tap for a quick slap · hold for a big bonk',heavy:'A slow, big bonk',split:'A quick slap'})[settings.attackMode],kb:i=>[keyGlyph(keysets[i].light)],pad:['X']},
  {ico:'heavy',name:'Heavy',show:()=>settings.attackMode==='split',desc:()=>'A slow, big bonk',kb:i=>[keyGlyph(keysets[i].heavy)],pad:['Y']},
  {ico:'grab',name:'Grab',desc:()=>grabSnapOn()?`Throws at once: aim with the stick while you swing them${settings.grabGuardOnly?' · only on a guarding, Broken, Exhausted or stunned critter':''}${settings.snapCounter?' · grabbed: Grab at once to counter':''}`:grabNone()?'Picks up body parts and the crown; press again to throw · critters can\'t be grabbed':`Again to throw${settings.grabDashScale>0?' · Push/Dash with them':''} · mash any button to break free${settings.grabGuardOnly?' · only on a guarding, Broken, Exhausted or stunned critter':''}`,
-  kb:i=>[keyGlyph(keysets[i].grab)],pad:['B','L1']},
+  kb:i=>[keyGlyph(keysets[i].grab)],pad:['B','LB']},
  {ico:'taunt',name:'Taunt',desc:()=>settings.tauntLevel<=0?'Off in Settings':(settings.tauntLevel>=2?'Trash-talk a rival (bleeped)':'Pull a cheeky face')+(settings.tauntMoveSlow<1?' on the move':'')+(tauntRewardsOn()?' · finish it to get pumped':' · leaves you open'),
   kb:i=>keysets[i].glyphs.taunt,pad:['D-pad']},
  {ico:'pause',name:'Pause',desc:()=>'',kb:()=>['Esc'],pad:['Start']}];
@@ -135,13 +135,16 @@ function drawStartCircle(t){let c=$('#startCanvas'),{x,w,h}=fitCanvas(c),on=!$('
  x.save();x.beginPath();x.arc(w/2,h/2,w/2,0,TAU);x.clip();for(let layer=0;layer<2;layer++){let y0=h*(1-lvl),ph=t*(layer?3:4.5)+layer*2;x.beginPath();x.moveTo(0,h);for(let px=0;px<=w;px+=3)x.lineTo(px,y0+Math.sin(px/w*TAU*1.4+ph)*amp*(layer?.7:1));x.lineTo(w,h);x.closePath();
   if(layer){let g=x.createLinearGradient(0,y0,0,h);g.addColorStop(0,'#86e89a');g.addColorStop(1,'#37b85a');x.fillStyle=g}else x.fillStyle='rgba(98,218,121,.4)';x.fill()}x.restore()}
 // Key Bindings page, opened from the main menu or the Controls overlay and returning there. Rows are actions,
-// columns Keyboard 1 and 2 (rebindable) and the gamepad (fixed, except the Block and Phase buttons, R1 or R2). Arrows,
+// columns Keyboard 1 and 2 (rebindable) and the gamepad (fixed, except the Block and Phase buttons, RB or RT). Arrows,
 // either keyboard's moves, the D-pad or a click select; Enter, Space, Push or A rebinds (then the next key binds; Esc
 // cancels). A key already used anywhere swaps with the edited one; reserved keys are refused. Holding Backspace (or
 // the button) for KB_HOLD restores the defaults. Esc, Ability or B goes back.
 const KB_ROWS=[['up','Move up'],['down','Move down'],['left','Move left'],['right','Move right'],['push','Push/Dash'],['ability','Block / Phase'],['light',
  'Light'],['heavy','Heavy'],['grab','Grab'],['taunt','Taunt']],KB_PAD={up:'L-Stick',down:'L-Stick',left:'L-Stick',right:'L-Stick',push:'A',light:'X',heavy:'Y',
- grab:'B · L1',taunt:'D-pad'},KB_HOLD=1;
+ grab:'B · LB',taunt:'D-pad'},KB_HOLD=1;
+// X42.03 (menuStage): the gamepad column as pad icons (csBtn), 'ls:dir' the stick with that direction's arrow.
+const KB_PAD_ICO={up:'ls:up',down:'ls:down',left:'ls:left',right:'ls:right',push:'a',light:'x',heavy:'y',grab:'b lb',taunt:'dpad'};
+function kbPadKey(name){return EXP.menuStage?csBtn(name.toLowerCase()):`<i class="key">${name}</i>`}
 let kbSel={r:0,c:0},kbListen=null,kbFrom='menu',kbHold={on:false,t0:0,done:false},kbMouseHold=false;
 function kbCols(r){return KB_ROWS[r][0]==='ability'?4:2}
 function openKeybinds(from){kbFrom=from;kbSel={r:0,c:0};kbListen=null;toggleControls(false);toggleTips(false);show('keybinds');renderKeybinds()}
@@ -150,7 +153,7 @@ function renderKeybinds(){let cell=(r,c,inner,cls='')=>`<button type="button" cl
  $('#kbTable').innerHTML=`<span></span><span class="kb-colh">${keysets[0].short}</span><span class="kb-colh">${keysets[1].short}</span><span class="kb-colh">Gamepad</span>`+KB_ROWS.map(([a,
   label],r)=>{let kb=c=>kbListen&&kbListen.set===c&&kbListen.action===a?cell(r,c,'<i class="key wide">Press a key…</i>',' listen'):cell(r,c,
   `<i class="key${keyGlyph(keyBinds[c][a]).length>1?' wide':''}">${keyGlyph(keyBinds[c][a])}</i>`);
-  let pad=a==='ability'?`<span class="kb-pad">${cell(r,2,`Block <i class="key">${settings.blockPadButton?'R2':'R1'}</i>`,' seg')}${cell(r,3,`Phase <i class="key">${settings.phasePadButton?'R2':'R1'}</i>`,' seg')}</span>`:`<span class="kb-pad fixed">${keycaps(KB_PAD[a].split(' · '),true)}</span>`;
+  let pad=a==='ability'?`<span class="kb-pad">${cell(r,2,`Block ${kbPadKey(settings.blockPadButton?'RT':'RB')}`,' seg')}${cell(r,3,`Phase ${kbPadKey(settings.phasePadButton?'RT':'RB')}`,' seg')}</span>`:`<span class="kb-pad fixed">${EXP.menuStage?KB_PAD_ICO[a].split(' ').map(k=>csBtn(...k.split(':'))).join(''):keycaps(KB_PAD[a].split(' · '),true)}</span>`;
   if(a==='heavy'&&settings.attackMode!=='split')return `<span class="kb-label off">${label} <small>(Split only)</small></span>${kb(0).replace('kb-cell','kb-cell off')}${kb(1).replace('kb-cell','kb-cell off')}${pad.replace('kb-pad','kb-pad off')}`;
   if(a==='light'&&settings.attackMode!=='split')label=settings.attackMode==='tap'?'Attack (tap/hold)':'Attack (Heavy)';
   return `<span class="kb-label">${label}</span>${kb(0)}${kb(1)}${pad}`}).join('')}

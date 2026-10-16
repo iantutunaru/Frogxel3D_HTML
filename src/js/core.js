@@ -38,11 +38,11 @@ function validateBinds(o){if(!o||typeof o!=='object'||Array.isArray(o))return{ok
   for(let a of KEY_ACTIONS){let v=src[a];if(v===undefined)continue;if(typeof v!=='string'||!v)return{ok:false,why:`keyboard${i+1}.${a} is not a key code`};
   if(RESERVED_KEYS.has(v))return{ok:false,why:`${v} is reserved`};next[i][a]=v}}
  let seen=new Set();for(let b of next)for(let a of KEY_ACTIONS){if(seen.has(b[a]))return{ok:false,why:`${b[a]} is bound twice`};seen.add(b[a])}return{ok:true,binds:next}}
-// Standard gamepad mapping: A is button 0, B is 1, R1 (right bumper) is 5, R2 (right trigger, analogue) is 7, and the
-// D-pad's left and right are 14 and 15. Each player's ability is held on R1 or R2 (blockPadButton / phasePadButton: 0 R1,
-// 1 R2). On R2 it counts as held from PAD_TRIGGER_ON of its travel until it drops below PAD_TRIGGER_OFF, so a trigger
+// Standard gamepad mapping: A is button 0, B is 1, RB (right bumper) is 5, RT (right trigger, analogue) is 7, and the
+// D-pad's left and right are 14 and 15. Each player's ability is held on RB or RT (blockPadButton / phasePadButton: 0 RB,
+// 1 RT). On RT it counts as held from PAD_TRIGGER_ON of its travel until it drops below PAD_TRIGGER_OFF, so a trigger
 // resting near the threshold never chatters.
-// In play: X is Light (2), Y is Heavy (3), and B (1) or L1 (4) is Grab. Push (A) throws while holding someone.
+// In play: X is Light (2), Y is Heavy (3), and B (1) or LB (4) is Grab. Push (A) throws while holding someone.
 const PAD_X=2,PAD_Y=3,PAD_B=1,PAD_L1=4;
 const PAD_GLYPHS={move:['L-Stick'],push:['A'],fight:['X','Y','B']},PAD_R1=5,PAD_R2=7,PAD_UP=12,PAD_DOWN=13,PAD_LEFT=14,PAD_RIGHT=15,PAD_TRIGGER_ON=.5,PAD_TRIGGER_OFF=.4;
 // Ability loadouts: each player holds one, picked on the join card. Block is Block & Parry, Phase is Hold Phase.
@@ -86,7 +86,7 @@ function fightRuleText(){let m=settings.attackMode,atk=m==='tap'?'Tap to slap ·
 function optLineHTML(){return `Shield vs cars: <b>${shieldsCars()?'Destroy':'None'}</b> · Attack: <b>${ATTACK_INFO[settings.attackMode]}</b> · Taunts: <b>${settings.tauntLevel<=0?'Off':tauntRewardsOn()?'Pumped':'No reward'}</b> · Guard: <b>${GUARD_INFO[settings.guardRecharge]}</b> · Bowling: <b>${settings.throwBowling?'On':'Off'}</b> · Damage: <b>${damageC3()?'C3':'X39.08'}</b> · Podium: <b>${settings.medianWidth>0?'On':'Off'}</b> · HUD: <b>${HUD_INFO[settings.hudStyle]}</b> · Push/Dash: <b>${PUSH_LIMIT_INFO[settings.pushLimit]}${pushCharged()?'':settings.pushCooldown>0?` · ${settings.pushCooldown}s`:' · no cooldown'}</b> · Missed parry: <b>${settings.mashParry&&whiffCost()>0?`−${Math.round(whiffCost()*100)}%`:'free'}</b>`}
 function renderOptLine(){let el=$('#optLine');if(el)el.innerHTML=optLineHTML()}
 function padAbilityButton(ability){return settings[ABILITIES[ability].setting]?PAD_R2:PAD_R1}
-function abilityGlyph(j){return j.type==='pad'?[padAbilityButton(j.ability)===PAD_R2?'R2':'R1']:keysets[j.keyset].glyphs.ability}
+function abilityGlyph(j){return j.type==='pad'?[padAbilityButton(j.ability)===PAD_R2?'RT':'RB']:keysets[j.keyset].glyphs.ability}
 // Spawn index (top-left, top-right, bottom-right, bottom-left) to the HUD layer that holds that player's card.
 const SIDE_FOR_BASE=['#sideL','#sideR','#sideR','#sideL'];
  // Build stamp: shown in the title, the join pill and the HUD tag, and written into settings and results JSON.
