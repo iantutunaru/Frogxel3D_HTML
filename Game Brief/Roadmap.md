@@ -182,6 +182,7 @@ These are recorded here and never gate an HTML milestone.
 | Bots | Out of scope for the HTML prototype |
 | Cosmetics and progression | Out of scope for the HTML prototype |
 | Player counts above 4 | Boomerang Fu supports 6 |
+| Combat model: party brawler, or a Lugaru-style physical fighter (animation-driven strikes that connect, reversals, ragdoll knockdowns)? | `kungfu-combat` branch ([spec](Specs/kungfu-combat.md)), 2026-10-16; keep-or-bin gate after its slice S4 |
 
 ## History
 
