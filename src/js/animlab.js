@@ -4,14 +4,15 @@
 // skeleton (scaled uniformly, left limbs blue, right orange) and on a rat, cat, frog and penguin in a row, retargeted
 // live (ANIM_TUNE). Play, pause, scrub, speed, loop; a fade to another clip and the jab → hook → roundhouse string;
 // the hit sphere riding the move's limb, grey in startup, red while active, pale blue in recovery; the move's frames
-// edited live and copied out as an ANIM_MOVES line. The root channel shows as dots on the floor, and with Root motion
+// edited live (with the startup's playback speed) and copied out as an ANIM_MOVES line. The root channel shows as dots on the floor, and with Root motion
 // the figures travel along it. Rendered on the shared offscreen context (UG) into the Lab's own canvas.
 const LAB_SPECIES=['rat','cat','frog','penguin'],LAB_COLORS=['#ff5c7c','#3fa7ff','#4cc95a','#ffb02e'],LAB_GAP=3.8,LAB_FOV=30*Math.PI/180,
  LAB_STRING=['left_jab','right_hook','roundhouse_kick','fighting_idle'],LAB_SPEEDS=[.1,.25,.5,1],
  LAB_CAMS={side:[0,.14],front:[Math.PI/2,.14],play:[0,38*Math.PI/180],top:[0,1.45]},
  LAB_BONES=[['hips','chest'],['chest','neck'],['neck','head'],['neck','shL'],['shL','elL'],['elL','haL'],['neck','shR'],['shR','elR'],['elR','haR'],
-  ['hips','upL'],['upL','knL'],['knL','ftL'],['hips','upR'],['upR','knR'],['knR','ftR']],
- LAB_SLIDERS=[['hs','Spread R/cm',.008,.03,.001],['arm','Arm reach',.3,1.6,.02],['leg','Leg reach',.15,1.6,.01],['lean','Body lean ×',0,1,.05],['twist','Twist cap °',0,180,5],['blend','Fade s',0,.4,.01]];
+  ['hips','upL'],['upL','knL'],['knL','ftL'],['hips','upR'],['upR','knR'],['knR','ftR'],['head','nose']],
+ LAB_SLIDERS=[['hs','Spread R/cm',.008,.03,.001],['ls','Stance spread R/cm',0,.03,.001],['arm','Arm reach',.3,1.6,.02],['leg','Leg reach',.15,1.6,.01],
+  ['lean','Body lean ×',0,1,.05],['twist','Twist cap °',0,180,5],['head','Head ×',0,1,.05],['neck','Neck cap °',0,120,5],['blend','Fade s',0,.4,.01]];
 const lab={open:false,built:false,pl:null,play:true,cam:'side',yaw:0,pitch:.14,zoom:1,focus:-1,axis:[1,0,0],face:0,root:false,skel:true,last:0,raf:0,drag:null,slots:[],vp:null};
 function labR(){return PLAYER_R*PLAYER_VISUAL_SCALE*settings.critterScale}
 function labMove(name=lab.pl?.clip){return ANIM_MOVES[name]??=animGuess(name)}
@@ -34,7 +35,8 @@ function labBuild(){if(lab.built)return;lab.built=true;let lib=animLib(),names=O
   <div class="lab-chk"><label><input type="checkbox" id="labStraight"> Straight limbs</label><label><input type="checkbox" id="labSkel" checked> Skeleton</label><label><input type="checkbox" id="labRoot"> Root motion</label></div>
   <button type="button" id="labCopyTune">Copy retarget tuning</button>
   <h3>Frame data (30 fps)</h3><div class="lab-fd"><label>Startup<input type="number" min="0" data-f="s"></label><label>Active<input type="number" min="0" data-f="a"></label><label>Recovery<input type="number" min="0" data-f="r"></label>
-  <label>Limb<select data-f="limb">${['haL','haR','ftL','ftR'].map(l=>`<option>${l}</option>`).join('')}</select></label><label>Radius<input type="number" min=".05" max="1" step=".02" data-f="rad"></label></div>
+  <label>Limb<select data-f="limb">${['haL','haR','ftL','ftR'].map(l=>`<option>${l}</option>`).join('')}</select></label><label>Radius<input type="number" min=".05" max="1" step=".02" data-f="rad"></label>
+  <label>Startup ×<input type="number" min=".25" max="4" step=".25" data-f="ss"></label></div>
   <div class="lab-row"><button type="button" id="labCopy">Copy</button><button type="button" id="labGuess">Guess</button></div>
   <div id="labInfo"></div><button type="button" id="labBack">Back</button></aside></section>`);
  let set=n=>{let loop=$('#labLoop').checked;animPlay(lab.pl,n,{blend:0,queue:[]});lab.pl.from=null;lab.pl.loop=loop;labForm()};
@@ -48,7 +50,7 @@ function labBuild(){if(lab.built)return;lab.built=true;let lib=animLib(),names=O
  $('#labStraight').onchange=e=>{ANIM_TUNE.straight=e.target.checked};$('#labSkel').onchange=e=>{lab.skel=e.target.checked;labLineup()};$('#labRoot').onchange=e=>{lab.root=e.target.checked};
  for(let i of $$('#animLab [data-f]'))i.oninput=()=>{let mv=labMove(),k=i.dataset.f;mv[k]=k==='limb'?i.value:Math.max(0,+i.value||0)};
  $('#labGuess').onclick=()=>{ANIM_MOVES[lab.pl.clip]=animGuess(lab.pl.clip);labForm()};
- $('#labCopy').onclick=()=>{let m=labMove();labClip(`${lab.pl.clip}:{s:${m.s},a:${m.a},r:${m.r},limb:'${m.limb}',rad:${m.rad}},`,'Frame data copied')};
+ $('#labCopy').onclick=()=>{let m=labMove();labClip(`${lab.pl.clip}:{s:${m.s},a:${m.a},r:${m.r},limb:'${m.limb}',rad:${m.rad},ss:${m.ss||1}},`,'Frame data copied')};
  $('#labCopyTune').onclick=()=>labClip(JSON.stringify(ANIM_TUNE),'Retarget tuning copied');
  $('#labCams').onclick=e=>{let b=e.target.closest('[data-cam]');if(b)labCam(b.dataset.cam)};$('#labBack').onclick=labClose;
  let cv=$('#labView');cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);lab.drag={x:e.clientX,y:e.clientY,moved:0}};
@@ -74,7 +76,7 @@ function labSyncUI(){let c=animLib()[lab.pl.clip],f=labFrameNo(),mv=labMove(),ph
  for(let b of $$('#labSpeed button'))b.classList.toggle('on',+b.dataset.v===lab.pl.speed);for(let b of $$('#labMode button'))b.classList.toggle('on',b.dataset.m===ANIM_TUNE.mode);
  for(let i of $$('#animLab [data-k]'))i.nextElementSibling.value=ANIM_TUNE[i.dataset.k];$('#labFace').nextElementSibling.value=lab.face;
  let tag=$('#labPhaseTag');tag.className='lab-phase '+ph;tag.textContent=`${lab.pl.clip} · f${f} · ${ph==='s'?'startup':ph==='a'?'ACTIVE':ph==='r'?'recovery':'—'}`;
- $('#labInfo').textContent=`${c.dur.toFixed(2)} s · move ${mv.s}+${mv.a}+${mv.r} = ${mv.s+mv.a+mv.r} of ${c.frames} frames · root travel ${Math.round(Math.hypot(...tr))} cm`+
+ $('#labInfo').textContent=`${c.dur.toFixed(2)} s · move ${mv.s}+${mv.a}+${mv.r} = ${mv.s+mv.a+mv.r} of ${c.frames} frames · startup plays in ${(mv.s/(mv.ss||1)).toFixed(1)}f (×${mv.ss||1}) · root travel ${Math.round(Math.hypot(...tr))} cm`+
   ` (${(Math.hypot(...tr)*ANIM_TUNE.hs).toFixed(1)} R)${c.travel?', taken out of the pose':''}`}
 function labOpen(){labBuild();lab.open=true;if(!lab.pl){lab.pl=animPlayer('left_jab');lab.pl.loop=true}show('animLab');labCam(lab.cam);labForm();
  $('#labFace').value=lab.face;$('#labStraight').checked=ANIM_TUNE.straight;cancelAnimationFrame(lab.raf);lab.last=0;lab.raf=requestAnimationFrame(labFrame)}

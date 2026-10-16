@@ -7,14 +7,15 @@ Keep this file under 3 KB: status, next step, commands, gotchas. Everything else
 
 - Design agreed: [spec](Game%20Brief/Specs/kungfu-combat.md). It overrides LOCKED GDD v0.3 and AGENTS.md rules on
   this branch only (its Deviations table): jump, combos, dev dummy, 1v1 duel, framing camera, no Push, no Phase.
-- **S0 built: `K01-anim-lab.html`**, untested. 26 clips baked; Anim Lab on the main menu (or `#lab`). Verdict: go on
-  the bake (spec's S0 build note: the read, the two fixes, what is open).
+- **S0 done: `K02-anim-lab-retarget.html`** (K01 plus the fixes from its test: real head turn, full spin, IK
+  limbs, startup speed). The S0 test passed on K02: **go** on the bake, K02's defaults stand
+  ([S0 test](Game%20Brief/Specs/kungfu-combat.md#s0-test-round-1-k01--k02-2026-10-16)).
 - `main` holds I42 and X42.01–06 (built, untested); the `lobby` branch is parked. See main's HANDOFF.
 
 ## Next
 
-**S0 testing chat**: the designer plays K01's Anim Lab, tunes the retarget (twist cap, lean, spread) and the jab,
-hook and roundhouse frame data, and confirms or overturns the go. Then S1 (movement). Slices: the spec's Slices.
+**S1 build chat** (movement): 2.5D height, walk, run, jump, crouch, roll, the framing camera, the walled arena and an
+idle dummy, as K03; then its testing chat. Scope: the spec's Slices and Design; watch items: its S0 test section.
 
 ## Commands (repo root; usage in each script's header)
 

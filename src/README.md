@@ -64,7 +64,7 @@ HUD, UI overlays, the 3D floor's decal texture and settings previews; the world 
 | `world3d.js` | grounds, floor, shops, roofs, town hall |
 | `town3d.js` | south row, balustrades, underpass, podium, kerbs, furniture, backdrop |
 | `critters3d.js` | `critter3D` (with `o.anim`, a baked clip's pose), crowns, `playerCritter` |
-| `anim.js` | kungfu-combat: baked clips (`animLib`), the clip player with fades and a queue, `animRetarget` (Landmark or Limb reach, `ANIM_TUNE`), `ANIM_MOVES` frame data |
+| `anim.js` | kungfu-combat: baked clips (`animLib`), the clip player with fades, a queue and per-move startup speed, `animRetarget` (Landmark with IK elbows and knees, or Limb reach; head against the chest; `ANIM_TUNE`), `ANIM_MOVES` frame data |
 | `anim-data-N.js` | baked Mixamo tracks written by `tools/bake-anims.mjs`: never edit or read them |
 | `vehicles3d.js` | lofts, liveries, vehicle parts and kit, `car3D` |
 | `effects3d.js` | 3D remains, effects, speech, taunts, swipes, seal, cues |

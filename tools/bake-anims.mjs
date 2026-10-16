@@ -5,6 +5,7 @@
 //
 // Dev-only: the `three` package's FBXLoader reads the files here, and only numbers reach src/. Each clip is sampled at
 // 30 fps; the mesh (six clips carry the X Bot skin) is ignored. Per frame it keeps ANIM_JOINTS' world positions in cm,
+// plus Nose, a point NOSE cm along the head bone's forward axis (local +z), so the runtime can read the head's turn,
 // turned into the critter's axes (+x forward, +y up, +z the right side). A clip whose first frame faces backward is turned
 // round, so every clip starts facing +x (a fighting stance keeps its own slant).
 // Root motion: the hips' ground travel is its own channel (root). A clip that travels (more than TRAVEL cm, start to
@@ -20,10 +21,10 @@ import { FBXLoader } from 'three/examples/jsm/loaders/FBXLoader.js';
 import { ROOT } from './build.mjs';
 
 const SRC_DIR = path.join(ROOT, 'assets', 'animations'), OUT_DIR = path.join(ROOT, 'src', 'js');
-const FPS = 30, TRAVEL = 10, BUDGET = 36 * 1024, BACKWARD = Math.PI * .75;
+const FPS = 30, NOSE = 10, TRAVEL = 10, BUDGET = 36 * 1024, BACKWARD = Math.PI * .75;
 // Must match ANIM_J in src/js/anim.js.
 const JOINTS = ['Hips', 'Spine2', 'Neck', 'Head', 'LeftArm', 'LeftForeArm', 'LeftHand', 'RightArm', 'RightForeArm', 'RightHand',
-  'LeftUpLeg', 'LeftLeg', 'LeftFoot', 'RightUpLeg', 'RightLeg', 'RightFoot'];
+  'LeftUpLeg', 'LeftLeg', 'LeftFoot', 'RightUpLeg', 'RightLeg', 'RightFoot', 'Nose'];
 // Clips that loop in the Lab and the player by default.
 const LOOPS = new Set(['fighting_idle', 'walking_boxing', 'running', 'crouching']);
 
@@ -35,14 +36,16 @@ function load(file) {
   const obj = new FBXLoader().parse(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength), '');
   const bones = {};
   obj.traverse(o => { if (o.isBone) bones[o.name.replace(/^mixamorig\d*:?/, '')] = o; });
-  for (const j of [...JOINTS, 'HeadTop_End']) if (!bones[j]) throw new Error(`${path.basename(file)}: no bone ${j}`);
+  for (const j of [...JOINTS.filter(j => j !== 'Nose'), 'HeadTop_End']) if (!bones[j]) throw new Error(`${path.basename(file)}: no bone ${j}`);
   // Two takes in the X Bot files: the animation and an empty "Take 001".
   const clip = obj.animations.reduce((a, b) => (b.duration > a.duration ? b : a));
   return { obj, bones, clip };
 }
 
 function bake(file) {
-  const { obj, bones, clip } = load(file), v = new THREE.Vector3(), at = n => bones[n].getWorldPosition(v).toArray();
+  const { obj, bones, clip } = load(file), v = new THREE.Vector3(), q = new THREE.Quaternion(),
+    at = n => n === 'Nose' ? bones.Head.getWorldPosition(v).add(new THREE.Vector3(0, 0, NOSE).applyQuaternion(bones.Head.getWorldQuaternion(q))).toArray()
+      : bones[n].getWorldPosition(v).toArray();
   obj.updateMatrixWorld(true);
   const rest = [at('Hips')[1], at('LeftArm')[1], at('Head')[1], at('HeadTop_End')[1], at('LeftFoot')[1]];
   const mixer = new THREE.AnimationMixer(obj);

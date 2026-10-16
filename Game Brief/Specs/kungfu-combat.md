@@ -1,5 +1,5 @@
-Status: agreed 2026-10-16 (grilled in 34 questions); S0 built as K01 (2026-10-16), the S0 test is next, on the
-`kungfu-combat` branch.
+Status: agreed 2026-10-16 (grilled in 34 questions); S0 built as K01 and fixed as K02, and its test passed on K02
+(2026-10-16): **go** on the bake. S1 is next, on the `kungfu-combat` branch.
 
 # Kung fu combat (Lugaru-style experiment)
 
@@ -254,11 +254,47 @@ on the main menu (or open the file with `#lab`). S0's grilling (10 questions) se
 S0 test finds a pose that reads badly. Open for the S0 test: twist cap, lean ×, spread, active frames (`ANIM_MOVES`
 holds first guesses), the frog's and penguin's reads, and whether the long startups feel fixable by speed.
 
+## S0 test, round 1 (K01 → K02, 2026-10-16)
+
+The designer played K01's Anim Lab (a 21 s capture, no voice) and gave three notes. Each is recorded as a candidate:
+K02 carries one fix for each, and K02's test confirms or replaces it. Grilled in 15 questions.
+
+| Note | Cause (measured on the rat, frame by frame) | K02 candidate |
+| --- | --- | --- |
+| The heads shake too much | Nod and tilt were read against the world axes with no rest pose: the idle head sat about 25° on its side (at the clamp) and swung 40–70° as the torso twisted, up to 18° a frame; the head also turned back 1:1 against the twist | Nod and tilt read against the chest, minus the fighting idle's average, scaled by **Head ×** (0.5); the head's track smoothed over five frames |
+| Arms, elbows, legs and knees are out of scale, so they waddle | Landmark squeezed the legs' height (104 cm → 0.2 R) but spread them at 0.018 R/cm, 6–9× wider than tall: idle thighs ranged 0.19–0.5 R and knees swayed 0.25 R sideways; arm segments sat at 0.5 R each (1.0 R against the chibi's 0.62) | Hands and feet keep Landmark's targets; elbows and knees by two-bone IK at Arm reach and Leg reach, stretching only out of reach; a planted foot spreads by **Stance spread** (0.004 R/cm, idle feet about hip width), blending to Spread as it lifts |
+| Heads don't turn on the roundhouse | K01 counter-turned the head against the twist, so it held still while the body spun; Mixamo's head does turn (about 55–60° in the hook and the roundhouse), but the bake kept positions only. The 100° cap also popped the body +100° → −88° in one frame | A baked **nose** point (10 cm along the head bone) gives the real head turn, capped by **Neck cap °** (70) against the body. The body faces where the hips face, a full turn allowed, so the roundhouse spins; **Twist cap °** (60) now limits the chest against the hips. Yaws read from the forward and the body line together, so a body rolled into a kick does not flip |
+
+**K02 measured** (rat; head angles are the same for every species): idle nod and tilt within ±2.4°; idle knee sway 0.02–0.05 R;
+every elbow and knee at its IK length except when stretching; head steps under 10° a frame in the jab and hook; the
+roundhouse turns a full 360° with the head turning through it, with no pop. Its whip peaks at 28° a frame for the body
+and 43° for the head for about three frames: the clip's own speed; every other step stays under 16°.
+
+**Decided for S2 (from this round):** slow wind-ups play fast through a per-move startup speed (`ANIM_MOVES` `ss`,
+in the Lab's frame data and its Copy line; first guesses jab ×2, hook ×1.5, roundhouse ×2.5, so each startup plays
+in about 8 frames) rather than trimmed frames. The roundhouse gets no head-height lift for now: it stays a torso and
+chin hit; revisit once the IK legs have been judged.
+
+**S0 test, round 2 (K02, 2026-10-16): passed.** The designer found jab, hook and roundhouse workable on all four
+critters: the bake approach is a confirmed **go**. K02's defaults stand (`ANIM_TUNE`: Spread 0.018, Stance spread
+0.004, Arm reach 0.62, Leg reach 0.28, Body lean × 0.5, Twist cap 60°, Head × 0.5, Neck cap 70°; `ANIM_MOVES`: the
+first-guess frames and startup speeds). The frame data and startup speeds get tuned in the S2 test, against real hits.
+
+**Still to watch (S1 onward):**
+- The hook turns its back and now its head too (judged workable in round 2): Mixamo's head follows the punch (about
+  50°), and the hips, not the chest, do most of the turn, so the 60° twist cap barely changes it. Candidates if it
+  reads badly in play: a head-turn scale,
+  a cap on the hips' turn per move, or "eyes on the opponent" during strikes.
+- The roundhouse's head tilt reaches its clamp (−28°) at the kick.
+- A lifted foot spreads more than a planted one, so walk and run clips may slide their feet (unchecked; S1's clips).
+
 ## Tickets
 
 - [x] Design grilling (2026-10-16): this spec
 - [x] S0 build: bake tool, Anim Lab, retargeting check → **go** (K01, 2026-10-16; see the S0 build note)
-- [ ] S0 test
+- [x] K02 build: S0 fixes (head, spin, IK limbs, stance spread, startup speed; see S0 test, round 1)
+- [x] S0 test (2026-10-16): round 1 on K01 found three retarget faults → K02; round 2 on K02 passed → **go**, K02's
+  defaults stand
 - [ ] S1 build: movement, camera, arena, idle dummy
 - [ ] S1 test
 - [ ] S2 build: striking, hit zones, KO and rounds, rhythm dummy
