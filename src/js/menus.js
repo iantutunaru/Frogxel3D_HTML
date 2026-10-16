@@ -79,7 +79,17 @@ function toggleTips(open){let o=$('#tipsOverlay');if(!o)return;let want=open??!t
 // devices are highlighted. Its button opens the Key Bindings page, which returns here.
 function controlsOpen(){return $('#controlsOverlay').classList.contains('open')}
 function toggleControls(open){let o=$('#controlsOverlay');if(!o)return;let want=open??!controlsOpen();if(want===controlsOpen())return;if(want)toggleTips(false);o.classList.toggle('open',want);if(want)renderControls();beep(want?700:500,.05,'triangle',.03)}
-const CTL_ROWS=[
+// kungfu-combat: the duel's controls (Attack, Reverse/Block and Grab arrive in later slices).
+const CTL_ROWS_DUEL=[
+ {ico:'move',name:'Move',desc:()=>'Walk · full stick, or keep a key held, to run',kb:i=>keysets[i].glyphs.move,pad:['L-Stick']},
+ {ico:'push',name:'Jump',desc:()=>'Keeps your speed · steer a little in the air',kb:i=>keysets[i].glyphs.push,pad:['A']},
+ {ico:'heavy',name:'Crouch',desc:()=>'Hold · move while crouched to sneak · press while moving to roll',kb:i=>[keyGlyph(keysets[i].heavy)],pad:['B']},
+ {ico:'light',name:'Attack',desc:()=>'Not in this build yet',kb:i=>[keyGlyph(keysets[i].light)],pad:['X']},
+ {ico:'block',name:'Reverse / Block',desc:()=>'Not in this build yet',kb:i=>keysets[i].glyphs.ability,pad:['RB']},
+ {ico:'grab',name:'Grab',desc:()=>'Not in this build yet',kb:i=>[keyGlyph(keysets[i].grab)],pad:['Y']},
+ {ico:'taunt',name:'Taunt',desc:()=>settings.tauntLevel<=0?'Off in Settings':'Pull a cheeky face',kb:i=>keysets[i].glyphs.taunt,pad:['D-pad']},
+ {ico:'pause',name:'Pause',desc:()=>'',kb:()=>['Esc'],pad:['Start']}];
+const CTL_ROWS=DUEL?CTL_ROWS_DUEL:[
  {ico:'move',name:'Move',desc:()=>'',kb:i=>keysets[i].glyphs.move,pad:['L-Stick']},
  {ico:'push',name:'Push/Dash',desc:()=>(settings.pushChargeEnabled?'Hold to charge, release to lunge':'Shove')+(settings.grabDashScale>0?' · dashes while grabbing':' · throws while grabbing'),kb:i=>keysets[i].glyphs.push,pad:['A']},
  {ico:'block',name:'Block',tag:'Loadout',
@@ -139,11 +149,13 @@ function drawStartCircle(t){let c=$('#startCanvas'),{x,w,h}=fitCanvas(c),on=!$('
 // either keyboard's moves, the D-pad or a click select; Enter, Space, Push or A rebinds (then the next key binds; Esc
 // cancels). A key already used anywhere swaps with the edited one; reserved keys are refused. Holding Backspace (or
 // the button) for KB_HOLD restores the defaults. Esc, Ability or B goes back.
-const KB_ROWS=[['up','Move up'],['down','Move down'],['left','Move left'],['right','Move right'],['push','Push/Dash'],['ability','Block / Phase'],['light',
- 'Light'],['heavy','Heavy'],['grab','Grab'],['taunt','Taunt']],KB_PAD={up:'L-Stick',down:'L-Stick',left:'L-Stick',right:'L-Stick',push:'A',light:'X',heavy:'Y',
- grab:'B · LB',taunt:'D-pad'},KB_HOLD=1;
+// kungfu-combat: the duel's names for the same slots (Push jumps, Heavy crouches, Light attacks, the ability reverses
+// and blocks), and its pad: B crouches, Y grabs.
+const KB_ROWS=[['up','Move up'],['down','Move down'],['left','Move left'],['right','Move right'],['push',DUEL?'Jump':'Push/Dash'],['ability',DUEL?'Reverse / Block':'Block / Phase'],['light',
+ DUEL?'Attack':'Light'],['heavy',DUEL?'Crouch':'Heavy'],['grab','Grab'],['taunt','Taunt']],KB_PAD={up:'L-Stick',down:'L-Stick',left:'L-Stick',right:'L-Stick',push:'A',light:'X',heavy:DUEL?'B':'Y',
+ grab:DUEL?'Y':'B · LB',taunt:'D-pad'},KB_HOLD=1;
 // X42.03 (menuStage): the gamepad column as pad icons (csBtn), 'ls:dir' the stick with that direction's arrow.
-const KB_PAD_ICO={up:'ls:up',down:'ls:down',left:'ls:left',right:'ls:right',push:'a',light:'x',heavy:'y',grab:'b lb',taunt:'dpad'};
+const KB_PAD_ICO={up:'ls:up',down:'ls:down',left:'ls:left',right:'ls:right',push:'a',light:'x',heavy:DUEL?'b':'y',grab:DUEL?'y':'b lb',taunt:'dpad'};
 function kbPadKey(name){return EXP.menuStage?csBtn(name.toLowerCase()):`<i class="key">${name}</i>`}
 let kbSel={r:0,c:0},kbListen=null,kbFrom='menu',kbHold={on:false,t0:0,done:false},kbMouseHold=false;
 function kbCols(r){return KB_ROWS[r][0]==='ability'?4:2}
@@ -235,6 +247,8 @@ function lobbyTick(now){
  if(held>=T)holdGo();else setHold(held/T)}
 // Imported numbers snap to their slider's step and range; wrong types keep the current value.
 function snapToControl(value,control){let min=+control.min,max=+control.max,step=+control.step||1,decimals=(control.step.split('.')[1]||'').length;return clamp(+(min+Math.round((value-min)/step)*step).toFixed(decimals),min,max)}
+// A key with no slider on the old page (kungfu-combat's duel keys) snaps to its Settings row's range [min, max, step].
+function snapToRow(value,k){let r=SX_HOME[k]?.r;return r?snapToControl(value,{min:r[0],max:r[1],step:String(r[2])}):value}
 // Keys this prototype does not use (such as Prototype 33's prize settings) are ignored and listed.
 function validateSettings(incoming){let next={...settings},adjusted=[],skipped=[],ignored=Object.keys(incoming).filter(k=>!(k in DEFAULTS));
  if(typeof incoming.trafficWaves==='boolean'&&!('trafficMode' in incoming)){ignored=ignored.filter(k=>k!=='trafficWaves');
@@ -254,5 +268,5 @@ function validateSettings(incoming){let next={...settings},adjusted=[],skipped=[
   let r=validatePatterns(value);if(!r)skipped.push(k);else{next[k]=r.list;
   if(r.dropped)adjusted.push(`wavePatterns: ${r.dropped} invalid entr${r.dropped===1?'y':'ies'} dropped`)}continue}if(typeof v==='boolean'){
   if(typeof value==='boolean')next[k]=value;else skipped.push(k);continue}if(typeof value!=='number'||!Number.isFinite(value)){skipped.push(k);continue}
-  let snapped=snapToControl(value,$(`[data-setting="${k}"]`));if(snapped!==value)adjusted.push(`${k} ${value}→${snapped}`);next[k]=snapped}return{settings:next,
+  let ctl=$(`[data-setting="${k}"]`),snapped=ctl?snapToControl(value,ctl):snapToRow(value,k);if(snapped!==value)adjusted.push(`${k} ${value}→${snapped}`);next[k]=snapped}return{settings:next,
   adjusted,skipped,ignored}}

@@ -4,6 +4,8 @@
     .cx-stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;color:#3a2e3f}
     #join.csx .cx-stage{display:grid;grid-template-rows:1fr 190px 120px}
     .cx-row1{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;padding:56px 60px 34px}
+    /* kungfu-combat: the duel's two slots, centred at the four-slot size. */
+    .cx-row1.duo{grid-template-columns:repeat(2,1fr);padding-inline:340px}
     .cx-pl{--pc:#888;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center}
     .cx-ring{position:relative;width:400px;height:400px;flex:none}
     .cx-blob{position:absolute;inset:0;width:100%;height:100%}.cx-blob path{fill:color-mix(in srgb,var(--pc) 38%,#fff)}

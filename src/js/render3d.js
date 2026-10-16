@@ -23,12 +23,12 @@ function zoneRing3D(list){if(!R3.ringLive||!R3.ringTex)return;let key=[settings.
 let floor3D=false;
 function worldDecals(live){R3.ringLive=live;if(!live&&R3.decalClear)return;R3.decalClear=!live;let c=R3.decalCanvas,x=R3.dctx,saved=ctx;ctx=x;floor3D=true;
  try{x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);if(!live)return;let k=c.width/(W+2*TUNNEL_EXT),ky=c.height/H;x.setTransform(k,0,0,ky,TUNNEL_EXT*k,0);let sc=gameScene;
-  drawZoneFloor();drawDecals(x,sc);paintZoneRing3D();let noShadow=!settings.shadows||lowQuality();
+  if(!DUEL)drawZoneFloor();drawDecals(x,sc);if(!DUEL)paintZoneRing3D();let noShadow=!settings.shadows||lowQuality();
   if(noShadow)for(let pc of sc.remains)if((pc.z>2||pc.stand>0)&&!pc.held){x.fillStyle='rgba(45,25,75,.2)';x.beginPath();x.ellipse(pc.x,pc.y,pc.r*.7/(1+pc.z/220),pc.r*.32/(1+pc.z/220),0,0,TAU);x.fill()}
   if(noShadow)for(let p of players)if(p.alive){let r=crR(p);x.fillStyle='rgba(45,25,75,.26)';x.beginPath();x.ellipse(p.x+r*.45,p.y-r*.12,r*.8,r*.55,0,0,TAU);x.fill()}
   drawFxOver(x,{fx:sc.fx.filter(f=>f.kind==='ring'),remains:[],drops:[]},[]);drawSwipes(x);
   if(noShadow)for(let car of cars)if(carOnArena(car)){let L=VEHICLES[car.type].length;x.save();x.translate(car.x,car.y);x.rotate(car.angle);x.fillStyle='rgba(45,25,75,.22)';x.beginPath();x.roundRect(-L/2,-CAR_WIDTH/2,L,CAR_WIDTH,CAR_WIDTH/2);x.fill();x.restore()}
-  drawCarTelegraphs(x);for(let i=0;i<4;i++)drawSpawn(i);for(let p of players)drawChargeAim(p);for(let p of players)drawPlayerGround(x,p);drawThrowCues(x)}
+  if(!DUEL){drawCarTelegraphs(x);for(let i=0;i<4;i++)drawSpawn(i);for(let p of players)drawChargeAim(p);for(let p of players)drawPlayerGround(x,p)}else for(let p of players)duelGround(x,p);drawThrowCues(x)}
  finally{ctx=saved;floor3D=false}uploadTex(R3.decalTex,c)}
 // Throw cues on the floor, in world units. Trail (fxThrowTrail): a thrown critter's last TRAIL_LIFE s of flight as a
 // streak in the thrower's colour, thinning and fading toward its tail. Arrow (fxThrowArrow): while a grabber winds up
@@ -130,7 +130,7 @@ function tunBox(){return[-TUNNEL_EXT-RAMP_LEN,W+TUNNEL_EXT+RAMP_LEN,H/2,MAIN_ROA
 const SKY3=gDim(GROUND.lawn);
 // The arena's 3D list: vehicles, each live critter with its cues (and any dropping in), the remains and the effects;
 // with the On-critter HUD, the civic props.
-function collect3D(t,dt){let list=[],sc=gameScene;zoneRing3D(list);for(let car of cars)car3D(list,car);for(let p of players){
+function collect3D(t,dt){let list=[],sc=gameScene;if(DUEL){duelFences(list);for(let p of players)duelCritter(list,p,t,dt);remains3D(list,sc,t);fx3D(list,sc.fx);return list}zoneRing3D(list);for(let car of cars)car3D(list,car);for(let p of players){
  if(p.alive){playerCritter(list,p,t,dt);cues3D(list,p,t)}else dropIn3D(list,p,t)}remains3D(list,sc,t);fx3D(list,sc.fx);street3D(list,t);smoke3D(list,t);
  if(critterHud()&&players.length)civic3D(list,t,dt);return list}
 // Soft puffs drifting up from one or two of the south row's chimneys (R3.smoke: x, y, z, u), an extra.

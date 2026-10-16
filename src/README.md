@@ -41,10 +41,12 @@ HUD, UI overlays, the 3D floor's decal texture and settings previews; the world 
 | `grapple.js` | grab, snap, hold, grab dash, throw, impacts, counters |
 | `feedback.js` | car damage, combat feedback (sound/fx per event), taunts |
 | `movement.js` | `updatePlayers`, `resolvePlayers` |
+| `duel.js` | kungfu-combat: the 1v1 duel that replaces King of the Hill's sim (`DUEL` in core.js): input, walk, run, jump, crouch, roll, height (`p.z`), the dummy, collisions, `duelArena`, the duel's flow (`duelPlayers`, `duelStartRound`) |
 | `mash.js` | X42.01 (`EXP.mashMelee`): input buffer, attacks out of Block and Phase, Snap mash-out and throw cut, mash wiggle |
 | `rules.js` | X42.01: character select's Match rules panel and footer chip, the cards' buffer chip, their help texts |
 | `csx.js` | X42.02 (`EXP.csRework`): three-row character select, Match options with Save, How to Play, the scaled stage; X42.03 (`EXP.menuStage`) puts the main menu and Key Bindings on it; X42.05 (`EXP.uiStage`) puts the audio menu, tally, awards, ratings, Stats panel and pause menu on a 1280×720 stage (`uiStageInit`) |
 | `setrows.js`, `setrows2.js` | X42.06 (`EXP.settingsRework`): the Settings row table, tabs and sections (fields in setrows.js's header) |
+| `duel-set.js` | kungfu-combat: Settings › Duel (`DUEL_TAB`) and the King of the Hill tabs hidden on the branch |
 | `setx.js` | X42.06: the Settings screen from the row table: Basic/Advanced, nav, rows, help strip, previews, search, Changed only, JSON modal, pad and keyboard |
 | `padicons.js` | X42.04 (`EXP.padIcons`): pad prompts as X42.02's round Xbox icons (`padIco`), their canvas twin for the tutorial bubble (`padIconCanvas`), the page's fixed pad keycaps swapped at load |
 | `traffic.js` | routes, vehicle types and lanes, waves, out of bounds, threats, shield cars |
@@ -66,6 +68,8 @@ HUD, UI overlays, the 3D floor's decal texture and settings previews; the world 
 | `critters3d.js` | `critter3D` (with `o.anim`, a baked clip's pose), crowns, `playerCritter` |
 | `anim.js` | kungfu-combat: baked clips (`animLib`), the clip player with fades, a queue and per-move startup speed, `animRetarget` (Landmark with IK elbows and knees, or Limb reach; head against the chest; `ANIM_TUNE`), `ANIM_MOVES` frame data |
 | `anim-data-N.js` | baked Mixamo tracks written by `tools/bake-anims.mjs`: never edit or read them |
+| `duel-anim.js` | kungfu-combat: each fighter's clip from its movement state (`duelWant`), stride-matched walk clips, the crouch-walk sink, `duelCritter` |
+| `duel-world.js` | kungfu-combat: the dojo yard floor, fences, the contact disc (`duelGround`) and the framing camera (`duelCam`) |
 | `vehicles3d.js` | lofts, liveries, vehicle parts and kit, `car3D` |
 | `effects3d.js` | 3D remains, effects, speech, taunts, swipes, seal, cues |
 | `civic3d.js` | campaign boards and faces, civic props, poles, clock, street |

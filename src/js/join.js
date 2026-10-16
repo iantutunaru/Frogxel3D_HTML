@@ -25,8 +25,8 @@ function cardPrompt(j){let pad=j.type==='pad',ab=ABILITIES[j.ability].label,push
  if(j.ready&&mashOn())return `<span class="pp">${abil}<span><b>${ab}</b> to unready</span></span><em>·</em><span class="pp">${keycaps(entryGlyph(j,'grab'),pad)}<span><b>Grab</b> match rules</span></span>`;
  return j.ready?`<span class="pp">${abil}<span><b>${ab}</b> to unready</span></span><em>·</em><span class="pp">${keycaps(entryGlyph(j,'light'),
   pad)}<span><b>Light</b> traffic</span></span><em>·</em><span class="pp">${keycaps(entryGlyph(j,'grab'),
-  pad)}<span><b>Grab</b> mode</span></span>`:`<span class="pp">${push}<span><b>Push/Dash</b> to ready</span></span><em>·</em><span class="pp">${abil}<span><b>${ab}</b> to leave</span></span>`}
-function joinPrompt(){let ks=[0,1].filter(i=>!joined.some(x=>x.type==='keyboard'&&x.keyset===i)).map(i=>keysets[i].glyphs.push[0]);return `<span class="pp">${keycaps(ks)}<i class="key round">A</i><span><b>Push/Dash</b> to join</span></span>`}
+  pad)}<span><b>Grab</b> mode</span></span>`:`<span class="pp">${push}<span><b>${DUEL?'Jump':'Push/Dash'}</b> to ready</span></span><em>·</em><span class="pp">${abil}<span><b>${ab}</b> to leave</span></span>`}
+function joinPrompt(){let ks=[0,1].filter(i=>!joined.some(x=>x.type==='keyboard'&&x.keyset===i)).map(i=>keysets[i].glyphs.push[0]);return `<span class="pp">${keycaps(ks)}<i class="key round">A</i><span><b>${DUEL?'Jump':'Push/Dash'}</b> to join</span></span>`}
 // Only cards whose markup changed are replaced, so one player's change never restarts another card's portrait or pop-in.
 const joinCardHTML=[];
 // Joined card: the tag, the loadout chip and the tutorial chip on top; a large animated full-body critter (drawn by
@@ -48,15 +48,15 @@ function renderJoin(){if(csOn()){csRender();return}let now=performance.now(),gri
 // Play and Character Select open the join screen.
 function openJoin(){show('join');renderJoin()}
 // Why the match cannot start yet ('' when it can).
-function lobbyBlocker(){if(rulesOpen())return 'Close match rules first';if(csOn()&&opt.open)return 'Close options to start';if(joined.length<2)return 'Need 2+ players';let wait=joined.filter(j=>!j.ready).sort((a,b)=>a.slot-b.slot).map(j=>csOn()?csBadge(j.slot):names[j.slot].split(' ')[1]);return wait.length?`Waiting: ${wait.join(', ')} not ready`:''}
+function lobbyBlocker(){if(rulesOpen())return 'Close match rules first';if(csOn()&&opt.open)return 'Close options to start';if(DUEL&&joined.length<duelMinPlayers())return settings.duelDummy?'Join first':'Need 2 players';if(DUEL&&joined.length>DUEL_MAX)return '1v1: two fighters at most';if(!DUEL&&joined.length<2)return 'Need 2+ players';let wait=joined.filter(j=>!j.ready).sort((a,b)=>a.slot-b.slot).map(j=>csOn()?csBadge(j.slot):names[j.slot].split(' ')[1]);return wait.length?`Waiting: ${wait.join(', ')} not ready`:''}
 // Start circle: greyed out with the reason until everyone is ready; then it shows the player count and fills from the
 // bottom while held (drawStartCircle).
 function updateStartButton(){let b=$('#startBtn'),why=lobbyBlocker(),hold=settings.startHoldTime>0;b.disabled=!!why;
  $('#startBig').textContent=why?'WAIT':hold?'HOLD':'START';$('#startSmall').textContent=why?why.replace(/ not ready$/,''):`${joined.length} players`;
  $('#startPrompt').innerHTML=`${hold?'Hold':'Press'} <i class="key wide">Enter</i> or <i class="key wide">Start</i>`;$('#startPrompt').classList.toggle('pulse',
  !why)}
-function joinKeyboard(set){if(joined.length>=4||joined.some(x=>x.type==='keyboard'&&x.keyset===set))return;joined.push(newEntry({type:'keyboard',keyset:set}));joinBlip(true);lobbyChanged()}
-function joinPad(pad){if(joined.length>=4||joined.some(x=>x.type==='pad'&&x.pad===pad))return;joined.push(newEntry({type:'pad',pad}));joinBlip(true);lobbyChanged()}
+function joinKeyboard(set){if(joined.length>=(DUEL?DUEL_MAX:4)||joined.some(x=>x.type==='keyboard'&&x.keyset===set))return;joined.push(newEntry({type:'keyboard',keyset:set}));joinBlip(true);lobbyChanged()}
+function joinPad(pad){if(joined.length>=(DUEL?DUEL_MAX:4)||joined.some(x=>x.type==='pad'&&x.pad===pad))return;joined.push(newEntry({type:'pad',pad}));joinBlip(true);lobbyChanged()}
 function toggleReady(j){if(!joined.includes(j))return;j.ready=!j.ready;if(j.ready){beep(660,.06,'triangle',.05);beep(990,.1,'triangle',.05,.06)}else{beep(560,.06,'triangle',.04);beep(380,.09,'triangle',.04,.06)}lobbyChanged()}
 // Ability or B: a ready player unreadies first; a second press leaves.
 function backOut(j){if(!joined.includes(j))return;if(j.ready){toggleReady(j);return}joined=joined.filter(x=>x!==j);joinBlip(false);lobbyChanged()}
@@ -103,7 +103,8 @@ function lobbyKey(set,code){if(csOn()){csLobbyKey(set,code);return}if(rulesKey(s
 // band's road and bonks a little critter, with a mini comic burst. Pills on the right: Play, Key Bindings, Settings,
 // Audio, Anim Lab (kungfu-combat). Hover, the arrows, either keyboard's up and down, any pad's D-pad or stick select; Enter, Space, a Push key, a
 // click or A presses. The critters look at the mouse after it moves, otherwise at the selected pill.
-const MENU_ITEMS=(EXP.csRework?['play','howto','binds','settings','audio']:['play','binds','settings','audio']).filter(m=>!EXP.settingsRework||m!=='audio').concat('lab'),LOOK_IDLE=3000;let menuSel=0,lookAt={x:0,y:0,t:-1e9};const padFlickY={};
+// kungfu-combat: How to Play still teaches King of the Hill, so the duel leaves it out (Controls shows the duel's buttons).
+const MENU_ITEMS=(EXP.csRework&&!DUEL?['play','howto','binds','settings','audio']:['play','binds','settings','audio']).filter(m=>!EXP.settingsRework||m!=='audio').concat('lab'),LOOK_IDLE=3000;let menuSel=0,lookAt={x:0,y:0,t:-1e9};const padFlickY={};
 const HERO=Math.floor(Math.random()*4),MM_ANGLE=-.16,MM_GAG_MIN=6,MM_GAG_MAX=10;
 const mm={t0:0,last:0,look:{},gag:null,sparks:[],bursts:[]};
 function hash01(i){let v=Math.sin(i*127.1+311.7)*43758.5453;return v-Math.floor(v)}

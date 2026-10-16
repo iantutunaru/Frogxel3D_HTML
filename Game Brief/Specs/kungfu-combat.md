@@ -1,5 +1,5 @@
 Status: agreed 2026-10-16 (grilled in 34 questions); S0 built as K01 and fixed as K02, and its test passed on K02
-(2026-10-16): **go** on the bake. S1 is next, on the `kungfu-combat` branch.
+(2026-10-16): **go** on the bake. S1 built as K03 (2026-10-16); its test is next, on the `kungfu-combat` branch.
 
 # Kung fu combat (Lugaru-style experiment)
 
@@ -154,6 +154,9 @@ A scripted dummy behind a dev flag so the designer can test solo: it stands (S1)
 
 - The new combat **replaces** the old on the branch: new files go into `JS_ORDER` (`tools/build.mjs`); `combat.js`,
   `push.js`, `guard.js`, `phase.js` and `mash.js` stay in the repo but out of the build.
+  **Amended in S1's grilling:** those five files feed 160 symbols to 25 other files (HUD, effects, previews, menus), so
+  they stay in the build as dead code: the duel never calls them. Each leaves the build in the slice that replaces its
+  callers (S2 damage and HUD, S4 guard, S5 grab and push).
 - King of the Hill, traffic and the old combat previews on the settings screen may break or be hidden on the branch.
   The X42 UI (menus, character select, settings) stays.
 - Every source file stays under about 40 KB; `npm run check` keeps passing, with `tools/smoke.mjs` adapted to the
@@ -288,6 +291,43 @@ first-guess frames and startup speeds). The frame data and startup speeds get tu
 - The roundhouse's head tilt reaches its clamp (−28°) at the kick.
 - A lifted foot spreads more than a planted one, so walk and run clips may slide their feet (unchecked; S1's clips).
 
+## S1 build note (K03, 2026-10-16)
+
+`prototypes/K03-duel-movement.html` (`0.31.0+K03`, every X42 flag on). Play → character select → a free duel in the
+dojo yard. S1's grilling (20 questions, two rounds) settled it:
+
+- **Clips:** `walking_boxing` is a one-step sidestep, so the designer added Mixamo's **Walking** and **Crouched
+  Walking** (28 clips baked). Walk, run and crouch-walk loop; the jump, crouch, rise and rolls play only their useful
+  frames, time-fitted to the tuning (`DUEL_CLIPS`, `DUEL_ROLL` in `src/js/duel-anim.js`, `duel.js`).
+- **Moves:** walk 6 R/s, run 14 R/s (full tilt at once, or a key held 0.4 s; a partial tilt walks), crouch-walk 3 R/s;
+  0.2 s to run speed, 0.1 s to stop. Jump: instant, 1.2 R, 0.6 s in the air, takeoff speed kept, 25% air steer, 0.1 s
+  landing squat. Crouch: hold, 0.15 s down, 0.2 s up; a direction while crouched crouch-walks, sunk to the crouch's
+  head height. Roll: crouch pressed while moving, 0.55 s over 6 R along the clip's own travel; ends crouched while
+  crouch is held. Height ignored by collisions. R is the critter's body radius (Settings › Duel, every value tunable).
+- **Feet:** a planted foot moves with the ground: the walk clips' forward spread is Spread ÷ **Cadence ×** and they play
+  at the rate that matches the body's speed (measured: the walk's planted foot moves back at 3.27 R/s under a 3.33 R/s
+  body; the run's slides about 12%). **Added in the build:** a human's 13 cm walking step lifts a chibi's foot 0.04 R,
+  so swinging feet skimmed the floor; **Step lift ×** (3) raises the walk clips' steps. A candidate for the test.
+- **Arena and camera:** a 32 R yard on the avenue (sand, plank border, fences about 1 R tall; furniture, signals,
+  flagpoles, podium and traffic gone). The camera frames both fighters with 3 R round each, heights included, at 38°,
+  never closer than a critter a quarter of the view tall, never past the fences, eased over 0.3 s, never turning.
+- **Height cue:** the fighter's colour disc on the floor (the existing player cue) shrinks and fades as they rise,
+  instead of a second dark disc.
+- **Flow:** character select shows two slots and no Ability step; the duel has no countdown, clock, score or end; the
+  pause menu is Resume, Restart, Quit to Character Select, Main Menu. **Sparring dummy (dev)** (Match options, on by
+  default) lets one player start: a straw-coloured critter of another species that idles, faces you and stays planted.
+- **Controls:** Jump (Push slot: F, /, A), Crouch (Heavy slot: T, ;, **B**), Grab moves to **Y**; Attack,
+  Reverse/Block and Grab do nothing yet; Taunt works. Key Bindings and Controls use the new names.
+- **Hidden on the branch:** How to Play (it teaches King of the Hill) and the Settings tabs the duel doesn't use.
+- **Tools:** `npm run check`'s smoke runs every open experiment (as K builds do) and drives the duel through a faked
+  pad: walk, run, jump, roll, crouch, crouch-walk, the fences, the third-player refusal, restart, two pads, quit.
+
+**Known gaps:** the name tag stays at standing height while crouched; Key Bindings' ability row still offers Block and
+Phase pad buttons (RB is Reverse/Block either way); tally, awards and the results' rounds wait for S2.
+
+**Open for the S1 test:** the feel of every speed and the jump; Cadence × and Step lift × (feet that slide or waddle);
+roll distance and time; camera pitch, margin and closest zoom; arena size; the watch items above.
+
 ## Tickets
 
 - [x] Design grilling (2026-10-16): this spec
@@ -295,7 +335,7 @@ first-guess frames and startup speeds). The frame data and startup speeds get tu
 - [x] K02 build: S0 fixes (head, spin, IK limbs, stance spread, startup speed; see S0 test, round 1)
 - [x] S0 test (2026-10-16): round 1 on K01 found three retarget faults → K02; round 2 on K02 passed → **go**, K02's
   defaults stand
-- [ ] S1 build: movement, camera, arena, idle dummy
+- [x] S1 build: movement, camera, arena, idle dummy (K03, 2026-10-16; see the S1 build note)
 - [ ] S1 test
 - [ ] S2 build: striking, hit zones, KO and rounds, rhythm dummy
 - [ ] S2 test

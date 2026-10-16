@@ -27,7 +27,8 @@ function updateCountdownCallout(){if(phase!=='countdown'||paused||resumeTime>0)r
  sub:critterHud()?`ROUND ${round} · FIRST TO ${settings.roundWins}`:`ROUND ${round}`,big:String(n),count:true},null);beep(440,.08,'square',.04)}}
 function inMatchPlay(){return phase==='countdown'||phase==='play'}
 // updateFlow runs first so a round that ends in this step receives no further simulation.
-function simulate(dt){updateFlow(dt);if(!inMatchPlay())return;if(logLive())mlog.t+=dt;updateTraffic(dt);
+// kungfu-combat: the duel (src/js/duel.js) runs instead of King of the Hill.
+function simulate(dt){updateFlow(dt);if(!inMatchPlay())return;if(logLive())mlog.t+=dt;if(DUEL){simTime+=dt;duelStep(dt);return}updateTraffic(dt);
  if(phase==='countdown'){countdownTaunts(dt);return}simTime+=dt;updatePlayers(dt);updateTutorials(dt);updateCarGrace(dt);checkTrafficHits();
  updateOutOfBounds(dt);updateThreats();updateZone(dt);updateRoundTime();logStep()}
 // Pause menu: any joined player opens it (Esc, or Start on their gamepad), and hiding the tab opens it too. Navigate
@@ -37,10 +38,13 @@ function simulate(dt){updateFlow(dt);if(!inMatchPlay())return;if(logLive())mlog.
 // press.
 // PAUSED top left with the build label under it, over the blurred arena; pills on the right. The debug overlay stays on
 // F3. Quit Match goes to character select.
-const MATCH_PAUSE=[{id:'resume',label:()=>'Resume'},{id:'restart',label:()=>'Restart Round'},{id:'audio',label:()=>'Audio'},{id:'session',label:()=>'Export Session'},{id:'lobby',label:()=>lobbyArmed?'Press again to quit':'Quit Match'}];let PAUSE_ITEMS=MATCH_PAUSE;
+// kungfu-combat: the duel's pause menu is Resume, Restart, Quit to Character Select and Main Menu; both quits take a
+// second press (lobbyArmed holds the armed item's id).
+const MATCH_PAUSE=DUEL?[{id:'resume',label:()=>'Resume'},{id:'restart',label:()=>'Restart'},{id:'lobby',label:()=>lobbyArmed==='lobby'?'Press again to quit':'Quit to Character Select'},
+ {id:'menu',label:()=>lobbyArmed==='menu'?'Press again to quit':'Main Menu'}]:[{id:'resume',label:()=>'Resume'},{id:'restart',label:()=>'Restart Round'},{id:'audio',label:()=>'Audio'},{id:'session',label:()=>'Export Session'},{id:'lobby',label:()=>lobbyArmed?'Press again to quit':'Quit Match'}];let PAUSE_ITEMS=MATCH_PAUSE;
 let pauseSel=0,lobbyArmed=false,stickPrev={};
 function renderPauseMenu(){$('#pauseButtons').innerHTML=PAUSE_ITEMS.map((it,
- i)=>`<button data-i="${i}" class="fpill${i===pauseSel?' sel':''}${(it.id==='lobby')&&lobbyArmed?' warn':''}">${it.label()}</button>`).join('');
+ i)=>`<button data-i="${i}" class="fpill${i===pauseSel?' sel':''}${lobbyArmed&&(lobbyArmed===it.id||lobbyArmed===true&&it.id==='lobby')?' warn':''}">${it.label()}</button>`).join('');
  for(let b of $$('#pauseButtons button')){b.onmousedown=e=>e.preventDefault();b.onmouseenter=()=>selectPauseItem(+b.dataset.i);b.onclick=()=>{
  selectPauseItem(+b.dataset.i);pauseAction(PAUSE_ITEMS[pauseSel].id)}}}
 function selectPauseItem(i){if(i===pauseSel)return;pauseSel=i;if(lobbyArmed){lobbyArmed=false;renderPauseMenu()}else $$('#pauseButtons button').forEach((b,k)=>b.classList.toggle('sel',k===i))}
@@ -48,15 +52,15 @@ function stickDir(g){let y=g.axes[1]||0;return y<-.55?-1:y>.55?1:0}
 function pauseMatch(by){if(!inMatchPlay()||paused)return;paused=true;resumeTime=0;stepAccumulator=0;keys.clear();consumeInputEdges();pauseSel=0;
  lobbyArmed=false;
  for(let g of navigator.getGamepads?.()||[])if(g)stickPrev[g.index]=stickDir(g);hideCallout();$('#pausedBy').textContent=by?`Paused by ${by}`:'';
- $('#buildTag').textContent=`${BUILD.id} v${BUILD.version}`;$('#pauseTraffic').textContent=`Traffic: ${trafficLabel()}`;logEv('pause',null,{
+ $('#buildTag').textContent=`${BUILD.id} v${BUILD.version}`;$('#pauseTraffic').textContent=DUEL?'':`Traffic: ${trafficLabel()}`;logEv('pause',null,{
  by:by||'window hidden'});updateLogStatus();renderPauseMenu();$('#pauseMenu').classList.add('show');beep(330,.08,'triangle',.04)}
 function hidePauseMenu(){$('#pauseMenu').classList.remove('show')}
 function clearPause(){paused=false;resumeTime=0;stepAccumulator=0}
 function resumeMatch(){if(!paused)return;paused=false;logEv('resume');resumeTime=settings.resumeDelay;hidePauseMenu();if(resumeTime>0){callout({sub:'RESUMING',big:String(Math.ceil(resumeTime)),count:true},null);beep(440,.08)}else if(phase==='countdown')shownCount=0}
 // Restart and lobby run after the current frame so the game loop never runs twice.
 function pauseAction(id){if(id==='resume')resumeMatch();else if(id==='audio')openAudio('pause');else if(id==='session')exportSession();
- else if(id==='restart')queueMicrotask(()=>{roundRestarts++;logEv('roundRestart',null,{round});startRound()});else if(id==='lobby'){if(!lobbyArmed){
- lobbyArmed=true;renderPauseMenu();return}queueMicrotask(returnToLobby)}}
+ else if(id==='restart')queueMicrotask(()=>{roundRestarts++;logEv('roundRestart',null,{round});startRound()});else if(id==='lobby'||id==='menu'){if(lobbyArmed!==(DUEL?id:true)){
+ lobbyArmed=DUEL?id:true;renderPauseMenu();return}queueMicrotask(()=>id==='menu'?leaveMatch('menu'):returnToLobby())}}
 function returnToLobby(){logFinalize(false,'quit');closeIntro();matchLive=false;hideFlow();crownId=null;phase='lobby';players=[];for(let j of joined)j.ready=false;clearPause();hidePauseMenu();hideCallout();openJoin()}
 function syncSoundLabels(){}
 function menuInput(){let up=false,down=false,act=false,back=false;for(let c of pressed){let m=menuKey(c);if(m==='up')up=true;else if(m==='down')down=true;else if(m==='act')act=true;else if(m==='back'&&c!=='Escape')back=true}

@@ -4,7 +4,7 @@
 // The deck stands 116u so the bores clear the ice-cream truck's cone (81u) under a 96u roof.
 const DECAL_S=.75,FLOOR_S=1.25,DECK_H=116,DECK_SLAB=20,DECK_LEN=1900;
 function rows3D(){let u=buildingUnit(),v=fenceV();return{u,v,yT:H/2-v,yB:H/2+v,F:FACADE_U*u,D:2.4*u}}
-function staticKey3D(){return JSON.stringify([W,H,MAIN_ROAD_HALF,MEDIAN_HALF,MEDIAN_HALF?daisR():0,PLAYER_R,settings.sideEdges,settings.oobDepth,INKW(),Math.round(hallPlan().cy),obstacles.map(o=>[o.kind,o.ax|0,o.ay|0,o.bx|0,o.by|0,o.role||''])])}
+function staticKey3D(){return JSON.stringify([DUEL&&settings.duelArenaSize,W,H,MAIN_ROAD_HALF,MEDIAN_HALF,MEDIAN_HALF?daisR():0,PLAYER_R,settings.sideEdges,settings.oobDepth,INKW(),Math.round(hallPlan().cy),obstacles.map(o=>[o.kind,o.ax|0,o.ay|0,o.bx|0,o.by|0,o.role||''])])}
 function outRect3D(){return{x0:-DECK_LEN-300,z0:-1700,x1:W+DECK_LEN+300,z1:H+1300,s:.2}}
 // The world mesh is also keyed by the south camps' roof spots (southFlatSpots), so a window resize that moves a south
 // board rebuilds the roofs under it; the ground textures are kept unless the layout changes.
@@ -52,7 +52,7 @@ function worldMeshes(spots){let w=buildWorld3D(spots);R3.statics=[upload(w.g),up
 // each end, to the tunnel mouths, with flat beds on the strips' plazas.
 function buildFloor3D(){let E=TUNNEL_EXT,c=document.createElement('canvas');c.width=Math.round((W+2*E)*FLOOR_S);c.height=Math.round(H*FLOOR_S);let x=c.getContext('2d'),roads=roadStrips();x.scale(FLOOR_S,FLOOR_S);x.translate(E,0);
  drawGround(x,{x0:-E,y0:0,x1:W+E,y1:H});for(let r of roads)drawPlazas(x,r,ROAD_REACH,H);for(let r of roads)drawSidewalks(x,r);for(let r of roads)drawRoad(x,r);for(let r of roads)drawPedestrianCrossings(x,r);drawSportMarkings(x);drawGroundDecor(x);drawStripDecor(x);
- drawRampLips(x);if(settings.sideEdges>0)drawSideEdges(x);else{let v=fenceV(),d=settings.oobDepth;x.fillStyle=OUTSIDE_DIM;x.fillRect(-E-10,H/2-v,d+E+10,2*v);x.fillRect(W-d,H/2-v,d+E+10,2*v)}return c}
+ drawRampLips(x);if(settings.sideEdges>0)drawSideEdges(x);else{let v=fenceV(),d=settings.oobDepth;x.fillStyle=OUTSIDE_DIM;x.fillRect(-E-10,H/2-v,d+E+10,2*v);x.fillRect(W-d,H/2-v,d+E+10,2*v)}if(DUEL)drawDuelYard(x);return c}
 // A hatched yellow band across each carriageway at the top of the ramp, where a critter stops.
 function drawRampLips(x){let E=TUNNEL_EXT,w=22;for(let a of [-E,W+E-w])for(let [za,zb] of boreSpans()){x.save();x.beginPath();x.rect(a,za+2,w,zb-za-4);x.clip();x.fillStyle='rgba(30,26,40,.25)';x.fillRect(a,za,w,zb-za);
  x.strokeStyle='#f2cf4a';x.lineWidth=5;x.beginPath();for(let z=za-w;z<zb+w;z+=13){x.moveTo(a,z);x.lineTo(a+w,z+w)}x.stroke();x.restore();
@@ -124,7 +124,7 @@ function buildWorld3D(spots=[]){let g=geo(),h=geo(),xg=geo(),xh=geo(),ow=INKW(),
  let r=rows3D(),E=TUNNEL_EXT,clip=b=>{let x0=Math.max(-E,b.x),x1=Math.min(W+E,b.x+b.w);return x1-x0>.4*r.u?{...b,x:x0,w:x1-x0}:null};
  roofLog=[];for(let b0 of buildingRow(r.u,0,W,0)){let b=clip(b0);if(b)b.hall?hall3D(B,box,b,r,X):shop3D(B,box,b,r)}roofParapets(B,roofLog);roofLog=null;
  let smoke=southRow3D(S,X,r,southBuildings(r),spots);
- underpass3D(B,box,X,r);if(MEDIAN_HALF>0)podium3D(B,box);if(settings.sideEdges<=0)kerbWalls3D(box,r);for(let ob of obstacles)furniture3D(B,ob);
+ underpass3D(B,box,X,r);if(MEDIAN_HALF>0&&!DUEL)podium3D(B,box);if(settings.sideEdges<=0)kerbWalls3D(box,r);for(let ob of obstacles)furniture3D(B,ob);
  backdrop3D(B,box,r);return{g,h,xg,xh,smoke}}
 // North row: full-height shopfronts facing the arena: wall, cornice, plinth, a door at one end, a shop window across
 // the rest under a striped scalloped awning, and a gabled roof (dimmed, like the 2D roofs).

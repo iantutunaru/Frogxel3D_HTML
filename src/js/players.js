@@ -34,7 +34,7 @@ function assignRoundBases(){let count=players.length,positions=count===2?(round%
 function faceCenter(p){let s=spawnOf(p),n=norm(W/2-s.x,H/2-s.y);p.fx=n.x;p.fy=n.y}
 // C8: each camp draws its own slogan for the match.
 function campSlogans(){let pool=[...CAMP_SLOGANS.keys()];for(let p of players)p.slogan=pool.splice(Math.floor(Math.random()*pool.length),1)[0]??0}
-function startMatch(){let why=lobbyBlocker();if(why){toast(why);return}csApplyOptions();pressed.clear();players=joined.slice().sort((a,b)=>a.slot-b.slot).map(makePlayer);
+function startMatch(){let why=lobbyBlocker();if(why){toast(why);return}csApplyOptions();pressed.clear();players=DUEL?duelPlayers():joined.slice().sort((a,b)=>a.slot-b.slot).map(makePlayer);
  campSlogans();round=1;roundData=[];roundRestarts=0;crownId=null;matchAwards=null;perfStartMatch();logMatchStart();startRound();
  if(settings.introCard)openIntro()}
 // Intro card: before a match started from character select, one storybook card frames the zone as the Mayor's Seal. The
@@ -49,7 +49,7 @@ function renderObjectiveText(){let on=podiumOn();
 function openIntro(){renderObjectiveText();introOpen=true;introAt=performance.now();$('#introCard').classList.add('open');beep(523,.08,'triangle',.04);beep(659,.08,'triangle',.04,.09);beep(784,.16,'triangle',.04,.18)}
 function closeIntro(){if(!introOpen)return;introOpen=false;$('#introCard').classList.remove('open');consumeInputEdges();last=performance.now()}
 function introStep(){if(!introOpen)return false;if(performance.now()-introAt>=INTRO_LOCK*1000&&anyInputEdge()){closeIntro();beep(880,.06,'triangle',.04)}else consumeInputEdges();return true}
-function startRound(){roundDeaths={};assignRoundBases();placeLayout();for(let p of players){let s=spawns[p.baseSlot];Object.assign(p,{x:s.x,y:s.y,r:PLAYER_R,
+function startRound(){if(DUEL){duelStartRound();return}roundDeaths={};assignRoundBases();placeLayout();for(let p of players){let s=spawns[p.baseSlot];Object.assign(p,{x:s.x,y:s.y,r:PLAYER_R,
  alive:true,protected:true,respawn:0,score:0,fill:0,fillState:'idle',pushT:0,pushFlash:0,...freshCharges(),immuneFlash:0,blockHitFx:0,blockBreakFx:0,parryFx:0,
  ...COMBAT_RESET,hp:settings.maxHealth,hpLag:settings.maxHealth,dmgFlashT:0,dmgFlashK:0,block:freshBlock(),phaseState:freshPhase(),phasedCars:new Set(),
  lastPhaseCars:new Set(),carGraceT:0,graceCars:new Set(),tauntReadyT:0});faceCenter(p);p.stats=loggedStats(p,freshStats());startTutorial(p)}hideFlow();
@@ -59,7 +59,7 @@ function startRound(){roundDeaths={};assignRoundBases();placeLayout();for(let p 
 // The ability button (H or , on keyboard; RB or RT on a pad) drives only the player's own loadout: block or phase.
 // Light, Heavy and Grab are edges; mash counts any button edge (Push, Light, Heavy, Grab or the ability) for breaking free.
 function inputFor(p){return inputRaw(p)}
-function inputRaw(p){let x=0,y=0,push=false,pushHeld=false,held=false,light=false,lightHeld=false,heavy=false,grab=false,abilityEdge=false,taunt=-1;
+function inputRaw(p){if(p.input.type==='dummy')return{x:0,y:0,push:false,pushHeld:false,light:false,lightHeld:false,heavy:false,grab:false,abilityEdge:false,mash:false,block:false,phase:false,taunt:-1};let x=0,y=0,push=false,pushHeld=false,held=false,light=false,lightHeld=false,heavy=false,grab=false,abilityEdge=false,taunt=-1;
  if(p.input.type==='keyboard'){let k=keysets[p.input.keyset],m=k.move;x=(keys.has(m.right)?1:0)-(keys.has(m.left)?1:0);
  y=(keys.has(m.down)?1:0)-(keys.has(m.up)?1:0);push=pressed.has(k.push);pushHeld=keys.has(k.push);held=keys.has(k.ability);light=pressed.has(k.light);
  lightHeld=keys.has(k.light);heavy=pressed.has(k.heavy);grab=pressed.has(k.grab);abilityEdge=pressed.has(k.ability);

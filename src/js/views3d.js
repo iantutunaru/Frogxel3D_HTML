@@ -111,7 +111,7 @@ function drawDebris3D(x,d){let list=[],c=d.c?rgb(d.c):[1,1,1],Q=(sh,m,dd,cc,ow)=
 // little toward the winner; on the match's last round it closes in on the winner and drifts slowly. camK eases toward
 // that blend and back to the arena view during the next countdown.
 let camK=0;
-function viewCam3D(dt){let w=roundWinner,won=!!w&&w.roundWins>=settings.roundWins,target=phase==='roundEnd'&&w?(won?1:.3):0;camK=phase==='play'||!w?0:camK+(target-camK)*Math.min(1,dt*(target>camK?1.4:2.4));if(camK<.002)return cam;
+function viewCam3D(dt){if(DUEL&&players.length)return duelCam(dt);let w=roundWinner,won=!!w&&w.roundWins>=settings.roundWins,target=phase==='roundEnd'&&w?(won?1:.3):0;camK=phase==='play'||!w?0:camK+(target-camK)*Math.min(1,dt*(target>camK?1.4:2.4));if(camK<.002)return cam;
  let f=w.alive?w:spawnOf(w),hw=Math.max(150,crR(w)*3.8),close=fitCamera(cam.cw,cam.ch,cam.cw,cam.ch,{rect:[f.x-hw,f.y-hw*1.7,f.x+hw,f.y+hw*.45],pitch:30,margin:0}),e=camK*camK*(3-2*camK),mix=(a,b)=>a.map((v,i)=>v+(b[i]-v)*e),T=mix(cam.T,close.T);let eye=mix(cam.eye,close.eye);
  if(won){let yaw=Math.sin((performance.now()-roundEndAt)*.00035)*.22*e,d=sub3(eye,T),cy=Math.cos(yaw),sy=Math.sin(yaw);eye=add3(T,[d[0]*cy+d[2]*sy,d[1],-d[0]*sy+d[2]*cy])}
  return{eye,T,proj:Float32Array.from(mix([...cam.proj],[...close.proj])),cw:cam.cw,ch:cam.ch}}
@@ -154,7 +154,7 @@ function drawOverlay3D(t){let o=ovBegin(),saved=ctx,sc=gameScene;ctx=o;
 // One player's upright cues: the health bar at the feet (the 2D one, in the avatar's own frame), then over the head the
 // out-of-bounds digit, the tutorial bubble, or else the name tag, with the grab ring and the car-threat badge beside
 // it.
-function overlayPlayer(o,p,t){if(!p.alive)return;let r=p.r*ZOOM,V=PLAYER_VISUAL_SCALE*settings.critterScale/ZOOM,top=Math.max(crTop(p),carryTop(p));
+function overlayPlayer(o,p,t){if(!p.alive)return;let r=p.r*ZOOM,V=PLAYER_VISUAL_SCALE*settings.critterScale/ZOOM,top=Math.max(crTop(p),carryTop(p))+(p.z||0);
  o.save();bbAt(o,p.x,0,p.y,p.x,p.y);o.translate(p.x,p.y);o.scale(V,V);drawHealthBar(o,p,9,r*1.7);o.restore();
  // The guard icon over the head, above the stars; the digit, bubble, name tag and megaphone stack above it (lift).
  let gi=guardIconState(p),gs=GUARD_ICON*settings.guardIconScale,lift=gi?gs*2.5+4:0;

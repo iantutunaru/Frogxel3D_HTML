@@ -7,11 +7,11 @@ const SHAKE_PX=4,ZONE_PULSE_TIME=.45;
 // between their last two steps (renderAlpha, from the step accumulator). At 60 Hz and below renderAlpha stays 1 and
 // they draw at the latest step. A jump past LERP_SNAP (a respawn) draws without blending.
 let renderAlpha=1;const LERP_SNAP=60,lerpP=[],lerpC=[];
-function snapPrev(){for(let p of players){p.ix=p.x;p.iy=p.y}for(let c of cars){c.ix=c.x;c.iy=c.y;c.ia=c.angle}}
+function snapPrev(){for(let p of players){p.ix=p.x;p.iy=p.y;p.iz=p.z}for(let c of cars){c.ix=c.x;c.iy=c.y;c.ia=c.angle}}
 function lerpBegin(){lerpP.length=lerpC.length=0;let a=renderAlpha;if(!(a<1))return;
- for(let o of players)if(o.ix!=null&&Math.abs(o.x-o.ix)+Math.abs(o.y-o.iy)<LERP_SNAP){lerpP.push(o,o.x,o.y);o.x=o.ix+(o.x-o.ix)*a;o.y=o.iy+(o.y-o.iy)*a}
+ for(let o of players)if(o.ix!=null&&Math.abs(o.x-o.ix)+Math.abs(o.y-o.iy)<LERP_SNAP){lerpP.push(o,o.x,o.y,o.z);o.x=o.ix+(o.x-o.ix)*a;o.y=o.iy+(o.y-o.iy)*a;if(o.iz!=null)o.z=o.iz+(o.z-o.iz)*a}
  for(let c of cars)if(c.ix!=null&&Math.abs(c.x-c.ix)+Math.abs(c.y-c.iy)<LERP_SNAP){let d=c.angle-c.ia;d-=Math.round(d/TAU)*TAU;lerpC.push(c,c.x,c.y,c.angle);c.x=c.ix+(c.x-c.ix)*a;c.y=c.iy+(c.y-c.iy)*a;c.angle=c.ia+d*a}}
-function lerpEnd(){for(let i=0;i<lerpP.length;i+=3){lerpP[i].x=lerpP[i+1];lerpP[i].y=lerpP[i+2]}for(let i=0;i<lerpC.length;i+=4){let c=lerpC[i];c.x=lerpC[i+1];c.y=lerpC[i+2];c.angle=lerpC[i+3]}lerpP.length=lerpC.length=0}
+function lerpEnd(){for(let i=0;i<lerpP.length;i+=4){lerpP[i].x=lerpP[i+1];lerpP[i].y=lerpP[i+2];lerpP[i].z=lerpP[i+3]}for(let i=0;i<lerpC.length;i+=4){let c=lerpC[i];c.x=lerpC[i+1];c.y=lerpC[i+2];c.angle=lerpC[i+3]}lerpP.length=lerpC.length=0}
 // Vehicles still wholly inside the tunnels, past the mouths, are skipped.
 function carOnArena(car){let r=car.length/2+CAR_WIDTH;return car.x>-TUNNEL_EXT-r&&car.x<W+TUNNEL_EXT+r&&car.y>-r&&car.y<H+r}
 // Zone states: empty (neutral), one player inside (a soft tint of their colour), contested (slow faint stripes). Each

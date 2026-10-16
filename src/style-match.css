@@ -176,3 +176,5 @@
     .audio-rows .arow{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left}.arow .aval{display:flex;align-items:center;gap:8px}
     .arow .aval i{font-style:normal;padding:0 7px;border-radius:6px;opacity:.75}.arow .aval i:hover{opacity:1;background:#0003}.arow .aval b{min-width:3.4em;text-align:center}
     .arow .abar{width:70px;height:8px;border-radius:99px;background:#0005;overflow:hidden}.arow .abar u{display:block;height:100%;background:currentColor}
+    /* kungfu-combat: the duel has no clock, score or meters yet; the cards keep the name. */
+    body.duel #clockBlock,body.duel .pcard .mid,body.duel .pcard .pips{display:none}

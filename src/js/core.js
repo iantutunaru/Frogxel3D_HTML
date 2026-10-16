@@ -129,7 +129,17 @@ const WAVE_PATTERNS=freezeDeep([
  {id:'convoy',name:'Convoy',tier:3,on:true,cars:[WV('outer','truck'),WV('middle','car'),WV('middle','car')]},
  {id:'roadblock',name:'Rolling roadblock',tier:3,on:true,cars:[WV('outer','truck',0,0),WV('outer','truck',0,1),WV('middle','car',1,0),WV('middle','car',1,1)]}]);
  const BUILD=Object.freeze({id:'I42',build:'42',version:'0.31.0',name:'42: Integration'});
- const DEFAULTS=Object.freeze({startHoldTime:3,...EXP.mashMelee&&{attackOutOfBlock:true,attackOutOfPhase:true,inputBufferTime:.15,snapMashBreak:3,snapMashCut:.2},...EXP.csRework&&{tutorialBubbles:false,inputBuffer:true},resumeDelay:0,debugOverlay:false,fxLungeAim:false,screenShake:true,roundWins:2,roundTimeLimit:0,respawnDelay:2,
+ // kungfu-combat: DUEL marks the 1v1 duel that replaces King of the Hill on this branch (src/js/duel.js); DUEL_MAX
+ // fighters at most.
+ const DUEL=true,DUEL_MAX=2;
+ // The duel's tuning (Settings › Duel; src/js/duel.js). Distances and speeds are in R, the critter's
+ // drawn body radius at Critter size 1 (duelU), so they follow the world zoom and player size. Cadence × steps faster
+ // with shorter strides; the arena is a square duelArenaSize R across; duelDummy lets one player start against the
+ // dev-only sparring dummy.
+ const DUEL_DEFAULTS={duelWalkSpeed:6,duelRunSpeed:14,duelCrouchSpeed:3,duelAccelTime:.2,duelStopTime:.1,duelRunDelay:.4,duelRunTilt:.9,
+  duelJumpHeight:1.2,duelJumpTime:.6,duelAirSteer:.25,duelLandTime:.1,duelCrouchDown:.15,duelCrouchUp:.2,duelSneakSink:1,duelRollTime:.55,duelRollDist:6,
+  duelCadence:1,duelStepLift:3,duelCamPitch:38,duelCamMargin:3,duelCamClose:.25,duelCamEase:.3,duelArenaSize:32,duelDummy:true};
+ const DEFAULTS=Object.freeze({startHoldTime:3,...DUEL_DEFAULTS,...EXP.mashMelee&&{attackOutOfBlock:true,attackOutOfPhase:true,inputBufferTime:.15,snapMashBreak:3,snapMashCut:.2},...EXP.csRework&&{tutorialBubbles:false,inputBuffer:true},resumeDelay:0,debugOverlay:false,fxLungeAim:false,screenShake:true,roundWins:2,roundTimeLimit:0,respawnDelay:2,
   zoneRadius:90,zoneFillTime:20,zoneDrainRate:0,moveSpeed:255,acceleration:1040,iceFriction:1.5,pushForce:2000,pushMomentumScale:.42,pushRecovery:1.1,
   pushCharges:2,pushMinGap:.2,pushChargeEnabled:true,pushChargeMin:.35,pushChargeTime:.8,pushChargeCurve:8,pushChargeMoveScale:.6,fxChargeRing:false,
   pushChargeSteps:true,pushStepMidTime:.35,pushStepMidStrength:.65,chargePoseScale:1.5,fxChargeFlash:true,pushMaxHold:0,pushMaxHoldAction:'fire',

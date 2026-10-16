@@ -26,7 +26,7 @@ const FPS = 30, NOSE = 10, TRAVEL = 10, BUDGET = 36 * 1024, BACKWARD = Math.PI *
 const JOINTS = ['Hips', 'Spine2', 'Neck', 'Head', 'LeftArm', 'LeftForeArm', 'LeftHand', 'RightArm', 'RightForeArm', 'RightHand',
   'LeftUpLeg', 'LeftLeg', 'LeftFoot', 'RightUpLeg', 'RightLeg', 'RightFoot', 'Nose'];
 // Clips that loop in the Lab and the player by default.
-const LOOPS = new Set(['fighting_idle', 'walking_boxing', 'running', 'crouching']);
+const LOOPS = new Set(['fighting_idle', 'walking_boxing', 'walking', 'crouched_walking', 'running', 'crouching']);
 
 const slug = f => f.replace(/\.fbx$/i, '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
 const r1 = v => Math.round(v * 10) / 10;

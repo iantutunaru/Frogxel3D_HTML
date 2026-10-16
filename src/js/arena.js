@@ -147,7 +147,7 @@ function streetProps(){let out=[],m=obstacleWallClearance(),fit=(x,r)=>clamp(x,m
 function flagColH(){return Math.round(2.75*PLAYER_R*PLAYER_VISUAL_SCALE)}
 function flagLow(){return Math.max(flagColH()+8,3.2*PLAYER_R*PLAYER_VISUAL_SCALE*settings.critterScale+10)}
 function flagPoleTop(){return Math.max(2*FACADE_U*buildingUnit(),flagColH()+170)}
-function placeObstacles(){obstacles=streetProps();hiddenObstacles=0;for(let piece of OBSTACLE_LAYOUT){let cls=OBSTACLE_CLASSES[piece.cls];if(!settings[cls.setting])continue;let v0=obstacleV(piece),v1=obstacleV(piece,piece.d1??piece.d),u1=piece.u1??piece.u0,onAxis=piece.u0===0&&u1===0;
+function placeObstacles(){hiddenObstacles=0;if(DUEL){obstacles=[];return}obstacles=streetProps();for(let piece of OBSTACLE_LAYOUT){let cls=OBSTACLE_CLASSES[piece.cls];if(!settings[cls.setting])continue;let v0=obstacleV(piece),v1=obstacleV(piece,piece.d1??piece.d),u1=piece.u1??piece.u0,onAxis=piece.u0===0&&u1===0;
  for(let su of onAxis?[1]:[1,-1])for(let sv of piece.south?[-1]:[1,-1]){let a=roadPoint(piece.u0*su,v0*sv),b=roadPoint(u1*su,v1*sv),ob={kind:piece.kind,
   cls:piece.cls,bit:cls.bit,r:piece.r,v:Math.min(Math.abs(v0),Math.abs(v1))*sv,ax:a.x,ay:a.y,bx:b.x,by:b.y};if(obstacleFits(ob))obstacles.push(ob);
   else hiddenObstacles++}}}

@@ -16,7 +16,10 @@ const ANIM_RAW=[],ANIM_J=['hips','chest','neck','head','shL','elL','haL','shR','
 // head tips it over where a human leans (limbs keep their place either way). The body faces where the hips face, a
 // full turn allowed (a roundhouse spins); twist caps the chest's turn against the hips (degrees). head scales the
 // head's nod and tilt against the chest; neck caps the head's turn against the body (degrees). straight draws
-// one-segment limbs (no elbows or knees), as the rig did before; blend is the default cross-fade (s).
+// one-segment limbs (no elbows or knees), as the rig did before; blend is the default cross-fade (s). A caller may add
+// stride (R per cm) and strideW (0–1): the feet's forward spread then leans that far toward stride, planted or lifted,
+// and lift (×) raises each foot's height over its rest that much more (capped under the hips), as far as strideW: the
+// duel's walk clips (src/js/duel-anim.js), whose human-sized steps would barely leave a chibi's floor.
 const ANIM_TUNE={mode:'zone',hs:.018,ls:.004,arm:.62,leg:.28,lean:.5,twist:60,head:.5,neck:70,straight:false,blend:.12};
 // Critter landmarks in figure units: the hips' joint height, the shoulders' and the head's centre and radius (the
 // toad's head sinks .3). The foot rests at CR_FOOT_Y.
@@ -100,8 +103,9 @@ function animRetarget(P,c,sp,T=ANIM_TUNE){let [hipH,shH,headH,topH,ankH]=c.rest,
  for(let [s,k] of [[-1,'L'],[1,'R']]){let sh=ap3(X,crShoulder(sp,s)),hip=ap3(X,[CR_HIP[0],CR_HIP[1],s*CR_HIP[2]]),e,h,kn,f;
   let hS=aj(P,'sh'+k),hE=aj(P,'el'+k),hH=aj(P,'ha'+k),hU=aj(P,'up'+k),hK=aj(P,'kn'+k),hF=aj(P,'ft'+k);
   if(T.mode==='limb'){e=add3(sh,dir(hS,hE).map(v=>v*T.arm/2));h=add3(e,dir(hE,hH).map(v=>v*T.arm/2));kn=add3(hip,dir(hU,hK).map(v=>v*T.leg/2));f=add3(kn,dir(hK,hF).map(v=>v*T.leg/2))}
-  else{let ds=sub3(sh,Z(hS)),u=clamp((hF[1]-ankH-5)/25,0,1),k=T.ls+(T.hs-T.ls)*u*u*(3-2*u),H2=p=>[hip[0]+(p[0]-hU[0])*k,animY(p[1],hl,cl),hip[2]+(p[2]-hU[2])*k];
-   h=add3(Z(hH),ds);e=animIK(sh,h,la,la,add3(Z(hE),ds),[-.3,-1,0]);f=add3(H2(hF),[0,gy,0]);kn=animIK(hip,f,ll,ll,H2(hK),[1,0,0])}
+  else{let ds=sub3(sh,Z(hS)),u=clamp((hF[1]-ankH-5)/25,0,1),k=T.ls+(T.hs-T.ls)*u*u*(3-2*u),kx=T.stride!=null?k+(T.stride-k)*(T.strideW??1):k,
+    H2=p=>[hip[0]+(p[0]-hU[0])*kx,animY(p[1],hl,cl),hip[2]+(p[2]-hU[2])*k],lg=T.lift!=null?1+(T.lift-1)*(T.strideW??1):1;
+   h=add3(Z(hH),ds);e=animIK(sh,h,la,la,add3(Z(hE),ds),[-.3,-1,0]);f=add3(H2(lg===1?hF:[hF[0],Math.min(ankH+(hF[1]-ankH)*lg,hipH*.8),hF[2]]),[0,gy,0]);kn=animIK(hip,f,ll,ll,H2(hK),[1,0,0])}
   a.arm[k]={e:ap3(Xi,e),h:ap3(Xi,h)};a.leg[k]={hip,k:kn,f};a.hand[k]=h;a.foot[k]=f}
  return a}
 // Move frame data (startup, active, recovery frames at 30 fps, counted in the clip's own frames; the limb carrying the

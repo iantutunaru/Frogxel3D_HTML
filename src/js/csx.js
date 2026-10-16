@@ -37,7 +37,7 @@ function csInit(){if(!csOn())return;let join=$('#join');join.classList.add('csx'
   <div id="howGrid" class="cx-how"></div><div class="cx-row3"><button type="button" id="howBack" class="cx-leg">${csBtn('b')}Back</button></div></div></section>`);
  $('#howGrid').append(rules);let pick=rules.querySelector('.pick-label');if(pick)pick.textContent='Pick one on character select';
  for(let c of rules.querySelectorAll('canvas.tip-ico')){let n=c.classList.contains('small')?128:256;c.width=n;c.height=n}
- $('#mainButtons button[data-menu="play"]').insertAdjacentHTML('afterend','<button type="button" data-menu="howto"><span>How to Play</span></button>');
+ if(!DUEL)$('#mainButtons button[data-menu="play"]').insertAdjacentHTML('afterend','<button type="button" data-menu="howto"><span>How to Play</span></button>');
  $('#howBack').onclick=goMainMenu;
  $('#csxPlayers').onclick=e=>{let b=e.target.closest('[data-act]');if(!b)return;let j=joined.find(x=>x.slot===+b.dataset.slot);if(!j)return;
   if(b.dataset.act==='sp'){if(csStep(j)==='skin')stepCharacter(j,+b.dataset.d)}else csPickAbility(j,b.dataset.ab)};
@@ -49,28 +49,28 @@ function csInit(){if(!csOn())return;let join=$('#join');join.classList.add('csx'
 
 // A joined entry's step: 'skin' until Ⓐ moves it on, then 'ability' (kept after a match, when ready is cleared).
 function csStep(j){return j.ready?'ready':j.step||'skin'}
-function csConfirm(j){if(j.ready)return;if(csStep(j)==='skin'){j.step='ability';beep(700,.05,'triangle',.045);beep(930,.07,'triangle',.04,.05);lobbyChanged()}else toggleReady(j)}
+function csConfirm(j){if(j.ready)return;if(csStep(j)==='skin'&&!DUEL){j.step='ability';beep(700,.05,'triangle',.045);beep(930,.07,'triangle',.04,.05);lobbyChanged()}else toggleReady(j)}
 function csBack(j){if(j.ready){toggleReady(j);return}if(csStep(j)==='ability'){j.step='skin';beep(560,.05,'triangle',.04);beep(420,.07,'triangle',.035,.05);lobbyChanged();return}
  joined=joined.filter(x=>x!==j);joinBlip(false);lobbyChanged()}
 // ◀▶: the critter in the critter step, Block (◀) or Phase (▶) in the ability step.
-function csSide(j,d){if(j.ready){lockedBeep();return}if(csStep(j)==='skin'){stepCharacter(j,d);return}csPickAbility(j,d<0?'block':'phase')}
+function csSide(j,d){if(j.ready){lockedBeep();return}if(csStep(j)==='skin'||DUEL){stepCharacter(j,d);return}csPickAbility(j,d<0?'block':'phase')}
 function csPickAbility(j,ab){if(j.ready){lockedBeep();return}if(csStep(j)==='skin')j.step='ability';if(j.ability===ab){beep(300,.04,'triangle',.03);renderJoin();return}
  j.ability=ab;beep(ab==='phase'?700:460,.06,'triangle',.045);beep(ab==='phase'?930:610,.07,'triangle',.04,.05);lobbyChanged()}
 
 // Row 1, Row 2's text and Row 3. Only slots whose markup changed are replaced, so no other critter restarts.
 const csSlotHTML=[];
-function csRender(){if(!$('#csxPlayers'))return;let box=$('#csxPlayers');
- for(let i=0;i<4;i++){let j=joined.find(x=>x.slot===i),html;
+function csRender(){if(!$('#csxPlayers'))return;let box=$('#csxPlayers');box.classList.toggle('duo',DUEL);
+ for(let i=0;i<(DUEL?DUEL_MAX:4);i++){let j=joined.find(x=>x.slot===i),html;
   if(!j)html=`<div class="cx-pl empty" style="--pc:${colors[i]}"><div class="cx-ring">${CS_BLOB}<canvas class="critter" data-fit="ring" data-slot="${i}" data-sp="${AV_SPECIES[i]}" data-state="sil"></canvas><span class="cx-badge">${csBadge(i)}</span></div><div class="cx-ab"></div></div>`;
   else{let s=csStep(j),tile=(ab,ico)=>`<button type="button" class="cx-tile${j.ability===ab?' on':''}" data-act="ab" data-ab="${ab}" data-slot="${i}">${ico}${ab.toUpperCase()}</button>`,
    arw=(act,d)=>`<button type="button" class="cx-arw ${d<0?'l':'r'}" data-act="${act}" data-d="${d}" data-slot="${i}">${d<0?'◀':'▶'}</button>`;
    html=`<div class="cx-pl step-${s}" style="--pc:${colors[i]}"><div class="cx-ring">${CS_BLOB}<canvas class="critter" data-fit="ring" data-slot="${i}" data-sp="${j.sp}" data-state="${j.ready?'ready':'idle'}"></canvas><span class="cx-badge">${csBadge(i)}</span>${s==='skin'?arw('sp',-1)+arw('sp',1):''}${j.ready?'<div class="cx-stamp">Ready!</div>':''}</div>
-   <div class="cx-ab">${s==='ability'?arw('ab',-1):''}${tile('block',CS_SHIELD)}${tile('phase',CS_GHOST)}${s==='ability'?arw('ab',1):''}</div></div>`}
+   <div class="cx-ab">${DUEL?'':`${s==='ability'?arw('ab',-1):''}${tile('block',CS_SHIELD)}${tile('phase',CS_GHOST)}${s==='ability'?arw('ab',1):''}`}</div></div>`}
   if(csSlotHTML[i]===html&&box.children[i])continue;csSlotHTML[i]=html;let t=document.createElement('template');t.innerHTML=html;
   if(box.children[i])box.children[i].replaceWith(t.content.firstElementChild);else box.append(t.content.firstElementChild)}
- let wait=joined.filter(j=>!j.ready).sort((a,b)=>a.slot-b.slot).map(j=>csBadge(j.slot)),go=joined.length>=2&&!wait.length,hold=settings.startHoldTime>0;
+ let wait=joined.filter(j=>!j.ready).sort((a,b)=>a.slot-b.slot).map(j=>csBadge(j.slot)),go=!lobbyBlocker(),hold=settings.startHoldTime>0;
  $('#csxMsg').innerHTML=opt.open?'Close options to start':`${hold?'Hold':'Press'} ${csBtn('a')} to start`;$('#csxStart').classList.toggle('go',go&&!opt.open);
- $('#csxSub').textContent=opt.open?'':joined.length<2?'Need 2+ players':wait.length?`Waiting for ${wait.join(', ')}`:'';
+ $('#csxSub').textContent=opt.open?'':DUEL&&joined.length===1&&settings.duelDummy&&!wait.length?'1v1 against the sparring dummy':joined.length<(DUEL?duelMinPlayers():2)?(DUEL&&!settings.duelDummy?'Need 2 players':DUEL?'Join to fight':'Need 2+ players'):wait.length?`Waiting for ${wait.join(', ')}`:'';
  $('#csxLegend').innerHTML=opt.open?`<button type="button" class="cx-leg" data-leg="close">${csBtn('b')}Close</button><button type="button" class="cx-leg" data-leg="save">${csBtn('a')}Save</button>`:
   `<button type="button" class="cx-leg" data-leg="back">${csBtn('b')}Back</button><button type="button" class="cx-leg" data-leg="opts">${csBtn('view')}Options</button><span class="cx-leg">${csBtn('a')}Join / Confirm</span>`;
  csFit()}
@@ -87,9 +87,10 @@ function csHoldSources(){let now=performance.now();if(lobbyBlocker())csArmAt=Inf
 
 // Match options: a draft of the rows, saved with Ⓐ or discarded with Ⓑ. owner is 'pad:N', 'kb:N' or null (Tab, M or
 // a click: either keyboard drives it).
-const CS_OPT_GROUPS=[['Match',['roundWins','roundTimeLimit','trafficMode','grabMode','tutorialBubbles']],['Combat',['inputBuffer','attackOutOfBlock','attackOutOfPhase']]];
+// kungfu-combat: the duel's only option is the dev-only sparring dummy.
+const CS_OPT_GROUPS=DUEL?[['Duel',['duelDummy']]]:[['Match',['roundWins','roundTimeLimit','trafficMode','grabMode','tutorialBubbles']],['Combat',['inputBuffer','attackOutOfBlock','attackOutOfPhase']]];
 const CS_ON_OFF={vals:()=>[true,false],fmt:v=>v?'On':'Off'};
-const CS_EXTRA={tutorialBubbles:{label:'Tutorial bubbles',...CS_ON_OFF},inputBuffer:{label:'Input buffer',...CS_ON_OFF}};
+const CS_EXTRA={duelDummy:{label:'Sparring dummy (dev)',...CS_ON_OFF},tutorialBubbles:{label:'Tutorial bubbles',...CS_ON_OFF},inputBuffer:{label:'Input buffer',...CS_ON_OFF}};
 const CS_OPT_ROWS=CS_OPT_GROUPS.flatMap(([g,ks])=>ks.map(k=>({g,k,...(CS_EXTRA[k]||RULE_ROWS.find(r=>r.k===k))})));
 let opt={open:false,owner:null,slot:null,sel:0,draft:{},flick:{}};
 function csOpenOpt(owner,slot=null){if(opt.open)return;if(!joined.length){lockedBeep();toast('Join first');return}

@@ -1,7 +1,8 @@
 // Dev-only debug hook. `node tools/build.mjs --dev` appends this file inside the game's IIFE, so it sees the game's
 // scope; shared builds never contain it. From the browser pane (javascript_tool) or tools/smoke.mjs:
 //   DBG('code')       evaluates code in the game's scope and returns the last expression's value (no bare `return`)
-//   DBG.state()       phase, flow, round and each player's position, health, fill and round wins
+//   DBG.state()       phase, flow, round and each player's position, health, fill and round wins; in the duel also
+//                     height z, speed v (R/s), movement state st and clip (kungfu-combat)
 //   DBG.start(n)      fakes n pads, opens character select, joins and readies n players and starts a match (intro card off)
 //   DBG.step(s)       runs s seconds of simulation at the fixed STEP, faster than real time
 //   DBG.endRound(i)   ends the round won by player i and opens the tally with its lock skipped
@@ -23,7 +24,8 @@ const DBG=window.DBG=code=>eval(code);
 Object.assign(DBG,{
   state(){
     return{phase,flow,round,paused,matchOver,
-      players:players.map(p=>({id:p.id,name:p.name,x:Math.round(p.x),y:Math.round(p.y),hp:p.hp,alive:p.alive,fill:p.fill,roundWins:p.roundWins})),
+      players:players.map(p=>({id:p.id,name:p.name,x:Math.round(p.x),y:Math.round(p.y),hp:p.hp,alive:p.alive,fill:p.fill,roundWins:p.roundWins,
+        ...p.mv&&{z:+(p.z||0).toFixed(1),v:+(len(p.vx,p.vy)/duelU()).toFixed(2),st:p.mv.crouch?'crouch':p.mv.st,clip:p.mv.pl.clip,dummy:!!p.dummy}})),
       cars:cars.length};
   },
   pads(n){
