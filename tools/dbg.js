@@ -8,6 +8,7 @@
 //   DBG.finish(i)     plays the match out (player i wins each round) to the awards screen
 //   DBG.pads(n)       fakes n connected standard pads; DBG.press(pad, button, down) holds or releases a button
 //   DBG.teleport(i, x, y), DBG.car(lane, type, progress)
+//   DBG.lab(clip, f, o) opens the Anim Lab paused on a clip's frame (camera, focus, retarget mode)
 //   DBG.freeze()      stops the frame loop (frameTick) so a stepped frame can be drawn and inspected; DBG.thaw()
 // Auto-pause (hidden tab, pad Start) is off in dev builds: screenshots hide the pane, which would pause the match.
 // Tips: call draw3D() after stepping a frozen frame; the 3D floor cues live in R3.decalCanvas; project(x,0,y) gives
@@ -60,5 +61,10 @@ Object.assign(DBG,{
   car(lane=0,type='car',progress=0){let c=makeCar(trafficLanes[lane],progress,type);cars.push(c);return c},
   freeze(){cancelAnimationFrame(portraitRaf);portraitRaf=0},
   thaw(){if(!portraitRaf){last=performance.now();startPortraits()}},
+  // Anim Lab (kungfu-combat): opens it paused on clip at frame f. o: cam ('side', 'front', 'play', 'top'), focus (a
+  // slot: 0 the skeleton, 1–4 rat, cat, frog, penguin; -1 all), mode ('zone' or 'limb'), straight. Draws one frame.
+  lab(clip,f=0,o={}){if(!lab.open)labOpen();Object.assign(ANIM_TUNE,{mode:o.mode??ANIM_TUNE.mode,straight:o.straight??ANIM_TUNE.straight});
+    animPlay(lab.pl,clip,{blend:0,queue:[]});lab.pl.from=null;lab.pl.loop=true;lab.play=false;lab.pl.t=f/ANIM_FPS;labCam(o.cam||'side');lab.focus=o.focus??-1;
+    labForm();labSyncUI();labDraw();return{clip,f,move:labMove(clip)}},
 });
 }

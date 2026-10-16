@@ -101,9 +101,9 @@ function lobbyKey(set,code){if(csOn()){csLobbyKey(set,code);return}if(rulesKey(s
 // with the build's ribbon (BUILD.name); a random hero critter breaking the band's lower edge; the other three tumbling
 // around it; spinning slapstick debris and drifting sparkles. Every MM_GAG_MIN–MM_GAG_MAX seconds a taxi crosses the
 // band's road and bonks a little critter, with a mini comic burst. Pills on the right: Play, Key Bindings, Settings,
-// Audio. Hover, the arrows, either keyboard's up and down, any pad's D-pad or stick select; Enter, Space, a Push key, a
+// Audio, Anim Lab (kungfu-combat). Hover, the arrows, either keyboard's up and down, any pad's D-pad or stick select; Enter, Space, a Push key, a
 // click or A presses. The critters look at the mouse after it moves, otherwise at the selected pill.
-const MENU_ITEMS=(EXP.csRework?['play','howto','binds','settings','audio']:['play','binds','settings','audio']).filter(m=>!EXP.settingsRework||m!=='audio'),LOOK_IDLE=3000;let menuSel=0,lookAt={x:0,y:0,t:-1e9};const padFlickY={};
+const MENU_ITEMS=(EXP.csRework?['play','howto','binds','settings','audio']:['play','binds','settings','audio']).filter(m=>!EXP.settingsRework||m!=='audio').concat('lab'),LOOK_IDLE=3000;let menuSel=0,lookAt={x:0,y:0,t:-1e9};const padFlickY={};
 const HERO=Math.floor(Math.random()*4),MM_ANGLE=-.16,MM_GAG_MIN=6,MM_GAG_MAX=10;
 const mm={t0:0,last:0,look:{},gag:null,sparks:[],bursts:[]};
 function hash01(i){let v=Math.sin(i*127.1+311.7)*43758.5453;return v-Math.floor(v)}

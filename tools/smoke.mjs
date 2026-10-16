@@ -5,8 +5,9 @@
 //   node tools/smoke.mjs --exp ID     smoke with that experiment's flag on
 //   node tools/smoke.mjs --headed     show the browser window
 //
-// Steps: main menu; settings export, edit and import (and the build-ID warning); character select with 2 pad players;
-// a match with simulated play; every round to the awards; the results JSON; rematch; back to the main menu.
+// Steps: main menu; the Anim Lab (kungfu-combat); settings export, edit and import (and the build-ID warning);
+// character select with 2 pad players; a match with simulated play; every round to the awards; the results JSON;
+// rematch; back to the main menu.
 // Gameplay feel stays a manual check.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -62,6 +63,17 @@ async function main() {
   step('build stamp', await dbg(`document.title.includes(BUILD.id)&&$('#buildPill').textContent.includes(BUILD.id)`),
     await dbg('BUILD.id+" v"+BUILD.version'));
   step('WebGL2 renderer', await dbg('!!WG'));
+
+  // kungfu-combat: the Anim Lab opens from its pill, plays the jab → hook → roundhouse string with fades, scrubs, and
+  // closes back to the main menu.
+  const lab = await dbg(`menuAction('lab');let n=Object.keys(animLib()).length;$('#labString').click();lab.last=0;
+    ({open:$('#animLab').classList.contains('active'),n})`);
+  step('Anim Lab opens', lab.open && lab.n >= 6, `${lab.n} clips`);
+  await sleep(2500);
+  const lab2 = await dbg(`let c=lab.pl.clip;DBG.lab('roundhouse_kick',22,{focus:4});let ok=Number.isFinite(lab.pl.t)&&$('#labFrame').value.startsWith('22');
+    $('#labBack').click();({c,ok,menu:$('#mainMenu').classList.contains('active')})`);
+  step('Anim Lab plays the string and scrubs', lab2.ok && lab2.c !== 'left_jab', `on ${lab2.c} after 2.5 s`);
+  step('Anim Lab back to the main menu', lab2.menu);
 
   // Settings: export, change one value, import it back; then a foreign build ID must warn.
   const rt = await dbg(`show('settings');bindSettings();$('#exportSettings').click();

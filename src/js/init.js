@@ -91,4 +91,4 @@ for(let b of $$('[data-pv-type]'))b.onclick=()=>{pv.type=b.dataset.pvType;pvRese
  slapReset()};$('#slapReplay').onclick=slapReset;$('#pvCredit').onchange=e=>{pv.credit=e.target.checked;pvReset()};$('#pvSound').onchange=e=>{
  pv.sound=e.target.checked};$('#pvReplay').onclick=pvReset;$('#pvDmg').oninput=e=>{pvDamage=+e.target.value;$('#pvDmgOut').textContent=pvDamage};
 $('#buildPill').textContent=`${BUILD.id} · v${BUILD.version}`;updateLogStatus();
-if(initRenderer()){layout();renderJoin();bindSettings();bindRulesUI();rulesHelpTexts();syncSoundLabels();selectMenu(0);startMainMenu();startPortraits()}
+if(initRenderer()){layout();renderJoin();bindSettings();bindRulesUI();rulesHelpTexts();syncSoundLabels();selectMenu(0);startMainMenu();startPortraits();if(location.hash==='#lab')labOpen()}

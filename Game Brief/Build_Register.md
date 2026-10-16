@@ -119,7 +119,8 @@ Each entry here is that build's spec. There is no separate issue tracker; see `d
 
 | ID | Planned version | Class | Spec | Status |
 | --- | --- | --- | --- | --- |
-| kungfu-combat branch | — | Experiments | [Kung fu combat](Specs/kungfu-combat.md): Lugaru-style 1v1 combat in slices S0–S6 (baked Mixamo tracks, 2.5D, limb hit zones, ragdoll knockdowns, reversals), builds `K01`+ on the `kungfu-combat` branch, cut from main at X42.06 | agreed (branch) |
+| kungfu-combat branch | — | Experiments | [Kung fu combat](Specs/kungfu-combat.md): Lugaru-style 1v1 combat in slices S0–S6 (baked Mixamo tracks, 2.5D, limb hit zones, ragdoll knockdowns, reversals), builds `K01`+ on the `kungfu-combat` branch, cut from main at X42.06 | building (branch): S0 shipped as K01 |
+| K01 | `0.31.0+K01` | Experiment (branch) | Kung fu combat S0, Anim Lab: the bake tool, 26 baked clips, the clip player and retarget, the Anim Lab; retargeting check → go ([S0 build note](Specs/kungfu-combat.md#s0-build-note-k01-2026-10-16)). Built 2026-10-16, untested | shipped (branch) |
 | lobby branch | — | Experiments | [Lobby rebuild](Specs/lobby-rebuild.md) L1–L5 (Campaign HQ room, status strip, toy stations, join and ready, kickoff) continue on the `lobby` branch, off main since I42 | parked (branch) |
 | X42.01 | `0.31.0+X42.01` | Experiment | [X42.01 — Mash-friendly melee and match rules](Specs/X42.01-mash-friendly-melee.md) | shipped |
 | X42.02 | `0.31.0+X42.01.X42.02` | Experiment | [X42.02 — Character select rework](Specs/X42.02-character-select-rework.md) | shipped |

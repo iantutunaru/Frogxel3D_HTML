@@ -8,6 +8,8 @@
 //   node tools/build.mjs --out FILE         writes FILE instead
 //   node tools/build.mjs --check FILE       also fails unless the output is byte-identical to FILE
 //   node tools/build.mjs --force            allows overwriting an existing numbered integration build
+//   node tools/build.mjs --k K01-anim-lab   a kungfu-combat branch build: every open experiment on, stamped K01, written
+//                                           to prototypes/K01-anim-lab.html, never overwritten (like integration builds)
 //
 // src/page.html is the page. A line `<!-- build:include NAME -->` is replaced by src/NAME, and the line
 // `<!-- build:js -->` by the files in JS_ORDER, joined in that order (inside the IIFE that page.html opens).
@@ -26,13 +28,13 @@ const SRC = path.join(ROOT, 'src');
 export const DEV_DIR = path.join(ROOT, 'prototypes', '_dev');
 const BUDGET = 40 * 1024;
 
-// Run order. Every file in src/js must be listed exactly once.
+// Run order. Every file in src/js must be listed exactly once. 'anim-data-*' stands for tools/bake-anims.mjs's files.
 const JS_ORDER = [
   'core', 'join', 'menus', 'settings', 'guard', 'previews-defence', 'phase', 'previews-moves', 'previews-combat',
   'arena', 'players', 'push', 'combat', 'grapple', 'feedback', 'movement', 'mash', 'rules', 'csx', 'padicons', 'setrows', 'setrows2', 'setx', 'traffic', 'match', 'log',
   'draw2d-town', 'draw2d-road', 'avatar2d', 'player2d', 'remains', 'audio', 'fx', 'hud', 'main',
-  'gl', 'skins', 'world3d', 'town3d', 'critters3d',
-  'vehicles3d', 'effects3d', 'civic3d', 'render3d', 'views3d', 'init',
+  'gl', 'skins', 'world3d', 'town3d', 'critters3d', 'anim', 'anim-data-*',
+  'vehicles3d', 'effects3d', 'civic3d', 'render3d', 'views3d', 'animlab', 'init',
 ];
 
 const BUILD_RE = /const BUILD=Object\.freeze\(\{id:'([^']*)',build:'(\d+)',version:'([^']*)',name:'([^']*)'\}\);/;
@@ -66,12 +68,19 @@ export async function experiments() {
 // The file name an experiment build is published under, without the folder.
 export const expFile = e => `${e.id.slice(0, 2)}-experiment-${e.id.slice(3)}-${e.slug}.html`;
 
+// JS_ORDER with its wildcards expanded, numbered parts in number order.
+function jsOrder() {
+  const have = fs.readdirSync(path.join(SRC, 'js')).filter(f => f.endsWith('.js')).map(f => f.slice(0, -3));
+  return { have, order: JS_ORDER.flatMap(n => !n.endsWith('*') ? [n] : have.filter(f => f.startsWith(n.slice(0, -1)) && /^\d+$/.test(f.slice(n.length - 1)))
+    .sort((a, b) => +a.slice(n.length - 1) - +b.slice(n.length - 1))) };
+}
+
 function jsParts() {
-  const dir = path.join(SRC, 'js'), have = fs.readdirSync(dir).filter(f => f.endsWith('.js')).map(f => f.slice(0, -3));
-  const extra = have.filter(f => !JS_ORDER.includes(f)), missing = JS_ORDER.filter(f => !have.includes(f));
+  const { have, order } = jsOrder();
+  const extra = have.filter(f => !order.includes(f)), missing = order.filter(f => !have.includes(f));
   if (extra.length) fail(`src/js files missing from JS_ORDER: ${extra.join(', ')}`);
   if (missing.length) fail(`JS_ORDER names missing files: ${missing.join(', ')}`);
-  return JS_ORDER.map(name => {
+  return order.map(name => {
     const file = `src/js/${name}.js`, code = read(path.join(ROOT, file));
     if (!code.endsWith('\n')) fail(`${file} must end with a newline`);
     // Each file holds whole top-level statements, so it must parse on its own.
@@ -89,6 +98,14 @@ function checkFlags(parts, list) {
   return list.filter(e => !used.has(e.flag)).map(e => `experiment ${e.id} (EXP.${e.flag}) is not tested anywhere yet`);
 }
 
+// A kungfu-combat branch build: K<NN>-<slug>.
+const K_RE = /^K(\d\d)-([a-z0-9]+(?:-[a-z0-9]+)*)$/;
+const kStamp = (base, k) => {
+  const [, nn, slug] = k.match(K_RE), id = 'K' + nn;
+  return { id, build: base.build, version: `${base.version.split('+')[0]}+${id}`,
+    name: `${id}: ${slug.split('-').map(w => w[0].toUpperCase() + w.slice(1)).join(' ')}` };
+};
+
 function stampFor(base, exps) {
   const ids = exps.map(e => 'X' + e.id), id = ids.join('+');
   return { id, build: base.build, version: `${base.version.split('+')[0]}+${ids.join('.')}`,
@@ -102,8 +119,10 @@ function swapOnce(text, re, to, what) {
 
 // Returns {html, script, parts, stamp, warnings}. `script` is the text of the <script> element and `parts` maps its
 // lines back to source files: [{file, line}] where `line` is the script line (1-based) the file starts on.
-export async function build({ dev = false, exp = [] } = {}) {
+export async function build({ dev = false, exp = [], k = null } = {}) {
   const list = await experiments(), base = baseStamp();
+  if (k && !K_RE.test(k)) fail(`--k wants K<NN>-<slug>, not ${k}`);
+  if (k) exp = list.map(e => e.id);
   const find = id => list.find(e => e.id === id) || fail(`no open experiment ${id} in src/experiments.js`);
   // An entry's `with` lists experiments it is built on; they are turned on with it.
   const named = exp.map(find), on = list.filter(e => named.some(n => n === e || (n.with || []).includes(e.id)));
@@ -111,7 +130,7 @@ export async function build({ dev = false, exp = [] } = {}) {
   for (const e of on) if (e.id.slice(0, 2) !== base.build)
     fail(`experiment ${e.id} is based on build ${e.id.slice(0, 2)}, but src/ is build ${base.build}`);
   const parts = jsParts(), warnings = checkFlags(parts, list);
-  for (const name of [...fs.readdirSync(SRC).filter(f => /\.(html|css)$/.test(f)), ...JS_ORDER.map(n => `js/${n}.js`)]) {
+  for (const name of [...fs.readdirSync(SRC).filter(f => /\.(html|css)$/.test(f)), ...jsOrder().order.map(n => `js/${n}.js`)]) {
     const size = fs.statSync(path.join(SRC, name)).size;
     if (size > BUDGET) warnings.push(`src/${name} is ${(size / 1024).toFixed(0)} KB, over the ${BUDGET / 1024} KB budget`);
   }
@@ -129,11 +148,11 @@ export async function build({ dev = false, exp = [] } = {}) {
   if (html.split('<!-- build:js -->\n').length !== 2) fail('page.html needs exactly one <!-- build:js --> line');
 
   let stamp = base;
-  if (on.length) {
-    stamp = stampFor(base, on);
+  if (on.length || k) {
+    stamp = k ? kStamp(base, k) : stampFor(base, on);
     const q = s => s.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
     js = swapOnce(js, BUILD_RE, `const BUILD=Object.freeze({id:'${stamp.id}',build:'${stamp.build}',version:'${stamp.version}',name:'${q(stamp.name)}'});`, 'BUILD');
-    js = swapOnce(js, /PROTOTYPE_FILE='[^']*'/, `PROTOTYPE_FILE='${named.length === 1 ? expFile(named[0]).slice(0, -5) : stamp.id}'`, 'PROTOTYPE_FILE');
+    js = swapOnce(js, /PROTOTYPE_FILE='[^']*'/, `PROTOTYPE_FILE='${k || (named.length === 1 ? expFile(named[0]).slice(0, -5) : stamp.id)}'`, 'PROTOTYPE_FILE');
     html = swapOnce(html, /<title>Frogxel3D — [^<]*<\/title>/, `<title>Frogxel3D — ${stamp.id} v${stamp.version}</title>`, '<title>');
     html = swapOnce(html, /<span id="buildTag">[^<]*<\/span>/, `<span id="buildTag">${stamp.id} v${stamp.version}</span>`, 'buildTag');
   }
@@ -162,7 +181,8 @@ function check(out, file) {
 }
 
 // Where a build goes when --out is not given.
-export function defaultOut({ dev, exp }, list) {
+export function defaultOut({ dev, exp, k }, list) {
+  if (k) return path.join(dev ? DEV_DIR : path.join(ROOT, 'prototypes'), `${k}.html`);
   if (exp.length === 1) {
     const name = expFile(list.find(e => e.id === exp[0]));
     return path.join(dev ? DEV_DIR : path.join(ROOT, 'prototypes'), name);
@@ -173,8 +193,8 @@ export function defaultOut({ dev, exp }, list) {
 
 export function write(out, html, { force = false } = {}) {
   const r = rel(out);
-  // Integration builds are never overwritten. An open experiment's own file is rewritten while it is built.
-  if (/^prototypes\/\d\d-integration\.html$/.test(r) && fs.existsSync(out) && !force)
+  // Integration and K builds are never overwritten. An open experiment's own file is rewritten while it is built.
+  if (/^prototypes\/(\d\d-integration|K\d\d-[a-z0-9-]+)\.html$/.test(r) && fs.existsSync(out) && !force)
     fail(`${r} exists; numbered builds are never overwritten (use --force only to restore one)`);
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, html);
@@ -188,10 +208,12 @@ function args(argv) {
     else if (argv[i] === '--check') o.check = path.resolve(argv[++i]);
     else if (argv[i] === '--force') o.force = true;
     else if (argv[i] === '--dev') o.dev = true;
+    else if (argv[i] === '--k') o.k = argv[++i];
     else if (argv[i] === '--exp') o.exp.push(...argv[++i].split(',').map(s => s.replace(/^X/i, '')));
     else fail(`unknown argument ${argv[i]}`);
   }
   if (o.dev && o.check) fail('--check compares a shared build; drop --dev');
+  if (o.k && o.exp.length) fail('--k turns every open experiment on; drop --exp');
   if (o.dev && o.out && !rel(o.out).startsWith('prototypes/_dev/')) fail('--dev builds go to prototypes/_dev/ only');
   return o;
 }

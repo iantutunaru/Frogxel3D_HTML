@@ -35,7 +35,7 @@ const CR_JOINT={head:[0,1.22,0],armL:[.02,1.02,-.42],armR:[.02,1.02,.42],legL:[.
 // silhouette colour, with solidInk), carry ('big' or 'small': the arms of a carry) and out (receives the body frame Bm
 // and the hands in it, for the carried part)}. Faces: horror, annoyed, strain, dead, blink, happy. Remains also pass root (a world matrix in place of x, z and yaw, already scaled by R), hide
 // (rig groups left out, each capped with a stump), only (one group alone, with its own stump), flop ({group: {a}}) and
-// gore (Full level: red stumps; otherwise bloodless pink).
+// gore (Full level: red stumps; otherwise bloodless pink). anim: a baked clip's pose (animRetarget, anim.js).
 // Taunt hands in figure units [forward, up, out]; s is the side (+1 right). o: {kind, k (0-1), rude}. The raised hands
 // sit out past the head's side (the frog's is the widest, .98), so no arm crosses it: Swear pumps a wide V,
 // alternating; the Cheeky hands wave beside the head.
@@ -57,7 +57,7 @@ function tauntHand(o,s,t,sp){let kd=o?.kind,k=o?.k||0,rude=!!o?.rude,hip=[-.05,.
  let u=clamp((k-.55)/.3,0,1);return s>0?[peng?1.12:1.02,1.34,.55-.65*u]:hip}
 // The throat slash's elbow: out to the side and forward, so the arm wraps round the body, never through it.
 function tauntElbow(o,s,sp){return o?.kind==='beckon'&&o.rude&&o.k>=.55&&s>0?[.62,1.15,sp==='penguin'?.98:.74]:null}
-function critter3D(list,o){let R=o.R,pl=crPal(o.color),sp=o.sp,t=o.t,pose=o.pose||'idle',w=pose==='walk'?o.walk??1:0,wl=pose==='walk'?w:CR_LEG_WALK.has(pose)?o.walk||0:0,ph=o.phase||0,swing=Math.sin(ph)*w,alpha=o.alpha??1,ghost=alpha<1,
+function critter3D(list,o){let R=o.R,pl=crPal(o.color),sp=o.sp,t=o.t,A3=o.anim,pose=o.pose||'idle',w=pose==='walk'?o.walk??1:0,wl=pose==='walk'?w:CR_LEG_WALK.has(pose)?o.walk||0:0,ph=o.phase||0,swing=Math.sin(ph)*w,alpha=o.alpha??1,ghost=alpha<1,
   pass=ghost?'g':'r',ow=ghost?0:INKW()/R,sq=o.squash||0,frog=sp==='frog',peng=sp==='penguin',rat=sp==='rat',isCat=sp==='cat',G='torso',show=g=>!(o.hide&&o.hide.has(g))&&(!o.only||o.only===g);
  let sx=1,sy=1,lean=0,roll=0,dx=0,lift=0;
  if(pose==='idle'){sy=1+Math.sin(t*2.6+(o.seed||0))*.03;sx=2-sy}
@@ -83,9 +83,11 @@ function critter3D(list,o){let R=o.R,pl=crPal(o.color),sp=o.sp,t=o.t,pose=o.pose
  if(o.dazed){let idle=pose==='idle';roll+=Math.sin(t*(idle?4:5.5))*(idle?.17:.07);if(idle){lean+=.05+.05*Math.sin(t*2.3);sy*=.97;sx*=1.02}}
  if(o.face==='tired'&&(pose==='idle'||pose==='walk')){lean+=.18;dx+=.04;sy*=.97}
  if(pose==='idle'||pose==='walk'){let h=(o.hurt||0)*settings.hurtDroop;lean+=.2*h;dx+=.05*h;if(o.dmg>=3){let k=.9+.05*Math.abs(Math.sin(t*7.5));roll+=Math.sin(t*2.2)*.07;sy*=k;sx*=1+(1-k)*.8}}
+ // A baked clip (o.anim, from animRetarget) sets the body's offset, lift and turn, and every limb.
+ if(A3){sx=sy=1;lean=A3.lean;roll=A3.roll;dx=A3.dx;lift=0;w=wl=swing=0}
  let bob=Math.abs(Math.sin(ph))*.07*wl,tilt=o.tilt?M4.axis(o.tilt.z,0,-o.tilt.x,o.tilt.a):IDENT,
   root=o.root||M4.ch(M4.t(o.x,(o.y||0)+lift*R,o.z),tilt,M4.ry(o.yaw),M4.s(R*(1+.35*sq),R*(1-.3*sq),R*(1+.35*sq))),
-  Bm=M4.ch(root,M4.t(dx,bob,0),M4.t(0,.5,0),M4.rx(roll),M4.rz(-lean),M4.t(0,-.5,0),M4.s(sx,sy,sx)),
+  Bm=M4.ch(root,M4.t(dx,bob+(A3?A3.lift:0),A3?A3.dz:0),M4.t(0,.5,0),M4.rx(roll),M4.rz(-lean),A3?M4.ry(A3.tw):IDENT,M4.t(0,-.5,0),M4.s(sx,sy,sx)),
   col=c=>o.solid?o.solid:ghost?[c[0],c[1],c[2],alpha]:c,
   tier=o.dmg||0,gf=o.gore??goreFull(),sk=e=>e&&!o.solid?{a:e.a||null,b:e.b||null,roles:crRoles(o.color,e.r||'body',o.face,gf)}:null,
   add=(sh,m,d,c,e={})=>{let rm=rim&&!e.flat&&!e.owAbs;if(show(G))P(list,sh,m,d,col(c),{pass,ow:e.owAbs??(e.ow===0?0:ow*(e.ow??1)*(rm?rimW:1)),pull:e.pull,sil:o.sil,cast:!ghost&&(e.cast??true),mode:o.solid||e.flat?1:0,ink:o.solid?o.solidInk:rm?rim:e.ink,wob:o.wob,skin:sk(e.skin)})},
@@ -100,7 +102,12 @@ function critter3D(list,o){let R=o.R,pl=crPal(o.color),sp=o.sp,t=o.t,pose=o.pose
   ET=M4.rz((sw.ea||0)-(isCat?.65*pk:0)),wt=rat&&pk?.18*Math.sin(t*44)*(Math.sin(t*3.3)>0?1:0):0;
  // Feet step with the walk, and in any grounded pose while moving, by speed; the penguin's are orange. Ragdolls and a
  // severed leg keep a short shin.
- for(let s of [-1,1]){G=s<0?'legL':'legR';let L=frames[G]=J(root,G),q=ph+(s>0?0:Math.PI),fwd=Math.sin(q)*.26*wl+(pose==='push'||pose==='swing'?s*.12:0),up=Math.max(0,Math.cos(q))*.12*wl;
+ // A clip's legs run hip, knee, foot (or hip to foot, straight); the feet turn with the hips.
+ if(A3)for(let s of [-1,1]){G=s<0?'legL':'legR';let L=frames[G]=root,g=A3.leg[s<0?'L':'R'],F=M4.ch(L,M4.t(...g.f),M4.ry(A3.fy));
+  if(A3.straight)limb(L,g.hip,g.f,.11,pl.b,{ow:.7});else{limb(L,g.hip,g.k,.11,pl.b,{ow:.7});limb(L,g.k,g.f,.1,pl.b,{ow:.7})}
+  if(frog){add(SHAPE.sphere,at(F,.14,-.03,0),[.38,.07,.3],pl.f);for(let k of [-1,0,1])add(SHAPE.ball,at(F,.48,-.03,k*.15),[.07,.05,.07],pl.f,{ow:.5})}
+  else add(SHAPE.sphere,at(F,peng?.16:rat?.14:.06,0,0),peng?[.36,.11,.24]:rat?[.34,.1,.16]:[.27,.13,.19],peng?pl.o:rat?pl.p:isCat?pl.w:pl.f)}
+ else for(let s of [-1,1]){G=s<0?'legL':'legR';let L=frames[G]=J(root,G),q=ph+(s>0?0:Math.PI),fwd=Math.sin(q)*.26*wl+(pose==='push'||pose==='swing'?s*.12:0),up=Math.max(0,Math.cos(q))*.12*wl;
   if(frog){let fz=s*.46;add(SHAPE.sphere,at(L,-.1,.34,fz*.92,M4.rz(.55)),[.42,.24,.26],pl.b,{ow:.7});add(SHAPE.sphere,at(L,fwd+.14,.07+up,fz),[.38,.07,.3],pl.f);for(let k of [-1,0,1])add(SHAPE.ball,at(L,fwd+.48,.07+up,fz+k*.15),[.07,.05,.07],pl.f,{ow:.5})}
   else add(SHAPE.sphere,at(L,fwd+(peng?.16:rat?.14:.06),peng||rat?.1+up:.12+up,s*.27),peng?[.36,.11,.24]:rat?[.34,.1,.16]:[.27,.13,.19],peng?pl.o:rat?pl.p:isCat?pl.w:pl.f);if(o.only===G||o.flop)limb(L,[.04,.3,s*.27],[fwd+.04,.14+up,s*.27],.11,pl.b,{ow:.7})}
  // Tails: one smooth tapered tube through a few control points, bent along its length by the springs (the yaw and lift
@@ -123,7 +130,8 @@ function critter3D(list,o){let R=o.R,pl=crPal(o.color),sp=o.sp,t=o.t,pose=o.pose
  // Arms: a short limb from the shoulder to a mitten (the penguin's flippers are flat and dark).
  let hands={};for(let s of [-1,1]){G=s<0?'armL':'armR';let A=frames[G]=J(Bm,G),hd=pose==='jab'?(s>0?[.92,1.1,.22]:[.04,.7,.66]):pose==='taunt'?tauntHand(o.taunt,s,t,sp):(ARM3[pose]||ARM3.idle).slice();
   let ca=o.carry&&CARRY_ARMS.has(pose)&&(o.carry==='big'||s>0)?CARRY_ARM[o.carry]:null;if(ca)hd=ca.h.slice();else if(pose==='walk'||pose==='idle'){hd[0]+=-s*swing*.24;hd[1]+=Math.abs(swing)*.04}
-  if(frog&&pose!=='taunt'&&!ca)hd[2]+=hd[1]>1.2?.42:.3;let te=pose==='taunt'&&!ca?tauntElbow(o.taunt,s,sp):null,sh=[.02,1.02,s*(peng?.58:frog?.62:.42)],hand=hands[s<0?'L':'R']=[hd[0],hd[1],s*hd[2]],path=ca?[sh,[ca.e[0],ca.e[1],s*ca.e[2]],hand]:te?[sh,[te[0],te[1],s*te[2]],hand]:[sh,hand];
+  if(frog&&pose!=='taunt'&&!ca)hd[2]+=hd[1]>1.2?.42:.3;let te=pose==='taunt'&&!ca?tauntElbow(o.taunt,s,sp):null,sh=crShoulder(sp,s),hand=hands[s<0?'L':'R']=[hd[0],hd[1],s*hd[2]],path=ca?[sh,[ca.e[0],ca.e[1],s*ca.e[2]],hand]:te?[sh,[te[0],te[1],s*te[2]],hand]:[sh,hand];
+  if(A3){let q=A3.arm[s<0?'L':'R'];hand=hands[s<0?'L':'R']=q.h;path=A3.straight?[sh,hand]:[sh,q.e,hand]}
   for(let i=1;i<path.length;i++){let g=seg(path[i-1],path[i]);if(peng){let a=path[i-1],b=path[i],f=Math.min(1,.95/Math.max(.01,g.l));g=seg(a,a.map((v,j)=>v+(b[j]-v)*f));add(SHAPE.sphere,M4.mul(A,g.m),[.08,g.l*.5+.1,.27],pl.d)}else add(SHAPE.sphere,M4.mul(A,g.m),[.12,g.l/2+.06,.12],pl.b,{ow:.7})}
   // The painted pad faces forward, but its beans (the frog's finger dots) turn about the facing axis to point along the
   // forearm, so they sit low on a hanging paw and high on a raised one; a forearm reaching forward leans them up, palm
@@ -135,7 +143,7 @@ function critter3D(list,o){let R=o.R,pl=crPal(o.color),sp=o.sp,t=o.t,pose=o.pose
  if(pose==='taunt'&&o.taunt?.kind==='finger'&&!peng){G='armR';let h=hands.R,up=o.taunt.rude?1:-1;add(SHAPE.sphere,at(frames.armR,h[0]+.03,h[1]+up*.2,h[2]),[.06,.15,.06],rat?pl.p:isCat?pl.w:pl.b,{ow:.6})}
  // Head: everything above the neck nods with the walk. Its markings, mouth and injuries are painted (hA, hB); points of
  // a front view map onto the head's surface (onFace: a frame on the surface, +x out of it, +y up it).
- G='head';let Hm=frames.head=J(M4.ch(Bm,M4.t(0,frog?-.3:0,0),M4.t(0,1.25,0),M4.rz(Math.sin(ph*2)*.03*w),M4.t(0,-1.25,0)),'head'),fc=AV_FACE[sp],H2=fc.head,HC=frog?[0,1.84,0]:[0,1.95,0],HR=frog?[.8,.62,.98]:[.84,.8,.84],
+ G='head';let Hm=frames.head=J(M4.ch(Bm,M4.t(0,frog?-.3:0,0),M4.t(0,1.25,0),A3?M4.ch(M4.ry(A3.hy),M4.rz(-A3.nod),M4.rx(A3.tilt)):M4.rz(Math.sin(ph*2)*.03*w),M4.t(0,-1.25,0)),'head'),fc=AV_FACE[sp],H2=fc.head,HC=frog?[0,1.84,0]:[0,1.95,0],HR=frog?[.8,.62,.98]:[.84,.8,.84],
   surf=(x2,y2,push=0)=>{let d=skinFront(x2,y2,H2),n=nrm3([d[0]/HR[0],d[1]/HR[1],d[2]/HR[2]]);return{p:[0,1,2].map(k=>HC[k]+d[k]*HR[k]+n[k]*push),n}},
   onFace=(x2,y2,push,rot)=>{let s=surf(x2,y2,push),n=s.n,e1=nrm3(cross3([0,1,0],n)),e2=cross3(n,e1);return M4.ch(Hm,M4.basis(s.p,n,e2,[-e1[0],-e1[1],-e1[2]]),rot||IDENT)},
   face=o.face,smug=face==='smug',normal=!face||face==='blink'||face==='happy',rasp=pose==='taunt'&&!!o.taunt&&!o.taunt.rude&&(o.taunt.kind==='swear'||o.taunt.kind==='beckon'&&o.taunt.k>.5),tongue=!peng&&(rasp||face==='dead'||face==='tired'),mface=peng?'n':tongue?'tongue':normal?'n':face;

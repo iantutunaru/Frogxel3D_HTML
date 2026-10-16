@@ -1,4 +1,5 @@
-Status: agreed 2026-10-16 (grilled in 34 questions); S0 is next, on the `kungfu-combat` branch.
+Status: agreed 2026-10-16 (grilled in 34 questions); S0 built as K01 (2026-10-16), the S0 test is next, on the
+`kungfu-combat` branch.
 
 # Kung fu combat (Lugaru-style experiment)
 
@@ -8,7 +9,7 @@ Status: agreed 2026-10-16 (grilled in 34 questions); S0 is next, on the `kungfu-
 | Branch | `kungfu-combat`, cut from `main` at `dcb2b66` (X42.06, on I42 v0.31.0) so the X42 UI work comes along |
 | Builds | Their own series on the branch, `K01-<slug>.html`, `K02-…`, so they never collide with main's numbering |
 | Reference | [Lugaru HD](https://store.steampowered.com/app/25010/Lugaru_HD/) |
-| Assets | `assets/animations/` (untracked): 26 Mixamo FBX clips, listed under Assets |
+| Assets | `assets/animations/` (committed on the branch, `bdd5220`): 26 Mixamo FBX clips, listed under Assets |
 | Purpose | A **feel prototype** for the Unity game. The rules, timings and moves it proves carry over; the HTML tech can stay cheap |
 
 ## Problem
@@ -194,7 +195,7 @@ build the testing chat plays.
 
 ## Assets
 
-All in `assets/animations/` (untracked), Mixamo `mixamorig:` skeleton, 30 fps. Future downloads: **Without Skin**,
+All in `assets/animations/` (committed on this branch only), Mixamo `mixamorig:` skeleton, 30 fps. Future downloads: **Without Skin**,
 **In Place**, 30 fps. The bake tool strips root motion either way.
 
 | Use | Clips |
@@ -211,10 +212,52 @@ All in `assets/animations/` (untracked), Mixamo `mixamorig:` skeleton, 30 fps. F
 Six files carry the X Bot skin (Fighting Idle, Jump, the three crouch clips, roundhouse_kick); the bake tool ignores
 the mesh. No grab-and-throw clip exists; see Moves.
 
+## S0 build note (K01, 2026-10-16)
+
+`prototypes/K01-anim-lab.html` (`0.31.0+K01`, every X42 flag on). The game itself is unchanged; the Anim Lab is a pill
+on the main menu (or open the file with `#lab`). S0's grilling (10 questions) settled how it is built:
+
+- **Bake:** `node tools/bake-anims.mjs` (`three` 0.186 FBXLoader, a dev dependency) bakes all 26 clips at 30 fps, full
+  length: 16 joints (hips, chest, neck, head, shoulders, elbows, hands, hips' legs, knees, ankles) in cm, one byte each,
+  quantised per clip (≤ 1.1 cm error), 158 KB in `src/js/anim-data-1…5.js`. Root motion: the ground travel is its own
+  channel; clips travelling over 10 cm play in place. Shoulder Throw, Aggressor starts facing backward and is turned.
+- **Player and retarget** (`src/js/anim.js`): clips cross-fade (joints lerped, 0.12 s), queue (the string), and
+  retarget per species at runtime. **Landmark** (default) maps every joint through ground, hips, shoulders, head centre
+  and head top onto the critter's, with horizontal spread 0.018 R/cm: contact heights keep their zone and limbs
+  stretch. **Limb reach** keeps each limb's angle at the chibi's true reach, for comparison. Elbows and knees bend; legs
+  are drawn under a clip. The torso follows the chest's lean, roll and twist (capped 100°).
+- **Two changes the check forced:** the torso's lean and roll are scaled ×0.5 (a human's 70° counter-lean tips the
+  big-headed chibi flat; limbs keep their place), and the head turns back against the twist, eyes on the opponent
+  (Mixamo gives no head yaw; without it a roundhouse looks away).
+- **Anim Lab** (`src/js/animlab.js`): the four critters beside the raw skeleton; play, pause, scrub, speed, loop, fade
+  to any clip, the jab → hook → roundhouse → idle string; camera presets (Side, Front, Play at 38°, Top), orbit, focus;
+  the retarget sliders; the hit sphere on the move's limb (grey startup, red active, blue recovery); frame data edited
+  live, with Copy for an `ANIM_MOVES` line and for the tuning. `node tools/lab-shots.mjs` saves its screenshots.
+- **Tools:** `build.mjs --k K01-anim-lab` (K builds: every open experiment on, never overwritten); the smoke check
+  opens the Lab, plays the string, scrubs and goes back.
+
+**Retargeting read** (jab, hook, roundhouse, all four critters, screenshots from `tools/lab-shots.mjs`):
+
+- **Jab: reads well.** The lead arm shoots out as a long rubber arm to about 1.3 R in front of the shoulder at face
+  height; the guard hand sits at the chin. Under Limb reach it barely clears the face (the penguin's belly hides it).
+- **Hook: readable, weakest.** The torso twists about 80°, so from the Side and Play cameras the critter shows its
+  back and the arm sweeps behind the body; from the front it reads. The guessed active frame (12) lands at chest
+  height. A lower twist cap (45–60°) is the first thing to try.
+- **Roundhouse: reads after the two fixes.** The leg swings out level at torso to chin height (1.1–1.3 R); it never
+  reaches the critter's head (1.95 R) because Mixamo's kick tops out at a human's shoulder. As a torso hit that suits
+  the hurt zones; a head kick would need a per-move height lift. Under Limb reach it is a shin kick.
+- **Hips:** the hips slide forward 0.5–0.7 R through the kick while the planted foot stays: fine in profile.
+- **Timing is the real gap:** startups are 16 frames (jab, 0.53 s), 12 (hook) and 22 (roundhouse, 0.73 s), too slow
+  for Lugaru-style precision. S2 needs per-move playback speed or a trimmed wind-up.
+
+**Go:** bake the clips and play them through the Landmark retarget; keep the clips as timing reference only where the
+S0 test finds a pose that reads badly. Open for the S0 test: twist cap, lean ×, spread, active frames (`ANIM_MOVES`
+holds first guesses), the frog's and penguin's reads, and whether the long startups feel fixable by speed.
+
 ## Tickets
 
 - [x] Design grilling (2026-10-16): this spec
-- [ ] S0 build: bake tool, Anim Lab, retargeting check → go/no-go
+- [x] S0 build: bake tool, Anim Lab, retargeting check → **go** (K01, 2026-10-16; see the S0 build note)
 - [ ] S0 test
 - [ ] S1 build: movement, camera, arena, idle dummy
 - [ ] S1 test

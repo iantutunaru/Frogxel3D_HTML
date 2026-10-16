@@ -14,6 +14,7 @@ HUD, UI overlays, the 3D floor's decal texture and settings previews; the world 
 | `style-match.css` | CSS: game layout, 3D view, perf overlay, match clock, player cards, HUD meters and stamps |
 | `style-flow.css` | CSS: Audio panel, round tally, awards, player ratings, on-critter HUD |
 | `style-set.css` | X42.06's Settings screen on the stage (`#settings.sx`) |
+| `style-lab.css` | kungfu-combat: the Anim Lab screen |
 | `style-cs.css` | CSS: X42.02's character select, Match options and How to Play stage; X42.03's main menu and Key Bindings on it (`.mst`); X42.05's 1280×720 overlay stage (`.ui-stage`, `.ust`) |
 | `settings.html` | settings screen (under X42.06 it stays in the page hidden, and its previews move into the new screen): header, JSON box, category nav; Score, Lobby, Round, Movement, Push/Dash, Block |
 | `settings-rules.html` | settings categories Phase, Combat, Traffic |
@@ -62,10 +63,13 @@ HUD, UI overlays, the 3D floor's decal texture and settings previews; the world 
 | `skins.js` | critter skins, static key, `ensureStatics` |
 | `world3d.js` | grounds, floor, shops, roofs, town hall |
 | `town3d.js` | south row, balustrades, underpass, podium, kerbs, furniture, backdrop |
-| `critters3d.js` | `critter3D`, crowns, `playerCritter` |
+| `critters3d.js` | `critter3D` (with `o.anim`, a baked clip's pose), crowns, `playerCritter` |
+| `anim.js` | kungfu-combat: baked clips (`animLib`), the clip player with fades and a queue, `animRetarget` (Landmark or Limb reach, `ANIM_TUNE`), `ANIM_MOVES` frame data |
+| `anim-data-N.js` | baked Mixamo tracks written by `tools/bake-anims.mjs`: never edit or read them |
 | `vehicles3d.js` | lofts, liveries, vehicle parts and kit, `car3D` |
 | `effects3d.js` | 3D remains, effects, speech, taunts, swipes, seal, cues |
 | `civic3d.js` | campaign boards and faces, civic props, poles, clock, street |
 | `render3d.js` | zone ring, decals, throw cues, `renderScene`, `draw3D`, perf, camera, `layout3D`, `initRenderer` |
 | `views3d.js` | small views, settings previews, menu 3D, upright overlay, iris |
+| `animlab.js` | kungfu-combat: the Anim Lab (main menu pill or `#lab`) |
 | `init.js` | global key and gamepad handlers, DOM handlers, start-up |

@@ -1,5 +1,5 @@
 function selectMenu(i,src){let bs=$$('#mainButtons button');menuSel=(i+bs.length)%bs.length;bs.forEach((b,k)=>b.classList.toggle('sel',k===menuSel));if(src==='key'||src==='pad'){lookAt.t=-1e9;beep(520,.04,'triangle',.03)}}
-function menuAction(id){beep(660,.07,'triangle',.04);if(id==='play')openJoin();else if(id==='binds')openKeybinds('menu');else if(id==='settings'){show('settings');bindSettings();sxOpen()}else if(id==='howto')openHowTo();else openAudio('menu')}
+function menuAction(id){beep(660,.07,'triangle',.04);if(id==='play')openJoin();else if(id==='binds')openKeybinds('menu');else if(id==='settings'){show('settings');bindSettings();sxOpen()}else if(id==='howto')openHowTo();else if(id==='lab')labOpen();else openAudio('menu')}
 function goMainMenu(){toggleTips(false);toggleControls(false);updateLogStatus();show('mainMenu');selectMenu(menuSel);drawExt()}
 function startMainMenu(){mm.t0=performance.now();mm.last=mm.t0;mm.gag={next:3+Math.random()*2,car:null,ped:{state:'stand',t:0}};mm.bursts=[];let b=$('#mainButtons');b.classList.remove('in');void b.offsetWidth;b.classList.add('in')}
 // Eyes ease toward the look target; returns the avDraw look vector for a critter whose head is at (hx, hy) on screen.

@@ -1,0 +1,21 @@
+    /* kungfu-combat: the Anim Lab (src/js/animlab.js), a designer tool on its own screen. */
+    .lab{background:#1b2230;color:var(--text);font:13px/1.35 system-ui}
+    .lab-view{position:relative;flex:1;min-width:0;background:radial-gradient(circle at 50% 35%,#dfe9f3 0,#b9c8d8 70%)}
+    #labView{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+    .lab-cams{position:absolute;left:12px;top:12px;display:flex;gap:6px}
+    .lab-cams button,.lab-panel button{padding:.3rem .6rem;font-size:12px}.lab-panel .seg{gap:4px}.lab-panel .seg button{padding:.25rem .45rem}
+    .lab-cams button.on,.lab-panel .seg button.on{background:var(--hi);color:var(--ink)}
+    .lab-hint{position:absolute;left:12px;bottom:10px;color:#2b3442;font:600 12px system-ui;opacity:.8}
+    .lab-phase{position:absolute;right:12px;top:12px;padding:4px 10px;border-radius:99px;font:900 13px system-ui;letter-spacing:.06em;background:#fff;color:#2b3442}
+    .lab-phase.s{background:#d9dde3}.lab-phase.a{background:#ff4f5e;color:#fff}.lab-phase.r{background:#9fc3ff}
+    .lab-panel{width:310px;flex:none;overflow-y:auto;overflow-x:hidden;padding:12px 14px;box-sizing:border-box;background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;gap:7px}
+    .lab-panel h2{margin:0;font-size:17px}.lab-panel h2 small{font-size:11px;color:var(--muted);font-weight:600}
+    .lab-panel h3{margin:6px 0 0;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+    .lab-row{display:flex;align-items:center;gap:6px}.lab-row>select,.lab-row>input[type=range]{flex:1;min-width:0}
+    .lab-panel select{background:var(--panel2);color:var(--text);border:1px solid var(--line2);border-radius:6px;padding:3px}
+    .lab-panel output{min-width:62px;text-align:right;font-variant-numeric:tabular-nums;color:var(--hi)}
+    .lab-sl{display:grid;grid-template-columns:88px minmax(0,1fr) 40px;align-items:center;gap:6px}.lab-sl output{min-width:0}
+    .lab-fd{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.lab-fd label{display:flex;flex-direction:column;font-size:11px;color:var(--muted)}
+    .lab-fd input,.lab-fd select{width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--line2);border-radius:5px;padding:2px 3px}
+    .lab-chk{display:flex;flex-wrap:wrap;gap:4px 12px}.lab-chk label{display:flex;align-items:center;gap:4px}
+    #labInfo{color:var(--muted);font-size:12px}
