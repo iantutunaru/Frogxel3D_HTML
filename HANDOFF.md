@@ -7,16 +7,17 @@ build. Keep this file under 3 KB: status, next step, commands, gotchas. Everythi
 
 - **I42 v0.31.0** (`prototypes/42-integration.html`): Play → character select → go again; the I42 note in
   `Game Brief/Build_Register.md` lists the GDD v0.3 deviations and owed playtests.
-- **X42.01** ([spec](Game%20Brief/Specs/X42.01-mash-friendly-melee.md)): mash-friendly melee (attacks out of Block and
-  Phase, input buffer, Snap mash-out, slower grab, lighter throws) and a Match rules panel on character select. Built,
-  awaiting the table playtest. Evidence: [2026-10-16 playtests](Game%20Brief/Playtests/2026-10-16.md).
+- **X42.01** ([spec](Game%20Brief/Specs/X42.01-mash-friendly-melee.md)): mash-friendly melee and a Match rules
+  panel. **X42.02** ([spec](Game%20Brief/Specs/X42.02-character-select-rework.md)), built on it (`with` in
+  `src/experiments.js`): three-row character select, Match options with Save, How to Play. Both built, untested.
 - **`lobby` branch**: the bootcamp and the lobby rebuild (X41.01, X41.02, parked on main), no deadline. It holds
   main up to I42 through an ours-merge, so a plain `git merge main` brings only later work; X42.01's character
-  select changes will conflict there with the bootcamp.
+  select changes (and X42.02's) will conflict there with the bootcamp.
 
 ## Next
 
-Table playtest of X42.01 against its spec's settling test, then settle it (both halves may settle apart) and cut I43.
+Table playtest of X42.01 and X42.02 (play the X42.02 file: it has both) against their settling tests, then settle
+them (X42.01's panel half goes if X42.02 is adopted) and cut I43.
 A GDD v0.4 should absorb the baseline changes.
 
 ## Commands (repo root; usage in each script's header)

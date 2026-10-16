@@ -1,5 +1,5 @@
 function selectMenu(i,src){let bs=$$('#mainButtons button');menuSel=(i+bs.length)%bs.length;bs.forEach((b,k)=>b.classList.toggle('sel',k===menuSel));if(src==='key'||src==='pad'){lookAt.t=-1e9;beep(520,.04,'triangle',.03)}}
-function menuAction(id){beep(660,.07,'triangle',.04);if(id==='play')openJoin();else if(id==='binds')openKeybinds('menu');else if(id==='settings'){show('settings');bindSettings()}else openAudio('menu')}
+function menuAction(id){beep(660,.07,'triangle',.04);if(id==='play')openJoin();else if(id==='binds')openKeybinds('menu');else if(id==='settings'){show('settings');bindSettings()}else if(id==='howto')openHowTo();else openAudio('menu')}
 function goMainMenu(){toggleTips(false);toggleControls(false);updateLogStatus();show('mainMenu');selectMenu(menuSel);drawExt()}
 function startMainMenu(){mm.t0=performance.now();mm.last=mm.t0;mm.gag={next:3+Math.random()*2,car:null,ped:{state:'stand',t:0}};mm.bursts=[];let b=$('#mainButtons');b.classList.remove('in');void b.offsetWidth;b.classList.add('in')}
 // Eyes ease toward the look target; returns the avDraw look vector for a critter whose head is at (hx, hy) on screen.
@@ -125,7 +125,7 @@ function drawControlIcons(t){for(let c of $$('canvas.ctl-ico')){let x=c.getConte
   x.restore()}}
 // Card critter: the in-game model, full body, front view. Idle glances around; ready cheers and bounces; an empty slot
 // is a grey silhouette that bobs.
-function drawCardCritter(c,t){let {x,w,h}=fitCanvas(c);if(w<4)return;let slot=+c.dataset.slot,sp=c.dataset.sp,st=c.dataset.state,r=Math.min(h*.3,w*.32),fy=h*.95-r*.25,col=colors[slot],bounce=st==='ready'?Math.abs(Math.sin(t*5.5))*r*.2:st==='sil'?Math.sin(t*1.8+slot)*r*.05:0;
+function drawCardCritter(c,t){let {x,w,h}=fitCanvas(c);if(w<4)return;let slot=+c.dataset.slot,sp=c.dataset.sp,st=c.dataset.state,ring=c.dataset.fit==='ring',r=ring?h*.2:Math.min(h*.3,w*.32),fy=ring?h*.8:h*.95-r*.25,col=colors[slot],bounce=st==='ready'?Math.abs(Math.sin(t*5.5))*r*.2:st==='sil'?Math.sin(t*1.8+slot)*r*.05:0;
  let cl=st==='idle'?[Math.sin(t*.6+slot)*.6,Math.sin(t*.9+slot*2)*.25]:[0,0];drawCritter3D(x,0,0,w,h,w/2,fy-bounce,r*.98,{sp,color:st==='sil'?'#b9b1a6':col,pose:st==='ready'?'knock':'idle',t:t+slot,seed:slot,look:cl,face:st==='ready'?'happy':null});
  if(st==='sil'){x.save();x.globalCompositeOperation='source-atop';x.fillStyle='rgba(200,191,178,.92)';x.fillRect(0,0,w,h);x.restore()}
  x.save();x.globalCompositeOperation='destination-over';let k=1-bounce/(r*.6);x.fillStyle='rgba(60,40,30,.16)';x.beginPath();x.ellipse(w/2,fy+2,r*.9*k,r*.24*k,0,0,TAU);x.fill();x.restore()}
@@ -178,11 +178,11 @@ function menuKey(code){if(code==='ArrowUp')return 'up';if(code==='ArrowDown')ret
 // UI animation, every frame alongside the portraits: the main menu, the lobby critters, start circle and control icons,
 // and the Key Bindings mascot and restore hold.
 function uiTick(now){let t=now*.001;if($('#mainMenu').classList.contains('active'))drawMainMenu(now);
- if($('#join').classList.contains('active')){for(let c of $$('#joinGrid canvas.critter'))drawCardCritter(c,t);drawStartCircle(t);if(controlsOpen())drawControlIcons(t)}
+ if($('#join').classList.contains('active')){for(let c of $$('#joinGrid canvas.critter,#csxPlayers canvas.critter'))drawCardCritter(c,t);if(csOn())csFrame();else drawStartCircle(t);if(controlsOpen())drawControlIcons(t)}
  if($('#keybinds').classList.contains('active')){drawKbMascot(t);kbTick(now)}}
 // Tip icons for the How to play overlay, in the game's own drawing: critters, candy cars, the lilac road and the zone.
 function drawTipIcons(){for(let c of $$('canvas.tip-ico')){let x=c.getContext('2d'),tip=c.dataset.tip;x.setTransform(c.width/112,0,0,c.height/112,0,0);x.clearRect(0,0,112,112);x.save();x.beginPath();x.roundRect(0,0,112,112,18);x.clip();
-  let ground=col=>{x.fillStyle=col;x.fillRect(0,0,112,112)},crit=(sp,col,cx,fy,r,o={})=>{x.save();x.translate(cx,fy);avDraw(x,{sp,color:col,view:o.view||'front',pose:o.pose||'idle',t:0,r,flip:o.flip||1,face:o.face});x.restore()},
+  let ground=col=>{x.fillStyle=col;x.fillRect(0,0,112,112)},crit=(sp,col,cx,fy,r,o={})=>{if(csOn()){drawCritter3D(x,cx-r*2.4,fy-r*4.6,r*4.8,r*4.9,cx,fy,r*.98,{sp,color:col,pose:o.pose||'idle',t:1,seed:1,face:o.face,yaw:o.view==='side'?(o.flip===-1?-Math.PI/2:Math.PI/2):0});return}x.save();x.translate(cx,fy);avDraw(x,{sp,color:col,view:o.view||'front',pose:o.pose||'idle',t:0,r,flip:o.flip||1,face:o.face});x.restore()},
    zone=dash=>{x.save();x.beginPath();x.arc(56,60,40,0,TAU);x.fillStyle='rgba(255,255,255,.12)';x.fill();x.lineWidth=6;x.strokeStyle='rgba(26,20,24,.5)';x.stroke();x.lineWidth=3;x.strokeStyle='#fffaf0';if(dash)x.setLineDash([8,5]);x.stroke();x.restore()};
   if(tip==='zone'){ground(PAL.road);zone();x.lineWidth=6;x.lineCap='round';x.strokeStyle=colors[0];x.beginPath();x.arc(56,60,40,-Math.PI/2,Math.PI*.35);x.stroke();crit('rat',colors[0],56,90,17)}
   else if(tip==='two'){ground(PAL.road);zone(true);crit('cat',colors[1],38,90,15);crit('frog',colors[2],76,90,15)}
@@ -216,7 +216,7 @@ function padMenuStep(g,prev,now){let edge=i=>now[i]&&!prev[i],o={up:edge(12),dow
 function audioInput(m){if(m.back){closeAudio();return}if(m.up)selectAudio(audioSel-1);if(m.down)selectAudio(audioSel+1);if(m.left)adjustAudio(-1);if(m.right)adjustAudio(1);if(m.act)activateAudio()}
 // Hold to start. startHold.on while a valid hold fills; refused (or started) holds wait for every source to be released.
 let startHold={on:false,t0:0,secs:0,refused:false},mouseHold=false;const padFlick={};
-function holdSources(){let pads=[];for(let g of navigator.getGamepads?.()||[]){if(!g?.buttons[9]?.pressed)continue;let j=joined.find(x=>x.type==='pad'&&x.pad===g.index);if(j)pads.push(j.slot)}return{any:keys.has('Enter')||keys.has('NumpadEnter')||mouseHold||pads.length>0,pads}}
+function holdSources(){if(csOn())return csHoldSources();let pads=[];for(let g of navigator.getGamepads?.()||[]){if(!g?.buttons[9]?.pressed)continue;let j=joined.find(x=>x.type==='pad'&&x.pad===g.index);if(j)pads.push(j.slot)}return{any:keys.has('Enter')||keys.has('NumpadEnter')||mouseHold||pads.length>0,pads}}
 let holdK=0;function setHold(k){holdK=k}
 function refuseStart(why){startHold.on=false;startHold.refused=true;setHold(0);beep(180,.14,'square',.04);toast(why)}
 function holdGo(){startHold.on=false;startHold.refused=true;setHold(0);beep(1046,.12,'triangle',.05);beep(1568,.2,'triangle',.045,.08);startMatch()}

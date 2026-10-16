@@ -6,6 +6,8 @@
 //   flag   camelCase name used in code as EXP.<flag>
 //   slug   file name part: prototypes/40-experiment-03-<slug>.html
 //   title  register and spec title
+//   with   optional: ids of open experiments this one is built on; its builds turn them on too
 export default [
   {id: '42.01', flag: 'mashMelee', slug: 'mash-friendly-melee', title: 'Mash-friendly melee and match rules'},
+  {id: '42.02', flag: 'csRework', slug: 'character-select-rework', title: 'Character select rework', with: ['42.01']},
 ];

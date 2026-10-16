@@ -5,6 +5,8 @@ window.addEventListener('keydown',e=>{if(isFormField(e.target)&&e.code!=='Escape
  if(['Minus','Equal','NumpadSubtract','NumpadAdd'].includes(e.code)&&$('#game').classList.contains('active')){e.preventDefault();stepVolume('musicVolume',e.code==='Minus'||e.code==='NumpadSubtract'?-1:1);toast(`Music ${Math.round(settings.musicVolume*100)}%`,900);return}
  if($('#mainMenu').classList.contains('active')&&!isFormField(e.target)){let m=menuKey(e.code);if(m==='up'){e.preventDefault();selectMenu(menuSel-1,'key')}
   else if(m==='down'){e.preventDefault();selectMenu(menuSel+1,'key')}else if(m==='act'&&!e.repeat){e.preventDefault();menuAction(MENU_ITEMS[menuSel])}return}
+ if(csOn()&&$('#join').classList.contains('active')&&csKeyDown(e))return;
+ if(csOn()&&e.code==='Escape'&&$('#howto').classList.contains('active')){e.preventDefault();goMainMenu();return}
  if(e.code==='Tab'&&$('#join').classList.contains('active')){e.preventDefault();if(!e.repeat)toggleTips();return}
  if(e.code==='KeyM'&&mashOn()&&!boundTo('KeyM')&&$('#join').classList.contains('active')){e.preventDefault();if(!e.repeat){if(rulesOpen())closeRules();else openRules(null)}return}
  if(e.code==='KeyC'&&!boundTo('KeyC')&&$('#join').classList.contains('active')){e.preventDefault();if(!e.repeat)toggleControls();return}
@@ -24,14 +26,15 @@ window.addEventListener('keydown',e=>{if(isFormField(e.target)&&e.code!=='Escape
   window.addEventListener('blur',()=>{keys.clear();pressed.clear();mouseHold=false});
 window.addEventListener('gamepadconnected',e=>toast(`Gamepad ${e.gamepad.index+1} connected`));setInterval(()=>{
  let inMenu=$('#mainMenu').classList.contains('active'),inJoin=$('#join').classList.contains('active'),inSettings=$('#settings').classList.contains('active'),
- inResults=!!flow,inBinds=$('#keybinds').classList.contains('active');if(!inMenu&&!inJoin&&!inSettings&&!inResults&&!inBinds)return;let startPressed=false;
+ inResults=!!flow,inBinds=$('#keybinds').classList.contains('active'),inHow=csOn()&&$('#howto').classList.contains('active');if(!inMenu&&!inJoin&&!inSettings&&!inResults&&!inBinds&&!inHow)return;let startPressed=false;
  if(flow==='ratings')ratingsTick();
  for(let g of navigator.getGamepads?.()||[]){if(!g)continue;let prev=padPrev[g.index]||[],now=g.buttons.map(b=>b.pressed),edge=i=>now[i]&&!prev[i];
   if(audioOpen()&&!$('#game').classList.contains('active')){let m=padMenuStep(g,prev,now);padPrev[g.index]=now;audioInput(m);continue}
   if(inMenu){if(edge(PAD_UP))selectMenu(menuSel-1,'pad');if(edge(PAD_DOWN))selectMenu(menuSel+1,'pad');let ay=g.axes[1]||0,fl=padFlickY[g.index]||0;
    if(!fl&&Math.abs(ay)>.6){padFlickY[g.index]=Math.sign(ay);selectMenu(menuSel+Math.sign(ay),'pad')}else if(fl&&Math.abs(ay)<.3)padFlickY[g.index]=0;
    if(edge(0)){padPrev[g.index]=now;menuAction(MENU_ITEMS[menuSel]);return}}
-  else if(inSettings){if(edge(1)){padPrev[g.index]=now;goMainMenu();return}}
+  else if(inSettings||inHow){if(edge(1)){padPrev[g.index]=now;goMainMenu();return}}
+  else if(inJoin&&csOn()){if(csPad(g,edge)){padPrev[g.index]=now;return}}
   else if(flow==='ratings'){let m=padMenuStep(g,prev,now);padPrev[g.index]=now;ratePad(g.index,m);continue}
   else if(inResults){let m=padMenuStep(g,prev,now);padPrev[g.index]=now;flowInput({...m,stats:edge(8),start:edge(9)});continue}
   else if(inBinds){let m=padMenuStep(g,prev,now),ay=g.axes[1]||0,fl=padFlickY[g.index]||0;if(!fl&&Math.abs(ay)>.6){padFlickY[g.index]=Math.sign(ay);ay<0?m.up=true:m.down=true}else if(fl&&Math.abs(ay)<.3)padFlickY[g.index]=0;padPrev[g.index]=now;

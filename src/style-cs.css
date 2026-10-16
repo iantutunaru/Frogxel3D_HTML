@@ -1,0 +1,70 @@
+    /* X42.02 (csRework): character select in three rows, Match options and How to Play, on a 1920×1080 stage that
+       csFit scales to the window. The old card markup stays in #join, hidden. */
+    #join.csx{padding:0}#join.csx>.cs-wrap{display:none}
+    .cx-stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;color:#3a2e3f}
+    #join.csx .cx-stage{display:grid;grid-template-rows:1fr 190px 120px}
+    .cx-row1{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;padding:56px 60px 34px}
+    .cx-pl{--pc:#888;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center}
+    .cx-ring{position:relative;width:400px;height:400px;flex:none}
+    .cx-blob{position:absolute;inset:0;width:100%;height:100%}.cx-blob path{fill:color-mix(in srgb,var(--pc) 38%,#fff)}
+    .cx-pl.empty .cx-blob path{fill:none;stroke:#d9cdb9;stroke-width:1.6;stroke-dasharray:4 3}
+    .cx-ring canvas.critter{position:absolute;left:-40px;top:-40px;width:480px;height:480px;inset:auto;pointer-events:none}
+    .cx-pl.empty canvas.critter{opacity:.85}
+    .cx-badge{position:absolute;top:2px;left:6px;z-index:3;width:84px;height:84px;border-radius:50%;display:grid;place-items:center;background:var(--pc);color:#fff;
+     font:900 34px "Arial Black","Segoe UI Black",system-ui,sans-serif;box-shadow:0 5px 0 color-mix(in srgb,var(--pc) 55%,#5a4e55)}
+    .cx-pl.empty .cx-badge{background:#cfc4b4;box-shadow:none}
+    #join .cx-arw,#join .cx-arw:hover,#join .cx-arw:focus-visible{position:absolute;top:50%;translate:0 -50%;z-index:3;padding:0 4px;background:none;box-shadow:none;
+     font:900 52px/1 system-ui;color:var(--pc);text-shadow:0 3px 0 rgba(60,40,30,.12)}
+    #join .cx-arw:active{transform:none}.cx-ring .cx-arw.l{left:-54px}.cx-ring .cx-arw.r{right:-54px}
+    .cx-stamp{position:absolute;left:50%;top:72%;translate:-50% -50%;rotate:-12deg;z-index:2;padding:6px 26px 10px;border:7px solid var(--pc);border-radius:20px;
+     background:#fffdf8ee;color:var(--pc);font:900 62px/1 "Arial Black","Segoe UI Black",system-ui,sans-serif;text-transform:uppercase;box-shadow:0 6px 0 rgba(60,40,30,.15);
+     animation:stampIn .35s cubic-bezier(.2,1.6,.4,1);pointer-events:none}
+    .cx-ab{position:relative;margin-top:26px;display:flex;gap:16px;width:330px;height:140px;justify-content:center}
+    #join .cx-tile,#join .cx-tile:hover,#join .cx-tile:focus-visible{flex:1;padding:0;border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+     background:#fff;box-shadow:inset 0 0 0 3px #d9cdb9;color:#b3a797;font:900 24px "Arial Black","Segoe UI Black",system-ui,sans-serif;letter-spacing:.05em}
+    .cx-tile svg{width:62px;height:62px}
+    #join .cx-tile.on,#join .cx-tile.on:hover{background:var(--pc);color:#fff;scale:1.06;
+     box-shadow:inset 0 0 0 4px color-mix(in srgb,var(--pc) 60%,#3a2e3f),0 6px 0 color-mix(in srgb,var(--pc) 50%,#bba98f)}
+    .cx-ab .cx-arw{font-size:40px!important}.cx-ab .cx-arw.l{left:-50px}.cx-ab .cx-arw.r{right:-50px}
+    .cx-pl.step-skin .cx-ab{opacity:.35;filter:grayscale(.6)}
+    #join .cx-pl.step-ready .cx-tile:not(.on){display:none}#join .cx-pl.step-ready .cx-tile.on{flex:0 0 60%}
+    .cx-row2{position:relative;display:grid;place-content:center;justify-items:center;gap:6px;overflow:hidden;cursor:pointer;background:#ece3d3;
+     box-shadow:inset 0 3px 0 #e2d7c4,inset 0 -3px 0 #e2d7c4;user-select:none}
+    .cx-fill{position:absolute;left:0;top:0;bottom:0;width:0;background:#9fe0a0}
+    .cx-msg{position:relative;display:flex;align-items:center;gap:22px;font:900 64px/1 "Arial Black","Segoe UI Black",system-ui,sans-serif;text-transform:uppercase;color:#b3a797}
+    .cx-row2.go .cx-msg{color:#6a5d62}.cx-row2:not(.go) .cx-msg .cx-btn{filter:grayscale(1);opacity:.5}
+    .cx-sub{position:relative;min-height:30px;font:900 30px/1 "Arial Black","Segoe UI Black",system-ui,sans-serif;color:#a99c8c;text-transform:uppercase;letter-spacing:.03em}
+    .cx-row3{display:flex;align-items:center;justify-content:center;gap:90px}
+    .cream .cx-leg,.cream .cx-leg:hover,.cream .cx-leg:focus-visible{display:flex;align-items:center;gap:14px;padding:6px 12px;background:none;box-shadow:none;font:900 30px system-ui;color:#3a2e3f;letter-spacing:0}
+    .cream button.cx-leg:hover{background:rgba(255,255,255,.6)}
+    .cx-btn{display:inline-grid;place-items:center;width:58px;height:58px;border-radius:50%;color:#fff;font:900 30px/1 "Arial Black","Segoe UI Black",system-ui,sans-serif;
+     font-style:normal;flex:none;box-shadow:0 4px 0 rgba(60,40,30,.25)}
+    .cx-btn.a{background:#5ec43e}.cx-btn.b{background:#ef4b4b}.cx-btn.view{background:#4a4048}.cx-btn.view svg{width:32px;height:32px}
+    .cx-msg .cx-btn{width:76px;height:76px;font-size:40px}
+    /* Match options: a card over a dimmed Row 1. */
+    .cx-dim{position:absolute;left:0;right:0;top:0;height:770px;display:none;place-items:center;z-index:10;background:rgba(70,50,40,.34)}.cx-dim.open{display:grid}
+    .cx-opt{--pc:#94877d;width:1040px;border-radius:34px;background:#fffdf8;box-shadow:0 14px 0 #cdbfa8,0 30px 60px rgba(60,40,30,.3);padding:22px 40px 26px}
+    .cx-opt h2{margin:0 0 6px;display:flex;align-items:baseline;gap:18px;font:900 46px "Arial Black","Segoe UI Black",system-ui,sans-serif;text-transform:uppercase;color:#5a4e55}
+    .cx-opt h2 small{font:900 24px system-ui;color:var(--pc);text-transform:none}
+    .cx-grp{margin:12px 0 4px;font:900 18px system-ui;letter-spacing:.2em;text-transform:uppercase;color:#94877d}
+    .cx-orow{display:grid;grid-template-columns:1fr 380px;align-items:center;height:54px;padding:0 22px;border-radius:16px;margin-top:6px;background:#fff;
+     box-shadow:inset 0 0 0 3px #e9dfcf;font:900 28px system-ui;cursor:pointer}
+    .cx-orow .v{display:flex;align-items:center;justify-content:space-between;font:900 30px "Arial Black","Segoe UI Black",system-ui,sans-serif}
+    .cream .cx-orow .v button,.cream .cx-orow .v button:hover{padding:0 8px;background:none;box-shadow:none;color:#cfc4b4;font:900 26px system-ui}
+    .cx-orow.sel{background:color-mix(in srgb,var(--pc) 16%,#fff);box-shadow:inset 0 0 0 5px var(--pc)}.cream .cx-orow.sel .v button{color:var(--pc)}
+    .cx-orow.changed .v b{color:var(--pc)}
+    /* How to Play: the tips grid, moved here from the old Tips overlay, as six tiles. */
+    #howto .cx-stage{display:grid;grid-template-rows:auto 1fr 120px}
+    .cx-title{margin:0;padding:48px 70px 0;font:900 64px "Arial Black","Segoe UI Black",system-ui,sans-serif;text-transform:uppercase;color:#5a4e55}
+    .cx-how{padding:30px 70px 20px;min-height:0}
+    .cx-how .rules{height:100%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:30px}
+    .cx-how .rule{display:grid;grid-template-columns:250px 1fr;align-items:center;gap:26px;padding:22px 28px;border-radius:30px;background:#fffdf8;
+     box-shadow:0 8px 0 #e2d7c4,inset 0 0 0 3px #e9dfcf}
+    .cx-how .tip-ico{width:250px;height:250px;border-radius:24px}
+    .cx-how .rule b{display:block;font:900 32px/1.1 "Arial Black","Segoe UI Black",system-ui,sans-serif;color:#5a4e55}
+    .cx-how .rule span{display:block;margin-top:12px;font:800 21px/1.35 system-ui;color:#6a5d62}
+    .cx-how .rule.pick{grid-template-columns:1fr;gap:14px}.cx-how .pick-row{display:grid;grid-template-columns:120px 1fr;gap:20px;align-items:center}
+    .cx-how .tip-ico.small{width:120px;height:120px;border-radius:18px}.cx-how .rule.pick .pick-row b{font-size:26px}.cx-how .rule.pick .pick-row span{margin-top:4px;font-size:19px;line-height:1.3;color:#6a5d62}
+    .cx-how .pick-label{font:900 17px system-ui;letter-spacing:.18em;text-transform:uppercase;color:#94877d;background:none;box-shadow:none;padding:0}
+    /* The toast sits above Row 3's legend on these screens. */
+    body:has(#join.csx.active) .toast,body:has(#howto.active) .toast{bottom:auto;top:24px;padding:12px 26px;font-size:20px}

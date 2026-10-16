@@ -1,6 +1,6 @@
 function show(id){$$('.screen').forEach(x=>x.classList.toggle('active',x.id===id));document.body.classList.toggle('live',id==='game');
  document.body.classList.toggle('mmshow',id==='mainMenu');if(typeof drawExt==='function')drawExt();if(id!=='join'){$('#tipsOverlay')?.classList.remove('open');
- $('#controlsOverlay')?.classList.remove('open');dropRules()}if(id==='mainMenu')startMainMenu()}
+ $('#controlsOverlay')?.classList.remove('open');dropRules();csDropOpt()}if(id==='mainMenu')startMainMenu()}
 function clamp(v,a,b){return Math.max(a,Math.min(b,v))}function len(x,y){return Math.hypot(x,y)}function norm(x,y){let l=len(x,y)||1;return{x:x/l,y:y/l}}
 function beep(freq=400,dur=.07,type='square',vol=.04,delay=0){if(!audioOn)return;try{audioCtx??=new(window.AudioContext||window.webkitAudioContext)();
  let o=audioCtx.createOscillator(),g=audioCtx.createGain(),t=audioCtx.currentTime+delay;o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(vol,t);
@@ -32,7 +32,7 @@ const joinCardHTML=[];
 // Joined card: the tag, the loadout chip and the tutorial chip on top; a large animated full-body critter (drawn by
 // drawCardCritter, with a READY! stamp once ready) over the species picker, the name, the device and the prompt line.
 // An empty slot shows a bobbing grey silhouette and the join prompt.
-function renderJoin(){let now=performance.now(),grid=$('#joinGrid');for(let i=0;i<4;i++){let j=joined.find(x=>x.slot===i),pc=colors[i],[tag,
+function renderJoin(){if(csOn()){csRender();return}let now=performance.now(),grid=$('#joinGrid');for(let i=0;i<4;i++){let j=joined.find(x=>x.slot===i),pc=colors[i],[tag,
  name]=names[i].split(' '),html;if(j){let pad=j.type==='pad',lock=j.ready?' disabled':'';
  html=`<article class="slot joined${j.ready?' ready':''}" data-slot="${i}" style="--pc:${pc}"><span class="ptag">${tag}</span><button type="button" class="loadout${j.flipT&&now-j.flipT<300?' flip':''}" data-slot="${i}" title="Switch with D-pad ▲▼, W/S or ↑/↓ (or click)"${lock}><i>▲</i>${ABILITIES[j.ability].label.toUpperCase()}<i>▼</i></button><button type="button" class="tut-chip${j.tut?' on':''}" data-slot="${i}" title="Tutorial bubbles in the first round (Light or X; click)"${lock}>${keycaps(entryGlyph(j,
  'light'),pad)}Tutorial ${j.tut?'on':'off'}</button>${mashOn()?`<button type="button" class="tut-chip buf-chip${j.buf!==false?' on':''}" data-slot="${i}" title="Input buffer: a press made while busy fires as soon as you can act (Grab; click)"${lock}>${keycaps(entryGlyph(j,'grab'),pad)}Buffer ${j.buf!==false?'on':'off'}</button>`:''}
@@ -48,7 +48,7 @@ function renderJoin(){let now=performance.now(),grid=$('#joinGrid');for(let i=0;
 // Play and Character Select open the join screen.
 function openJoin(){show('join');renderJoin()}
 // Why the match cannot start yet ('' when it can).
-function lobbyBlocker(){if(rulesOpen())return 'Close match rules first';if(joined.length<2)return 'Need 2+ players';let wait=joined.filter(j=>!j.ready).sort((a,b)=>a.slot-b.slot).map(j=>names[j.slot].split(' ')[1]);return wait.length?`Waiting: ${wait.join(', ')} not ready`:''}
+function lobbyBlocker(){if(rulesOpen())return 'Close match rules first';if(csOn()&&opt.open)return 'Close options to start';if(joined.length<2)return 'Need 2+ players';let wait=joined.filter(j=>!j.ready).sort((a,b)=>a.slot-b.slot).map(j=>csOn()?csBadge(j.slot):names[j.slot].split(' ')[1]);return wait.length?`Waiting: ${wait.join(', ')} not ready`:''}
 // Start circle: greyed out with the reason until everyone is ready; then it shows the player count and fills from the
 // bottom while held (drawStartCircle).
 function updateStartButton(){let b=$('#startBtn'),why=lobbyBlocker(),hold=settings.startHoldTime>0;b.disabled=!!why;
@@ -91,7 +91,7 @@ function renderTrafficChip(){renderGrabChip();renderRulesChip();let b=$('#traffi
  b.classList.add('flip')}}
 // A join, leave or ready change: redraw, and refuse a hold already under way.
 function lobbyChanged(){renderJoin();if(startHold.on)refuseStart(lobbyBlocker()||'Lobby changed · hold again')}
-function lobbyKey(set,code){if(rulesKey(set,code))return;let k=keysets[set],j=joined.find(x=>x.type==='keyboard'&&x.keyset===set);
+function lobbyKey(set,code){if(csOn()){csLobbyKey(set,code);return}if(rulesKey(set,code))return;let k=keysets[set],j=joined.find(x=>x.type==='keyboard'&&x.keyset===set);
  if(!j){if(code===k.push||k.keys.includes(code))joinKeyboard(set);return}
  if(code===k.push)toggleReady(j);else if(code===k.ability)backOut(j);else if(code===k.move.left)stepCharacter(j,-1);else if(code===k.move.right)stepCharacter(j,
   1);else if(code===k.move.up||code===k.move.down)flipLoadout(j);else if(code===k.grab)joinGrabPress(j,'kb:'+set)
@@ -103,7 +103,7 @@ function lobbyKey(set,code){if(rulesKey(set,code))return;let k=keysets[set],j=jo
 // band's road and bonks a little critter, with a mini comic burst. Pills on the right: Play, Key Bindings, Settings,
 // Audio. Hover, the arrows, either keyboard's up and down, any pad's D-pad or stick select; Enter, Space, a Push key, a
 // click or A presses. The critters look at the mouse after it moves, otherwise at the selected pill.
-const MENU_ITEMS=['play','binds','settings','audio'],LOOK_IDLE=3000;let menuSel=0,lookAt={x:0,y:0,t:-1e9};const padFlickY={};
+const MENU_ITEMS=EXP.csRework?['play','howto','binds','settings','audio']:['play','binds','settings','audio'],LOOK_IDLE=3000;let menuSel=0,lookAt={x:0,y:0,t:-1e9};const padFlickY={};
 const HERO=Math.floor(Math.random()*4),MM_ANGLE=-.16,MM_GAG_MIN=6,MM_GAG_MAX=10;
 const mm={t0:0,last:0,look:{},gag:null,sparks:[],bursts:[]};
 function hash01(i){let v=Math.sin(i*127.1+311.7)*43758.5453;return v-Math.floor(v)}

@@ -34,7 +34,7 @@ function assignRoundBases(){let count=players.length,positions=count===2?(round%
 function faceCenter(p){let s=spawnOf(p),n=norm(W/2-s.x,H/2-s.y);p.fx=n.x;p.fy=n.y}
 // C8: each camp draws its own slogan for the match.
 function campSlogans(){let pool=[...CAMP_SLOGANS.keys()];for(let p of players)p.slogan=pool.splice(Math.floor(Math.random()*pool.length),1)[0]??0}
-function startMatch(){let why=lobbyBlocker();if(why){toast(why);return}pressed.clear();players=joined.slice().sort((a,b)=>a.slot-b.slot).map(makePlayer);
+function startMatch(){let why=lobbyBlocker();if(why){toast(why);return}csApplyOptions();pressed.clear();players=joined.slice().sort((a,b)=>a.slot-b.slot).map(makePlayer);
  campSlogans();round=1;roundData=[];roundRestarts=0;crownId=null;matchAwards=null;perfStartMatch();logMatchStart();startRound();
  if(settings.introCard)openIntro()}
 // Intro card: before a match started from character select, one storybook card frames the zone as the Mayor's Seal. The

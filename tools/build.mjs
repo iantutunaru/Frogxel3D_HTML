@@ -3,6 +3,7 @@
 //   node tools/build.mjs                    writes prototypes/_dev/build.html
 //   node tools/build.mjs --exp 40.03        turns on experiment X40.03 and writes prototypes/40-experiment-03-<slug>.html
 //   node tools/build.mjs --exp 40.03,40.05  combines flags (written to prototypes/_dev/ unless --out is given)
+// An experiment whose entry has `with: ['40.01']` is built on that one: its build turns both flags on.
 //   node tools/build.mjs --dev              adds window.DBG (tools/dbg.js) and writes to prototypes/_dev/ only
 //   node tools/build.mjs --out FILE         writes FILE instead
 //   node tools/build.mjs --check FILE       also fails unless the output is byte-identical to FILE
@@ -28,7 +29,7 @@ const BUDGET = 40 * 1024;
 // Run order. Every file in src/js must be listed exactly once.
 const JS_ORDER = [
   'core', 'join', 'menus', 'settings', 'guard', 'previews-defence', 'phase', 'previews-moves', 'previews-combat',
-  'arena', 'players', 'push', 'combat', 'grapple', 'feedback', 'movement', 'mash', 'rules', 'traffic', 'match', 'log',
+  'arena', 'players', 'push', 'combat', 'grapple', 'feedback', 'movement', 'mash', 'rules', 'csx', 'traffic', 'match', 'log',
   'draw2d-town', 'draw2d-road', 'avatar2d', 'player2d', 'remains', 'audio', 'fx', 'hud', 'main',
   'gl', 'skins', 'world3d', 'town3d', 'critters3d',
   'vehicles3d', 'effects3d', 'civic3d', 'render3d', 'views3d', 'init',
@@ -103,7 +104,10 @@ function swapOnce(text, re, to, what) {
 // lines back to source files: [{file, line}] where `line` is the script line (1-based) the file starts on.
 export async function build({ dev = false, exp = [] } = {}) {
   const list = await experiments(), base = baseStamp();
-  const on = exp.map(id => list.find(e => e.id === id) || fail(`no open experiment ${id} in src/experiments.js`));
+  const find = id => list.find(e => e.id === id) || fail(`no open experiment ${id} in src/experiments.js`);
+  // An entry's `with` lists experiments it is built on; they are turned on with it.
+  const named = exp.map(find), on = list.filter(e => named.some(n => n === e || (n.with || []).includes(e.id)));
+  for (const n of named) for (const id of n.with || []) find(id);
   for (const e of on) if (e.id.slice(0, 2) !== base.build)
     fail(`experiment ${e.id} is based on build ${e.id.slice(0, 2)}, but src/ is build ${base.build}`);
   const parts = jsParts(), warnings = checkFlags(parts, list);
@@ -129,7 +133,7 @@ export async function build({ dev = false, exp = [] } = {}) {
     stamp = stampFor(base, on);
     const q = s => s.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
     js = swapOnce(js, BUILD_RE, `const BUILD=Object.freeze({id:'${stamp.id}',build:'${stamp.build}',version:'${stamp.version}',name:'${q(stamp.name)}'});`, 'BUILD');
-    js = swapOnce(js, /PROTOTYPE_FILE='[^']*'/, `PROTOTYPE_FILE='${on.length === 1 ? expFile(on[0]).slice(0, -5) : stamp.id}'`, 'PROTOTYPE_FILE');
+    js = swapOnce(js, /PROTOTYPE_FILE='[^']*'/, `PROTOTYPE_FILE='${named.length === 1 ? expFile(named[0]).slice(0, -5) : stamp.id}'`, 'PROTOTYPE_FILE');
     html = swapOnce(html, /<title>Frogxel3D — [^<]*<\/title>/, `<title>Frogxel3D — ${stamp.id} v${stamp.version}</title>`, '<title>');
     html = swapOnce(html, /<span id="buildTag">[^<]*<\/span>/, `<span id="buildTag">${stamp.id} v${stamp.version}</span>`, 'buildTag');
   }
