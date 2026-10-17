@@ -26,7 +26,6 @@
          data-seg="goreLevel"><button type="button" data-v="0">Off</button><button type="button" data-v="1">Cartoon</button><button type="button"
          data-v="2">Full</button></span><output></output></div>
         <label class="control"><span>Part lifetime</span><input data-setting="partLife" type="range" min="2" max="15" step="0.5"><output></output></label>
-        <label class="check"><input data-setting="partPickRefresh" type="checkbox"> Picking up a part restarts its lifetime (X39.04)</label>
         <label class="control"><span>Blood pool fade</span><input data-setting="poolFade" type="range" min="2" max="30" step="1"><output></output></label>
         <label class="check"><input data-setting="footprints" type="checkbox"> Bloody footprints after walking through a pool (Full gore)</label>
         <label class="control" data-needs="footprints"><span>Footprint fade</span><input data-setting="footprintFade" type="range" min="1" max="10" step="0.5"><output></output></label>
@@ -36,14 +35,6 @@
         <label class="control"><span>Ground friction</span><input data-setting="groundFriction" type="range" min="0.5" max="10" step="0.5"><output></output></label>
         <label class="control"><span>Kick strength (walk into a part)</span><input data-setting="kickStrength" type="range" min="0" max="600" step="20"><output></output></label>
         <label class="control"><span>Punt strength (strike a part)</span><input data-setting="puntStrength" type="range" min="0" max="1200" step="40"><output></output></label>
-        <label class="control"><span>Part throw speed</span><input data-setting="throwSpeed" type="range" min="200" max="1400" step="40"><output></output></label>
-        <h3>Part damage (X39.05)</h3>
-        <label class="control"><span>Thrown or punted part damage (until its first bounce)</span><input data-setting="partDamage" type="range" min="0" max="100" step="1"><output></output></label>
-        <label class="control"><span>Crown damage</span><input data-setting="crownDamage" type="range" min="0" max="150" step="1"><output></output></label>
-        <label class="control"><span>Crown durability (player hits before it breaks)</span><input data-setting="crownDurability" type="range" min="1" max="10" step="1"><output></output></label>
-        <label class="control"><span>Victim flinch</span><input data-setting="partHitFlinch" type="range" min="0" max="1" step="0.05"><output></output></label>
-        <label class="control"><span>Knockback</span><input data-setting="partHitKnockback" type="range" min="0" max="1500" step="25"><output></output></label>
-        <p class="muted" style="font-size:12px;margin:.4rem 0 0">Parts and eyeballs break on any player hit; the crown cracks and lasts until it breaks or the round ends. Block absorbs a part for the light-strike stamina cost; a parry sends it back.</p>
         <h3>Comedy</h3>
         <label class="check"><input data-setting="reactions" type="checkbox"> Survivor reactions: living players near a death pull a horror face</label>
         <label class="control" data-needs="reactions"><span>Reaction radius</span><input data-setting="reactionRadius" type="range" min="60" max="400" step="10"><output></output></label>
@@ -110,7 +101,6 @@
         <label class="control"><span>Comic text size: death bursts, stamps (BONK!, PARRY!…) and damage numbers</span><input data-setting="comicScale" type="range" min="0.5" max="2" step="0.05"><output></output></label>
         <h3>Debug</h3>
         <label class="check"><input data-setting="debugOverlay" type="checkbox"> Debug overlay (toggle with F3 during play)</label>
-        <label class="check"><input data-setting="fxLungeAim" type="checkbox"> Show lunge aim while charging (debug; always on with the debug overlay)</label>
       </div><div class="cat-previews"><canvas id="avatarPreview" class="preview" width="500" height="270"></canvas><canvas id="comicPreview" class="preview" width="500" height="190"></canvas></div></section>
       <section class="cat" data-cat="perf"><div class="cat-controls">
         <h3>3D view</h3>

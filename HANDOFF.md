@@ -7,15 +7,15 @@ Keep this file under 3 KB: status, next step, commands, gotchas. Everything else
 
 - [Spec](Game%20Brief/Specs/kungfu-combat.md): overrides LOCKED GDD v0.3 and AGENTS.md rules on this branch only
   (its Deviations table).
-- S0–S4 done, tests passed (K01–K06); the S4 gate is a **keep**: the 1v1 duel (`DUEL` in core.js, `src/js/duel*.js`),
-  the Attack string, hit zones, KO, rounds, ragdoll knockdowns, get-ups, the stomp, Reverse/Block, the counter-throw,
-  block and guard break (`duel-guard.js`). push, grapple, mash: dead until S5; phase until it returns. Tuning: S6.
+- S0–S4 done, tests passed (K01–K06); the S4 gate is a **keep**: the 1v1 duel (`DUEL` in core.js, `src/js/duel*.js`).
+- S5 built as **K07** (`K07-duel-context`): flying knee, slide sweep, flying kick (`duel-moves.js`), grab, tech,
+  leg-catch, air redirect (`duel-grab.js`), wall-splat; push, grapple, mash, movement, rules left the build. phase.js
+  stays dead until Phase returns.
 - `main` holds I42 and X42.01–06; the `lobby` branch is parked.
 
 ## Next
 
-**S5 build chat** (context moves) as K07: flying knee, slide sweep, flying kick, grab rework, leg-catch and
-air-redirect counters, wall-splat; push, grapple and mash leave the build. Then its testing chat.
+**S5 testing chat** on K07; the S5 build note's "Found in the build" items are candidates. Then S6, tuning.
 
 ## Commands (repo root; usage in each script's header)
 
@@ -39,7 +39,7 @@ with `DBG(...)` (API in `tools/dbg.js`; `DBG.lab(clip, frame, o)` for the Lab), 
 4. `--dev` builds auto-pause only on Esc. `npm run check`'s smoke turns every flag on (as K builds); a `--dev` build
    needs `--exp 42.01,…,42.06` for that. `DBG.start(1)` starts against the dummy; rounds open with an intro, so
    `DBG.play()` steps to play; `DBG.face`, `DBG.attack`, `DBG.ko` drive strikes; `DBG.down`, `DBG.settle`,
-   `DBG.stand` knockdowns.
+   `DBG.stand` knockdowns; `DBG.reset`, `DBG.run(to, atk)`, `DBG.grab` S5.
 5. `new-experiment.mjs` skips every `X<build>.NN` the register mentions: don't name future IDs there.
 6. The browser pane draws small and caches pages (reload with `?v=N`); `tools/lab-shots.mjs` gives full-size Lab shots.
 7. Search, don't read: `docs/code-history.md` (120 KB) and `Game Brief/Build_Register_Archive.md` (60 KB).

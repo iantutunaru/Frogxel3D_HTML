@@ -167,16 +167,8 @@ function overlayPlayer(o,p,t){if(!p.alive)return;let r=p.r*ZOOM,V=PLAYER_VISUAL_
   let w=o.measureText(tag).width+12;o.translate(0,-13);o.fillStyle=PAL.ink;o.beginPath();o.roundRect(-w/2,-9,w,19,8);o.fill();o.fillStyle=p.color;o.beginPath();
   o.roundRect(-w/2+2,-7,w-4,15,6);o.fill();o.fillStyle='#fff';o.textAlign='center';o.textBaseline='middle';o.lineWidth=3;o.strokeStyle=PAL.ink;o.strokeText(tag,
   0,1);o.fillText(tag,0,1);o.restore()}
- // Grab rings: the 2D hitbox rings, upright beside the tag (the grabber's left, the victim's right). The grabber's
- // white ring empties as its hold runs out; the victim's ring in its colour fills with each mash press, rimmed gold
- // while it can counter. None under Snap, which has no hold or mash (the throw arrow is its grab cue).
- if((p.holding||p.heldBy)&&(!snapLocked(p)||p.heldBy&&snapMashOn())){let hold=!!p.holding,k=hold?clamp(p.holdT/settings.grabHoldTime,0,1):clamp((p.mash||0)/mashGoal(p),0,1),R=10;o.save();pxAt(o,p.x,top,p.y);o.translate(hold?-30:30,-26);o.lineCap='round';
-  o.fillStyle=PAL.ink;o.beginPath();o.arc(0,0,R+6,0,TAU);o.fill();o.lineWidth=5;o.strokeStyle='rgba(255,255,255,.2)';o.beginPath();o.arc(0,0,R,0,TAU);o.stroke();
-  o.strokeStyle=hold?'#fff':p.color;o.beginPath();o.arc(0,0,R,-Math.PI/2,-Math.PI/2+k*TAU);o.stroke();
-  if(!hold&&p.mashFx>0){o.globalAlpha=p.mashFx/MASH_FX;o.lineWidth=2;o.strokeStyle='#fff';o.beginPath();o.arc(0,0,R+9,0,TAU);o.stroke();o.globalAlpha=1}
-  if(!hold&&p.canCounter&&p.counterT>0){o.lineWidth=3;o.strokeStyle=PARRY_GOLD;o.beginPath();o.arc(0,0,R+6,0,TAU);o.stroke()}o.restore()}
  if(settings.fxCarThreat&&p.threat){let k=clamp(1-p.threat.t/settings.carThreatLead,0,1),c=TELEGRAPH_RGB[p.threat.type]||TELEGRAPH_RGB.car,
-  R=11+3*k+Math.sin(t*20)*1.5;o.save();pxAt(o,p.x,top,p.y);o.translate(p.heldBy?58:24,-26);o.fillStyle=PAL.ink;o.beginPath();o.arc(0,0,R+3,0,TAU);o.fill();
+  R=11+3*k+Math.sin(t*20)*1.5;o.save();pxAt(o,p.x,top,p.y);o.translate(24,-26);o.fillStyle=PAL.ink;o.beginPath();o.arc(0,0,R+3,0,TAU);o.fill();
   o.fillStyle=`rgb(${c})`;o.beginPath();o.arc(0,0,R,0,TAU);o.fill();o.font=`900 ${Math.round(R*1.5)}px system-ui,sans-serif`;o.textAlign='center';
   o.textBaseline='middle';o.fillStyle=PAL.ink;o.fillText('!',0,1);o.restore()}
  if(p.taunt)drawTaunt3D(o,p,top);

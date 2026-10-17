@@ -45,10 +45,15 @@ function ragSettled(rg){let S=settings.duelRagSettle;return rg.calm>=S*2||rg.cal
 // hardest floor or fence impact this step (world units/s), for the thud. rg.pin {i, at} holds particle i at the point
 // at (S4: the caught fist or foot in the counterer's hand) through every constraint pass, and keeps the neck (a hand) or
 // the pelvis (a foot) within the limb's reach of it (or rg.pin.L, if longer), so the body hangs from the pin and swings.
+// S5: rg.wallHit {v, k, s} keeps the hardest fence impact this step (any particle, as limbs often reach it first; the torso centre's peak speed into the
+// fence over the last 0.15 s, axis 0 x or 2 z, side −1 the low fence or 1 the high), for the wall-splat.
 function ragStep(rg,dt,g,b){let S=settings,R=rg.R,sp=rg.sp,P=rg.P,Q=rg.Q,ramp=clamp((rg.calm-S.duelRagSettle*.6)/(S.duelRagSettle*.4),0,1),
   air=1-dt*.4,limb=1-dt*3,drag=Math.max(0,1-dt*14*ramp),fr=.25,bo=S.duelRagBounce,hit=0,lk=(1-clamp(S.duelRagLoose,0,1))*14;
- rg.t+=dt;rg.calm+=dt;
+ rg.t+=dt;rg.calm+=dt;rg.wallHit=null;
  for(let i=0;i<RAG_N;i++){let p=P[i],q=Q[i],low=p[1]<(ragRad(sp,i)+.3)*R,v=sub3(p,q).map((x,k)=>x*(i>3&&i<8?limb:air)*(low||k!==1||x>0?drag:1));Q[i]=p.slice();P[i]=[p[0]+v[0],p[1]+v[1]-g*dt*dt,p[2]+v[2]]}
+ // The torso's centre speed, before the fences stop it, kept for the last 0.15 s: a splat reads its peak into the
+ // fence (a flying body slows as its limbs drag and reach the fence first).
+ let vc=RAG_TORSO.reduce((s,i)=>add3(s,sub3(P[i],Q[i])),[0,0,0]).map(x=>x/RAG_TORSO.length/dt),ring=rg.vring??=[];ring.push(vc);if(ring.length>Math.round(.15/dt))ring.shift();
  // Limb springs toward their rest places on the torso: the looser, the weaker.
  let fr0=ragFrame(rg);for(let i=4;i<8;i++){let tgt=ragAt(fr0,ragRest(sp,i),R),k=Math.min(1,lk*dt);P[i]=add3(P[i],sub3(tgt,P[i]).map(x=>x*k))}
  let link=(i,j,L,lo=1,hi=1,wi=.5)=>{let d=sub3(P[j],P[i]),l=Math.hypot(...d)||1e-6,t=clamp(l,L*lo,L*hi);if(t===l)return;let c=d.map(x=>x*(l-t)/l);
@@ -63,8 +68,17 @@ function ragStep(rg,dt,g,b){let S=settings,R=rg.R,sp=rg.sp,P=rg.P,Q=rg.Q,ramp=cl
  // Contacts: floor drag and bounce; the fences bounce the body back at half its speed.
  for(let i=0;i<RAG_N;i++){let p=P[i],q=Q[i],r=ragRad(sp,i)*R,d=sub3(p,q);
   if(p[1]<=r+1e-3){if(d[1]<0){hit=Math.max(hit,-d[1]/dt);q[1]=p[1]+d[1]*bo}q[0]=p[0]-d[0]*(1-fr);q[2]=p[2]-d[2]*(1-fr)}
-  if(b)for(let [k,lo,hi] of [[0,b.x0,b.x1],[2,b.z0,b.z1]])if(p[k]<=lo+r+1e-3&&d[k]<0||p[k]>=hi-r-1e-3&&d[k]>0){hit=Math.max(hit,Math.abs(d[k])/dt);q[k]=p[k]+d[k]*.5}}
+  if(b)for(let [k,lo,hi] of [[0,b.x0,b.x1],[2,b.z0,b.z1]])if(p[k]<=lo+r+1e-3&&d[k]<0||p[k]>=hi-r-1e-3&&d[k]>0){let v=Math.abs(d[k])/dt;hit=Math.max(hit,v);q[k]=p[k]+d[k]*.5;
+   let s=d[k]>0?1:-1,vn=Math.max(...ring.map(u=>u[k]*s));if(vn>(rg.wallHit?.v||0))rg.wallHit={v:vn,k,s}}}
  return hit}
+// The wall-splat's motion (the duel's and the Anim Lab's): stuck still against the fence for Splat stick s, slid down it
+// (every particle sinking until the pelvis sits) over Splat slide s, then dropped off it: pushed 1.5 R/s away and spun
+// so the belly faces up by about 0.35 s. ragSplatStep returns true once dropped.
+function ragSplatStart(rg,w){rg.Q=rg.P.map(p=>p.slice());return{t:0,k:w.k,s:w.s,drop:Math.max(0,rg.P[0][1]-rg.R*.45)}}
+function ragSplatStep(rg,s,dt){let S=settings,st=S.duelSplatStick,sl=Math.max(.05,S.duelSplatSlide);s.t+=dt;
+ if(s.t<st+sl){if(s.t>=st){let dy=s.drop*dt/sl;rg.P.forEach((p,i)=>{p[1]=Math.max(ragRad(rg.sp,i)*rg.R,p[1]-dy)})}rg.Q=rg.P.map(p=>p.slice());return false}
+ let fw=ragFrame(rg).fwd,ax=cross3(fw,[0,1,0]),al=Math.hypot(...ax),turn=Math.acos(clamp(fw[1],-1,1)),v=[0,0,0];v[s.k]=-s.s*rg.R*1.5;
+ ragLaunch(rg,v,al>.05?turn/.35:0,STEP,al>.05?ax.map(x=>x/al):null);return true}
 // How far the neck (a hand pinned) or the pelvis (a foot) may be from the pinned particle: the limb's reach from its
 // shoulder or hip, plus that joint's offset.
 function ragPinReach(rg,i){return(i<6?ANIM_TUNE.arm+Math.abs(crShoulder(rg.sp,1)[2]):Math.max(ANIM_TUNE.leg,.3)+CR_HIP[2])*rg.R}

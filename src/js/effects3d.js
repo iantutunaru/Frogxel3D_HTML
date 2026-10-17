@@ -112,33 +112,13 @@ function sealSprite(){if(sealCv)return sealCv;let c=document.createElement('canv
  x.save();x.translate(0,S*.14);drawCrown(x,S*.42);x.restore();return sealCv=c}
 function drawSeal(x,R){let s=sealSprite();x.save();x.globalAlpha=MEDIAN_HALF?.92:.8;x.drawImage(s,W/2-R,H/2-R,2*R,2*R);x.restore()}
 // ---------- Cues ----------
-// A live player's state in 3D around the critter: Block's glassy dome (shrinking with stamina, flashing white on a
-// blocked hit and gold in the parry window) and its shards when it breaks; the protection bubble in the slot colour
-// with a turning highlight (flickering through a car hit's grace); three gold stars circling a stunned head; charge
-// dust kicked up behind the feet and steam off a full charge. The phase ghost shimmers in critter3D (wob).
+// A live player's state in 3D around the critter: the protection bubble in the slot colour with a turning highlight
+// (flickering through a car hit's grace) and three gold stars circling a stunned head. Block's dome and shards and the
+// push's charge dust left in kungfu-combat S5 with those mechanics. The phase ghost shimmers in critter3D (wob).
 const STAR_GOLD=rgb(PARRY_GOLD);
-// The shield's centre height and full radius: half the critter's height (ears included), and enough to hold all of it.
-function shieldGeom(p,R){let top=crTop(p);return{cy:top*.5,full:Math.max(top*.62,R*1.55)*settings.blockBubbleRadius/1.8}}
 function cues3D(list,p,t){if(!p.alive)return;let R=crR(p),mid=CR.mid*R,top=crTop(p),T={pass:'t',ow:0,cast:false,mode:3},C=M4.t(p.x,mid,p.y);
- // Smash-style shield: a glowing sphere centred on the critter's body (half its height), enclosing it whole at full
- // stamina and shrinking to blockBubbleMinScale at empty, so limbs poke out. Slot colour with a white-hot rim and core
- // (shader mode 5), reddening as stamina runs low; a ripple and flash on each absorbed hit; gold in the parry window.
- let sh=shieldGeom(p,R);
- if(p.block.blocking){let st=clamp(p.block.stamina,0,1),br=sh.full*(settings.blockBubbleMinScale+(1-settings.blockBubbleMinScale)*st),SC=M4.t(p.x,sh.cy,p.y),
-  hit=Math.max(p.blockHitFx/BLOCK_HIT_FX,(p.parryFx||0)/PARRY_FX),parry=inParryWindow(p.block)||p.parryFx>0,
-   c=mixc(mixc(rgb(p.color),[1,.22,.28],(1-st)**1.5*.75),parry?STAR_GOLD:[1,1,1],parry?.55:hit*.6),S5={...T,mode:5},pul=1+Math.sin(t*9)*.015;
-  P(list,SHAPE.sphere,SC,[br*pul,br*pul,br*pul],[...c,.85],S5);P(list,SHAPE.sphere,SC,[br*.55,br*.55,br*.55],[1,1,1,.35+.3*hit],S5);
-  if(hit>0){let rr=br*(1+(1-hit)*.45);P(list,SHAPE.tube,M4.ch(SC,M4.rx(Math.PI/2)),[rr,4,rr],[1,1,1,hit],{...T,mode:1})}
-  if(parry)P(list,SHAPE.tube,M4.t(p.x,sh.cy-br*.35,p.y),[br*.94,4,br*.94],[...STAR_GOLD,.85],{...T,mode:1})}
- if(p.blockBreakFx>0){let k=p.blockBreakFx/BLOCK_BREAK_FX,br=sh.full*settings.blockBubbleMinScale*(1+(1-k)*1.6),c=rgb(p.color);for(let i=0;i<14;i++){
-  let a=i/14*TAU+i,e=(i%3-1)*.7;P(list,SHAPE.box,M4.ch(M4.t(p.x+Math.cos(a)*br,sh.cy+Math.sin(e)*br,p.y+Math.sin(a)*br),M4.ry(-a+t*6),M4.rz(i)),[12,8,2],
-  [...(i%2?c:[1,1,1]),k],{...T,mode:1})}
-  if(k>.6){let rr=br*1.1;P(list,SHAPE.sphere,M4.t(p.x,sh.cy,p.y),[rr,rr,rr],[1,1,1,(k-.6)*1.5],{...T,mode:5})}}
  let prot=p.protected&&settings.fxProtectBubble,grace=p.carGraceT>0&&Math.floor(t*12)%2===0;
  if(prot||grace){let pr=R*1.45+Math.sin(t*5)*1.5,c=rgb(p.color);P(list,SHAPE.sphere,C,[pr,pr*.95,pr],[...c,.55],T);P(list,SHAPE.tube,M4.ch(C,M4.ry(t*2.4),M4.rx(.5)),[pr*1.01,3,pr*1.01],[1,1,1,.7],{...T,mode:1})}
  if(p.stunT>0)for(let i=0;i<3;i++){let a=t*5+i*TAU/3,sm=M4.ch(M4.t(p.x+Math.cos(a)*R*.85,top+R*.2+Math.sin(a*2)*R*.06,p.y+Math.sin(a)*R*.85),M4.ry(t*4+i),M4.rx(Math.PI/2));P(list,SHAPE.star,sm,[R*.2,R*.06,R*.2],STAR_GOLD,{pass:'r',ow:INKW()*.6,cast:false,ink:rgb(PAL.ink)})}
- if(p.chargeT!=null&&settings.pushChargeEnabled&&p.alive){let full=chargeStrength(p.chargeT)>=.999;for(let i=0;i<3;i++){let u=(t*2.2+i/3)%1,d=R*(.55+u*.9),
-  r=R*(.1+.14*u);P(list,SHAPE.ball,M4.t(p.x-p.fx*d+(i-1)*p.fy*R*.25,R*(.12+u*.35),p.y-p.fy*d-(i-1)*p.fx*R*.25),[r,r,r],[.94,.89,.77,(1-u)*.8],{pass:'t',ow:0,
-  cast:false,mode:0})}
-  if(full)for(let i=0;i<2;i++){let u=(t*1.6+i/2)%1,r=R*(.12+.14*u);P(list,SHAPE.ball,M4.t(p.x+(i?.3:-.3)*R,top+u*R*.8,p.y),[r,r,r],[1,1,1,(1-u)*.85],{pass:'t',ow:0,cast:false,mode:1})}}}
+}
 

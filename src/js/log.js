@@ -9,16 +9,16 @@ function loggedStats(p,s){return new Proxy(s,{set(o,k,v){let old=o[k];o[k]=v;if(
 function settingsDiff(a,b){let d={};for(let k of Object.keys(DEFAULTS))if(JSON.stringify(a[k])!==JSON.stringify(b[k]))d[k]={from:b[k],to:a[k]};return d}
 function logMatchStart(){if(logLive())logFinalize(false,'replaced');let cur={...settings};
  mlog={index:session.matches.length+1,startedAt:new Date().toISOString(),t:0,steps:0,done:false,completed:false,endReason:null,
-  players:players.map(p=>{let j=p.input,pad=j.type==='pad';return{id:p.id,slot:p.slot,name:p.name,character:p.sp,loadout:p.ability,device:pad?'gamepad':'keyboard',...(pad?{pad:j.pad,padId:navigator.getGamepads?.()[j.pad]?.id??null}:{keyset:j.keyset,keys:{...keyBinds[j.keyset]}}),tutorial:!!j.tut,...mashOn()&&{inputBuffer:j.buf!==false}}}),
+  players:players.map(p=>{let j=p.input,pad=j.type==='pad';return{id:p.id,slot:p.slot,name:p.name,character:p.sp,loadout:p.ability,device:pad?'gamepad':'keyboard',...(pad?{pad:j.pad,padId:navigator.getGamepads?.()[j.pad]?.id??null}:{keyset:j.keyset,keys:{...keyBinds[j.keyset]}}),tutorial:!!j.tut}}),
   settingsDiff:{vsDefaults:settingsDiff(cur,DEFAULTS),vsPreviousMatch:session.prevSettings?settingsDiff(cur,session.prevSettings):null,keyBindingsChanged:JSON.stringify(keyBinds)!==JSON.stringify(DEFAULT_BINDS)},
   events:[],inputs:[],snapshots:[],markers:[],ratings:null,prev:null,g:null,near:new Map()};
  session.prevSettings=cur;updateLogStatus()}
 function logRoundStart(){if(!logLive())return;mlog.prev=null;mlog.g=null;mlog.near.clear();for(let p of players)p.logFill=0;logEv('roundStart',null,{round,wall:new Date().toISOString(),bases:Object.fromEntries(players.map(p=>[p.id,p.baseSlot]))})}
-function logState(p){let a=p.alive;return{alive:a,guard:a&&(!!p.block?.blocking||duelDefending(p)),phase:isPhasing(p),stun:a&&p.stunT>0,knock:a&&!!p.knockActive,held:!!p.heldBy,
- holding:!!p.holding,carry:!!p.carry,zone:inZone(p),fill:p.fillState,oob:a&&outOfBounds(p),pumped:a&&p.pumpT>0,protected:a&&!!p.protected,lowHp:lowHp(p)}}
-function snapState(p){if(!p.alive)return'dead';if(p.heldBy)return'held';if(p.holding)return'holding';if(p.stunT>0)return'stunned';if(p.flinchT>0)return'flinch';
- if(isKnockedBack(p))return p.thrown?'thrown':'knocked';if(p.atk)return p.atk.kind;if(p.taunt)return'taunt';if(isPhasing(p))return'phase';
- if(p.block?.blocking||duelDefending(p))return'block';if(p.pushLunge)return'lunge';if(p.chargeT!=null)return'charge';if(p.carry)return'carry';return len(p.vx,p.vy)>1?'walk':'idle'}
+function logState(p){let a=p.alive;return{alive:a,guard:a&&duelDefending(p),phase:isPhasing(p),stun:a&&p.stunT>0,knock:a&&!!p.knockActive,
+ zone:inZone(p),fill:p.fillState,oob:a&&outOfBounds(p),pumped:a&&p.pumpT>0,protected:a&&!!p.protected,lowHp:lowHp(p)}}
+function snapState(p){if(!p.alive)return'dead';if(p.stunT>0)return'stunned';if(p.flinchT>0)return'flinch';
+ if(isKnockedBack(p))return'knocked';if(p.atk)return p.atk.kind;if(p.taunt)return'taunt';if(isPhasing(p))return'phase';
+ if(duelDefending(p))return'block';return len(p.vx,p.vy)>1?'walk':'idle'}
 function stickOf(p){let x=0,y=0,j=p.input;if(j.type==='keyboard'){let m=keysets[j.keyset].move;x=(keys.has(m.right)?1:0)-(keys.has(m.left)?1:0);y=(keys.has(m.down)?1:0)-(keys.has(m.up)?1:0)}else{let g=navigator.getGamepads?.()[j.pad];if(g){x=g.axes[0]||0;y=g.axes[1]||0}}
  return len(x,y)<.3?'':STICK_DIRS[(Math.round(Math.atan2(y,x)/(Math.PI/4))+8)%8]}
 // Once per simulation step after everything has moved: player state changes, zone-fill marks, the zone king, contests and
@@ -100,7 +100,6 @@ const AWARDS=[
  {id:'ghost',title:'Ghost',v:t=>t.phaseEntries,fmt:v=>`phased ${v} time${v===1?'':'s'}`,w:.9},
  {id:'hunter',title:'Head Hunter',v:t=>t.headsOff,fmt:v=>`${v} head${v===1?'':'s'} knocked off`,w:1.2},
  {id:'yeet',title:'YEET Master',v:t=>t.throws,fmt:v=>`${v} throw${v===1?'':'s'}`},
- {id:'bowler',title:'Bowler',v:t=>t.impactDamage,fmt:v=>`${Math.round(v)} impact damage`,w:1.2,on:()=>throwImpactOn()},
  {id:'bonkers',title:'Bonkers',v:t=>t.bonksLanded,fmt:v=>`${v} part bonk${v===1?'':'s'}`},
  {id:'litter',title:'Litterbug',v:t=>t.partHits,fmt:v=>`${v} part hit${v===1?'':'s'}`,w:1.1},
  {id:'potty',title:'Potty Mouth',v:t=>t.taunts,fmt:v=>`${v} taunt${v===1?'':'s'}`,w:1.1,on:()=>settings.tauntLevel>0},

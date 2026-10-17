@@ -149,10 +149,15 @@ function animMix(a,b,k){if(k<=0)return a;if(k>=1)return b;let A=animBody(a),B=an
 // trimmed), as the Anim Lab copies it out; S0's are animGuess's first guesses. A clip without an entry starts from animGuess.
 // The duel's own moves keep their startup speed in Settings › Duel (ANIM_SS_KEY), the one copy the Anim Lab also
 // plays and edits; other clips keep theirs here. stomp is S3's stomp on a downed fighter, kick_up its get-up kick.
+// S5's context moves (src/js/duel-moves.js): the flying knee rides the right knee (knR), the slide sweep the lead
+// foot, the flying kick the left foot; the grab's hands (double_leg_takedown_attacker) show its contact frames.
 const ANIM_MOVES={
  left_jab:{s:16,a:3,r:13,limb:'haL',rad:.32},right_hook:{s:12,a:3,r:16,limb:'haR',rad:.32},roundhouse_kick:{s:22,a:3,r:26,limb:'ftR',rad:.32},
  stomp:{s:19,a:4,r:14,limb:'ftR',rad:.4},kick_up:{s:13,a:5,r:18,limb:'ftR',rad:.4,ss:1},
-},ANIM_SS_KEY={left_jab:'duelSsJab',right_hook:'duelSsHook',roundhouse_kick:'duelSsKick',stomp:'duelSsStomp'};
+ flying_knee_punch_combo:{s:24,a:5,r:51,limb:'knR',rad:.4},soccer_tackle:{s:13,a:8,r:32,limb:'ftR',rad:.3},flying_kick:{s:9,a:8,r:18,limb:'ftL',rad:.4},
+ double_leg_takedown_attacker:{s:17,a:4,r:84,limb:'haR',rad:.4},
+},ANIM_SS_KEY={left_jab:'duelSsJab',right_hook:'duelSsHook',roundhouse_kick:'duelSsKick',stomp:'duelSsStomp',flying_knee_punch_combo:'duelSsKnee',
+ soccer_tackle:'duelSsSweep',flying_kick:'duelSsFlyKick',double_leg_takedown_attacker:'duelSsGrab'};
 function animSs(clip){let k=ANIM_SS_KEY[clip];return k?settings[k]:ANIM_MOVES[clip]?.ss}
 // A first guess: the active frames centre on the limb's farthest reach from the hips.
 function animGuess(name){let c=animLib()[name];if(!c)return null;let best={d:-1,f:0,limb:'haL'};

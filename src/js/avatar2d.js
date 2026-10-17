@@ -34,8 +34,7 @@ function hurtColor(col,h){return hexMix(col,'#0f1318',Math.round(h*settings.hurt
 // The body colour: darkened toward ink by the share of health lost, up to hurtDarken at 0 HP (quantised to 2% steps),
 // and during a damage flash mixed toward white, then red, by the hit's weight (quantised so each player only ever uses
 // a few palettes).
-function avatarColor(p){let base=hurtColor(p.color,hurtK(p));let cf=chargeFlashK(p);if(cf>0)base=hexMix(base,'#ffffff',
- Math.round(cf*.8*10)/10);if(oobBlinkOn(p))return hexMix(base,'#ffffff',.7);if(!settings.fxDamageFlash||!(p.dmgFlashT>0))return base;
+function avatarColor(p){let base=hurtColor(p.color,hurtK(p));if(oobBlinkOn(p))return hexMix(base,'#ffffff',.7);if(!settings.fxDamageFlash||!(p.dmgFlashT>0))return base;
  let u=1-p.dmgFlashT/(p.dmgFlashDur||.2),k=.45+.55*(p.dmgFlashK||0),white=u<.4,amt=Math.round(k*(white?1:1-(u-.4)/.6)*10)/10;return hexMix(base,
  white?'#ffffff':'#ff3344',amt)}
 // The player's picked character; preview frogs without one use their colour's slot animal.

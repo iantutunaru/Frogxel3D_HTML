@@ -79,27 +79,11 @@ function toggleTips(open){let o=$('#tipsOverlay');if(!o)return;let want=open??!t
 // devices are highlighted. Its button opens the Key Bindings page, which returns here.
 function controlsOpen(){return $('#controlsOverlay').classList.contains('open')}
 function toggleControls(open){let o=$('#controlsOverlay');if(!o)return;let want=open??!controlsOpen();if(want===controlsOpen())return;if(want)toggleTips(false);o.classList.toggle('open',want);if(want)renderControls();beep(want?700:500,.05,'triangle',.03)}
-// kungfu-combat: the duel's rows are CTL_ROWS_DUEL (src/js/duel-set.js).
-const CTL_ROWS_KOTH=[
- {ico:'move',name:'Move',desc:()=>'',kb:i=>keysets[i].glyphs.move,pad:['L-Stick']},
- {ico:'push',name:'Push/Dash',desc:()=>(settings.pushChargeEnabled?'Hold to charge, release to lunge':'Shove')+(settings.grabDashScale>0?' · dashes while grabbing':' · throws while grabbing'),kb:i=>keysets[i].glyphs.push,pad:['A']},
- {ico:'block',name:'Block',tag:'Loadout',
-  desc:()=>(settings.blockMoveScale>0?'Hold, walk slowly':'Hold')+(shieldsCars()?' · cars smash on it (costs stamina)':'')+' · tap on impact to parry',
-  kb:i=>keysets[i].glyphs.ability,pad:()=>[settings.blockPadButton?'RT':'RB']},
- {ico:'phase',name:'Phase',tag:'Loadout',
-  desc:()=>(shieldsCars()&&settings.blockCarCost>0?'Hold · pass through critters and cars (each car costs stamina)':'Hold · pass through critters and cars'),
-  kb:i=>keysets[i].glyphs.ability,pad:()=>[settings.phasePadButton?'RT':'RB']},
- {ico:'light',name:()=>settings.attackMode==='split'?'Light':'Attack',desc:()=>({tap:'Tap for a quick slap · hold for a big bonk',heavy:'A slow, big bonk',split:'A quick slap'})[settings.attackMode],kb:i=>[keyGlyph(keysets[i].light)],pad:['X']},
- {ico:'heavy',name:'Heavy',show:()=>settings.attackMode==='split',desc:()=>'A slow, big bonk',kb:i=>[keyGlyph(keysets[i].heavy)],pad:['Y']},
- {ico:'grab',name:'Grab',desc:()=>grabSnapOn()?`Throws at once: aim with the stick while you swing them${settings.grabGuardOnly?' · only on a guarding, Broken, Exhausted or stunned critter':''}${settings.snapCounter?' · grabbed: Grab at once to counter':''}`:grabNone()?'Picks up body parts and the crown; press again to throw · critters can\'t be grabbed':`Again to throw${settings.grabDashScale>0?' · Push/Dash with them':''} · mash any button to break free${settings.grabGuardOnly?' · only on a guarding, Broken, Exhausted or stunned critter':''}`,
-  kb:i=>[keyGlyph(keysets[i].grab)],pad:['B','LB']},
- {ico:'taunt',name:'Taunt',desc:()=>settings.tauntLevel<=0?'Off in Settings':(settings.tauntLevel>=2?'Trash-talk a rival (bleeped)':'Pull a cheeky face')+(settings.tauntMoveSlow<1?' on the move':'')+(tauntRewardsOn()?' · finish it to get pumped':' · leaves you open'),
-  kb:i=>keysets[i].glyphs.taunt,pad:['D-pad']},
- {ico:'pause',name:'Pause',desc:()=>'',kb:()=>['Esc'],pad:['Start']}];
+// kungfu-combat: the duel's rows are CTL_ROWS_DUEL (src/js/duel-set.js); King of the Hill's left in S5.
 function renderControls(){let on=i=>joined.some(j=>j.type==='keyboard'&&j.keyset===i)?' on':'',padOn=joined.some(j=>j.type==='pad')?' on':'',val=v=>typeof v==='function'?v():v;
  $('#ctlTable').innerHTML=`<div class="ctl-row ctl-head"><span></span><span></span><span class="ctl-col${on(0)}">${keysets[0].short}<small>${moveName(keyBinds[0])}</small></span><span class="ctl-col${on(1)}">${keysets[1].short}<small>${moveName(keyBinds[1])}</small></span><span class="ctl-col${padOn}">Gamepad<small>Standard</small></span>
   </div>`+
- (DUEL?CTL_ROWS_DUEL:CTL_ROWS_KOTH).filter(r=>!r.show||r.show()).map(r=>`<div class="ctl-row"><canvas class="ctl-ico" data-ico="${r.ico}" width="112" height="112"></canvas>
+ CTL_ROWS_DUEL.filter(r=>!r.show||r.show()).map(r=>`<div class="ctl-row"><canvas class="ctl-ico" data-ico="${r.ico}" width="112" height="112"></canvas>
   <div class="ctl-name"><b>${val(r.name)}${r.tag?`<em>${r.tag}</em>`:''}</b><span>${r.desc()}</span>
   </div><span class="ctl-col${on(0)}">${keycaps(r.kb(0))}</span><span class="ctl-col${on(1)}">${keycaps(r.kb(1))}</span><span class="ctl-col${padOn}">${keycaps(val(r.pad),
   true)}</span></div>`).join('')}
@@ -247,15 +231,13 @@ function validateSettings(incoming){let next={...settings},adjusted=[],skipped=[
  // An older settings file's Block meter values become the shared guard values; its Phase meter values are ignored.
  for(let [o,n] of GUARD_IMPORT)if(o in incoming&&!(n in incoming)){ignored=ignored.filter(k=>k!==o);incoming={...incoming,[n]:incoming[o]};adjusted.push(`${o}→${n}`)}
  for(let [k,v] of Object.entries(DEFAULTS)){if(!(k in incoming))continue;let value=incoming[k];if(k==='guardRecharge'){
-  if(GUARD_MODES.includes(value))next[k]=value;else skipped.push(k);continue}if(k==='damageTune'){if(DAMAGE_TUNES.includes(value))next[k]=value;
-  else skipped.push(k);continue}if(k==='parryWhiffScope'){if(WHIFF_SCOPES.includes(value))next[k]=value;else skipped.push(k);continue}if(k==='hpCue'){
+  if(GUARD_MODES.includes(value))next[k]=value;else skipped.push(k);continue}if(k==='hpCue'){
   if(HP_CUES.includes(value))next[k]=value;else skipped.push(k);continue}if(k==='guardCue'){if(GUARD_CUES.includes(value))next[k]=value;else skipped.push(k);
-  continue}if(k==='hudStyle'||k==='indicatorVisibility'||k==='pushLimit'){
-  if((k==='hudStyle'?HUD_STYLES:k==='pushLimit'?PUSH_LIMITS:INDICATOR_MODES).includes(value))next[k]=value;else skipped.push(k);continue}if(k==='trafficMode'){
-  if(TRAFFIC_MODES.includes(value))next[k]=value;else skipped.push(k);continue}if(k==='grabMode'){if(GRAB_MODES.includes(value))next[k]=value;
-  else skipped.push(k);continue}if(k==='pushMaxHoldAction'){if(MAX_HOLD_ACTIONS.includes(value))next[k]=value;else skipped.push(k);continue}if(k==='quality'){
+  continue}if(k==='hudStyle'||k==='indicatorVisibility'){
+  if((k==='hudStyle'?HUD_STYLES:INDICATOR_MODES).includes(value))next[k]=value;else skipped.push(k);continue}if(k==='trafficMode'){
+  if(TRAFFIC_MODES.includes(value))next[k]=value;else skipped.push(k);continue}if(k==='quality'){
   if(QUALITY_MODES.includes(value))next[k]=value;else skipped.push(k);continue}if(k==='attackMode'){if(ATTACK_MODES.includes(value))next[k]=value;
-  else skipped.push(k);continue}if(k==='blockVsCars'){if(SHIELD_CAR_MODES.includes(value))next[k]=value;else skipped.push(k);continue}if(k==='wavePatterns'){
+  else skipped.push(k);continue}if(k==='wavePatterns'){
   let r=validatePatterns(value);if(!r)skipped.push(k);else{next[k]=r.list;
   if(r.dropped)adjusted.push(`wavePatterns: ${r.dropped} invalid entr${r.dropped===1?'y':'ies'} dropped`)}continue}
   // A choice row on the Settings screen (the duel's) keeps only one of its own values.

@@ -120,34 +120,12 @@ function placePattern(pat,tag,lanes=trafficLanes,now=trafficClock,dir,rnd=Math.r
 function rushHorn(){beep(311,.3,'sawtooth',.05);beep(392,.42,'sawtooth',.05,.34)}
 // Vehicles still in the tunnels are off the arena, where nobody can stand.
 function carOverlaps(p,car){let dx=p.x-car.x,dy=p.y-car.y,ca=Math.cos(car.angle),sa=Math.sin(car.angle),along=dx*ca+dy*sa,across=-dx*sa+dy*ca;return Math.abs(along)<car.length/2+p.r*.75&&Math.abs(across)<CAR_WIDTH/2+p.r*.75}
-// A phaser passes through cars: each distinct car counts once per phase (phasedCars), and lastPhaseCars holds the cars
-// it was inside on its last phasing step. Turning solid inside one of those kills as usual, and counts as a phase-end death.
-// A vehicle deals carDamageFor its type and lane instead of killing outright (carsLethal makes it kill).
-// Each vehicle hits a player once per life (hitCars); a survivor is thrown clear (carThrow).
-// Out of bounds (sideEdges Soft): a living player whose centre is past the dashed line, oobDepth in from either end,
-// dies after oobKillTime. Stepping back in resets the timer at once; a return with under CLOSE_CALL_TIME left counts as
-// a close call. It runs through spawn protection and phasing, and stops with the simulation (pause, round end). The
-// pusher credited at any moment out there (deathCredit) keeps the ring-out, so the credit window may lapse while the
-// victim blinks. The blink speeds from OOB_BLINK_MIN to OOB_BLINK_MAX Hz with a tick on every blink.
+// Out of bounds (sideEdges Soft): the dashed line oobDepth in from either end, and the blink that counts down to the
+// kill (oobKillTime). The kill, the vehicle hits and the phaser's cars left with King of the Hill's death in
+// kungfu-combat S5. The blink speeds from OOB_BLINK_MIN to OOB_BLINK_MAX Hz with a tick on every blink.
 const CLOSE_CALL_TIME=1,OOB_BLINK_MIN=2,OOB_BLINK_MAX=10,OOB_DIGIT=72;
 function outOfBounds(p){return settings.sideEdges>0&&(p.x<settings.oobDepth||p.x>W-settings.oobDepth)}
 function oobBlinkOn(p){return p.oobT>0&&p.oobPhase%1<.5}
-function updateOutOfBounds(dt){let T=settings.oobKillTime;for(let p of players){if(!p.alive)continue;
- if(!outOfBounds(p)){if(p.oobT>0){if(T-p.oobT<CLOSE_CALL_TIME){p.stats.closeCalls++;closeCallFeedback(p)}p.oobT=0;p.oobPhase=0;p.oobCredit=null}continue}
- let c=deathCredit(p);if(c.length)p.oobCredit=c;p.oobT+=dt;p.stats.timeOutOfBounds+=dt;let u=clamp(p.oobT/T,0,1),before=Math.floor(p.oobPhase);p.oobPhase+=(OOB_BLINK_MIN+(OOB_BLINK_MAX-OOB_BLINK_MIN)*u*u)*dt;
- if(Math.floor(p.oobPhase)>before)beep(740+Math.round(u*500),.04,'square',.025);
- if(p.oobT>=T)die(p,'oob','oob')}}
-function closeCallFeedback(p){beep(520,.06,'triangle',.045);beep(880,.1,'triangle',.045,.06);gameScene.fx.push({kind:'stamp',x:p.x,y:p.y,text:'PHEW!',color:p.color,t:0,life:.8})}
-function checkTrafficHits(){let parried=resolveShieldCars();for(let p of players){if(!p.alive||p.protected)continue;if(p.carGraceT>0){p.graceCars??=new Set();
- for(let car of cars)if(carOverlaps(p,car)&&!p.graceCars.has(car)){p.graceCars.add(car);p.stats.graceSaves++}continue}let phasing=isPhasing(p);
- if(phasing)p.lastPhaseCars.clear();
- for(let car of cars){if(!carOverlaps(p,car)||p.hitCars?.has(car))continue;if(phasing){p.lastPhaseCars.add(car);if(!p.phasedCars.has(car)){
-  p.phasedCars.add(car);p.stats.carsPhased++;if(shieldsCars()&&settings.blockCarCost>0){let c=carCost(car),ph=p.phaseState;p.stats.carStamina+=Math.min(c,
-  ph.meter);ph.meter=Math.max(0,ph.meter-c)}}continue}let phaseEnd=p.lastPhaseCars.has(car);
-  if(settings.carsLethal){if(phaseEnd)p.stats.phaseEndDeaths++;die(p,VEHICLES[car.type].cause,car.type,car);break}
-  carHit(p,car);if(!p.alive){if(phaseEnd)p.stats.phaseEndDeaths++;break}}
- if(!phasing&&p.alive)p.lastPhaseCars.clear()}
- for(let hit of parried)for(let q of hit.touching)if(q.alive)hit.by.stats.frogsSavedByShield++}
 // Threat cue (fxCarThreat): each solid-or-ghost frog not yet touched by a vehicle looks carThreatLead seconds ahead
 // along every nearby lane and keeps the soonest vehicle that would reach it. It warns; it never marks parry timing.
 function updateThreats(){let lead=settings.carThreatLead;for(let p of players){p.threat=null;if(!settings.fxCarThreat||!p.alive||p.protected||p.carGraceT>settings.carThreatLead)continue;
@@ -155,23 +133,3 @@ function updateThreats(){let lead=settings.carThreatLead;for(let p of players){p
   for(let n=Math.ceil(lead/.04),i=1;i<=n;i++){let t=lead*i/n;if(p.threat&&t>=p.threat.t)break;if(t<(p.carGraceT||0))continue;if(carOverlaps(p,threatProbe(car,car.progress+v*t))){p.threat={t,type:car.type};break}}}}}
 const THREAT_PROBE={x:0,y:0,angle:0,length:0};
 function threatProbe(car,s){routeInto(car.route,s,THREAT_PROBE);THREAT_PROBE.length=car.length;return THREAT_PROBE}
-// C5 shield vs cars (blockVsCars Destroy): a vehicle that meets a raised shield (Block held, parry window or not) is
-// destroyed for carCost stamina, double for a truck; trucks only with blockCarTrucks, otherwise they drive through and
-// hit. A shield that can't pay breaks, and that vehicle hits as usual; one that pays down to empty still destroys it,
-// then breaks. Parry doesn't touch cars. All of a frame's shield hits resolve before its car hits, so a vehicle
-// destroyed on one frog can't hit another frog touching it on the same frame: the first blocker pays and gets the
-// credit, any other blocker touching it pays nothing, and each other solid frog touching it that survives counts as
-// saved. A blocker keeps walking, but a slide stops, so a knocked-back frog keeps no pusher credit for a later death.
-function carCost(car){return settings.blockCarCost*(car.type==='truck'?2:1)}
-function canShieldCar(p,car){return p.ability==='block'&&p.block.blocking&&(car.type!=='truck'||settings.blockCarTrucks)}
-function resolveShieldCars(){if(!shieldsCars())return[];let hits=new Map();
- for(let p of players){if(!p.alive||p.protected||isPhasing(p))continue;let mine=cars.filter(car=>carOverlaps(p,car)&&!p.hitCars?.has(car)&&canShieldCar(p,car));if(!mine.length)continue;
-  let knocked=p.knockActive||isKnockedBack(p),b=p.block,any=false;
-  for(let car of mine){let hit=hits.get(car);if(hit){hit.parriers.add(p);any=true;continue}if(!b.blocking)break;let cost=carCost(car);
-   if(b.stamina<cost-1e-9){breakBlockState(b);blockBroken(p);break}
-   b.stamina-=cost;any=true;hits.set(car,{car,by:p,parriers:new Set([p])});let s=p.stats;s.carsBlocked++;s.carStamina+=cost;if(car.type==='truck')s.trucksBlocked++;else if(car.type==='sport')s.sportCarsBlocked++;if(knocked)s.knockbackCarBlocks++;
-   if(b.stamina<=1e-9){breakBlockState(b);blockBroken(p)}}
-  if(any)Object.assign(p,{kx:0,ky:0,knockActive:false,pushedBy:null})}
- if(!hits.size)return[];cars=cars.filter(car=>!hits.has(car));
- for(let hit of hits.values()){hit.touching=players.filter(q=>q.alive&&!q.protected&&!isPhasing(q)&&!hit.parriers.has(q)&&carOverlaps(q,hit.car));shieldCarFeedback(gameScene,hit.by,hit.car)}
- return[...hits.values()]}

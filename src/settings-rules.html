@@ -2,7 +2,7 @@
         <h3>Controls · keyboard H or ,</h3>
         <div class="control"><span>Phase on gamepad</span><input data-setting="phasePadButton" type="range" min="0" max="1" step="1" hidden><span class="seg"
          data-seg="phasePadButton"><button type="button" data-v="0">RB</button><button type="button" data-v="1">RT</button></span><output></output></div>
-        <h3>Meter · the shared guard meter (see Block &amp; Parry)</h3>
+        <h3>Meter · the shared guard meter (see Guard meter)</h3>
         <label class="control"><span>Phase drain speed (1.33: X39.08's 1.5 s meter)</span><input data-setting="phaseDrainScale" type="range" min="0.5" max="2" step="0.01"><output></output></label>
         <h3>While phasing</h3>
         <label class="control"><span>Move speed while phasing</span><input data-setting="phaseMoveScale" type="range" min="0" max="1.5" step="0.05"><output></output></label>
@@ -14,22 +14,11 @@
         <label class="control"><span>Minimum meter to enter</span><input data-setting="phaseMinEnter" type="range" min="0" max="0.5" step="0.05"><output></output></label>
       </div><div class="cat-previews"><canvas id="phaseMeterPreview" class="preview" width="500" height="226"></canvas><canvas id="phaseCrossPreview" class="preview" width="500" height="200"></canvas></div></section>
       <section class="cat" data-cat="combat"><div class="cat-controls">
-        <h3>Controls · Attack G or . (pad X) · Heavy T or ; (pad Y), Split only · Grab R or L (pad B or LB): Snap throws at once, Current again to throw</h3>
+        <h3>Controls · Attack G or . (pad X) · Heavy T or ; (pad Y), Split only</h3>
         <div class="control"><span>Attack buttons</span><span class="seg" data-seg="attackMode"><button type="button" data-v="tap">Tap/Hold</button><button type="button" data-v="heavy">Heavy only</button><button type="button" data-v="split">Split (X39.07)</button></span></div>
         <label class="control" data-needs="tapAttack"><span>Hold for Heavy after (the hold counts toward the wind-up)</span><input data-setting="heavyHoldTime" type="range" min="0.1" max="0.4" step="0.01"><output></output></label>
-        <h3 data-exp="mashMelee">Mash-friendly input (X42.01)</h3>
-        <label class="check" data-exp="mashMelee"><input data-setting="attackOutOfBlock" type="checkbox"> Attack out of Block: Attack or Grab while blocking drops the guard and starts the move</label>
-        <label class="check" data-exp="mashMelee"><input data-setting="attackOutOfPhase" type="checkbox"> Attack out of Phase: Attack or Grab while phasing turns you solid and starts the move</label>
-        <label class="control" data-exp="mashMelee"><span>Input buffer: a press made while busy waits this long for the first free frame (0: off; <span data-exp-off="csRework">each player can also switch it off on their card</span><span data-exp="csRework">Match options switches it for everyone</span>)</span><input data-setting="inputBufferTime" type="range" min="0" max="0.3" step="0.01"><output></output></label>
-        <h3>Damage tune · C3</h3>
-        <div class="control"><span>Damage tune</span><span class="seg" data-seg="damageTune"><button type="button" data-v="c3">C3</button><button type="button" data-v="x39.08">X39.08</button></span></div>
-        <p class="muted" style="font-size:12px;margin:.2rem 0 .4rem">X39.08: Heavy 100, throws deal 20 at the Push force, no impact damage. The Heavy damage, throw damage, throw force and impact settings apply under C3 only.</p>
         <h3>Health</h3>
         <label class="control"><span>Health per life</span><input data-setting="maxHealth" type="range" min="20" max="400" step="5"><output></output></label>
-        <label class="control"><span>Kill credit window (last attacker)</span><input data-setting="killCreditTime" type="range" min="0" max="8" step="0.25"><output></output></label>
-        <label class="control"><span>Health regeneration</span><input data-setting="healthRegen" type="range" min="0" max="30" step="1"><output></output></label>
-        <label class="control"><span>Regeneration delay after damage</span><input data-setting="healthRegenDelay" type="range" min="0" max="10" step="0.5"><output></output></label>
-        <label class="control"><span>Damage when knockback slams an obstacle</span><input data-setting="slamDamage" type="range" min="0" max="40" step="1"><output></output></label>
         <h3>Light attack</h3>
         <label class="control"><span>Damage</span><input data-setting="lightDamage" type="range" min="1" max="200" step="1"><output></output></label>
         <label class="control"><span>Start-up</span><input data-setting="lightStartup" type="range" min="0" max="0.5" step="0.01"><output></output></label>
@@ -41,7 +30,7 @@
         <label class="control"><span>Victim flinch</span><input data-setting="lightFlinch" type="range" min="0" max="1" step="0.05"><output></output></label>
         <label class="control"><span>Walk speed while attacking</span><input data-setting="lightMoveScale" type="range" min="0" max="1" step="0.05"><output></output></label>
         <h3>Heavy attack</h3>
-        <label class="control" data-needs="c3"><span>Damage (C3)</span><input data-setting="heavyDamage" type="range" min="1" max="300" step="1"><output></output></label>
+        <label class="control"><span>Damage</span><input data-setting="heavyDamage" type="range" min="1" max="300" step="1"><output></output></label>
         <label class="control"><span>Wind-up</span><input data-setting="heavyStartup" type="range" min="0.05" max="1.2" step="0.01"><output></output></label>
         <label class="control"><span>Active</span><input data-setting="heavyActive" type="range" min="0.02" max="0.4" step="0.01"><output></output></label>
         <label class="control"><span>Recovery</span><input data-setting="heavyRecovery" type="range" min="0" max="1.5" step="0.01"><output></output></label>
@@ -51,52 +40,11 @@
         <label class="control"><span>Knockback</span><input data-setting="heavyKnockback" type="range" min="0" max="4000" step="25"><output></output></label>
         <label class="control"><span>Victim flinch</span><input data-setting="heavyFlinch" type="range" min="0" max="1.5" step="0.05"><output></output></label>
         <label class="control"><span>Turning during the wind-up</span><input data-setting="heavyTurnRate" type="range" min="0" max="720" step="15"><output></output></label>
-        <h3>Strikes against Block</h3>
-        <label class="control"><span>Block stamina per light absorbed</span><input data-setting="blockLightCost" type="range" min="0" max="1" step="0.05"><output></output></label>
-        <label class="control"><span>Block stamina per heavy absorbed</span><input data-setting="blockHeavyCost" type="range" min="0" max="1" step="0.05"><output></output></label>
-        <h3>Grapple · grab mode (X39.15)</h3>
-        <div class="control"><span>Grab mode</span><span class="seg" data-seg="grabMode"><button type="button" data-v="snap">Snap</button><button type="button" data-v="current">Current (X39.14)</button><button type="button" data-v="none">None</button></span></div>
-        <p id="grabModeDesc" class="mode-desc"></p>
-        <label class="check" data-needs="grabPlayers"><input data-setting="grabGuardOnly" type="checkbox"> Guard-breaker only: a grab connects only on a critter who is blocking, Broken, Exhausted or stunned (anyone else flashes immune and the grab misses)</label>
-        <label class="control" data-needs="grabNotSnap"><span>Grab start-up (Current, None)</span><input data-setting="grabStartup" type="range" min="0" max="0.5" step="0.01"><output></output></label>
-        <label class="control" data-needs="grabSnap"><span>Snap start-up (a hit in it stops the grab)</span><input data-setting="snapStartup" type="range" min="0" max="0.5" step="0.01"><output></output></label>
-        <label class="control" data-needs="grabSnap"><span>Snap: the grab stays live this long after start-up (catches anyone who steps in)</span><input data-setting="snapActive" type="range" min="0" max="0.3" step="0.01"><output></output></label>
-        <label class="control"><span>Grab reach past the body</span><input data-setting="grabReach" type="range" min="5" max="120" step="5"><output></output></label>
-        <label class="control" data-needs="grabPlayers"><span>Recovery after a missed grab</span><input data-setting="grabMissRecovery" type="range" min="0" max="1.5" step="0.05"><output></output></label>
-        <label class="control" data-needs="grabSnap"><span>Snap wind-up before the throw (aim with the stick; neither critter can be hit)</span><input data-setting="snapWindup" type="range" min="0.1" max="0.6" step="0.05"><output></output></label>
-        <label class="control" data-needs="grabSnap"><span>Snap: grab immunity after landing</span><input data-setting="snapImmunity" type="range" min="0" max="3" step="0.05"><output></output></label>
-        <label class="control" data-needs="grabSnap" data-exp="mashMelee"><span>Snap mash-out: presses during the wind-up that break free (0: never)</span><input data-setting="snapMashBreak" type="range" min="0" max="8" step="1"><output></output></label>
-        <label class="control" data-needs="grabSnap" data-exp="mashMelee"><span>Snap mash-out: each press cuts the throw's damage, force and impact by</span><input data-setting="snapMashCut" type="range" min="0" max="0.4" step="0.05"><output></output></label>
-        <label class="check" data-needs="grabSnap"><input data-setting="snapCounter" type="checkbox"> Snap: the victim can counter with Grab inside the counter window</label>
-        <label class="control" data-needs="grabHold"><span>Hold time before auto-release</span><input data-setting="grabHoldTime" type="range" min="0.5" max="6" step="0.25"><output></output></label>
-        <label class="control" data-needs="grabHold"><span>Walk speed while dragging</span><input data-setting="grabDragScale" type="range" min="0" max="1" step="0.05"><output></output></label>
-        <label class="control" data-needs="c3"><span>Throw damage (C3)</span><input data-setting="throwDamage" type="range" min="0" max="200" step="1"><output></output></label>
-        <label class="control" data-needs="c3"><span>Throw force (C3; X39.08 throws at the Push force)</span><input data-setting="throwForce" type="range" min="500" max="5000" step="50"><output></output></label>
-        <label class="control" data-needs="c3"><span>Throw impact: a thrown player who hits a wall, building, obstacle or car takes this, once per throw (C3)</span><input data-setting="throwImpactDamage" type="range" min="0" max="100" step="1"><output></output></label>
-        <label class="check" data-needs="impact"><input data-setting="throwBowling" type="checkbox"> Bowling: a thrown player who hits another player deals the impact to both (X39.15: off by default)</label>
-        <label class="control"><span>Steering while thrown</span><input data-setting="throwSteerScale" type="range" min="0" max="1" step="0.05"><output></output></label>
-        <label class="control" data-needs="grabHold"><span>Presses to break free</span><input data-setting="grabBreakPresses" type="range" min="1" max="20" step="1"><output></output></label>
-        <label class="control" data-needs="grabCounter"><span>Counter window after being grabbed</span><input data-setting="grabCounterWindow" type="range" min="0" max="0.6" step="0.01"><output></output></label>
-        <label class="control" data-needs="grabPlayers"><span>Grab immunity after release (Snap: the thrower's)</span><input data-setting="grabImmunity" type="range" min="0" max="2" step="0.05"><output></output></label>
-        <label class="control" data-needs="grabHold"><span>Grab dash: Push while grabbing lunges this share of a Push, dragging the victim (one per grab, spends
-         a charge; 0: Push throws, as X39.07)</span><input data-setting="grabDashScale" type="range" min="0" max="1" step="0.05"><output></output></label>
-        <h3>Throw cues (X39.15)</h3>
-        <label class="check" data-needs="grabPlayers"><input data-setting="fxThrowArrow" type="checkbox"> Throw arrow: a floor arrow in the grabber's colour shows where the throw goes, while winding up or holding</label>
-        <label class="check" data-needs="grabPlayers"><input data-setting="fxThrowTrail" type="checkbox"> Throw trail: a thrown critter leaves a streak in the thrower's colour</label>
-        <h3>Shared stamina · Guard recharge X39.08 only (otherwise attacks are free)</h3>
-        <label class="check" data-needs="guardLegacy"><input data-setting="sharedStamina" type="checkbox"> Attacks spend the guard meter (off: attacks are free)</label>
-        <label class="control" data-needs="attackCosts"><span>Light attack cost</span><input data-setting="staminaLightCost" type="range" min="0" max="0.6" step="0.05"><output></output></label>
-        <label class="control" data-needs="attackCosts"><span>Heavy attack cost</span><input data-setting="staminaHeavyCost" type="range" min="0" max="1" step="0.05"><output></output></label>
-        <label class="control" data-needs="attackCosts"><span>Grab cost</span><input data-setting="staminaGrabCost" type="range" min="0" max="1" step="0.05"><output></output></label>
         <h3>Damage feedback</h3>
         <label class="check"><input data-setting="fxDamageFlash" type="checkbox"> Damage flash: white then red, longer and stronger for bigger hits</label>
         <label class="check" data-needs="cardsHud"><input data-setting="fxHealthBars" type="checkbox"> Health bar under the avatar when below full (X39.09 cards; On-critter uses the HP cue in Indicators)</label>
         <label class="check"><input data-setting="fxDamageLook" type="checkbox"> Injury look as health drops: nosebleed, torn ear, dangling eye at Full gore; scuffs, black eye, dazed eyes otherwise (also on the HUD portrait)</label>
-        <label class="check"><input data-setting="fxDamageNumbers" type="checkbox"> Floating damage numbers</label>
-      </div><div class="cat-previews"><canvas id="grapplePreview" class="preview" width="500" height="210"></canvas><div class="row pv-controls"><label
-       class="control" style="border:0;padding:0;flex:1;grid-template-columns:auto 1fr 52px"><span>Preview hit</span><input id="pvDmg" type="range" min="1"
-       max="100" step="1" value="17"><output id="pvDmgOut">17</output></label></div><canvas id="damagePreview" class="preview" width="500"
-       height="200"></canvas></div></section>
+      </div><div class="cat-previews"></div></section>
       <section class="cat" data-cat="traffic"><div class="cat-controls">
         <h3>Vehicles</h3>
         <label class="control" data-needs="x39cars"><span>Taxi speed (middle and outer lanes)</span><input data-setting="taxiSpeed" type="range" min="60" max="450" step="5"><output></output></label>

@@ -45,7 +45,13 @@ const DUEL_AWARDS=[
  {id:'whiff',title:'Whiff Merchant',v:t=>t.whiffs,fmt:v=>`${v} whiff${v===1?'':'s'}`},
  {id:'combo',title:'Combo Artist',v:t=>t.longestString,fmt:v=>`landed a ${v}-hit string`,w:1.1},
  {id:'floor',title:'Floor Inspector',v:t=>t.stompsLanded,fmt:v=>`${v} stomp${v===1?'':'s'} landed`,w:1.1},
- {id:'tables',title:'Turn the Tables',v:t=>t.counters,fmt:v=>`${v} reversal${v===1?'':'s'}`,w:1.3}];
+ {id:'tables',title:'Turn the Tables',v:t=>t.counters,fmt:v=>`${v} reversal${v===1?'':'s'}`,w:1.3},
+ {id:'walldeco',title:'Wall Decorator',v:t=>t.wallSplats,fmt:v=>`${v} wall-splat${v===1?'':'s'}`,w:1.2}];
+// S5's stats (src/js/duel-moves.js, duel-grab.js, duel-down.js), on top of freshStats: each context move thrown and
+// landed, knees ducked and sweeps jumped (by the dodger), grabs (grabAttempts, grabsLanded, timesGrabbed as before)
+// and techs, throws into the wall, leg-catches and redirects (both also count in counters), wall-splats caused and taken.
+function duelStats0(){return{knees:0,kneesLanded:0,sweeps:0,sweepsLanded:0,flyingKicks:0,flyingKicksLanded:0,ducked:0,jumpedSweeps:0,grabAttempts:0,grabsLanded:0,
+ timesGrabbed:0,grabTechs:0,throwsIntoWall:0,legCatches:0,redirects:0,wallSplats:0,wallSplatted:0}}
 // The stats panel: the shared required table (score is rounds won; the prize, push and carrier columns stay 0 in the
 // duel), then the duel's own table for the match and one row per round.
 function duelBuildStats(T){let list=players.slice().sort((a,b)=>b.roundWins-a.roundWins||a.slot-b.slot),name=p=>`<td style="--pc:${p.color}"><b>${p.name}</b></td>`,
@@ -61,6 +67,10 @@ function duelBuildStats(T){let list=players.slice().sort((a,b)=>b.roundWins-a.ro
   list.map(p=>{let m=T[p.name]||{};return `<tr>${name(p)}<td>${m.knockdowns||0}</td><td>${m.knockedDown||0}</td><td>${m.stompsLanded||0}</td><td>${m.getupPlace||0}</td>
    <td>${m.getupRoll||0}</td><td>${m.getupKick||0}</td></tr>`}).join(''))}<h3>Defence</h3>${tbl(['Reversals','Reversed','Windows','Whiffed windows','Blocks','Chip taken','Guard breaks','Guard broken','Time blocking'],
   list.map(p=>{let m=T[p.name]||{};return `<tr>${name(p)}<td>${m.counters||0}</td><td>${m.timesCountered||0}</td><td>${m.parryAttempts||0}</td><td>${m.parryWhiffs||0}</td>
-   <td>${m.strikesBlocked||0}</td><td>${Math.round(m.chipDamage||0)}</td><td>${m.blocksBroken||0}</td><td>${m.guardBroken||0}</td><td>${(m.timeBlocking||0).toFixed(1)}s</td></tr>`}).join(''))}<h3>Rounds</h3><table class="results-table"><thead><tr><th>Round</th><th>Winner</th>
+   <td>${m.strikesBlocked||0}</td><td>${Math.round(m.chipDamage||0)}</td><td>${m.blocksBroken||0}</td><td>${m.guardBroken||0}</td><td>${(m.timeBlocking||0).toFixed(1)}s</td></tr>`}).join(''))}
+  <h3>Context moves</h3>${tbl(['Knees','Sweeps','Flying kicks','Knees ducked','Sweeps jumped','Grabs','Techs','Into the wall','Leg-catches','Redirects','Wall-splats','Splatted'],
+  list.map(p=>{let m=T[p.name]||{},f=(a,b)=>`${m[a]||0}/${m[b]||0}`;return `<tr>${name(p)}<td>${f('kneesLanded','knees')}</td><td>${f('sweepsLanded','sweeps')}</td>
+   <td>${f('flyingKicksLanded','flyingKicks')}</td><td>${m.ducked||0}</td><td>${m.jumpedSweeps||0}</td><td>${f('grabsLanded','grabAttempts')}</td><td>${m.grabTechs||0}</td>
+   <td>${m.throwsIntoWall||0}</td><td>${m.legCatches||0}</td><td>${m.redirects||0}</td><td>${m.wallSplats||0}</td><td>${m.wallSplatted||0}</td></tr>`}).join(''))}<h3>Rounds</h3><table class="results-table"><thead><tr><th>Round</th><th>Winner</th>
    <th>Ended</th><th>Duration</th></tr></thead><tbody>${roundData.map(d=>`<tr><td>${d.round}</td><td>${d.winner??'—'}</td><td>${d.endReason==='ko'?'K.O.':'Double K.O.'}</td>
    <td>${d.duration.toFixed(1)}s</td></tr>`).join('')}</tbody></table>`}

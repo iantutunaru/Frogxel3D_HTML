@@ -25,7 +25,11 @@ function duelGround(x,p){if(p.mv?.down)return duelDownCue(x,p);let R=crR(p),k=1/
  x.globalAlpha=.2+.3*k;x.fillStyle=p.color;x.beginPath();x.arc(0,0,r,0,TAU);x.fill();x.globalAlpha=.5+.5*k;x.lineWidth=5;x.strokeStyle='rgba(15,19,24,.35)';x.stroke();
  x.lineWidth=2.5;x.strokeStyle=p.color;x.stroke();
  if(p.mv?.def?.win>0){let u=p.mv.def.win/Math.max(.01,settings.duelRevWindow);x.globalAlpha=1;x.lineWidth=8;x.strokeStyle='rgba(15,19,24,.4)';x.beginPath();x.arc(0,0,r*1.75,0,TAU);x.stroke();
-  x.lineWidth=5;x.strokeStyle='#fff';x.globalAlpha=.6+.4*u;x.beginPath();x.arc(0,0,r*(1.75-.15*u),0,TAU);x.stroke()}x.restore()}
+  x.lineWidth=5;x.strokeStyle='#fff';x.globalAlpha=.6+.4*u;x.beginPath();x.arc(0,0,r*(1.75-.15*u),0,TAU);x.stroke()}
+ // S5: the grab's wind-up, a pale dashed ring closing in until its contact frame.
+ let a=p.mv?.atk;if(a?.i===9&&!a.over){let md=duelMoveCfg(9).md,f=duelAtkFrame(p),u=clamp((f-DUEL_CTX[9].t0)/(md.s-DUEL_CTX[9].t0),0,1);if(f<md.s+md.a){x.globalAlpha=.85;x.setLineDash([r*.32,r*.22]);
+  x.lineWidth=7;x.strokeStyle='rgba(15,19,24,.35)';x.beginPath();x.arc(0,0,r*(1.9-.3*u),0,TAU);x.stroke();x.lineWidth=4;x.strokeStyle='#fff3c4';x.stroke();x.setLineDash([])}}
+ x.restore()}
 // Posts about every 2 R round the edge, two rails between them; they cast shadows and take outlines like the town.
 function duelFences(list){let A=duelArena(),U=duelU(),H=U*1.05,post=U*.22,rail=U*.12,wood=rgb(DUEL_WOOD),dark=rgb(DUEL_WOOD_DARK),w=2*A.h,n=Math.max(2,Math.round(w/(2*U)));
  for(let i=0;i<=n;i++){let a=A.x0+w*i/n,c=A.y0+w*i/n;for(let [px,pz] of [[a,A.y0],[a,A.y1],[A.x0,c],[A.x1,c]])P(list,SHAPE.box,M4.t(px,H/2,pz),[post,H,post],dark)}

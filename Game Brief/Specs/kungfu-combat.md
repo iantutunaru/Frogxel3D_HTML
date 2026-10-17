@@ -2,7 +2,7 @@ Status: agreed 2026-10-16 (grilled in 34 questions); S0 built as K01 and fixed a
 (2026-10-16): **go** on the bake. S1 built as K03 and its test passed (2026-10-16). S2 built as K04 and its test passed
 (2026-10-16). S3 built as K05 and its test passed
 (2026-10-17). S4 built as K06 and its test passed the
-keep-or-bin gate (2026-10-17): **keep**. S5 is next, on the `kungfu-combat` branch.
+keep-or-bin gate (2026-10-17): **keep**. S5 built as K07 (2026-10-17); its test is next, on the `kungfu-combat` branch.
 
 # Kung fu combat (Lugaru-style experiment)
 
@@ -161,7 +161,8 @@ A scripted dummy behind a dev flag so the designer can test solo: it stands (S1)
   they stay in the build as dead code: the duel never calls them. Each leaves the build in the slice that replaces its
   callers (S2 damage and HUD, S4 guard, S5 grab and push). **S2:** combat.js left; its old strikes went with their dead
   callers, and the rest moved to the files that leave later (guard cues to guard.js, grab and damage tunes to
-  grapple.js, King of the Hill's death and damage to push.js).
+  grapple.js, King of the Hill's death and damage to push.js). **S5:** push.js, grapple.js and mash.js left (with
+  movement.js and rules.js); phase.js stays, dead until Phase returns.
 - King of the Hill, traffic and the old combat previews on the settings screen may break or be hidden on the branch.
   The X42 UI (menus, character select, settings) stays.
 - Every source file stays under about 40 KB; `npm run check` keeps passing, with `tools/smoke.mjs` adapted to the
@@ -551,6 +552,91 @@ throw 0.35 s to the release and 0.3 s on, lift 1.4 R, height 1.6 R, distance 1.7
 150 ms, slow motion 0.3 s at 0.4×; guard 100, regen 25/s after 1 s, chip 25%, pushback × 0.5, break 0.8 s, refill 50%;
 Body Block; the pinned ragdoll). Tuning is deferred to S6, the two-player tuning pass. The known gaps above stay open.
 
+## S5 build note (K07, 2026-10-17)
+
+`prototypes/K07-duel-context.html` (`0.31.0+K07`, every X42 flag on). S5's grilling (29 questions, two rounds, every
+recommendation taken) settled it; every value is in **Settings › Duel › Context moves** and **Grab and counters**
+(`src/js/duel-moves.js`, `duel-grab.js`; the splat in `duel-down.js`, `ragdoll.js`):
+
+- **Context moves** (one move each: no chaining, full recovery, every whiff punishable; all knock down and can KO,
+  heavy):
+  - **Flying knee:** Attack in the run at 10 R/s or more (slower, it jabs; running no longer brakes into the jab).
+    Flying Knee Punch Combo frames 12–24 at ×1.5, the knee (`knR`, 0.4 R) on 24–29, the punch and hammer only pose,
+    the fall to the kneeling landing (29–57) in 0.67 s, the kneeling hold skipped, the rise (70–80). It leaps 0.8 R on
+    frames 17–45 (bodies pass under it, no collision) and carries 4 R, easing out by the landing. Head only, 25
+    (measured 33 on the head); a blocked knee stops dead and drops.
+  - **Slide sweep:** Attack once crouch has been held 0.15 s, standing or crouch-walking (never from a roll). Soccer
+    Tackle frames 6–53 at ×1, the lead foot (0.3 R) on 13–21, a 3.5 R slide along the clip's burst. Legs only, 15
+    (measured 12), knockback 1 R, lands on the back; goes under a block, never caught.
+  - **Flying kick:** Attack in the air, once per jump, from 0.1 s after takeoff to 0.15 s before landing. Flying Kick
+    frames 3–35, the left foot (0.4 R) on 9–17, all zones; it keeps the jump's carry, drives 3 R on top, rises 0.3 R and
+    lands at frame 20, then a 0.35 s landing. 30 (measured 39 on the head, 30 on the torso), knockback 3 R.
+- **Grab** (R, L, pad Y): Double Leg Takedown – Attacker, frames 5–17 at ×1.33 (0.3 s, slower than the jab, so a
+  strike beats it), lunging 0.8 R. On 17–21 it takes a standing, moving, crouched, rolling, striking, blocking or
+  reversing opponent within reach and 70° of its facing (grabs beat block and the window); never a downed, rising,
+  airborne or countering one. A whiff stumbles on and rises (about 1.1 s). The victim is held standing through the
+  0.2 s tech window (Grab flips it: TECH!, the victim takes the grabber down, no tech back, 1.5 s with no grabs), then
+  goes ragdoll, its pelvis pinned between the grabber's hands; the hold (21–38) takes 0.35 s, a held direction turns
+  the grabber to it over 0.15 s (the aim); at frame 43 the body flies 1.5 R at 8 R/s along the aim onto its back, 20
+  damage. grapple.js's grab, throw, snap, counterGrab and mash are gone; the tech is counterGrab's role.
+- **Counters on Reverse** (picked by the move caught): jab and hook the arm-catch (S4); the roundhouse and the get-up
+  kick the **leg-catch** (the takedown from its catch frame, the foot pinned between both hands at its caught height,
+  driven 0.35 s, slammed at 39–43, 25 damage, S4's catch feel); the knee and the flying kick the **air redirect** (the
+  flyer a ragdoll at once, turned 60° to the side it passes on at 70% of its speed, popped 0.5 R; 15 damage as it
+  comes down; REDIRECT!, 100 ms hit-stop, no slow motion; the counterer finishes the sweep in 0.3 s, unhittable).
+- **Wall-splat:** a body (knockdown, throw, slam, redirect or KO launch; the dead too; once per knockdown) whose torso
+  meets a fence at Wall-splat speed or more sticks 0.25 s, slides down 0.35 s and drops away turned belly-up; +10
+  damage (can KO), SPLAT!, 90 ms hit-stop, a heavy shake. A grab slam into a fence counts a throw into the wall.
+- **Feel and cues:** per-move hit-stop (knee 110, sweep 70, flying kick 120, grab 60 ms), shake and rumble; a sweep
+  scuff; a pale dashed ring closing on the grabber's disc through the grab's wind-up (the only new cue).
+- **Dummy:** Dummy moves (String, Knee, Sweep, Flying kick, Grab, Mix): when its rhythm fires it walks or backs off to
+  the move's range (knee 6 R, running in and kneeing inside 3.2 R; sweep 3; flying kick 4, jumping toward you and
+  kicking at the top; grab 1.4) through the fighter's own controls, then plants again. Its reversal picks the counter
+  by your move; Dummy techs (Off, Always, 50%).
+- **Stats** (results JSON, the stats panel's Context moves table): `knees`, `kneesLanded`, `sweeps`, `sweepsLanded`,
+  `flyingKicks`, `flyingKicksLanded`, `ducked`, `jumpedSweeps`, `grabAttempts`, `grabsLanded`, `timesGrabbed`,
+  `grabTechs`, `throwsIntoWall`, `legCatches`, `redirects` (both also in `counters`), `wallSplats`, `wallSplatted`.
+  Award: **Wall Decorator** (most wall-splats).
+- **Anim Lab:** frame data and spheres for the four clips (the knee's on the knee); Reversal's roundhouse leg-caught,
+  the flying knee and flying kick redirected; Grab (the Counterer grabs the next species, Aim °); Fence (2 R past where
+  Reversal and Ragdoll throw a body, 2 R past Grab's body at the release) previews splats.
+- **Left the build:** push.js, grapple.js and mash.js, with movement.js (King of the Hill's player step) and rules.js
+  (X42.01's rules panel): 89 settings keys and their rows, previews and old-lobby chips went with their callers;
+  helpers Phase still needs moved to phase.js, the parry gold to fx.js, the vehicle mass to feedback.js. Old settings
+  JSON imports with the removed keys ignored. menus.js is 35.2 KB.
+- **Controls:** the Controls card's Attack, Reverse / Block and Grab rows describe the context moves, the counters and
+  the tech; Key Bindings keeps the Grab slot.
+
+**Found in the build** (each measured; each a candidate for the S5 test):
+- **The knee's height.** Through Landmark the human's 2 m leap mapped the chibi's hips 4 R up, so the context moves
+  take the human pose's hip rise off before the retarget and own their height (`p.z`); the chibi's knee then sits at
+  its hip height. **Knee height lift** (1.3 R) raises the knee and its foot: at 1.0 a crouch could not duck it, 1.2
+  ducks it by 0.1 R, 1.3 by 0.2 R and still lands on a standing head from presses 1.8–4 R away.
+- **Grab reach.** Bodies touch at 1.67 R between centres, so the grilled 1.6 R could never connect: **Grab reach** is
+  2.2 R (hands to body); with the lunge a press from about 3 R grabs. The whiff's stumble plays at ×2 (1.1 s in all).
+- **The splat's speed.** A flying ragdoll slows as its limbs drag, and its limbs often reach the fence first, so the
+  splat reads the torso's peak speed into the fence over the last 0.15 s. Measured from 1–3 R off a fence: knee and
+  roundhouse 5.6–6.0 R/s, flying kick 6.8–7.2, grab slam about 7.4, sweep 3.3–3.5, jab KO 5.0–5.3, roundhouse KO
+  8.8–9.0. **Wall-splat speed** is 5 R/s (6 would have left the knee out); the roundhouse splats too (its knockback
+  equals the knee's).
+- **Throws into the wall.** The pinned body hangs about 2 R off a fence the victim backs onto, beyond a 1.5 R slam: a
+  fence within slam distance + 1 R along the aim takes the throw (the body flies just past it), and the slam lifts the
+  body clear of the floor first (floor drag ate it). Measured: 20 + 10 damage, on the back.
+- **The leg-catch's landing.** A short slam landed face-down: it now flies through S4's throw launch (1.4 R out,
+  0.9 R peak): 10 of 10 on the back, about 1.5 R from the counterer.
+- **Sweep timing:** from 3 R it lands 0.43 s after the press; a jump at least about 0.07 s before contact clears it.
+
+**Known gaps:** the Lab plays neither the knee's leap nor its lift, and its grab aimed sideways or back lands face-down
+(the duel's aimed slams landed on the back); a running jump's flying kick carries the run's speed on top of its drive
+(the momentum nice-to-have, unchecked for feel); grabs count in no whiff stat; the duel's playtest log has no 10 Hz
+snapshots (as before). S3's and S4's gaps stand (the planted dummy, front landings near a fence outside splats, the
+get-up kick's turn, the throw in front, Always reversing, no moving out of a block, the small guard bar).
+
+**Open for the S5 test:** each move's trigger, timing, travel, height and damage; the knee lift and the crouch duck;
+the sweep's hold and the jump window; the flying kick's window and arc; the grab's reach, hold, aim, tech and slam;
+the leg-catch and the redirect against S4's arm-catch; the splat speed and motion; the grab ring; the dummy's moves;
+the watch items (the hook's back turn, the roundhouse's head tilt).
+
 ## Tickets
 
 - [x] Design grilling (2026-10-16): this spec
@@ -566,6 +652,7 @@ Body Block; the pinned ragdoll). Tuning is deferred to S6, the two-player tuning
 - [x] S3 test (2026-10-17): passed on K05, no notes; K05's defaults stand
 - [x] S4 build: reversal, block, guard break, anti-mash, defending dummy (K06, 2026-10-17; see the S4 build note)
 - [x] S4 test (2026-10-17): passed on K06, the gate is a **keep**; K06's defaults stand, tuning in S6
-- [ ] S5 build: context moves, grab, extra counters, wall-splat
+- [x] S5 build: context moves, grab, extra counters, wall-splat; push, grapple and mash out of the build (K07,
+  2026-10-17; see the S5 build note)
 - [ ] S5 test
 - [ ] S6: two-player tuning pass

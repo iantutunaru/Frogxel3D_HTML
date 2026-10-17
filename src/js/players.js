@@ -1,39 +1,22 @@
 // The prize fields (prizesBanked, prizesDropped, carrierInterceptions, timeCarrying) are shared across prototypes and
 // stay 0 here: this mode has nothing to carry. strikes to counterHits are the duel's (src/js/duel-strike.js).
-function freshStats(){return{taunts:0,tauntsPunished:0,partHits:0,partDamage:0,crownHits:0,partHitsTaken:0,partsBlocked:0,partsReflected:0,headsOff:0,
- partsThrown:0,bonksLanded:0,bonksTaken:0,dismemberments:0,ragdolls:0,score:0,prizesBanked:0,prizesDropped:0,deaths:0,pushes:0,pushAttempts:0,
- pushLungesMissed:0,hits:0,pushesLanded:0,carrierInterceptions:0,timeCarrying:0,distance:0,obstacleSlams:0,carDeaths:0,truckDeaths:0,sportCarDeaths:0,
- timeInZone:0,timeScoring:0,timeContested:0,evictions:0,trafficKillsCaused:0,timeDrained:0,pushesBlocked:0,blocksBroken:0,quickRebreaks:0,timeBlocking:0,timeDead:0,
- timeOnMedian:0,parries:0,parryWhiffs:0,parryAttempts:0,timesParried:0,parryPunishes:0,punishesLanded:0,crackedRaises:0,timeStunned:0,carsBlocked:0,
- trucksBlocked:0,sportCarsBlocked:0,knockbackCarBlocks:0,frogsSavedByShield:0,carStamina:0,phaseEntries:0,timePhasing:0,exhaustions:0,pushesPhased:0,
- pushesIntoPhase:0,carsPhased:0,phaseEndDeaths:0,phaseSaves:0,phaseDenied:0,chargesCancelled:0,pushChargesSpent:0,chargeSum:0,fullChargePushes:0,tapPushes:0,
- pushesTap:0,pushesMid:0,pushesFull:0,maxHoldFires:0,maxHoldDecays:0,emptyPushPresses:0,pushesQueued:0,whiffMeterSpent:0,lungeDistance:0,
- strikes:0,strikesLanded:0,whiffs:0,headHits:0,torsoHits:0,legsHits:0,hitsTaken:0,longestString:0,counterHits:0,
- knockdowns:0,knockedDown:0,stompsLanded:0,getupPlace:0,getupRoll:0,getupKick:0,guardBroken:0,chipDamage:0,
- lightAttacks:0,lightHits:0,heavyAttacks:0,heavyHits:0,strikesBlocked:0,strikesParried:0,damageDealt:0,damageTaken:0,damageTakenStrikes:0,damageTakenCars:0,
-  damageTakenThrows:0,combatKOs:0,combatDeaths:0,carHitsSurvived:0,grabAttempts:0,grabsLanded:0,throws:0,throwKills:0,timesGrabbed:0,grabBreaks:0,counters:0,
-  timesCountered:0,timeHeld:0,thirdPartyRescues:0,staminaRefusals:0,flinches:0,lightTaps:0,heavyHolds:0,grabDashes:0,grabMisses:0,grabRefused:0,grabClashes:0,
-  timesThrown:0,timeHeldOrThrown:0,tauntRewards:0,tauntRewardsCut:0,tauntsCancelled:0,tauntStaminaGained:0,buffDamage:0,damagePrevented:0,timePumped:0,
- oobDeaths:0,ringOuts:0,timeOutOfBounds:0,closeCalls:0,rushDeaths:0,lullDeaths:0,graceSaves:0,graceCancelsCaused:0,graceCancelsSuffered:0,
- throwImpacts:0,wallImpacts:0,carImpacts:0,bowlingHits:0,impactDamage:0,impactsTaken:0,guardCooldowns:0,timeGuarding:0,...EXP.mashMelee&&{attackPresses:0,pressesEaten:0,pressesBuffered:0,blockAttacks:0,phaseAttacks:0,snapMashPresses:0,throwDamageCut:0}}}
-// Per-life combat state. knockActive marks a knockback in progress; pushedBy names who caused it; deathCredit names who
-// caused the last death. stunT is the time left in a parry stun. Melee: atk is the strike or grab in progress, flinchT
-// a hit's flinch, holding/heldBy link a grapple, lastHitBy/lastHitT/lastHitKind the last attacker for kill credit,
-// knockKind what caused the current knockback ('push', 'strike', 'throw', 'car' or 'break'), thrown marks a throw's
-// slide, hitCars the vehicles that already hit this life, and lastDamageT the sim time of the last damage.
-const COMBAT_RESET={gcDown:null,gcRecover:false,gcNeed:false,gcReadyFx:0,gcFullFx:0,pushQueued:false,guardReadyFx:0,refreshFx:0,guardLocked:false,atk:null,
- taunt:null,tauntCut:-1,tapT:null,tapHeld:0,pumpT:0,grabDash:null,grabDashUsed:false,flinchT:0,holding:null,heldBy:null,snapHold:false,immuneOnLand:false,
- trail:null,trailColor:null,holdT:0,mash:0,counterT:0,canCounter:false,grabImmuneT:0,lastHitBy:null,lastHitT:-99,lastHitKind:'',knockKind:'',thrown:false,
- impactDone:false,hitCars:null,lastDamageT:-99,tiredFx:0,throwFxT:0,spinFx:0,mashFx:0,vx:0,vy:0,kx:0,ky:0,pushedBy:null,knockActive:false,deathCredit:null,
- pushLunge:null,slamCounted:false,stunT:0,chargeT:null,chargeReleased:false,chargeTick:0,chargeFull:false,whiffFx:0,phaseDenyFx:0,parryRearm:false,threat:null,
- oobT:0,oobPhase:0,oobCredit:null};
-// Push charges: full on every round start and respawn; refill one at a time, pushRecovery seconds each.
-function freshCharges(){return{charges:settings.pushCharges,chargeRefill:0}}
+function freshStats(){return{taunts:0,tauntsPunished:0,partHits:0,crownHits:0,headsOff:0,bonksLanded:0,dismemberments:0,ragdolls:0,score:0,prizesBanked:0,prizesDropped:0,
+ deaths:0,hits:0,pushesLanded:0,carrierInterceptions:0,timeCarrying:0,distance:0,carDeaths:0,truckDeaths:0,sportCarDeaths:0,timeInZone:0,
+ timeScoring:0,timeContested:0,evictions:0,trafficKillsCaused:0,timeDrained:0,blocksBroken:0,timeBlocking:0,parries:0,parryWhiffs:0,parryAttempts:0,
+ carsBlocked:0,phaseEntries:0,timePhasing:0,exhaustions:0,carsPhased:0,phaseEndDeaths:0,phaseSaves:0,phaseDenied:0,strikes:0,strikesLanded:0,whiffs:0,
+ headHits:0,torsoHits:0,legsHits:0,hitsTaken:0,longestString:0,counterHits:0,knockdowns:0,knockedDown:0,stompsLanded:0,getupPlace:0,getupRoll:0,
+ getupKick:0,guardBroken:0,chipDamage:0,lightAttacks:0,lightHits:0,heavyAttacks:0,heavyHits:0,strikesBlocked:0,strikesParried:0,damageDealt:0,
+ damageTaken:0,combatKOs:0,combatDeaths:0,carHitsSurvived:0,throws:0,counters:0,timesCountered:0,tauntRewards:0,tauntsCancelled:0,
+ tauntStaminaGained:0,oobDeaths:0,ringOuts:0,timeOutOfBounds:0,closeCalls:0,rushDeaths:0,graceSaves:0,graceCancelsCaused:0}}
+// Per-life state the duel and the leftovers of King of the Hill still read. knockActive marks a knockback in progress;
+// pushedBy names who caused it; deathCredit who caused the last death; stunT a stun; atk the strike in progress; flinchT a
+// hit's flinch; lastDamageT the sim time of the last damage. (The grapple, push, charge and parry fields left in
+// kungfu-combat S5 with the mechanics.)
+const COMBAT_RESET={refreshFx:0,atk:null,taunt:null,pumpT:0,flinchT:0,heldBy:null,lastDamageT:-99,vx:0,vy:0,kx:0,ky:0,pushedBy:null,knockActive:false,
+ deathCredit:null,stunT:0,phaseDenyFx:0,threat:null,oobT:0,oobPhase:0};
 function makePlayer(j,i){return{id:i,slot:j.slot,baseSlot:j.slot,name:names[j.slot],color:colors[j.slot],sp:j.sp,input:j,ability:j.ability,x:0,y:0,fx:0,fy:1,
- r:PLAYER_R,alive:true,respawn:0,protected:true,pushT:0,pushFlash:0,...freshCharges(),score:0,fill:0,fillState:'idle',roundWins:0,stats:freshStats(),
+ r:PLAYER_R,alive:true,respawn:0,protected:true,pushT:0,pushFlash:0,score:0,fill:0,fillState:'idle',roundWins:0,stats:freshStats(),
  hp:settings.maxHealth,hpLag:settings.maxHealth,dmgFlashT:0,dmgFlashK:0,...COMBAT_RESET}}
-function assignRoundBases(){let count=players.length,positions=count===2?(round%2?[0,2]:[1,3]):count===3?[0,2,1,3].filter(v=>v!==(round-1)%4):[0,2,1,3];players.forEach((p,i)=>p.baseSlot=positions[i])}
-function faceCenter(p){let s=spawnOf(p),n=norm(W/2-s.x,H/2-s.y);p.fx=n.x;p.fy=n.y}
 // C8: each camp draws its own slogan for the match.
 function campSlogans(){let pool=[...CAMP_SLOGANS.keys()];for(let p of players)p.slogan=pool.splice(Math.floor(Math.random()*pool.length),1)[0]??0}
 function startMatch(){let why=lobbyBlocker();if(why){toast(why);return}csApplyOptions();pressed.clear();players=DUEL?duelPlayers():joined.slice().sort((a,b)=>a.slot-b.slot).map(makePlayer);
@@ -51,13 +34,7 @@ function renderObjectiveText(){let on=podiumOn();
 function openIntro(){renderObjectiveText();introOpen=true;introAt=performance.now();$('#introCard').classList.add('open');beep(523,.08,'triangle',.04);beep(659,.08,'triangle',.04,.09);beep(784,.16,'triangle',.04,.18)}
 function closeIntro(){if(!introOpen)return;introOpen=false;$('#introCard').classList.remove('open');consumeInputEdges();last=performance.now()}
 function introStep(){if(!introOpen)return false;if(performance.now()-introAt>=INTRO_LOCK*1000&&anyInputEdge()){closeIntro();beep(880,.06,'triangle',.04)}else consumeInputEdges();return true}
-function startRound(){if(DUEL){duelStartRound();return}roundDeaths={};assignRoundBases();placeLayout();for(let p of players){let s=spawns[p.baseSlot];Object.assign(p,{x:s.x,y:s.y,r:PLAYER_R,
- alive:true,protected:true,respawn:0,score:0,fill:0,fillState:'idle',pushT:0,pushFlash:0,...freshCharges(),immuneFlash:0,blockHitFx:0,blockBreakFx:0,parryFx:0,
- ...COMBAT_RESET,hp:settings.maxHealth,hpLag:settings.maxHealth,dmgFlashT:0,dmgFlashK:0,block:freshBlock(),phaseState:freshPhase(),phasedCars:new Set(),
- lastPhaseCars:new Set(),carGraceT:0,graceCars:new Set(),tauntReadyT:0});faceCenter(p);p.stats=loggedStats(p,freshStats());startTutorial(p)}hideFlow();
- simTime=0;seedTraffic();drawExt();phase='countdown';phaseTime=3;roundWinner=null;overtime=false;zoneScorerId=-1;zoneKingId=-1;zoneCount=0;zonePulse=null;
- clearScene(gameScene,players);shownCount=0;clearPause();hidePauseMenu();consumeInputEdges();show('game');buildHUD();updateHUD();last=performance.now();
- perfGrace(1000);matchLive=true;pauseDrawn=false;logRoundStart()}
+function startRound(){duelStartRound()}
 // The ability button (H or , on keyboard; RB or RT on a pad) drives only the player's own loadout: block or phase.
 // Light, Heavy and Grab are edges; mash counts any button edge (Push, Light, Heavy, Grab or the ability) for breaking free.
 function inputFor(p){return inputRaw(p)}
@@ -87,11 +64,10 @@ function updateTutorials(dt){for(let p of players){let s=p.tut;if(!s||!p.alive)c
 // The bubble: white, outlined in the player's colour, with a tail down to the head; keycaps match the player's device.
 // Near the top strip (where the HUD cards sit) it hangs below the feet instead, its tail pointing up.
 function tutContent(p){let j=p.input,step=p.tut.steps[p.tut.i],pad=j.type==='pad',g=pad?PAD_GLYPHS:keysets[j.keyset].glyphs;
- if(step==='move')return{keys:g.move,label:'Move'};if(step==='push')return{keys:g.push,label:'Push/Dash',sub:settings.pushChargeEnabled?'hold to charge':''};
+ if(step==='move')return{keys:g.move,label:'Move'};if(step==='push')return{keys:g.push,label:'Push/Dash'};
  if(step==='ability')return{keys:abilityGlyph(j),label:ABILITIES[p.ability].label,
   sub:'hold'};if(step==='fight'){let m=settings.attackMode,kb=keysets[j.keyset];
-  if(m==='split')return{keys:pad?['X','Y','B']:g.fight,label:'Light · Heavy · Grab'};return{keys:pad?['X','B']:[keyGlyph(kb.light),keyGlyph(kb.grab)],
-  label:m==='tap'?'Tap · Hold · Grab':'Bonk · Grab',sub:grabSnapOn()?'grab throws: aim with the stick':grabNone()?'grab picks up parts':'grab again to throw'}}
+  if(m==='split')return{keys:pad?['X','Y']:g.fight.slice(0,2),label:'Light · Heavy'};return{keys:pad?['X']:[keyGlyph(kb.light)],label:m==='tap'?'Tap · Hold':'Bonk'}}
  if(step==='taunt')return{keys:pad?['D-pad']:g.taunt,label:'Taunt',sub:'finish it to get pumped'};
  return podiumOn()?{lines:[['Climb the podium, stand ',['ALONE',p.color]],["on the Mayor's Seal to win!"]]}:{lines:[['Stand ',['ALONE',p.color],' on the'],["Mayor's Seal to win!"]]}}
 function drawTutorialBubble(p){if(!p.tut||!p.alive||phase!=='play')return;let c=tutContent(p),x=ctx,pop=Math.min(1,p.tut.t/.18),s=pop<1?.6+.5*Math.sin(pop*Math.PI/2)-.1*pop:1,KH=34,fs=24,pad=12,ico=k=>EXP.padIcons&&p.input.type==='pad'&&PAD_ICO[k];
@@ -148,19 +124,6 @@ function moveBodyAgainstWalls(o,dx,dy,r,margin=15){
  if(dy>0){for(let w of walls)if(o.x+r>w.x&&o.x-r<w.x+w.w&&o.y<=w.y-r&&targetY>w.y-r){targetY=Math.min(targetY,w.y-r-COLLISION_EPS);hitY=true}}else if(dy<0){for(let w of walls)if(o.x+r>w.x&&o.x-r<w.x+w.w&&o.y>=w.y+w.h+r&&targetY<w.y+w.h+r){targetY=Math.max(targetY,w.y+w.h+r+COLLISION_EPS);hitY=true}}
  o.y=targetY;recovered=pushOutOfWalls(o,r,margin)||recovered;return{hitX,hitY,recovered,movedX:o.x-startX,movedY:o.y-startY}
 }
-// Own movement first, then knockback, each sliding along walls and every obstacle. Knockback into an obstacle loses
-// its component into it, and the first such contact in a knockback counts as a slam.
+// Own movement (the taunt's walk) sliding along walls and every obstacle.
 function moveWalkingPlayer(p,dt){let r=playerWallRadius(p),own=moveBodyAgainstWalls(p,p.vx*dt,p.vy*dt,r,playerWallMargin(p));if(own.hitX)p.vx=0;
- if(own.hitY)p.vy=0;pushOutOfObstacles(p,r,BLOCK_WALK);let knocked=isKnockedBack(p),flying=inFlight(p),knock=moveBodyAgainstWalls(p,p.kx*dt,p.ky*dt,r,
- playerWallMargin(p));if(knock.hitX)p.kx=0;if(knock.hitY)p.ky=0;let hit=pushOutOfObstacles(p,r,BLOCK_WALK);
- if(flying&&(knock.hitX||knock.hitY||hit))throwImpact(p,'wall');if(hit){removeKnockbackInto(p,-hit.nx,-hit.ny);if(knocked&&!p.slamCounted){p.slamCounted=true;
- p.stats.obstacleSlams++;beep(90,.09,'square');if(settings.slamDamage>0)applyDamage(p,settings.slamDamage,'slam',null)}}p.stats.distance+=len(own.movedX,
- own.movedY)+len(knock.movedX,knock.movedY)}
-
-function cancelMotionForPush(p){p.vx=0;p.vy=0;p.pushLunge=null}
-// Push strength comes from pre-lunge velocity along the facing; the lunge's own speed adds no force.
-// strength (pushChargeMin..1) scales both the force and the lunge; the lunge keeps its full-strength speed and runs
-// for strength × pushLungeDuration, so a tap is a short hop and a full charge a long dodge. phasedThrough lists the
-// phasers this lunge has already passed through, so each counts once.
-function beginPushLunge(p,strength=1){let force=pushForceFor(p.vx*p.fx+p.vy*p.fy)*strength;p.vx=0;p.vy=0;p.pushLunge={x:p.fx,y:p.fy,time:Math.max(.001,settings.pushLungeDuration*strength),ending:false,force,strength,phasedThrough:new Set()}}
-function finishPushLunge(p,hit){if(!p.pushLunge)return;if(!hit)p.stats.pushLungesMissed++;p.pushLunge=null;p.vx=0;p.vy=0}
+ if(own.hitY)p.vy=0;pushOutOfObstacles(p,r,BLOCK_WALK);p.stats.distance+=len(own.movedX,own.movedY)}

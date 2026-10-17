@@ -174,12 +174,7 @@ function placeFences(){let v=fenceV(),x0=-GARDEN_EXT-50,w=W+2*GARDEN_EXT+100;wal
 function placeLayout(){placeRoad();let changed=applyZoom();placeFences();placeSpawns();placeObstacles();if(changed)layout()}
 // Penetration of a circle into one capsule, with the normal pointing out of the obstacle, or null when clear.
 function obstacleContact(o,r,ob){let dx=ob.bx-ob.ax,dy=ob.by-ob.ay,l2=dx*dx+dy*dy,t=l2?clamp(((o.x-ob.ax)*dx+(o.y-ob.ay)*dy)/l2,0,1):0,ex=o.x-ob.ax-dx*t,ey=o.y-ob.ay-dy*t,d=len(ex,ey),min=r+ob.r;if(d>=min)return null;return d>.001?{over:min-d,nx:ex/d,ny:ey/d}:{over:min,nx:0,ny:-1}}
-function overlapsObstacle(o,r,mask){return obstacles.some(ob=>ob.bit&mask&&obstacleContact(o,r,ob))}
 // Push a circle out of every obstacle in mask. Returns the last contact (normal away from the obstacle), or null.
 function pushOutOfObstacles(o,r,mask){let hit=null;for(let pass=0;pass<3;pass++){let moved=false;for(let ob of obstacles){if(!(ob.bit&mask))continue;
  let c=obstacleContact(o,r,ob);if(!c)continue;o.x+=c.nx*(c.over+COLLISION_EPS);o.y+=c.ny*(c.over+COLLISION_EPS);hit={nx:c.nx,ny:c.ny,ob};moved=true}
  if(!moved)break}return hit}
-// A lunge that ends over a Hurdle lands at the nearest clear spot along the lunge line, trying ahead before behind.
-function landClearOfHurdle(p){let r=playerWallRadius(p),m=playerWallMargin(p)+r;for(let s=2;s<=260;s+=2)for(let dir of [1,-1]){let q={x:p.x+p.fx*s*dir,
- y:p.y+p.fy*s*dir};if(q.x<m-sideReach()||q.y<m||q.x>W-m+sideReach()||q.y>H-m||walls.some(w=>pointRect(q.x,q.y,r,w)))continue;if(!overlapsObstacle(q,r,
- BLOCK_WALK)){p.x=q.x;p.y=q.y;return}}}

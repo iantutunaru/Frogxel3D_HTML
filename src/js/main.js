@@ -29,9 +29,7 @@ function updateCountdownCallout(){if(DUEL||phase!=='countdown'||paused||resumeTi
 function inMatchPlay(){return phase==='countdown'||phase==='play'}
 // updateFlow runs first so a round that ends in this step receives no further simulation.
 // kungfu-combat: the duel (src/js/duel.js) runs instead of King of the Hill.
-function simulate(dt){updateFlow(dt);if(!inMatchPlay())return;if(logLive())mlog.t+=dt;if(DUEL){simTime+=dt;duelStep(dt);return}updateTraffic(dt);
- if(phase==='countdown'){countdownTaunts(dt);return}simTime+=dt;updatePlayers(dt);updateTutorials(dt);updateCarGrace(dt);checkTrafficHits();
- updateOutOfBounds(dt);updateThreats();updateZone(dt);updateRoundTime();logStep()}
+function simulate(dt){updateFlow(dt);if(!inMatchPlay())return;if(logLive())mlog.t+=dt;simTime+=dt;duelStep(dt)}
 // Pause menu: any joined player opens it (Esc, or Start on their gamepad), and hiding the tab opens it too. Navigate
 // with the D-pad or left stick and A, the arrows or either keyboard's up and down and Enter, Space or a Push key, or
 // the mouse. B, Start or a keyboard's Ability resumes.

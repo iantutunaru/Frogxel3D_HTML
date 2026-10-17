@@ -83,7 +83,6 @@ SX_TABS.push(
   {s:'Gore',rows:[
    {k:'goreLevel',l:'Gore level',o:[[0,'Off'],[1,'Cartoon'],[2,'Full']]},
    {k:'partLife',l:'Part lifetime',r:[2,15,0.5]},
-   {k:'partPickRefresh',l:'Pick-up restarts lifetime',c:1,h:'X39.04: picking up a part restarts its lifetime'},
    {k:'poolFade',l:'Blood pool fade',r:[2,30,1]},
    {k:'footprints',l:'Bloody footprints',c:1,h:'After walking through a pool; Full gore'},
    {k:'footprintFade',l:'Footprint fade',r:[1,10,0.5],n:'footprints'},
@@ -92,15 +91,7 @@ SX_TABS.push(
    {k:'ragdollBounce',l:'Ragdoll bounciness',r:[0,0.8,0.05]},
    {k:'groundFriction',l:'Ground friction',r:[0.5,10,0.5]},
    {k:'kickStrength',l:'Kick strength',r:[0,600,20],h:'Walking into a part'},
-   {k:'puntStrength',l:'Punt strength',r:[0,1200,40],h:'Strike a part'},
-   {k:'throwSpeed',l:'Part throw speed',r:[200,1400,40]}]},
-  {s:'Part damage',h:'X39.05',rows:[
-   {k:'partDamage',l:'Part damage',r:[0,100,1],h:'A thrown or punted part, until its first bounce'},
-   {k:'crownDamage',l:'Crown damage',r:[0,150,1]},
-   {k:'crownDurability',l:'Crown durability',r:[1,10,1],h:'Player hits before it breaks'},
-   {k:'partHitFlinch',l:'Victim flinch',r:[0,1,0.05]},
-   {k:'partHitKnockback',l:'Knockback',r:[0,1500,25]},
-   {note:'Parts and eyeballs break on any player hit; the crown cracks and lasts until it breaks or the round ends. Block absorbs a part for the light-strike stamina cost; a parry sends it back.'}]},
+   {k:'puntStrength',l:'Punt strength',r:[0,1200,40],h:'Strike a part'}]},
   {s:'Comedy',rows:[
    {k:'reactions',l:'Survivor reactions',c:1,h:'Living players near a death pull a horror face'},
    {k:'reactionRadius',l:'Reaction radius',r:[60,400,10],n:'reactions'},
@@ -162,8 +153,7 @@ SX_TABS.push(
    {k:'cameraMargin',l:'Camera margin',r:[-120,200,10]}]}]},
 {id:'debug',g:'view',name:'Debug',pv:[],secs:[
   {s:'Debug',rows:[
-   {k:'debugOverlay',l:'Debug overlay',c:1,h:'F3 toggles it during play'},
-   {k:'fxLungeAim',l:'Lunge aim while charging',c:1,h:'Debug; always on with the debug overlay'}]},
+   {k:'debugOverlay',l:'Debug overlay',c:1,h:'F3 toggles it during play'}]},
   {s:'Latency & diagnostics',rows:[
    {k:'lowLatencyCanvas',l:'Low-latency canvas',c:1,h:'Experimental: frames may tear, and Chrome may not grant it; the F2 overlay says'},
    {k:'perfOverlay',l:'Performance overlay',c:1,h:'F2 toggles it anywhere'}]}]},

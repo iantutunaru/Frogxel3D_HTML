@@ -1,95 +1,7 @@
-// Combat previews. Each one is scripted from the loop time, so it always shows the current settings. Frogs stand in
-// world units at a fixed preview scale, drawn exactly as in the arena (drawPlayer, with its combat cues).
+// Settings previews: car damage, waves, traffic, bounds, and the settings preview loop (drawPreviews, PREVIEW_DRAWS). The
+// grapple, damage and push previews left in kungfu-combat S5 with the mechanics they showed. Each one is scripted from
+// the loop time, so it always shows the current settings; spawns sit at the end of the file.
 function hitsToKO(dmg){return dmg>0?Math.ceil(settings.maxHealth/dmg-1e-9):Infinity}
-function pvCombatFrog(slot,x,y,fx){let p=pvFrog(slot,x,y);p.fx=fx;p.fy=0;p.sp=AV_SPECIES[slot];return p}
-// Knockback distance travelled t seconds after a hit of speed v (friction KNOCKBACK_FRICTION), and the speed left.
-function pvSlide(v,t){let e=Math.exp(-KNOCKBACK_FRICTION*Math.max(0,t));return{d:v/KNOCKBACK_FRICTION*(1-e),v:v*e}}
-function pvGround(x,y0,h){x.fillStyle=PAL.land;x.fillRect(8,y0,484,h);x.fillStyle=PAL.slab;for(let i=0;i<484;i+=44)x.fillRect(8+i,y0,1.5,h)}
-// Grapple preview, following grabMode. Current: grab, drag and throw; grab and mash free; grab and counter.
-function drawGrapplePreview(){let c=$('#grapplePreview');if(!c)return;let x=c.getContext('2d');if(grabSnapOn())drawSnapPreview(x);else if(grabNone())drawNoGrabPreview(x);else drawCurrentGrapplePreview(x)}
-// Snap: a grab (into a raised Block) swings the victim round to the aim and throws, with the arrow and trail; two grabs
-// clash; under Guard-breaker only, a grab at an unguarded critter flashes them immune and misses.
-function drawSnapPreview(x){let now=performance.now()*.001,G=settings.snapStartup,A=settings.snapActive,W=settings.snapWindup,guardOnly=settings.grabGuardOnly,
-  segs=[{n:'throw',dur:G+W+1.5},{n:'clash',dur:G+1.3},...(guardOnly?[{n:'refuse',dur:G+A+settings.grabMissRecovery+1}]:[])],total=segs.reduce((a,g)=>a+g.dur,0),lt=now%total,si=0;while(lt>segs[si].dur){lt-=segs[si].dur;si++}let sc=segs[si].n,t=lt-.2,s=.8;
- x.clearRect(0,0,500,210);x.fillStyle='#13161a';x.fillRect(0,0,500,210);pvGround(x,8,140);
- let a=pvCombatFrog(2,90,130,1),v=pvCombatFrog(3,90+2*PLAYER_R+settings.grabReach*.6,130,-1),d=2*PLAYER_R+2,label='',stamp='',stampColor='#fff',stampAt=v,trail=null,arrow=false;
- let aim=-.18,face=k=>{let an=aim*k;a.fx=Math.cos(an);a.fy=Math.sin(an)};
- if(sc==='throw'){if(guardOnly)v.block.blocking=t<G+.02;
-  if(t<0){}else if(t<G){a.atk={kind:'grab',t,hit:new Set()};label=guardOnly?'Grab start-up · a raised Block: grabbable':'Grab start-up'}
-  else if(t<G+W){let u=t-G;face(clamp(u/(W*.6),0,1));v.x=a.x+a.fx*d;v.y=a.y+a.fy*d;v.fx=-a.fx;v.fy=-a.fy;a.holding=v;v.heldBy=a;a.snapHold=true;a.holdT=W-u;arrow=settings.fxThrowArrow;label=`Wind-up ${W}s · aim with the stick · neither can be hit`}
-  else{let w=t-G-W,F=throwForceNow(),D=pushDistanceFor(F),k=Math.min(1,300/Math.max(1,D)),pos=tt=>{let sl=pvSlide(F,tt);return{x:a.x+a.fx*(d+sl.d*k),y:a.y+a.fy*(d+sl.d*k)}};face(1);let p0=pos(w);v.x=p0.x;v.y=p0.y;v.kx=pvSlide(F,w).v;v.knockActive=true;v.fx=-1;
-   a.throwFxT=Math.max(0,THROW_FX-w);v.hp=settings.maxHealth-throwDmg();v.hpLag=v.hp;v.trailColor=a.color;if(settings.fxThrowTrail){trail=[];for(let tt=Math.max(0,w-TRAIL_LIFE);tt<=w+1e-6;tt+=.02){let q=pos(tt);trail.push({x:q.x,y:q.y,t:tt})}}
-   let landed=pvSlide(F,w).v<=settings.knockbackStopSpeed*20;
-    label=landed?`Landed · immune to grabs for ${settings.snapImmunity}s`:`Throw · ${throwDmg()} hp · ${Math.round(D)}u${throwImpactOn()?` · +${settings.throwImpactDamage} on impact`:''}`;
-    if(w<.6){stamp='THROW';stampColor=a.color}if(landed)v.immuneFlash=.3*(Math.sin(now*12)>0?1:0)}}
- else if(sc==='clash'){a.x=150;v.x=150+2*PLAYER_R+settings.grabReach*.6;
-  if(t<0){}else if(t<G){a.atk={kind:'grab',t,hit:new Set()};v.atk={kind:'grab',t,hit:new Set()};label='Two grabs at once…'}
-  else{let w=t-G,sl=pvSlide(CLASH_KNOCK,w);a.x-=sl.d;v.x+=sl.d;a.kx=-sl.v;v.kx=sl.v;label='…clash: both bounce apart, nobody is thrown';if(w<.7){stamp='CLASH!';stampColor='#fff3c4';stampAt={x:(a.x+v.x)/2,y:a.y}}}}
- else{if(t<0){}else if(t<G+A){a.atk={kind:'grab',t,hit:new Set()};label='Guard-breaker only: grabbing a critter who isn\'t guarding…'}else{let w=t-G-A;a.atk={
-  kind:'grab',t,hit:new Set(),missed:true,done:true};v.immuneFlash=w<.3?.3-w:0;label=`…flashes them immune: a miss, ${settings.grabMissRecovery}s recovery`}}
- x.save();x.translate(8,8);x.scale(s,s);if(trail)drawThrowTrail(x,v,trail,Math.max(0,t-G-W));if(arrow)drawThrowArrow(x,a,v,now);for(let p of [a,v].sort((m,n)=>m.y-n.y))drawPlayer(p,x);
- if(stamp){x.translate(stampAt.x,stampAt.y-PLAYER_R*3);x.font='900 24px system-ui';x.textAlign='center';x.lineJoin='round';x.lineWidth=6;x.strokeStyle=PAL.ink;x.strokeText(stamp,0,0);x.fillStyle=stampColor;x.fillText(stamp,0,0)}x.restore();
- x.textAlign='left';x.font='bold 12px system-ui';x.fillStyle=PAL.ink;x.fillText(label,16,26);
- x.fillStyle='#ddd';x.font='12px system-ui';
-  [`Snap · ${G}s start-up, live ${A}s · reach ${settings.grabReach}u · miss ${settings.grabMissRecovery}s · ${guardOnly?'only on guarding, Broken, Exhausted or stunned':'ignores Block'}`,
-  `Wind-up ${W}s · ${settings.snapCounter?`counter ${settings.grabCounterWindow}s`:'no mash or counter'} · immune ${settings.snapImmunity}s after landing (thrower ${settings.grabImmunity}s)`,
-  throwImpactOn()?`Impact: walls, buildings, obstacles, cars${settings.throwBowling?' and players (both take it)':''} · once per throw`:damageC3()?'Throw impact off':'Damage tune X39.08: throws at the Push force, no impact'].forEach((v,
-  i)=>x.fillText(v,8,170+i*16))}
-// None: Grab picks up the crown and throws it; a grab at a critter does nothing and costs no recovery.
-function drawNoGrabPreview(x){let now=performance.now()*.001,G=settings.grabStartup,segs=[{n:'crown',dur:G+1.9},{n:'pass',dur:G+1}],total=segs.reduce((a,g)=>a+g.dur,0),lt=now%total,si=0;while(lt>segs[si].dur){lt-=segs[si].dur;si++}let sc=segs[si].n,t=lt-.2,s=.8;
- x.clearRect(0,0,500,210);x.fillStyle='#13161a';x.fillRect(0,0,500,210);pvGround(x,8,140);
- let a=pvCombatFrog(2,90,130,1),v=pvCombatFrog(3,90+2*PLAYER_R+settings.grabReach*.6,130,-1),label='',crown=null;
- if(sc==='crown'){let cx=a.x+2*PLAYER_R+10;if(t<0){crown={x:cx,z:0}}else if(t<G){a.atk={kind:'grab',t,hit:new Set()};crown={x:cx,z:0};
-  label='Grab reaches for the crown'}else if(t<G+.6){crown={x:a.x,z:PLAYER_R*3.4};label='Carried overhead · Grab, Light or Heavy throws it'}else{let w=t-G-.6,
-  fl=Math.min(w,.55);crown={x:a.x+settings.throwSpeed*.6*fl,z:Math.max(0,PLAYER_R*3.4+180*fl-520*fl*fl)};
-  label=`Thrown · it hurts (${settings.crownDamage} hp) and breaks after ${settings.crownDurability}`}
-  v.x=420}
- else{if(t>=0&&t<G)a.atk={kind:'grab',t,hit:new Set()};label=t<G?'Grab at a critter…':'…does nothing: critters can\'t be grabbed, and there\'s no miss recovery'}
- x.save();x.translate(8,8);x.scale(s,s);for(let p of [a,v].sort((m,n)=>m.y-n.y))drawPlayer(p,x);if(crown){x.save();x.translate(crown.x,a.y+PLAYER_R*.4-crown.z);drawCrown(x,PLAYER_R*1.3);x.restore()}x.restore();
- x.textAlign='left';x.font='bold 12px system-ui';x.fillStyle=PAL.ink;x.fillText(label,16,26);
- x.fillStyle='#ddd';x.font='12px system-ui';['None · Grab never seizes a critter',
-  'Grab picks up body parts, eyeballs and the crown; Grab, Light or Heavy throws them',
-  `Part ${settings.partDamage} hp · crown ${settings.crownDamage} hp, ${settings.crownDurability} hits · throw speed ${settings.throwSpeed}u/s`].forEach((v,
-  i)=>x.fillText(v,8,170+i*16))}
-function drawCurrentGrapplePreview(x){let now=performance.now()*.001,G=settings.grabStartup,hold=Math.min(1,settings.grabHoldTime),mashT=Math.min(1.2,settings.grabBreakPresses/6),
-  segs=[{n:'throw',dur:G+hold+1.3},{n:'break',dur:G+mashT+1.2},{n:'counter',dur:G+.1+1.6}],total=segs.reduce((a,g)=>a+g.dur,0),lt=now%total,si=0;while(lt>segs[si].dur){lt-=segs[si].dur;si++}let sc=segs[si].n,t=lt-.2,s=.8;
- x.clearRect(0,0,500,210);x.fillStyle='#13161a';x.fillRect(0,0,500,210);pvGround(x,8,140);
- let a=pvCombatFrog(2,110,118,1),v=pvCombatFrog(3,110+2*PLAYER_R+settings.grabReach*.6,118,-1),d=2*PLAYER_R+2,label='',stamp='',stampColor='#fff';
- let seat=(g,q)=>{q.x=g.x+g.fx*d;q.y=g.y;q.fx=-g.fx;g.holding=q;q.heldBy=g};
- if(t<0){}else if(t<G){a.atk={kind:'grab',t,hit:new Set()};label='Grab start-up'}
- else if(sc==='throw'){let u=t-G;if(u<hold){a.x+=u*settings.moveSpeed*settings.grabDragScale;seat(a,v);a.holdT=settings.grabHoldTime-u;
-  label=`Holding · drag at ${Math.round(settings.grabDragScale*100)}% · Grab again throws`}else{let w=u-hold;
-  a.x+=hold*settings.moveSpeed*settings.grabDragScale;let sl=pvSlide(throwForceNow(),w);v.x=a.x+d+sl.d;v.kx=sl.v;v.fx=-1;a.throwFxT=Math.max(0,THROW_FX-w);
-  v.hp=settings.maxHealth-throwDmg();v.hpLag=v.hp;
-  label=`Grab again throws · ${throwDmg()} hp · ${Math.round(pushDistanceFor(throwForceNow()))}u${throwImpactOn()?` · +${settings.throwImpactDamage} on impact`:''}`;
-  if(w<.6){stamp='THROW';stampColor=a.color}}}
- else if(sc==='break'){let u=t-G;if(u<mashT){seat(a,v);v.mash=Math.min(settings.grabBreakPresses-1,Math.floor(u/mashT*settings.grabBreakPresses));
-  v.mashFx=(u*settings.grabBreakPresses/mashT)%1<.3?MASH_FX:0;v.counterT=Math.max(0,settings.grabCounterWindow-u);v.canCounter=true;
-  label=`Mash any button: ${v.mash}/${settings.grabBreakPresses}`}else{let w=u-mashT,sl=pvSlide(BREAK_KNOCK,w);v.x=a.x+d+sl.d;a.x-=sl.d;v.kx=sl.v;a.kx=-sl.v;
-  label='Broke free: both pushed apart';if(w<.7){stamp='FREE!';stampColor=v.color}}}
- else{let u=t-G;if(u<.1){seat(a,v);v.counterT=settings.grabCounterWindow-u;v.canCounter=true;label=`Counter window ${settings.grabCounterWindow}s: press Grab`}
-  else{let w=u-.1;v.fx=-1;a.fx=-1;seat(v,a);v.holdT=settings.grabHoldTime-w;v.spinFx=Math.max(0,SPIN_FX-w);
-  label='Reversal: the victim holds the grabber (no counter back)';if(w<.9){stamp='REVERSAL';stampColor=v.color}}}
- x.save();x.translate(8,8);x.scale(s,s);if(settings.fxThrowArrow)for(let g of [a,v])if(g.holding)drawThrowArrow(x,g,g.holding,now);for(let p of [a,v].sort((m,n)=>m.y-n.y))drawPlayer(p,x);
- if(stamp){let q=sc==='counter'?a:v;x.translate(q.x,q.y-PLAYER_R*3);x.font='900 24px system-ui';x.textAlign='center';x.lineJoin='round';x.lineWidth=6;x.strokeStyle=PAL.ink;x.strokeText(stamp,0,0);x.fillStyle=stampColor;x.fillText(stamp,0,0)}x.restore();
- x.textAlign='left';x.font='bold 12px system-ui';x.fillStyle=PAL.ink;x.fillText(label,16,26);
- x.fillStyle='#ddd';x.font='12px system-ui';
-  [`Grab ${settings.grabStartup}s start-up · reach ${settings.grabReach}u · miss ${settings.grabMissRecovery}s · ${settings.grabGuardOnly?'only on guarding, Broken, Exhausted or stunned':'ignores Block'}`,
-  `Hold ${settings.grabHoldTime}s · break ${settings.grabBreakPresses} presses · counter ${settings.grabCounterWindow}s · immunity ${settings.grabImmunity}s`,
-  throwImpactOn()?`Impact: walls, buildings, obstacles, cars${settings.throwBowling?' and players (both take it)':''} · once per throw`:damageC3()?'Throw impact off':'Damage tune X39.08: throws at the Push force, no impact'].forEach((v,
-  i)=>x.fillText(v,8,170+i*16))}
-// Damage preview: the four damage looks at 100%, 70%, 45% and 20% health; each takes the preview hit in turn, with
-// its flash at that hit's weight.
-let pvDamage=17;
-function drawDamagePreview(){let c=$('#damagePreview');if(!c)return;let x=c.getContext('2d'),now=performance.now()*.001,k=damageK(pvDamage),dur=.08+.22*k,levels=[1,.7,.45,.2],names=['Full','Below 75%','Below 50%','Below 25%'],s=.85;
- x.clearRect(0,0,500,200);x.fillStyle='#13161a';x.fillRect(0,0,500,200);pvGround(x,8,128);
- x.save();x.translate(8,8);x.scale(s,s);levels.forEach((lv,i)=>{let p=pvCombatFrog(i,70+i*135,92,0);p.fy=1;p.hp=lv*settings.maxHealth;p.hpLag=p.hp;let ph=(now-i*.45)%1.8;if(settings.fxDamageFlash&&ph<dur){p.dmgFlashT=dur-ph;p.dmgFlashDur=dur;p.dmgFlashK=k}drawPlayer(p,x)});x.restore();
- x.font='11px system-ui';x.textAlign='center';levels.forEach((lv,i)=>{x.fillStyle=PAL.ink;x.fillText(settings.fxDamageLook?names[i]:`${Math.round(lv*100)}%`,8+(70+i*135)*s,128)});x.textAlign='left';
- x.fillStyle='#ddd';x.font='12px system-ui';let car=type=>hitsToKO(carDamageFor(type,previewSpeed(type)));
- [`Hit of ${pvDamage}: flash ${settings.fxDamageFlash?dur.toFixed(2)+'s':'off'} · hit-stop ${Math.round(settings.hitStopMs*(.4+.9*k))}ms · look ${settings.fxDamageLook?'on':'off'} · bars ${settings.fxHealthBars?'on':'off'}`,
-  `Hits to KO from full: light ${hitsToKO(settings.lightDamage)} · heavy ${hitsToKO(heavyDmg())} · throw ${hitsToKO(throwDmg())} · taxi ${settings.carsLethal?1:car('car')} · truck ${settings.carsLethal?1:car('truck')} · sport ${settings.carsLethal?1:car('sport')}`,
-  settings.healthRegen?`Regenerates ${settings.healthRegen} hp/s after ${settings.healthRegenDelay}s without damage`:'No regeneration: health returns on respawn and each round'].forEach((v,
-  i)=>x.fillText(v,8,152+i*17))}
 // Car damage table: each vehicle's speed and damage against the health pool, hits to KO, and the stagger (Classic: its
 // damage formula and throw distance).
 function drawCarDamagePreview(){let c=$('#carDamagePreview');if(!c)return;let x=c.getContext('2d'),max=settings.maxHealth,bw=160;x.clearRect(0,0,500,150);x.fillStyle='#13161a';x.fillRect(0,0,500,150);
@@ -139,12 +51,9 @@ function drawWavePreview(){let c=$('#wavePreview');if(!c)return;c.hidden=!wavesO
   x.fillStyle=i===shown?'#ffd23f':p.on?'#ccd':'#5d636c';
   x.fillText(`${p.on?'■':'□'} ${p.name} · ${TIER_NAMES[p.tier][0]} · ${p.cars.length} veh · ${wpCache.plans[i].end.toFixed(1)}s`,8+col*246,yy)})}
  // Only the open category's previews are drawn each frame; the rest catch up when their tab opens.
- const PREVIEW_DRAWS=[['boundsPreview',
-  drawBoundsPreview],['oobPreview',drawOobPreview],['grapplePreview',drawGrapplePreview],['damagePreview',
-  drawDamagePreview],['carDamagePreview',drawCarDamagePreview],['avatarPreview',drawAvatarPreview],['comicPreview',drawComicPreview],['pushPreview',
-  drawPushPreview],['chargePosePreview',drawChargePosePreview],['chargePreview',drawChargePreview],['chargeTimeline',drawChargeTimeline],['phaseMeterPreview',drawPhaseMeterPreview],
-  ['phaseCrossPreview',drawPhaseCrossPreview],['deathPreview',drawDeathPreview],['slapPreview',drawSlapPreview],['cameraPreview',drawCameraPreview],
-  ['outlinePreview',drawOutlinePreview]];
+ const PREVIEW_DRAWS=[['boundsPreview',drawBoundsPreview],['oobPreview',drawOobPreview],['carDamagePreview',drawCarDamagePreview],['avatarPreview',drawAvatarPreview],
+  ['comicPreview',drawComicPreview],['phaseMeterPreview',drawPhaseMeterPreview],['phaseCrossPreview',drawPhaseCrossPreview],['deathPreview',drawDeathPreview],
+  ['slapPreview',drawSlapPreview],['cameraPreview',drawCameraPreview],['outlinePreview',drawOutlinePreview]];
  function pvOn(id){return!!document.getElementById(id)?.closest(EXP.settingsRework?'.cat.active,#sxPv':'.cat.active')}
  function drawPreviews(){for(let [id,f] of PREVIEW_DRAWS)if(pvOn(id))f();let c=$('#movePreview'),x=c.getContext('2d');
   if(terrainActive('ice')&&pvOn('movePreview')){x.clearRect(0,0,c.width,c.height);x.fillStyle='#171a1f';x.fillRect(0,0,c.width,c.height);x.fillStyle='#367b91';
@@ -153,11 +62,6 @@ function drawWavePreview(){let c=$('#wavePreview');if(!c)return;c.hidden=!wavesO
   x.beginPath();x.moveTo(22,25);x.lineTo(112,25);x.moveTo(112,25);x.lineTo(112,52);x.stroke();x.beginPath();x.moveTo(272,25);x.bezierCurveTo(272+ice*.45,25,
   272+ice-turn,74,272+ice,74);x.stroke();x.fillStyle='#eee';x.font='12px sans-serif';x.fillText('normal: instant turn / stop',12,75);
   x.fillText('slip: wide turn / long stop',260,75)}
- if(pvOn('forcePreview')){c=$('#forcePreview');x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);x.fillStyle='#13161a';x.fillRect(0,0,500,84);
-  let lungeRead=Math.min(100,settings.pushLungeDistance*1.5),stop=Math.min(settings.knockbackStopSpeed,settings.pushForce-.001),pushDistance=Math.max(0,
-  (settings.pushForce-stop)/KNOCKBACK_FRICTION),pushRead=Math.min(105,pushDistance);x.strokeStyle='#ff8b55';x.lineWidth=5;x.beginPath();x.moveTo(185,24);
-  x.lineTo(185+lungeRead,24);x.stroke();x.strokeStyle='#f6c85f';x.beginPath();x.moveTo(185,53);x.lineTo(185+pushRead,53);x.stroke();x.fillStyle='#eee';
-  x.font='12px sans-serif';x.fillText(`lunge ${settings.pushLungeDistance}u/${settings.pushLungeDuration}s · push ${Math.round(pushDistance)}u`,170,76)}
  // Three preview lanes, each a repeating 30-vehicle cycle: an avenue lane with trucks, a sport lane, and an avenue lane
  // running the other way. Below the road, a legend names each vehicle colour.
  if(pvOn('wavePreview'))drawWavePreview();c=$('#trafficPreview');c.hidden=wavesOn();if(!wavesOn()&&pvOn('trafficPreview')){x=c.getContext('2d');x.clearRect(0,0,

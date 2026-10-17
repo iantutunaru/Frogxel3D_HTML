@@ -237,9 +237,8 @@ function playerCritter(list,p,t,dt){let cheer=phase==='roundEnd'&&p===roundWinne
  for(let [k,v,T,lo,hi] of [['ta','va',clamp(-yr*.09,-1,1),-1.1,1.1],['tb','vb',.25*walk+.4*kb-.08,-.25,.7],['ea','ve',-.45*walk-.3*kb,-.8,.4]]){q[v]+=(60*(T-q[k])-9*q[v])*dt;q[k]=clamp(q[k]+q[v]*dt,lo,hi)}
  let tilt=pose==='knock'&&!cheer&&(p.kx||p.ky)?{x:kn.x,z:kn.y,a:.38}:p.carGraceT>0?{x:1,z:0,a:Math.sin(t*28)*.22*p.carGraceT/Math.max(.01,settings.carHitGrace)}:null;
  p.gait3=(p.gait3??p.id*1.7)+dt*14*(.45+.55*walk);
- let ck=p.carry?carryKind(p.carry):null,out=ck||tt?{}:null,yaw3=p.yaw3+(p.spinFx>0?(1-p.spinFx/SPIN_FX)*TAU*(p.avFlip||1):0);
- critter3D(list,{sp:avSpecies(p),color:avatarColor(p),x:p.x+mashWiggle(p),z:p.y,yaw:yaw3,R:crR(p),pose,t,walk,phase:p.gait3,
-  charge:chargePoseK(p),full:p.chargeT!=null&&chargeStrength(p.chargeT)>=.999,
+ let ck=p.carry?carryKind(p.carry):null,out=ck||tt?{}:null,yaw3=p.yaw3;
+ critter3D(list,{sp:avSpecies(p),color:avatarColor(p),x:p.x,z:p.y,yaw:yaw3,R:crR(p),pose,t,walk,phase:p.gait3,
    face:p.faceFix?p.faceFix:cheer?'happy':tt?(tt.rude&&tt.kind!=='butt'?'annoyed':'happy'):p.horrorT>0?'horror':p.pumpT>0?'smug':p.annoyT>0?'annoyed':pose==='charge'?'strain':null,
    pumped:p.pumpT>0?{k:clamp(p.pumpT/PUMP_EASE,0,1),age:settings.tauntBuffTime-p.pumpT,e:critterHud()?clamp(p.pumpT/PUMP_EMBER_EASE,0,1):null}:null,taunt:tt?{
    kind:tt.kind,k:tt.t/tt.dur,rude:tt.rude}:null,y:(cheer?Math.abs(Math.sin(t*6))*crR(p)*.35:0)+kerbLift(p.x,p.y),

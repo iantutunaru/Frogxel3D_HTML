@@ -1,5 +1,5 @@
 function pvFrog(slot,x,y){return{id:slot,name:names[slot],color:colors[slot],x,y,r:PLAYER_R,fx:0,fy:1,alive:true,protected:false,respawn:0,kx:0,ky:0,
- pushFlash:0,immuneFlash:0,blockHitFx:0,blockBreakFx:0,block:freshBlock(),phaseState:freshPhase(),hp:settings.maxHealth,hpLag:settings.maxHealth,flinchT:0,
+ pushFlash:0,immuneFlash:0,phaseState:freshPhase(),hp:settings.maxHealth,hpLag:settings.maxHealth,flinchT:0,
  atk:null,bounds:{w:PV_W,h:PV_H}}}
 function pvReset(){let victim=pvFrog(0,PV_VICTIM_X,pv.credit?225:PV_LANE),pusher=pvFrog(1,PV_VICTIM_X,160),type=pv.type,L=VEHICLES[type].length,speed=Math.max(450,previewSpeed(type));
  victim.spawn=PV_SPAWN;pv.scene=makeScene(pv.sound,false);resetFeedback(victim);resetFeedback(pusher);
@@ -59,15 +59,11 @@ function drawDeathPreview(){let c=$('#deathPreview');if(!c)return;let now=perfor
 // HUD: one card per player beside the arena at their spawn's side and height. Values are written to the
 // DOM only when they change; the debug readouts refresh ten times a second.
 const ICONS={skull:'<svg viewBox="0 0 24 24"><path d="M12 2a9 9 0 0 0-9 9c0 3 1.5 5.4 4 6.8V21h10v-3.2c2.5-1.4 4-3.8 4-6.8a9 9 0 0 0-9-9z" fill="currentColor"/><circle cx="8.5" cy="11" r="2.4" fill="var(--pc)"/><circle cx="15.5" cy="11" r="2.4" fill="var(--pc)"/><path d="M10 21v-3M14 21v-3" stroke="var(--pc)" stroke-width="1.6"/></svg>',
- shield:'<svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.4 9.2-8 11-4.6-1.8-8-6-8-11V5z" fill="currentColor"/></svg>',
- shieldBroken:'<svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.4 9.2-8 11-4.6-1.8-8-6-8-11V5z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M13 3l-3 6 4 3-3 5 1 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
  ghost:'<svg viewBox="0 0 24 24"><path d="M12 2a8 8 0 0 0-8 8v12l2.7-2.2L9.3 22 12 19.8 14.7 22l2.6-2.2L20 22V10a8 8 0 0 0-8-8z" fill="currentColor"/><circle cx="9" cy="10.5" r="1.8" fill="#fff"/><circle cx="15" cy="10.5" r="1.8" fill="#fff"/></svg>',
  ghostOff:'<svg viewBox="0 0 24 24"><path d="M12 2.5a7.5 7.5 0 0 0-7.5 7.5v11l2.5-2 2.5 2 2.5-2 2.5 2 2.5-2 2.5 2V10A7.5 7.5 0 0 0 12 2.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M3 3l18 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
  star:'<svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.7 7-6.3-3.8-6.3 3.8 1.7-7L2 9.2l7.1-.6z" fill="currentColor"/></svg>',
  drain:'<svg viewBox="0 0 24 24"><path d="M12 3v14M5 11l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
- hand:'<svg viewBox="0 0 24 24"><path d="M7 12V5.5a1.5 1.5 0 0 1 3 0V11V4a1.5 1.5 0 0 1 3 0v7V5a1.5 1.5 0 0 1 3 0v6.5V8a1.5 1.5 0 0 1 3 0v6c0 4.4-3.1 8-7.5 8S5 19 4 16l-1.5-3.6a1.4 1.4 0 0 1 2.5-1.3L7 14z" fill="currentColor"/></svg>',
- heart:'<svg viewBox="0 0 24 24"><path d="M12 21s-8-5.3-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.7-8 11-8 11z" fill="currentColor"/></svg>',
- tired:'<svg viewBox="0 0 24 24"><rect x="2" y="7" width="17" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2.2"/><rect x="20" y="10" width="2.5" height="4" rx="1" fill="currentColor"/><path d="M7 15l3-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>'};
+ heart:'<svg viewBox="0 0 24 24"><path d="M12 21s-8-5.3-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.7-8 11-8 11z" fill="currentColor"/></svg>'};
 let hudEls=new Map(),hudLast={},debugNext=0;
 // The crown badge (HUD cards, round tally, awards).
 const CROWN_SVG='<svg viewBox="0 0 40 32" aria-hidden="true"><path d="M5 26 3 8l9 7 8-12 8 12 9-7-2 18z" fill="#ffcf3f" stroke="#2a1e33" stroke-width="2.6" stroke-linejoin="round"/><path d="M5 26h30v4H5z" fill="#e8a417" stroke="#2a1e33" stroke-width="2.6" stroke-linejoin="round"/><circle cx="20" cy="18" r="3" fill="#ff5c7c" stroke="#2a1e33" stroke-width="1.6"/><circle cx="3" cy="8" r="2.4" fill="#fff3b0"/><circle cx="20" cy="3" r="2.4" fill="#fff3b0"/><circle cx="37" cy="8" r="2.4" fill="#fff3b0"/></svg>';
@@ -78,48 +74,39 @@ function buildHUD(){for(let el of $$('.pcard'))el.remove();hudEls.clear();hudLas
   <div class="mid"><div class="score"><b>0.0</b><small>/ ${settings.zoneFillTime}</small></div><div class="status">
   </div><i class="pready"></i><i class="pump" title="Pumped"><svg viewBox="0 0 20 20">
   <path d="M10.4 2.2c.6 3.4 4.6 4.6 4.6 9.3a5 5 0 0 1-10 0c0-2.6 1.6-3.7 2-5.6 1 .8 1.3 1.9 1.6 3 1.6-1.6 2.2-4 1.8-6.7z" fill="#ff7a00" stroke="#8a3200" stroke-width="1.2" stroke-linejoin="round"/>
-  <path d="M10 11.2c1 1.3 2.4 2 2.4 3.6a2.4 2.4 0 0 1-4.8 0c0-1.3.9-1.8 1.4-2.8.4.5.6.9.6 1.4.5-.7.6-1.4.4-2.2z" fill="#ffd23f"/></svg></i><div class="chg">
-  </div></div><div class="stam" data-label="${p.ability==='phase'?'PHASE':'BLOCK'}"><i></i><b class="gring"></b></div><div class="hp"><b></b><i></i></div>
+  <path d="M10 11.2c1 1.3 2.4 2 2.4 3.6a2.4 2.4 0 0 1-4.8 0c0-1.3.9-1.8 1.4-2.8.4.5.6.9.6 1.4.5-.7.6-1.4.4-2.2z" fill="#ffd23f"/></svg></i></div><div class="stam" data-label="${p.ability==='phase'?'PHASE':'BLOCK'}"><i></i><b class="gring"></b></div><div class="hp"><b></b><i></i></div>
   <div class="bar"><i></i></div><pre class="dbg" hidden></pre><div class="ko">+KO</div><div class="parry">PARRY</div>`;
  $(SIDE_FOR_BASE[p.baseSlot]).append(el);hudEls.set(p.id,{card:el,score:el.querySelector('.score'),fill:el.querySelector('.score b'),
- status:el.querySelector('.status'),chg:el.querySelector('.chg'),stam:el.querySelector('.stam'),dbg:el.querySelector('.dbg'),hp:el.querySelector('.hp'),
+ status:el.querySelector('.status'),stam:el.querySelector('.stam'),dbg:el.querySelector('.dbg'),hp:el.querySelector('.hp'),
  ko:el.querySelector('.ko'),parry:el.querySelector('.parry'),face:el.querySelector('.portrait'),last:{}})}$('#roundLabel').textContent=`ROUND ${round}`;
  $('#roundSub').textContent=`FIRST TO ${settings.roundWins}`;positionCards();if(DUEL)duelHudBuild()}
-// One status icon, only when it matters; filling shows as the card's glow instead. A stun outranks the ability states
-// (Block and Broken, or Phase and Exhausted), which outrank the zone states. HELD sits above a stun, GRABBING below it,
-// and TIRED marks a refused attack. LOW HP lives in the HP bar's label ("HP 4 · LOW!"), where the bar already turns red
-// and pulses.
-function cardStatus(p){if(!p.alive)return ICONS.skull+p.respawn.toFixed(1);if(p.heldBy)return ICONS.hand+'HELD';if(p.stunT>0)return ICONS.star+'STUNNED';
- if(p.holding)return ICONS.hand+'GRABBING';if(isPhasing(p))return ICONS.ghost+'PHASE';if(guardCooling(p.phaseState))return ICONS.ghostOff+'COOLDOWN';
- if(p.phaseState.lock>0)return ICONS.ghostOff+'EXHAUSTED';if(p.block.blocking)return ICONS.shield+'BLOCK';
- if(guardCooling(p.block))return ICONS.shieldBroken+'COOLDOWN';if(p.block.lock>0)return ICONS.shieldBroken+'BROKEN';if(p.tiredFx>0)return ICONS.tired+'TIRED';
+// One status icon, only when it matters; filling shows as the card's glow instead. A stun outranks the Phase states,
+// which outrank the zone states. LOW HP lives in the HP bar's label ("HP 4 · LOW!"), where the bar already turns red and
+// pulses.
+function cardStatus(p){if(!p.alive)return ICONS.skull+p.respawn.toFixed(1);if(p.stunT>0)return ICONS.star+'STUNNED';
+ if(isPhasing(p))return ICONS.ghost+'PHASE';if(guardCooling(p.phaseState))return ICONS.ghostOff+'COOLDOWN';
+ if(p.phaseState.lock>0)return ICONS.ghostOff+'EXHAUSTED';
  if(inZone(p)&&zoneCount>1)return 'CONTESTED';if(p.fillState==='drain')return ICONS.drain+'DRAIN';return ''}
-// Push charges on the card: one pip per charge, filled when ready; the refilling pip fills up from the bottom.
-function chargePipsHTML(p){let out='',max=settings.pushCharges,refill=p.charges<max?1-clamp(p.chargeRefill/settings.pushRecovery,0,1):0;for(let i=0;i<max;i++){let f=i<p.charges?1:i===p.charges?Math.round(refill*10)/10:0;out+=`<i style="--f:${f}"${f>=1?' class="on"':''}></i>`}return out}
 function fmtClock(t){return `${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`}
-function debugText(p){let s=p.stats,b=p.block,ph=p.phaseState,
+function debugText(p){let s=p.stats,ph=p.phaseState,
  state=!p.alive?`DEAD ${p.respawn.toFixed(1)}s`:p.stunT>0?`STUNNED ${p.stunT.toFixed(2)}s`:isPhasing(p)?`PHASING ${(ph.meter*phaseRunTime()).toFixed(2)}s left`:isKnockedBack(p)?`KNOCKBACK ${Math.round(knockbackSpeed(p))}u/s`:p.protected?'PROTECTED':'free';
  let atk=p.mv?.atk?`${DUEL_STRING[p.mv.atk.i]} f${duelAtkFrame(p).toFixed(1)}`:'-';
- return `${state}\nhp ${Math.round(p.hp)}/${settings.maxHealth} atk ${atk} flinch ${p.flinchT.toFixed(2)}${p.holding?` HOLDING ${p.holdT.toFixed(2)}`:''}${p.heldBy?` HELD mash ${p.mash}${p.counterT>0?' COUNTER':''}`:''}\nlight ${s.lightHits}/${s.lightAttacks} heavy ${s.heavyHits}/${s.heavyAttacks} grabs ${s.grabsLanded}/${s.grabAttempts} dmg ${Math.round(s.damageDealt)}/${Math.round(s.damageTaken)}\npush gap ${p.pushT.toFixed(2)}\ncharges ${p.charges}/${settings.pushCharges} refill ${p.chargeRefill.toFixed(2)}${p.chargeT!=null?` CHARGING ${Math.round(chargeStrength(p.chargeT)*100)}%`:''}\nfill ${p.fill.toFixed(2)} ${p.fillState}${inZone(p)?' IN':''}\npush ${s.pushesLanded}/${s.pushAttempts} evict ${s.evictions}\nkills ${s.trafficKillsCaused} drained ${s.timeDrained.toFixed(1)}s\nin zone ${s.timeInZone.toFixed(1)}s${p.ability==='phase'?`\nphase ${(ph.meter*100).toFixed(0)}%${ph.on?' ON':''} lock ${ph.lock.toFixed(2)} wait ${ph.wait.toFixed(2)}\nphases ${s.phaseEntries} ${s.timePhasing.toFixed(1)}s dry ${s.exhaustions}\npushes phased ${s.pushesPhased} cars ${s.carsPhased} end deaths ${s.phaseEndDeaths} saves ${s.phaseSaves} refused ${s.phaseDenied} cancels ${s.chargesCancelled}`:`\nblock ${(b.stamina*100).toFixed(0)}%${b.blocking?' ON':''} lock ${b.lock.toFixed(2)} wait ${b.wait.toFixed(2)}\nblocked ${s.pushesBlocked} broken ${s.blocksBroken} ${s.timeBlocking.toFixed(1)}s\nparry ${b.parryT>0?b.parryT.toFixed(2):'-'}${b.parryOnly?' ONLY':''} cd ${b.parryCd.toFixed(2)} parries ${s.parries}/${s.parryAttempts} whiffs ${s.parryWhiffs}\ncars ${s.carsBlocked} (truck ${s.trucksBlocked} sport ${s.sportCarsBlocked}) knocked ${s.knockbackCarBlocks} saved ${s.frogsSavedByShield} stamina ${Math.round(s.carStamina*100)}%`}\ninto phase ${s.pushesIntoPhase} parried ${s.timesParried} punishes ${s.parryPunishes} stunned ${s.timeStunned.toFixed(1)}s`}
+ return `${state}\nhp ${Math.round(p.hp)}/${settings.maxHealth} atk ${atk} flinch ${p.flinchT.toFixed(2)}\nlight ${s.lightHits}/${s.lightAttacks} heavy ${s.heavyHits}/${s.heavyAttacks} dmg ${Math.round(s.damageDealt)}/${Math.round(s.damageTaken)}\nfill ${p.fill.toFixed(2)} ${p.fillState}${inZone(p)?' IN':''}\nevict ${s.evictions}\nkills ${s.trafficKillsCaused} drained ${s.timeDrained.toFixed(1)}s\nin zone ${s.timeInZone.toFixed(1)}s${p.ability==='phase'?`\nphase ${(ph.meter*100).toFixed(0)}%${ph.on?' ON':''} lock ${ph.lock.toFixed(2)} wait ${ph.wait.toFixed(2)}\nphases ${s.phaseEntries} ${s.timePhasing.toFixed(1)}s dry ${s.exhaustions}\ncars ${s.carsPhased} end deaths ${s.phaseEndDeaths} saves ${s.phaseSaves} refused ${s.phaseDenied}`:''}`}
 function updateHUD(){let now=performance.now(),debug=settings.debugOverlay,debugDue=debug&&now>=debugNext;if(debugDue)debugNext=now+100;if(DUEL)duelHudUpdate();
  for(let p of players){let h=hudEls.get(p.id);if(!h)continue;let c=h.last,scoring=p.fillState==='fill',contested=inZone(p)&&zoneCount>1,draining=p.fillState==='drain';
   put(c,'fill',p.fill.toFixed(1),v=>h.fill.textContent=v);
   put(c,'milestone',Math.floor(p.fill/FILL_MILESTONE+1e-9),v=>{if(v>0&&scoring){h.score.classList.remove('bump');void h.score.offsetWidth;h.score.classList.add('bump')}});
   put(c,'cls',[p.alive?'':'dead',scoring?'scoring':'',contested?'contested':'',draining?'draining':'',p.alive&&p.stunT>0?'stunned':'',
-   p.alive&&p.block.blocking?'blocking':'',p.alive&&p.block.lock>0?'broken':'',p.ability==='block'&&settings.fxParryReady?'cueparry':'',
-   p.alive&&p.ability==='block'&&parryReady(p.block)?'parryready':'',isPhasing(p)?'phasing':'',p.alive&&p.phaseState.lock>0?'exhausted':'',p.heldBy?'held':'',
-   p.holding?'grabbing':'',p.tiredFx>0?'tired':'',lowHp(p)?'lowhp':'',p.cardFx||'',p.koT>0?'kocredit':'',p.id===crownId?'crowned':'',tallW?'tall':'',
+   isPhasing(p)?'phasing':'',p.alive&&p.phaseState.lock>0?'exhausted':'',lowHp(p)?'lowhp':'',p.cardFx||'',p.koT>0?'kocredit':'',p.id===crownId?'crowned':'',tallW?'tall':'',
    p.alive&&p.pumpT>0?'pumped':''].join(' '),v=>h.card.className='pcard '+v);
   put(c,'pk',Math.round(clamp(p.pumpT/Math.max(.1,settings.tauntBuffTime),0,1)*50)/50,v=>h.card.style.setProperty('--pk',v));
-  // The meter row shows the player's own ability: Block stamina, or the phase meter (also shown while phasing).
-  let respawnBar=!p.alive&&settings.fxCardFeedback,ph=p.phaseState,phaser=p.ability==='phase',gs=phaser?ph:p.block,cooling=guardCooling(gs),
-   meter=cooling?1-clamp(gs.cool/Math.max(.01,settings.guardCooldown),0,1):phaser?ph.meter:p.block.stamina,lock=phaser?ph.lock:p.block.lock;put(c,'stamResp',
+  // The meter row shows the phase meter (also while phasing); a Block player's stays full.
+  let respawnBar=!p.alive&&settings.fxCardFeedback,ph=p.phaseState,phaser=p.ability==='phase',cooling=phaser&&guardCooling(ph),
+   meter=cooling?1-clamp(ph.cool/Math.max(.01,settings.guardCooldown),0,1):phaser?ph.meter:1,lock=phaser?ph.lock:0;put(c,'stamResp',
    respawnBar,v=>h.stam.classList.toggle('respawn',v));put(c,'stamLocked',p.alive&&lock>0,v=>h.stam.classList.toggle('locked',v));put(c,'stamRing',
    guardCool()&&!respawnBar,v=>h.stam.classList.toggle('ring',v));put(c,'stamCool',p.alive&&cooling,v=>h.stam.classList.toggle('cooling',v));put(c,'stam',
    Math.round(clamp(respawnBar?p.respawn/settings.respawnDelay:meter,0,1)*100)/100,v=>h.stam.style.setProperty('--s',v));
   put(c,'status',cardStatus(p),v=>h.status.innerHTML=v);
-  put(c,'chg',chargePipsHTML(p),v=>h.chg.innerHTML=v);
-  put(c,'st',Math.round(clamp(p.stunT/settings.parryStunTime,0,1)*100)/100,v=>h.card.style.setProperty('--st',v));
   put(c,'koSeq',p.koSeq||0,v=>{h.ko.classList.remove('show');if(v){void h.ko.offsetWidth;h.ko.classList.add('show')}});
   put(c,'parrySeq',p.parrySeq||0,v=>{h.parry.classList.remove('show');if(v){void h.parry.offsetWidth;h.parry.classList.add('show')}});
   put(c,'face',p.alive?'idle':'ko',v=>h.face.dataset.mode=v);put(c,'dmg',dmgTier(p),v=>h.face.dataset.dmg=v);

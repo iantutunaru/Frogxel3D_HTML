@@ -60,35 +60,8 @@ function koFeedback(scene,p,angle,credit){if(scene.sound){sweep(760,110,.45,'squ
  p.warnTicks=0;p.landT=0;if(settings.fxCardFeedback){p.cardFx='hit';p.cardFxT=CARD_FX_TIME}if(scene.rumble)padRumble(p,300,1,.7);
  deathComic(scene,p,p.deathStyle||'light');
  if(settings.fxKillCredit)for(let a of credit){a.koT=KO_TIME;a.koSeq=(a.koSeq||0)+1;if(scene.rumble)padRumble(a,90,0,.5)}}
-// A parry: a metallic ting, a short hit-stop, a gold burst on the parrier, a PARRY stamp on their card, and a strong
-// rumble for the stunned attacker. The attacker's stun shows on the frog itself (drawStun).
-function parryFeedback(scene,q,a){let R=q.r*PLAYER_VISUAL_SCALE;q.parryFx=PARRY_FX;
- if(scene.sound){if(settings.fxAudio){beep(2350,.16,'triangle',.05);beep(3520,.22,'sine',.03,.01);sweep(1800,900,.12,'square',.012);noise(.05,.04,5000,0,'highpass')}else beep(2000,.1,'triangle',.05)}
- scene.hitStop=Math.max(scene.hitStop,settings.hitStopMs/1000);
- scene.fx.push({kind:'ring',x:q.x,y:q.y,r0:R*1.4,r1:R*3.6,color:PARRY_GOLD,width:7/ZOOM,t:0,life:.35},{kind:'stamp',x:q.x,y:q.y,text:'PARRY!',color:PARRY_GOLD,t:0,life:.7});
- if(settings.fxParticles){let n=Math.round(10*particleAmt()),base=Math.atan2(a.y-q.y,a.x-q.x);for(let i=0;i<n;i++){let ang=base+rand(-1.2,1.2),sp=rand(180,380);
-  scene.fx.push({kind:'bit',x:q.x+Math.cos(base)*R,y:q.y+Math.sin(base)*R,vx:Math.cos(ang)*sp/ZOOM,vy:Math.sin(ang)*sp/ZOOM,r:rand(2,4.5)/ZOOM,
-  color:i%3?PARRY_GOLD:'#fff',t:0,life:rand(.25,.45)})}}
- if(settings.fxCardFeedback)q.parrySeq=(q.parrySeq||0)+1;
- if(scene.rumble){padRumble(a,220,.9,.6);padRumble(q,90,0,.45)}}
-// A car parry: the push-parry ting and gold burst plus a crunch, a white flash and the vehicle breaking into panels in
-// its own colours that fly on along its lane. Shake, hit-stop and rumble run a step above a push parry, a truck most.
-const CAR_PARRY_FX={car:{shake:1.3,shakeTime:.24,panels:10,rumble:.85,colors:['car','car','carGlass','tyre','taxiSign']},sport:{shake:1.5,shakeTime:.24,
- panels:10,rumble:.9,colors:['sport','sport','sportStripe','carGlass','tyre']},truck:{shake:2.2,shakeTime:.36,panels:18,rumble:1,colors:['truckBox','truckBox',
- 'truckCab','truckFairing','tyre']}};
-// A car destroyed by a shield: a white ring and the shield's hit ripple (not the parry's gold).
-function shieldCarFeedback(scene,p,car){let v=CAR_PARRY_FX[car.type]||CAR_PARRY_FX.car,R=p.r*PLAYER_VISUAL_SCALE,ca=Math.cos(car.angle),sa=Math.sin(car.angle),speed=car.speed;p.blockHitFx=BLOCK_HIT_FX;scene.fx.push({kind:'stamp',x:p.x,y:p.y,text:'BONK!',color:'#fff3c4',t:0,life:.8});
- if(scene.sound){if(settings.fxAudio){beep(2350,.16,'triangle',.05);beep(3520,.22,'sine',.03,.01);noise(.32,.09,700,0,'lowpass');noise(.14,.05,3200,.02,'bandpass');sweep(car.type==='truck'?160:240,50,.3,'sawtooth',.03,.01)}else beep(2000,.1,'triangle',.05)}
- scene.hitStop=Math.max(scene.hitStop,settings.hitStopMs/1000*1.4);
- if(settings.screenShake){scene.shakeAmp=Math.max(scene.shakeT>0?scene.shakeAmp:0,v.shake*settings.shakeIntensity);scene.shakeTime=v.shakeTime;scene.shakeT=v.shakeTime}
- scene.fx.push({kind:'flash',x:car.x,y:car.y,r:car.length*.7,t:0,life:.18});
- scene.fx.push({kind:'ring',x:p.x,y:p.y,r0:R*1.4,r1:R*4.2,color:'rgba(255,255,255,.95)',width:8/ZOOM,t:0,life:.4});
- if(settings.fxParticles){let n=Math.round(v.panels*particleAmt());for(let i=0;i<n;i++){let along=rand(-car.length/2,car.length/2),across=rand(-CAR_WIDTH/2,CAR_WIDTH/2),a=car.angle+rand(-.9,.9),sp=speed*rand(.3,.85)+rand(60,180);
-   scene.fx.push({kind:'panel',x:car.x+ca*along-sa*across,y:car.y+sa*along+ca*across,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,w:rand(8,22),h:rand(5,13),rot:rand(0,TAU),spin:rand(-14,14),color:PAL[v.colors[i%v.colors.length]],t:0,life:rand(.45,.8)})}
-  let m=Math.round(10*particleAmt()),base=Math.atan2(car.y-p.y,car.x-p.x);for(let i=0;i<m;i++){let ang=base+rand(-1.2,1.2),sp=rand(180,380);scene.fx.push({
-   kind:'bit',x:p.x+Math.cos(base)*R,y:p.y+Math.sin(base)*R,vx:Math.cos(ang)*sp/ZOOM,vy:Math.sin(ang)*sp/ZOOM,r:rand(2,4.5)/ZOOM,color:i%3?p.color:'#fff',t:0,
-   life:rand(.25,.45)})}}
- if(scene.rumble)padRumble(p,v.shakeTime*1000+120,v.rumble,.7)}
+// The gold of stars, ready flashes and ready icons (the parry's, from push.js, which left the build in kungfu-combat S5).
+const PARRY_GOLD='#ffd76a';
 // Phase cues: a soft rising whoosh and a faint ring in the player's colour on entering, a falling whoosh on leaving, and
 // a grey pop with a harsh buzz and a light rumble when the meter runs dry. A push through a phaser ripples on them.
 function phaseEnterFeedback(scene,p){let R=p.r*PLAYER_VISUAL_SCALE;scene.fx.push({kind:'ring',x:p.x,y:p.y,r0:R*1.1,r1:R*2.2,color:p.color,width:4/ZOOM,t:0,life:.25});if(scene.sound){sweep(320,960,.14,'sine',.035);noise(.12,.02,1400,0,'bandpass')}}

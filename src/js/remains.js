@@ -124,65 +124,20 @@ function drawRemains(x,scene,air){for(let pc of scene.remains){let up=pc.z>2||pc
   if(air&&!pc.held){x.save();x.fillStyle='rgba(20,24,28,.18)';x.beginPath();x.ellipse(pc.x,pc.y,pc.r*.7/(1+pc.z/220),pc.r*.28/(1+pc.z/220),0,0,TAU);x.fill();x.restore()}
  x.save();x.translate(pc.x,pc.y-pc.z);x.rotate(pc.a);drawPiece(x,pc);x.restore()}
  if(air)for(let d of scene.drops){x.fillStyle=GORE_RED;x.beginPath();x.arc(d.x,d.y-d.z,d.r,0,TAU);x.fill()}}
-// Part interaction (cosmetic only). Walking into remains kicks them, an active strike punts them once, and a vehicle
-// flings them along its lane. Grab picks up the nearest head, torso, limb or eyeball in reach when no player is
-// grabbable (a player always wins); it shows in the paw and never slows the carrier. Grab again or either strike throws
-// it along the facing; any damage or being grabbed drops it. A thrown part that reaches another player is a bonk: a
-// thunk, the part bounces off and the victim scowls for ANNOY_TIME. No damage, flinch, knockback or interruption. Held
-// parts don't age. With partPickRefresh (on by default), picking one up restarts its lifetime.
-const PICK_KINDS=new Set(['part','eye','crown']),BONK_TIME=.9,KICK_GAP=.15;
-function kickable(pc){return!pc.held&&!(pc.stand>0)&&pc.kind!=='gut'}
-function tryPickPart(p){let best=null,bd=Infinity,reach=p.r+settings.grabReach;for(let pc of gameScene.remains){
- if(!PICK_KINDS.has(pc.kind)||!pc.pick||pc.held||pc.z>p.r*1.5)continue;let dx=pc.x-p.x,dy=pc.y-p.y,d=len(dx,dy);if(d-pc.r*.5>reach+p.r)continue;
- if(d>p.r&&(dx*p.fx+dy*p.fy)/d<.2)continue;if(d<bd){bd=d;best=pc}}
- if(!best)return false;if(settings.partPickRefresh&&best.kind!=='crown')best.t=0;best.held=p;best.vx=best.vy=best.vz=0;best.thrownBy=null;p.carry=best;p.atk=null;logEv('pickPart',p,{part:best.kind});pickFeedback(p);return true}
-function throwPart(p){let pc=p.carry;if(!pc)return;p.carry=null;pc.held=null;let v=settings.throwSpeed;pc.vx=p.fx*v;pc.vy=p.fy*v;pc.vz=200;
- pc.va=(Math.random()<.5?-1:1)*rand(12,18);pc.thrownBy=p;pc.flyT=BONK_TIME;pc.armed=true;logEv('partThrow',p,{part:pc.kind});p.stats.partsThrown++;
- p.throwFxT=THROW_FX;partThrowFeedback(p)}
-function dropCarry(p){let pc=p.carry;if(!pc)return;p.carry=null;pc.held=null;pc.vx=rand(-60,60);pc.vy=rand(-60,60);pc.vz=80}
-// The paw: in front of the body at shoulder height, a little to the facing side.
-function carrySpot(p){let r=p.r*PLAYER_VISUAL_SCALE;return{x:p.x+p.fx*r*.75,y:p.y+p.fy*r*.35,z:r*.95}}
+// Part interaction (cosmetic only). Walking into remains kicks them, and a vehicle flings them along its lane. (Picking a
+// part up and throwing it, and the bonks and part damage that came with it, left with grapple.js in kungfu-combat S5.)
+const KICK_GAP=.15;
+function kickable(pc){return!(pc.stand>0)&&pc.kind!=='gut'}
 function stepInteraction(scene,dt){if(scene!==gameScene)return;let R=PLAYER_VISUAL_SCALE;
- for(let pc of scene.remains){if(pc.held){let h=pc.held;if(!h.alive||h.carry!==pc){pc.held=null;continue}let c=carrySpot(h);pc.x=c.x;pc.y=c.y;pc.z=c.z;pc.t=Math.min(pc.t,pc.life-1.5);pc.a=Math.atan2(h.fy,h.fx)*.3;continue}
+ for(let pc of scene.remains){
   if(!kickable(pc))continue;pc.kickT=Math.max(0,(pc.kickT||0)-dt);
   for(let p of players){if(!p.alive||isPhasing(p))continue;let dx=pc.x-p.x,dy=pc.y-p.y,d=len(dx,dy)||1;
-   if(pc.thrownBy&&pc.flyT>0&&p!==pc.thrownBy&&pc.z<p.r*R*2.6&&d<p.r+pc.r*.45){if(pc.armed&&PICK_KINDS.has(pc.kind)&&!snapLocked(p))partHit(scene,pc,p,dx/d,dy/d);else if(!p.protected)bonk(pc,p,dx/d,dy/d);if(pc.gone)break;continue}
-   if(pc.kickT<=0&&pc.thrownBy!==p&&pc.z<p.r*R&&d<p.r+pc.r*.45){let sp=len(p.vx||0,p.vy||0)+len(p.kx||0,p.ky||0)*.5,k=settings.kickStrength+sp*.6;pc.vx=dx/d*k;
+   if(pc.kickT<=0&&pc.z<p.r*R&&d<p.r+pc.r*.45){let sp=len(p.vx||0,p.vy||0)+len(p.kx||0,p.ky||0)*.5,k=settings.kickStrength+sp*.6;pc.vx=dx/d*k;
     pc.vy=dy/d*k;pc.vz=Math.max(pc.vz,110+sp*.25);pc.va+=rand(-10,10);pc.kickT=KICK_GAP;if(pc.flop)for(let g of RM_FLOPS)pc.flop[g].w+=rand(-8,8);kickFeedback(pc)}}
-  if(pc.gone)continue;if(pc.flyT>0)pc.flyT-=dt;else{pc.thrownBy=null;pc.armed=false}
+  if(pc.gone)continue;
   if(pc.z<pc.r*1.2)for(let car of cars)if(carOverlaps({x:pc.x,y:pc.y,r:pc.r*.5},car)&&!(pc.carHit?.has(car))){(pc.carHit??=new Set()).add(car);
    let sp=car.speed*rand(1.1,1.5),side=rand(-.5,.5);pc.vx=Math.cos(car.angle+side)*sp;pc.vy=Math.sin(car.angle+side)*sp;pc.vz=rand(260,420);pc.va=rand(-18,18);
    if(pc.flop)for(let g of RM_FLOPS)pc.flop[g].w+=rand(-14,14);if(pc.full)spray(scene,pc.x,pc.y,pc.r*.5,6,car.angle,sp*.5);kickFeedback(pc,true)}}}
-function bonk(pc,q,nx,ny){let a=pc.thrownBy;pc.thrownBy=null;pc.flyT=0;pc.armed=false;pc.vx=nx*Math.abs(pc.vx)*.35+rand(-40,40);pc.vy=ny*Math.abs(pc.vy)*.35+rand(-40,40);pc.vz=220;pc.va*=-1;
- q.annoyT=ANNOY_TIME;if(a){a.stats.bonksLanded++}q.stats.bonksTaken++;bonkFeedback(q)}
-// Damaging parts. A part, eyeball or crown that was thrown or punted hurts until its first bounce (armed),
-// never its own launcher. Open: partDamage (the crown crownDamage), partHitFlinch and partHitKnockback along its flight,
-// kill credit to the launcher. Block absorbs it for blockLightCost stamina. An open parry window reflects it, intact, back
-// at the launcher, re-credited to the parrier, with no stun. Spawn protection only bonks. Phasers are skipped by the
-// caller. A part or eyeball shatters on any player hit; the crown cracks, and breaks on its crownDurability-th hit.
-function partHit(scene,pc,q,nx,ny){let a=pc.thrownBy,crown=pc.kind==='crown',sp=len(pc.vx,pc.vy)||1,dir={x:pc.vx/sp,y:pc.vy/sp};
- if(q.protected){bonk(pc,q,nx,ny);partWear(scene,pc,nx,ny);return}
- if(q.block.blocking&&inParryWindow(q.block)){let t=a&&a.alive?norm(a.x-pc.x,a.y-pc.y):{x:-dir.x,y:-dir.y},v=Math.max(sp,settings.throwSpeed);pc.vx=t.x*v;pc.vy=t.y*v;pc.vz=220;pc.va*=-1;pc.thrownBy=q;pc.flyT=BONK_TIME;pc.armed=true;q.block.parryHit=true;q.parryFx=PARRY_FX;q.stats.partsReflected++;
-  beep(1320,.06,'square',.04);beep(1760,.1,'square',.03,.05);scene.fx.push({kind:'stamp',x:q.x,y:q.y,text:'RETURN!',color:PARRY_GOLD,t:0,life:.8});return}
- pc.thrownBy=null;pc.flyT=0;pc.armed=false;
- if(q.block.blocking){q.stats.partsBlocked++;q.blockHitFx=BLOCK_HIT_FX;strikeBlockedFeedback(q,'light');if(drainBlock(q.block,settings.blockLightCost))blockBroken(q);partWear(scene,pc,nx,ny);return}
- let dmg=crown?settings.crownDamage:settings.partDamage,before=q.hp;rescueFrom(q,a?[a]:[],dir);interruptAction(q);
- q.flinchT=Math.max(q.flinchT,settings.partHitFlinch);q.stats.flinches++;q.annoyT=ANNOY_TIME;
- let kb=settings.partHitKnockback;q.vx=q.vy=0;q.kx=dir.x*kb;q.ky=dir.y*kb;q.knockActive=kb>settings.knockbackStopSpeed;q.pushedBy=q.knockActive&&a?[a]:null;q.knockKind='part';q.thrown=false;q.slamCounted=false;
- if(a){markHit(q,[a],'part');a.stats.partHits++;if(crown)a.stats.crownHits++}q.stats.partHitsTaken++;
- partHitFeedback(scene,q,crown);applyDamage(q,dmg,'part',a);if(a)a.stats.partDamage+=Math.min(dmg,before);partWear(scene,pc,nx,ny)}
-// A player hit wears the part out: anything but the crown shatters; the crown cracks and breaks on its last hit.
-function partWear(scene,pc,nx,ny){if(pc.kind==='crown'){pc.cracks=(pc.cracks||0)+1;if(pc.cracks<settings.crownDurability){pc.vx=nx*Math.abs(pc.vx)*.35+rand(-40,40);pc.vy=ny*Math.abs(pc.vy)*.35+rand(-40,40);pc.vz=240;pc.va*=-1;beep(1480,.05,'square',.03);noise(.06,.04,4200,0,'highpass');return}
-  crownShatter(scene,pc);return}
- pc.gone=true;pc.t=pc.life;poofPiece(scene,pc);if(settings.fxParticles){let n=Math.round(8*particleAmt());for(let i=0;i<n;i++){let an=rand(0,TAU),s=rand(120,
-  320);scene.fx.push({kind:'bit',x:pc.x,y:pc.y,vx:Math.cos(an)*s/ZOOM,vy:Math.sin(an)*s/ZOOM,r:rand(2,4)/ZOOM,color:i%2?'#fff':pc.color||'#ffd6e0',t:0,
-  life:rand(.25,.45)})}}
- noise(.08,.05,1400,0,'bandpass')}
-function crownShatter(scene,pc){pc.gone=true;pc.t=pc.life;scene.fx.push({kind:'stamp',x:pc.x,y:pc.y,text:'CROWN BUSTED!',color:'#ffd23f',t:0,life:1});
- for(let i=0;i<14;i++){let an=i/14*TAU+rand(-.2,.2),s=rand(160,380);scene.fx.push({kind:'bit',x:pc.x,y:pc.y,vx:Math.cos(an)*s/ZOOM,vy:Math.sin(an)*s/ZOOM,r:rand(3,6)/ZOOM,color:i%3?'#ffcf3f':'#fff3b0',t:0,life:rand(.4,.7)})}
- beep(1760,.06,'square',.035);beep(1320,.08,'square',.03,.05);beep(880,.18,'triangle',.035,.1);noise(.18,.05,5000,0,'highpass')}
-function partHitFeedback(scene,q,crown){voiceBlip(q,'ow');if(crown){beep(1175,.06,'square',.04);beep(587,.12,'triangle',.04,.03)}else{beep(170,.07,'square',.045);noise(.08,.07,900)}
- scene.fx.push({kind:'stamp',x:q.x,y:q.y,text:crown?'CLONK!':'THWACK!',color:'#ffd23f',t:0,life:.75},{kind:'flash',x:q.x,y:q.y,r:q.r*PLAYER_VISUAL_SCALE,t:0,life:.09});padRumble(q,90,.4,.4)}
 // Comedy. Deaths get comic bursts (see drawComic). At round end the view irises in on the winner over the last
 // IRIS_TIME of the beat before the results (irisOut). The results carry a moral picked from a small hand-written pool
 // keyed to the round's most common death style (moralCard). Every completed round records its moral in the results

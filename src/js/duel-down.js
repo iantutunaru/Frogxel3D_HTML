@@ -21,18 +21,24 @@ function duelRoot(p){return M4.ch(M4.t(p.x,p.z||0,p.y),M4.ry(Math.atan2(-p.fy,p.
 function duelKnockdown(q,dir,c,p,ko){let m=q.mv,S=settings,U=duelU();if(q.taunt)cancelTaunt(q);
  if(m.st==='down'){m.down.ko||=!!ko;return}
  let rg=duelRagOf(q);if(!rg)return;let J=duelJump(),hs=Math.max(c.knock||0,1.5)*U/.4*S.duelRagLaunch*(ko?S.duelKoLaunch:1);
- ragLaunch(rg,[dir.x*hs,Math.sqrt(2*J.g*S.duelRagUp*U),dir.y*hs],S.duelRagSpin*(ko?1.2:1));duelFall(q,rg,ko);
+ ragLaunch(rg,[dir.x*hs,Math.sqrt(2*J.g*S.duelRagUp*U),dir.y*hs],S.duelRagSpin*(ko?1.2:1));duelFall(q,rg,ko,p);
  if(!ko){q.stats.knockedDown++;if(p)p.stats.knockdowns++;logEv('knockdown',q,{by:p?.id??null,move:c.clip})}}
 // The ragdoll of the fighter's drawn pose, at rest (null with no pose).
 function duelRagOf(q){let m=q.mv,sp=avSpecies(q),cl=animLib()[m.pl.clip],w=duelPose(m.pl,duelPoseBuf),a=cl&&w>=0?duelRetarget(q,cl,sp,w):null;return a&&ragFromPose(a,duelRoot(q),sp,crR(q))}
-// Into the down state on the ragdoll rg (pin: S4's catch, set by the caller).
-function duelFall(q,rg,ko){let m=q.mv;Object.assign(m,{st:'down',down:{rg,t:0,set:false,setT:0,stomped:false,ko:!!ko,hide:null,auto:false,thudT:0,bleed:0,pick:null,pin:null,thrown:false},
-  getup:null,atk:null,react:null,kb:null,stun:0,crouch:false,run:false,spd:0,roll:null,ctr:null,topDy:-crR(q)*1.4});if(m.def){m.def.win=0;m.def.blk=false}q.vx=q.vy=q.vz=0;q.z=0}
+// Into the down state on the ragdoll rg (pin: S4's catch, set by the caller); by (S5) the fighter who caused it, for
+// the wall-splat's credit.
+function duelFall(q,rg,ko,by){let m=q.mv;Object.assign(m,{st:'down',down:{rg,t:0,set:false,setT:0,stomped:false,ko:!!ko,hide:null,auto:false,thudT:0,bleed:0,pick:null,pin:null,thrown:false,
+  by:by||null,grabbed:null,landDmg:null,splat:null,splatted:false},getup:null,atk:null,react:null,kb:null,stun:0,crouch:false,run:false,spd:0,roll:null,ctr:null,held:null,plan:null,
+  topDy:-crR(q)*1.4});if(m.def){m.def.win=0;m.def.blk=false}q.vx=q.vy=q.vz=0;q.z=0}
 // While down: the body tumbles and settles; the living pick a get-up once the down clock allows. The dead only tumble.
 // A caught body hangs on the counterer's hand (duelPinStep) and never settles until thrown; a thrown body's first
-// landing thuds harder and shakes the screen.
-function duelDownStep(p,i,dt){let m=p.mv,d=m.down,S=settings,rg=d.rg;if(d.pin)duelPinStep(p,d,dt);let hit=ragStep(rg,dt,duelJump().g,duelRagBox()),U=duelU();d.t+=dt;
+// landing thuds harder and shakes the screen. S5: a redirected body takes its damage as it comes down; a body whose
+// torso meets a fence at Wall-splat speed or more splats (duelSplat).
+function duelDownStep(p,i,dt){let m=p.mv,d=m.down,S=settings,rg=d.rg,U=duelU();if(d.splat){duelSplatStep(p,d,dt);return}if(d.pin)duelPinStep(p,d,dt);
+ let hit=ragStep(rg,dt,duelJump().g,duelRagBox());d.t+=dt;
  let pv=rg.P[0];p.x=pv[0];p.y=pv[2];p.z=0;p.vx=p.vy=0;if(d.pin){rg.calm=0;return}
+ if(!d.splatted&&rg.wallHit&&rg.wallHit.v>=S.duelSplatSpeed*U){duelSplat(p,d);return}
+ if(d.landDmg&&d.t>.05&&rg.P[0][1]<rg.R*.8)duelLandDamage(p,d);
  if((d.thudT-=dt)<=0&&hit>U*4){d.thudT=.12;let k=clamp(hit/(U*14),.3,1);noise(.07,.05*k,420);beep(92,.07,'triangle',.035*k);
   if(d.thrown){d.thrown=false;sweep(170,42,.26,'sawtooth',.06);if(S.screenShake){gameScene.shakeAmp=Math.max(gameScene.shakeAmp,.9*S.shakeIntensity);gameScene.shakeTime=gameScene.shakeT=.2}}}
  if(d.bleed>0){d.bleed-=dt;if((d.bleedT=(d.bleedT||0)-dt)<=0){d.bleedT=.07;let n=rg.P[1];spray(gameScene,n[0],n[2],n[1],2,null,140,[160,300],.8)}}
@@ -85,6 +91,21 @@ function duelKoRemains(scene,p,style,dir){let S=settings,d=p.mv.down,full=goreFu
   else addPiece(scene,{...base,kind:'eye',r:r*.9,pick:true,vx:Math.cos(a)*s*1.5,vy:Math.sin(a)*s*1.5,vz:rand(380,480),va:rand(-10,10)});
   spray(scene,x,y,r*1.6,14,dir,260,[200,420])}
  else spray(scene,x,y,r,6,dir,180);return head?'apart':'ragdoll'}
+
+// ----- Wall-splat (S5) -----
+// The torso meets a fence at Wall-splat speed R/s or more (a knockdown, a throw, a slam, a redirect or a KO launch;
+// once per knockdown; the dead too): the body sticks to the fence for Splat stick s, slides down it over Splat slide s,
+// then drops away from it turned belly-up (ragSplatStep), so it lands on its back. The living take Wall-splat damage
+// (it can KO). SPLAT!, a flat slap, hit-stop, a heavy shake, the pad's rumble. Whoever put the body there counts a
+// wall-splat, and a throw into the wall when it was their grab's slam.
+function duelSplat(p,d){let S=settings,rg=d.rg,w=rg.wallHit,by=d.by,pv=rg.P[0],n=w.k===0?{x:w.s,y:0}:{x:0,y:w.s};d.splat=ragSplatStart(rg,w);d.splatted=true;d.thrown=false;
+ if(by&&by!==p){by.stats.wallSplats++;if(d.grabbed===by)by.stats.throwsIntoWall++}p.stats.wallSplatted++;logEv('wallSplat',p,{by:by?.id??null,v:dp1(w.v/duelU())});
+ noise(.09,.12,600,0,'lowpass');beep(70,.12,'square',.05);noise(.05,.08,3000,0,'highpass');
+ gameScene.fx.push({kind:'stamp',x:pv[0],y:pv[2],text:'SPLAT!',color:by?.color||'#fff3c4',t:0,life:.9});gameScene.hitStop=Math.max(gameScene.hitStop,S.duelSplatStop/1000);
+ if(S.screenShake){gameScene.shakeAmp=Math.max(gameScene.shakeAmp,.9*S.shakeIntensity);gameScene.shakeTime=gameScene.shakeT=.2}if(gameScene.rumble)padRumble(p,220,1,.7);
+ if(!p.alive)return;let dmg=S.duelSplatDmg,k=by||p;p.hp=Math.max(0,p.hp-dmg);p.lastDamageT=simTime;p.stats.damageTaken+=dmg;p.stats.hitsTaken++;if(by)by.stats.damageDealt+=dmg;
+ p.dmgFlashK=.7;p.dmgFlashT=p.dmgFlashDur=.22;p.hpLagHold=.35;if(p.hp<=0){duelKOd(p,k,{i:12,clip:'fence',knock:1},n);duelRoundOver()}else voiceBlip(p,'ow')}
+function duelSplatStep(p,d,dt){d.t+=dt;if(ragSplatStep(d.rg,d.splat,dt)){d.splat=null;d.rg.calm=0}let pv=d.rg.P[0];p.x=pv[0];p.y=pv[2];p.z=0;p.vx=p.vy=0}
 
 // ----- Drawing -----
 // The floor cue: the colour disc follows the pelvis, shrinking as it rises; settled, it stretches 1.5× along the body,

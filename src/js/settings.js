@@ -11,25 +11,17 @@ function renderPatternList(){let el=$('#patternList');if(!el)return;let h=t=>Str
  el.innerHTML=settings.wavePatterns.map((p,i)=>`<label class="check"><input type="checkbox" data-pattern="${i}"${p.on?' checked':''}> ${h(p.name)} <small>· ${TIER_NAMES[p.tier]} · ${p.cars.length} vehicle${p.cars.length===1?'':'s'}</small></label>`).join('');
  for(let b of el.querySelectorAll('[data-pattern]'))b.onchange=()=>{let i=+b.dataset.pattern;settings.wavePatterns=settings.wavePatterns.map((q,j)=>j===i?{...q,on:b.checked}:q);updateSettingsUI()}}
 // data-needs names a boolean setting, or one of these traffic-mode groups.
-const TRAFFIC_NEEDS={charges:()=>pushCharged(),chargeSteps:()=>settings.pushChargeEnabled&&settings.pushChargeSteps,
- chargeSmooth:()=>settings.pushChargeEnabled&&!settings.pushChargeSteps,maxHold:()=>settings.pushChargeEnabled&&settings.pushMaxHold>0,
- critterHud:()=>critterHud(),guard14:()=>false,cardsHud:()=>!critterHud(),guardCool:()=>guardCool(),guardNotCool:()=>!guardCool(),breakRefill:()=>settings.guardRecharge==='continuous',
- whiffCost:()=>whiffScoped()&&settings.mashParry,animation:()=>!pushCharged(),attackCosts:()=>attackCostsOn(),c3:()=>damageC3(),
- impact:()=>damageC3()&&settings.throwImpactDamage>0,r3d:()=>true,r3dOutline:()=>settings.outlines,shieldCars:()=>shieldsCars(),
- tapAttack:()=>settings.attackMode==='tap',rewards:()=>tauntRewardsOn(),autoQ:()=>settings.quality==='auto',waves:()=>wavesOn(),
- escalate:()=>settings.trafficMode==='waves',lanes:()=>!wavesOn(),classic:()=>classicTraffic(),x39cars:()=>!classicTraffic(),
- grabHold:()=>settings.grabMode==='current',grabSnap:()=>grabSnapOn(),grabNotSnap:()=>!grabSnapOn(),grabPlayers:()=>!grabNone(),
- grabCounter:()=>settings.grabMode==='current'||grabSnapOn()&&settings.snapCounter};
+const TRAFFIC_NEEDS={critterHud:()=>critterHud(),guard14:()=>false,cardsHud:()=>!critterHud(),guardCool:()=>guardCool(),guardNotCool:()=>!guardCool(),
+ r3d:()=>true,r3dOutline:()=>settings.outlines,tapAttack:()=>settings.attackMode==='tap',rewards:()=>tauntRewardsOn(),autoQ:()=>settings.quality==='auto',
+ waves:()=>wavesOn(),escalate:()=>settings.trafficMode==='waves',lanes:()=>!wavesOn(),classic:()=>classicTraffic(),x39cars:()=>!classicTraffic()};
 function needsOn(k){return TRAFFIC_NEEDS[k]?TRAFFIC_NEEDS[k]():!!settings[k]}
 function bindSettings(){for(let el of $$('[data-setting]')){let k=el.dataset.setting;el.checked=!!settings[k];el.value=settings[k];el.oninput=()=>{settings[k]=el.type==='checkbox'?el.checked:+el.value;updateSettingsUI()}}updateSettingsUI()}
-const FMT_SECONDS=['killCreditTime','healthRegenDelay','lightStartup','lightActive','lightRecovery','lightFlinch','heavyStartup','heavyActive','heavyRecovery',
- 'heavyFlinch','grabStartup','grabMissRecovery','grabHoldTime','grabCounterWindow','grabImmunity','snapStartup','snapActive','snapWindup','snapImmunity'],
- FMT_PERCENT=['lightMoveScale','grabDragScale','throwSteerScale','blockLightCost','blockHeavyCost','staminaLightCost','staminaHeavyCost','staminaGrabCost'];
+const FMT_SECONDS=['lightStartup','lightActive','lightRecovery','lightFlinch','heavyStartup','heavyActive','heavyRecovery','heavyFlinch'],
+ FMT_PERCENT=['lightMoveScale'];
 function fmtSetting(k,v){let f8=fmtX8(k,v);if(f8!=null)return f8;if(k==='hpTier1'||k==='hpTier2'||k==='hpTier3'||k==='hurtDarken')return `${v}%`;
  if(k==='hurtDroop')return `×${v}`;if(k==='nearMissRadius')return v?`${v}u`:'off';if(k==='tauntLevel')return ['Off','Cheeky','Rude'][v]??String(v);
- if(k==='tauntDuration'||k==='partHitFlinch')return `${v}s`;if(k==='partDamage'||k==='crownDamage')return `${v} hp`;
- if(k==='crownDurability')return `${v} hit${v===1?'':'s'}`;if(k==='partHitKnockback')return String(v);
- if(k==='blockBubbleMinScale')return `${Math.round(v*100)}%`;if(k==='guardIconScale')return `${v.toFixed(1)}×`;
+ if(k==='tauntDuration')return `${v}s`;
+ if(k==='guardIconScale')return `${v.toFixed(1)}×`;
  if(k==='critterScale'||k==='cameraZoom'||k==='comicScale'||k==='lowRenderScale')return `${v.toFixed(2)}×`;
  if(k==='outlineWidth'||k==='cameraMargin')return `${v}u`;if(k==='cameraPitch'||k==='cameraFov')return `${v}°`;if(k==='autoLatePct')return `${v}%`;
  if(k==='autoWindow')return `${v}s`;if(k==='carSpeed')return `${v}u/s`;if(k==='sportCarSpeed')return `${v}×`;if(k==='carDamage')return `${v} hp`;
@@ -41,33 +33,26 @@ function fmtSetting(k,v){let f8=fmtX8(k,v);if(f8!=null)return f8;if(k==='hpTier1
  if(k==='reactionRadius')return `${v}u`;if(['partLife','poolFade','footprintFade'].includes(k))return `${v}s`;if(k==='maxParts')return `${v} parts`;
  if(['musicVolume','masterVolume','sfxVolume','voiceVolume'].includes(k))return `${Math.round(v*100)}%`;
  if(k==='musicDuck')return v?`${Math.round(v*100)}%`:'off';if(k==='ragdollBounce')return `${Math.round(v*100)}%`;if(k==='groundFriction')return `${v}×`;
- if(['kickStrength','puntStrength','throwSpeed'].includes(k))return `${v}u/s`;if(FMT_SECONDS.includes(k))return `${v}s`;
- if(FMT_PERCENT.includes(k))return `${Math.round(v*100)}%`;if(['lightReach','heavyReach','heavyStep','grabReach'].includes(k))return `${v}u`;
+ if(['kickStrength','puntStrength'].includes(k))return `${v}u/s`;if(FMT_SECONDS.includes(k))return `${v}s`;
+ if(FMT_PERCENT.includes(k))return `${Math.round(v*100)}%`;if(['lightReach','heavyReach','heavyStep'].includes(k))return `${v}u`;
  if(k==='lightArc'||k==='heavyArc')return `${v}°`;if(k==='heavyTurnRate')return v?`${v}°/s`:'locked';if(['lightKnockback',
- 'heavyKnockback'].includes(k))return `${v}u/s`;if(['maxHealth','lightDamage','heavyDamage','throwDamage'].includes(k))return `${v} hp`;
- if(k==='slamDamage')return v?`${v} hp`:'off';if(k==='healthRegen')return v?`${v} hp/s`:'off';if(k==='grabBreakPresses')return `${v} press${v===1?'':'es'}`;
- if(k==='snapMashBreak')return v?`${v} press${v===1?'':'es'}`:'never';if(k==='snapMashCut')return v?`−${Math.round(v*100)}% each`:'off';if(k==='inputBufferTime'||k==='startHoldTime')return v?`${v}s`:'off';
- if(k==='parryWhiffCost')return `${Math.round(v*100)}%`;
+ 'heavyKnockback'].includes(k))return `${v}u/s`;if(['maxHealth','lightDamage','heavyDamage'].includes(k))return `${v} hp`;
+ if(k==='startHoldTime')return v?`${v}s`:'off';
  if(k==='phaseMinEnter')return v?`${Math.round(v*100)}%`:'off';if(k==='carThreatLead')return `${v}s`;
- if(k==='pushChargeMin'||k==='pushChargeMoveScale')return `${Math.round(v*100)}%`;if(k==='pushChargeCurve')return `k ${v}`;
- if(k==='pushMinGap'||k==='pushChargeTime')return `${v}s`;if(k==='roundTimeLimit')return v?fmtClock(v):'off';
- if(k==='parryStaminaDrain')return `${Math.round(v*100)}%`;if(k==='carSpawnJitter')return `±${v}s`;if(k==='truckChance')return `${v}%`;
+ if(k==='roundTimeLimit')return v?fmtClock(v):'off';
+ if(k==='carSpawnJitter')return `±${v}s`;if(k==='truckChance')return `${v}%`;
  if(k==='medianWidth')return v?`${v}u`:'none';if(k==='zoneDrainRate')return `${v}s/s`;if(k==='hitStopMs')return v?`${v}ms`:'off';
  if(k==='knockbackSteerRate')return `${v}°/s`;if(k==='worldZoom'||k==='playerSize')return `${v.toFixed(2)}×`;
  if(k==='blockPadButton'||k==='phasePadButton')return v?'trigger':'bumper';if(k==='phaseMoveScale')return v?`${Math.round(v*100)}%`:'rooted';
- if(k==='phaseWarnTime')return v?`${v}s`:'off';if(['sportSpawnMultiplier','blockSlideFriction','blockMotionScale','blockBubbleRadius','particleAmount',
- 'shakeIntensity','rumbleIntensity'].includes(k))return `${v}×`;if(k==='blockStartCost'||k==='blockHitCost')return `${Math.round(v*100)}%`;if(['parryWindow',
- 'parryCooldown','parryStunTime','zoneFillTime','respawnDelay','pushRecovery','pushLungeDuration','carSpawnInterval','carTelegraphLead','respawnWarnTime',
- 'dropInTime'].includes(k))return `${v}s`;if(['pushLungeDistance','zoneRadius'].includes(k))return `${v}u`;
+ if(k==='phaseWarnTime')return v?`${v}s`:'off';if(['sportSpawnMultiplier','particleAmount','shakeIntensity','rumbleIntensity'].includes(k))return `${v}×`;
+ if(['parryWindow','zoneFillTime','respawnDelay','carSpawnInterval','carTelegraphLead','respawnWarnTime','dropInTime'].includes(k))return `${v}s`;
+ if(k==='zoneRadius')return `${v}u`;
  if(['knockbackStopSpeed'].includes(k))return `${v}u/s`;if(k==='pushMomentumScale')return `${v}×`;return String(v)}
 // Settings readouts.
 function fmtX8(k,v){let pc=x=>`${Math.round(x*100)}%`;if(['guardDuration','guardRegenTime','guardRegenDelay'].includes(k))return `${v}s`;
  if(k==='guardBreakTime'||k==='guardCooldown')return v?`${v}s`:'none';
  if(k==='phaseDrainScale')return `${v.toFixed(2)}× · ${(settings.guardDuration/v).toFixed(2)}s`;
- if(k==='throwForce')return `${v} · ≈${Math.round(pushDistanceFor(v))}u`;if(k==='throwImpactDamage')return v?`${v} hp`:'off';
- if(k==='blockMoveScale')return v?pc(v):'planted';if(k==='blockCarCost')return v?`${pc(v)} (truck ${pc(Math.min(2*v,2))})`:'free';
- if(k==='heavyHoldTime')return `${v}s`;if(k==='pushCooldown')return v?`${v}s · ≤${(1/Math.max(v,settings.pushMinGap,.01)).toFixed(1)}/s`:'off (X39.10)';
- if(k==='grabDashScale')return v?`${pc(v)} · ${Math.round(settings.pushLungeDistance*v)}u`:'off: Push throws';
+ if(k==='heavyHoldTime')return `${v}s`;
  if(k==='tauntMoveSlow')return v>=1?'rooted':v?`−${pc(v)}`:'none';if(k==='tauntStamina')return v?`+${pc(v)}`:'off';
   if(k==='tauntDamageBuff')return v?`+${pc(v)}`:'off';if(k==='tauntDefenceBuff')return v?`−${pc(v)}`:'off';if(k==='tauntBuffTime')return `${v}s`;
   if(k==='tauntRewardCooldown')return v?`${v}s`:'none';return null}
@@ -77,17 +62,14 @@ const QUALITY_DESC={auto:'Starts every match on High and drops to Low for the re
  ;
 function updateSettingsUI(){for(let el of $$('[data-exp]'))el.hidden=!EXP[el.dataset.exp];for(let el of $$('[data-exp-off]'))el.hidden=!!EXP[el.dataset.expOff];renderPatternList();renderObjectiveText();$('#guardModeDesc').textContent=GUARD_DESC[settings.guardRecharge];
  $('#hudStyleDesc').textContent=HUD_DESC[settings.hudStyle];$('#hpCueDesc').textContent=HP_CUE_DESC[settings.hpCue];
- $('#guardCueDesc').textContent=GUARD_CUE_DESC[settings.guardCue];$('#pushLimitDesc').textContent=PUSH_LIMIT_DESC[settings.pushLimit];
- $('#whiffScopeDesc').textContent=WHIFF_SCOPE_DESC[settings.parryWhiffScope];document.body.classList.toggle('hud-critter',critterHud());
+ $('#guardCueDesc').textContent=GUARD_CUE_DESC[settings.guardCue];document.body.classList.toggle('hud-critter',critterHud());
  $('#drainRule').textContent=`Timers pause · outside, they ${settings.zoneDrainRate>0?'drain':'hold'}`;
- $('#blockHint').textContent=(shieldsCars()?'Walk with it · cars smash on it · tap on impact to parry':'Tap on impact to parry')+(mashOn()&&settings.attackOutOfBlock?' · attack to drop it':'');
- $('#phaseHint').textContent=(shieldsCars()&&settings.blockCarCost>0?'Pass through critters & cars (cars cost stamina)':'Pass through critters & cars')+(mashOn()&&settings.attackOutOfPhase?' · attack to turn solid':'');
- $('#fightRule').textContent=fightRuleText();renderOptLine();for(let el of $$('[data-setting]')){let k=el.dataset.setting;
+ for(let el of $$('[data-setting]')){let k=el.dataset.setting;
  if(el.type==='checkbox')el.checked=settings[k];else el.value=settings[k];let o=el.parentElement.querySelector('output');if(o)o.textContent=fmtSetting(k,
  settings[k])}for(let b of $$('[data-seg] button'))b.classList.toggle('on',String(settings[b.parentElement.dataset.seg])===b.dataset.v);
  for(let el of $$('[data-terrain]'))el.hidden=!terrainActive(el.dataset.terrain);for(let el of $$('[data-needs]'))el.classList.toggle('off',
  !needsOn(el.dataset.needs));$('#trafficModeDesc').textContent=TRAFFIC_INFO[settings.trafficMode].desc;
- $('#grabModeDesc').textContent=GRAB_MODE_DESC[settings.grabMode];placeLayout();drawPreviews();drawZonePreview();drawSteerPreview();drawScalePreview();
+ placeLayout();drawPreviews();drawZonePreview();drawSteerPreview();drawScalePreview();
  drawRoadPreview();drawObstaclePreview();drawObstacleClassPreview();applyQuality();syncRenderMode();
  $('#qualityDesc').textContent=QUALITY_DESC[settings.quality];renderTauntPreview();if(EXP.settingsRework)sxAfterUI()}
 // The lines each D-pad taunt can say at the current level, grawlix in colour.
@@ -109,19 +91,16 @@ function drawZonePreview(){
   `Alone inside: your timer fills · first to ${settings.zoneFillTime}s wins`,'Two or more inside: their timers pause',
   `Outside or dead: lose ${settings.zoneDrainRate}s of fill per second`].forEach((s,i)=>x.fillText(s,192,58+i*20))
 }
-// Guard meter (C1, C2): Block stamina and the Phase meter share one set of values. Block stamina runs from 1
-// (full) to 0. Holding block drains it over guardDuration; each push absorbed costs blockHitCost. Reaching 0 breaks the
-// block and needs a fresh press. guardRecharge picks the refill:
-//  continuous (C1): refills over guardRegenTime whenever it isn't held, with no delay; a break is a guardBreakTime
-//   lockout. Raising is free; a missed parry costs parryWhiffCost unless parryWhiffScope is 'x39.08'.
+// Guard meter (C1, C2): the Phase meter's recharge values (the Block stamina it was shared with left in kungfu-combat S5).
+// It runs from 1 (full) to 0. guardRecharge picks the refill:
+//  continuous (C1): refills over guardRegenTime whenever it isn't held, with no delay; running dry is a guardBreakTime lockout.
 //  cooldown (C2): as continuous, but releasing after a hold longer than the parry window (a tap inside it doesn't count)
-//   locks the guard for guardCooldown, after which it is full. A break starts the same cooldown instead of a lockout.
-//  x39.08: each raise costs blockStartCost, refilling waits guardRegenDelay after a release, a missed tap costs
-//   parryWhiffCost, a break locks out for guardBreakTime, and attacks spend the meter (sharedStamina).
+//   locks the guard for guardCooldown, after which it is full. Running dry starts the same cooldown instead of a lockout.
+//  x39.08: refilling waits guardRegenDelay after a release, and running dry locks it out for guardBreakTime.
 // The game and the settings preview both step this state.
 const GUARD_MODES=['continuous','cooldown','x39.08'],GUARD_INFO={continuous:'Continuous',cooldown:'Cooldown','x39.08':'X39.08'};
-const GUARD_DESC={continuous:'C1: only defence spends the meter (holding, pushes and strikes absorbed, cars). Attacks, grabs and raising are free; a missed parry costs stamina unless the missed-tap cost is set to X39.08 only. It refills whenever it isn\'t held, with no pause.',
- cooldown:'C2: as Continuous, but letting go after a real hold (longer than the parry window) locks the guard for the cooldown, then it is full. A parry tap starts no cooldown. Running dry breaks it and starts the same cooldown.',
- "x39.08":'X39.08: attacks spend the meter (Shared stamina), each raise and missed tap costs stamina, refilling waits a delay after release, and running dry locks it out.'}
+const GUARD_DESC={continuous:'C1: the meter refills whenever it is not held, with no pause; running dry locks it out for the break time.',
+ cooldown:'C2: as Continuous, but letting go after a real hold (longer than the parry window) locks the guard for the cooldown, then it is full. Running dry starts the same cooldown.',
+ "x39.08":'X39.08: refilling waits a delay after release, and running dry locks it out.'}
  ;
 const GUARD_TAP_SLACK=.02,GUARD_IMPORT=[['blockDuration','guardDuration'],['blockRegenTime','guardRegenTime'],['blockRegenDelay','guardRegenDelay'],['blockBreakTime','guardBreakTime']];

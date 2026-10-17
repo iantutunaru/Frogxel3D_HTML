@@ -88,10 +88,11 @@ function csHoldSources(){let now=performance.now();if(lobbyBlocker())csArmAt=Inf
 // Match options: a draft of the rows, saved with Ⓐ or discarded with Ⓑ. owner is 'pad:N', 'kb:N' or null (Tab, M or
 // a click: either keyboard drives it).
 // kungfu-combat: the duel's options: rounds to win and the dev-only sparring dummy with its rhythm.
-const CS_OPT_GROUPS=DUEL?[['Duel',['roundWins','duelDummy','duelDummyAttack']]]:[['Match',['roundWins','roundTimeLimit','trafficMode','grabMode','tutorialBubbles']],['Combat',['inputBuffer','attackOutOfBlock','attackOutOfPhase']]];
+const CS_OPT_GROUPS=[['Duel',['roundWins','duelDummy','duelDummyAttack']]];
 const CS_ON_OFF={vals:()=>[true,false],fmt:v=>v?'On':'Off'};
-const CS_EXTRA={duelDummy:{label:'Sparring dummy (dev)',...CS_ON_OFF},duelDummyAttack:{label:'Dummy attacks',vals:()=>['off','steady','random'],fmt:v=>({off:'Off',steady:'Steady',random:'Random'})[v]},tutorialBubbles:{label:'Tutorial bubbles',...CS_ON_OFF},...DUEL&&{roundWins:{label:'Rounds to win',vals:()=>[1,2,3,4,5],fmt:v=>`First to ${v}`,desc:()=>'Round wins a fighter needs to take the duel'}},inputBuffer:{label:'Input buffer',...CS_ON_OFF}};
-const CS_OPT_ROWS=CS_OPT_GROUPS.flatMap(([g,ks])=>ks.map(k=>({g,k,...(CS_EXTRA[k]||RULE_ROWS.find(r=>r.k===k))})));
+const CS_EXTRA={duelDummy:{label:'Sparring dummy (dev)',...CS_ON_OFF},duelDummyAttack:{label:'Dummy attacks',vals:()=>['off','steady','random'],fmt:v=>({off:'Off',steady:'Steady',random:'Random'})[v]},
+ roundWins:{label:'Rounds to win',vals:()=>[1,2,3,4,5],fmt:v=>`First to ${v}`,desc:()=>'Round wins a fighter needs to take the duel'}};
+const CS_OPT_ROWS=CS_OPT_GROUPS.flatMap(([g,ks])=>ks.map(k=>({g,k,...CS_EXTRA[k]})));
 let opt={open:false,owner:null,slot:null,sel:0,draft:{},flick:{}};
 function csOpenOpt(owner,slot=null){if(opt.open)return;if(!joined.length){lockedBeep();toast('Join first');return}
  Object.assign(opt,{open:true,owner,slot,sel:0,draft:Object.fromEntries(CS_OPT_ROWS.map(r=>[r.k,settings[r.k]]))});
@@ -135,7 +136,7 @@ function csPad(g,edge){let i=g.index,j=joined.find(x=>x.type==='pad'&&x.pad===i)
  if(edge(PAD_LEFT)||fx<0)csSide(j,-1);else if(edge(PAD_RIGHT)||fx>0)csSide(j,1);return false}
 
 // Match start: the shared options become each player's tutorial and buffer switches.
-function csApplyOptions(){if(!csOn())return;for(let j of joined){j.tut=!!settings.tutorialBubbles;j.buf=!!settings.inputBuffer}}
+function csApplyOptions(){if(!csOn())return;for(let j of joined){j.tut=!!settings.tutorialBubbles}}
 // Leaving character select shuts the panel without saving or a sound.
 function csDropOpt(){opt.open=false;$('#csxOpt')?.classList.remove('open')}
 function openHowTo(){show('howto');drawTipIcons();csFit()}

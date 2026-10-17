@@ -28,29 +28,11 @@ function worldDecals(live){R3.ringLive=live;if(!live&&R3.decalClear)return;R3.de
   if(noShadow)for(let p of players)if(p.alive){let r=crR(p);x.fillStyle='rgba(45,25,75,.26)';x.beginPath();x.ellipse(p.x+r*.45,p.y-r*.12,r*.8,r*.55,0,0,TAU);x.fill()}
   drawFxOver(x,{fx:sc.fx.filter(f=>f.kind==='ring'),remains:[],drops:[]},[]);drawSwipes(x);
   if(noShadow)for(let car of cars)if(carOnArena(car)){let L=VEHICLES[car.type].length;x.save();x.translate(car.x,car.y);x.rotate(car.angle);x.fillStyle='rgba(45,25,75,.22)';x.beginPath();x.roundRect(-L/2,-CAR_WIDTH/2,L,CAR_WIDTH,CAR_WIDTH/2);x.fill();x.restore()}
-  if(!DUEL){drawCarTelegraphs(x);for(let i=0;i<4;i++)drawSpawn(i);for(let p of players)drawChargeAim(p);for(let p of players)drawPlayerGround(x,p)}else for(let p of players)duelGround(x,p);drawThrowCues(x)}
+  if(!DUEL){drawCarTelegraphs(x);for(let i=0;i<4;i++)drawSpawn(i);for(let p of players)drawPlayerGround(x,p)}else for(let p of players)duelGround(x,p)}
  finally{ctx=saved;floor3D=false}uploadTex(R3.decalTex,c)}
-// Throw cues on the floor, in world units. Trail (fxThrowTrail): a thrown critter's last TRAIL_LIFE s of flight as a
-// streak in the thrower's colour, thinning and fading toward its tail. Arrow (fxThrowArrow): while a grabber winds up
-// (Snap) or holds (Current), an arrow in their colour runs out along the throw from beyond the victim's rim (the body
-// hides rim cues, so it starts 12 u past it). In Snap a white core fills toward the head over the wind-up, and the
-// arrow flashes white just before the throw.
-const THROW_ARROW_LEN=70,THROW_ARROW_HEAD=16;
-function drawThrowCues(x){if(settings.fxThrowTrail)for(let p of players)if(p.alive)drawThrowTrail(x,p,p.trail,simTime);
- if(settings.fxThrowArrow)for(let g of players)if(g.alive&&g.holding)drawThrowArrow(x,g,g.holding,simTime)}
-// trail: [{x,y,t}] oldest first; now is the clock its t values use.
-function drawThrowTrail(x,p,trail,now){if(!trail||trail.length<2)return;let w=crR(p)*.9;x.save();x.lineCap='round';x.strokeStyle=p.trailColor||p.color;
- for(let i=1;i<trail.length;i++){let a=trail[i-1],b=trail[i],k=clamp(1-(now-b.t)/TRAIL_LIFE,0,1);if(k<=0)continue;x.globalAlpha=.55*k;x.lineWidth=w*(.35+.65*k);x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke()}x.restore()}
-function drawThrowArrow(x,g,v,now){let r0=crR(v)+12,L=THROW_ARROW_LEN,hw=THROW_ARROW_HEAD,e=r0+L-hw,snap=g.snapHold,u=snap?clamp(1-g.holdT/Math.max(.01,settings.snapWindup),0,1):1,flash=snap&&u>.8&&Math.sin(now*70)>0,col=flash?'#fff':g.color;
- x.save();x.lineCap='round';x.lineJoin='round';x.translate(v.x,v.y);x.rotate(Math.atan2(g.fy,g.fx));
- let shaft=()=>{x.beginPath();x.moveTo(r0,0);x.lineTo(e,0)},head=()=>{x.beginPath();x.moveTo(r0+L+4,0);x.lineTo(e,-hw);x.lineTo(e,hw);x.closePath()};
- x.strokeStyle=PAL.ink;x.lineWidth=15;shaft();x.stroke();head();x.lineWidth=7;x.stroke();
- x.strokeStyle=col;x.lineWidth=9;shaft();x.stroke();x.fillStyle=col;head();x.fill();
- if(snap&&!flash&&u>0){x.strokeStyle='#fff';x.lineWidth=3.5;x.beginPath();x.moveTo(r0,0);x.lineTo(r0+(e-r0)*u,0);x.stroke()}
- x.restore()}
 // A player's floor cues, from drawPlayerAvatar: a filled disc in the slot colour (Boomerang Fu's player glow), the
-// hitbox ring (dashed while phasing), knockback and protection rings, the facing arrow with the charge arrow (under the
-// cards HUD only), the phase arc, the defence and combat cues, the out-of-bounds ring and the immunity flash.
+// hitbox ring (dashed while phasing), knockback and protection rings, the facing arrow (under the cards HUD only), the
+// phase arc, the defence and combat cues, the out-of-bounds ring and the immunity flash.
 function drawPlayerGround(x,p){if(!p.alive)return;let r=p.r*ZOOM,face=Math.atan2(p.fy,p.fx),ph=p.phaseState,ghost=!!ph?.on,alpha=ghostAlpha(ph);
  x.save();x.translate(p.x,p.y);x.scale(1/ZOOM,1/ZOOM);x.scale(PLAYER_VISUAL_SCALE,PLAYER_VISUAL_SCALE);
  x.globalAlpha=ghost?.3:.5;x.fillStyle=p.color;x.beginPath();x.arc(0,0,r,0,TAU);x.fill();x.globalAlpha=1;
@@ -60,10 +42,8 @@ function drawPlayerGround(x,p){if(!p.alive)return;let r=p.r*ZOOM,face=Math.atan2
  if(isKnockedBack(p)){x.strokeStyle='#ff9d7a';x.lineWidth=2.5;x.setLineDash([5,5]);x.beginPath();x.arc(0,0,r+12,0,TAU);x.stroke();x.setLineDash([])}
  if(p.protected&&!settings.fxProtectBubble){x.strokeStyle='rgba(255,255,255,.8)';x.lineWidth=2;x.setLineDash([5,4]);x.beginPath();x.arc(0,0,r+9,0,TAU);x.stroke();x.setLineDash([])}
  x.save();x.rotate(face);if(!critterHud()){x.globalAlpha=alpha;x.fillStyle='#fff';x.strokeStyle=PAL.ink;x.lineWidth=2;x.lineJoin='round';x.beginPath();
-  x.moveTo(r+8,0);x.lineTo(r-4,-8);x.lineTo(r-4,8);x.closePath();x.fill();x.stroke();x.globalAlpha=1;
-  if(p.chargeT!=null&&settings.pushChargeEnabled)drawChargeArrow(x,r,chargeStrength(p.chargeT))}if(p.pushFlash>0){x.strokeStyle='#fff5b8';x.lineWidth=7;
-  x.beginPath();x.arc(26,0,19,-1.1,1.1);x.stroke()}x.restore();
- if(critterHud())drawGuardArc(x,r,p);else drawPhaseArc(x,r,ph);drawDefenceCues(x,r,p);drawCombatCues(x,r,p);
+  x.moveTo(r+8,0);x.lineTo(r-4,-8);x.lineTo(r-4,8);x.closePath();x.fill();x.stroke();x.globalAlpha=1}x.restore();
+ drawPhaseArc(x,r,ph);drawDefenceCues(x,r,p);drawCombatCues(x,r,p);
  if(p.immuneFlash>0){x.strokeStyle=`rgba(255,255,255,${Math.min(1,p.immuneFlash/.15)})`;x.lineWidth=6;x.beginPath();x.arc(0,0,r*1.25+15,0,TAU);x.stroke()}
  x.restore();
  if(p.oobT>0){let R=p.r*ZOOM*PLAYER_VISUAL_SCALE,on=oobBlinkOn(p);x.save();frogFrame(x,p);x.lineWidth=14;x.strokeStyle='rgba(15,19,24,.45)';x.beginPath();x.arc(0,0,R*1.15+10,0,TAU);x.stroke();x.lineWidth=on?10:7;x.strokeStyle=on?'#fff':p.color;x.stroke();x.restore()}}

@@ -42,25 +42,20 @@ function validateBinds(o){if(!o||typeof o!=='object'||Array.isArray(o))return{ok
 // D-pad's left and right are 14 and 15. Each player's ability is held on RB or RT (blockPadButton / phasePadButton: 0 RB,
 // 1 RT). On RT it counts as held from PAD_TRIGGER_ON of its travel until it drops below PAD_TRIGGER_OFF, so a trigger
 // resting near the threshold never chatters.
-// In play: X is Light (2), Y is Heavy (3), and B (1) or LB (4) is Grab. Push (A) throws while holding someone.
+// In play: X is Light (2), Y is Heavy (3), and B (1) or LB (4) is Grab (the duel's Grab waits for S5).
 const PAD_X=2,PAD_Y=3,PAD_B=1,PAD_L1=4;
 const PAD_GLYPHS={move:['L-Stick'],push:['A'],fight:['X','Y','B']},PAD_R1=5,PAD_R2=7,PAD_UP=12,PAD_DOWN=13,PAD_LEFT=14,PAD_RIGHT=15,PAD_TRIGGER_ON=.5,PAD_TRIGGER_OFF=.4;
 // Ability loadouts: each player holds one, picked on the join card. Block is Block & Parry, Phase is Hold Phase.
 const ABILITIES={block:{label:'Block',setting:'blockPadButton'},phase:{label:'Phase',setting:'phasePadButton'}};
 // C6 attack buttons: tap (Light and Heavy on the Light input, pad X: a tap is Light, a hold past heavyHoldTime is
 // Heavy), heavy (the Light input always swings Heavy; there is no Light) or split (Light and Heavy on their own
-// buttons). Outside split the Heavy key and pad Y do nothing in a match. C5 shield vs cars: destroy or none.
-const ATTACK_MODES=['tap','heavy','split'],SHIELD_CAR_MODES=['destroy','none'],ATTACK_INFO={tap:'Tap/Hold',heavy:'Heavy only',split:'Split'};
-function shieldsCars(){return settings.blockVsCars==='destroy'}
+// buttons). Outside split the Heavy key and pad Y do nothing in a match.
+const ATTACK_MODES=['tap','heavy','split'],ATTACK_INFO={tap:'Tap/Hold',heavy:'Heavy only',split:'Split'};
 function tauntRewardsOn(){return settings.tauntStamina>0||settings.tauntDamageBuff>0||settings.tauntDefenceBuff>0}
 // C8: hudStyle critter puts every state on the critters and in the arena (no cards); cards keeps the player cards.
-// indicatorVisibility always keeps the guard arc up. pushLimit animation drops Push charges: a push waits only for the
-// last lunge and pushMinGap; charges keeps them.
-// Anti-spam: under Animation a push also waits pushCooldown from firing (0 turns it off). parryWhiffScope all charges
-// parryWhiffCost for a missed tap in every guard mode; x39.08 charges it only in the 'x39.08' guard mode.
+// indicatorVisibility always keeps the guard arc up.
 const HUD_STYLES=['critter','cards'],HUD_INFO={critter:'On-critter',cards:'X39.09 cards'},INDICATOR_MODES=['contextual','always'],HP_CUES=['body','ring','bar'],
- HP_CUE_INFO={body:'Body only',ring:'Floor HP ring',bar:'Health bar'},PUSH_LIMITS=['animation','charges'],PUSH_LIMIT_INFO={animation:'Animation',
- charges:'Charges'};
+ HP_CUE_INFO={body:'Body only',ring:'Floor HP ring',bar:'Health bar'};
 // How the On-critter HUD shows health besides the body (hpCue).
 // How the On-critter HUD shows the guard (guardCue). 'x39.13' uses the floor guard arc, ready flash and parry chime.
 const GUARD_CUES=['x39.14','x39.13'],GUARD_CUE_INFO={'x39.14':'X39.14 icon','x39.13':'X39.13 arc'},GUARD_CUE_DESC={
@@ -71,20 +66,8 @@ const HP_CUE_DESC={body:'C8 as X39.10 had it: the body alone shows health (darke
  ring:"A ring round the critter's floor disc, outside the guard arc, only once hurt: what's left in the slot colour, draining clockwise from the side nearest the camera, each hit's bite flashing white, red and pulsing in the danger zone.",
  bar:"X39.09's health bar under the critter, only once hurt: green, yellow below half, red in the danger zone."};
 const HUD_DESC={critter:"C8: no cards. HP shows on the critter's body (darkening, droop and injury tiers) and by the HP cue, the guard by the Guard cue (an icon over the head, or X39.13's floor arc), and a megaphone pops when a taunt reward is ready again. Each player's campaign billboard shows their vote % and a lamp per round needed, lit in their colour for each round won; the town hall's clock keeps time, and the crossing lights' red figure warns of rushes.",
- cards:'X39.09: the player cards, the clock block and the health bar under the critter.'},
- PUSH_LIMIT_DESC={animation:'X39.10: no charges. A new Push/Dash starts once the last lunge ends and the cooldown (X39.11) and minimum gap have passed. A release during the cooldown fires as soon as it ends.',charges:'X39.09: each Push/Dash spends a charge; charges refill one at a time.'};
+ cards:'X39.09: the player cards, the clock block and the health bar under the critter.'};
 function critterHud(){return settings.hudStyle==='critter'}
-function pushCharged(){return settings.pushLimit==='charges'}
-// The wait after firing before the next push: Charges uses pushMinGap alone; Animation adds pushCooldown.
-function pushGap(){return pushCharged()?settings.pushMinGap:Math.max(settings.pushMinGap,settings.pushCooldown)}
-const WHIFF_SCOPES=['all','x39.08'],WHIFF_SCOPE_DESC={
- all:'X39.11: a missed parry tap costs stamina in every guard mode, so mashing Block empties the guard by about the 5th or 6th tap. Raising stays free outside X39.08.',
- "x39.08":'X39.10: a missed tap costs stamina only in X39.08 guard mode; in Continuous and Cooldown mashing is free apart from the hold drain.'};
-function grabRuleText(){let g=settings.grabGuardOnly?' a guarding, Broken or stunned critter':'';
- return grabSnapOn()?`grab${g} to throw them at once: aim with the stick${settings.snapCounter?' · grabbed? Grab at once to counter':''}${mashOn()&&settings.snapMashBreak>0?' · grabbed? mash to break free':''}`:grabNone()?'no grabbing critters':`grab${g}, again to throw${settings.grabDashScale>0?' · Push/Dash with them':''} · mash to break free`}
-function fightRuleText(){let m=settings.attackMode,atk=m==='tap'?'Tap to slap · hold to bonk':m==='heavy'?'Bonk':'Light · heavy';return `${atk} · ${grabRuleText()} · grab a body part and throw it: it hurts and breaks · the crown takes 3 hits`}
-function optLineHTML(){return `Shield vs cars: <b>${shieldsCars()?'Destroy':'None'}</b> · Attack: <b>${ATTACK_INFO[settings.attackMode]}</b> · Taunts: <b>${settings.tauntLevel<=0?'Off':tauntRewardsOn()?'Pumped':'No reward'}</b> · Guard: <b>${GUARD_INFO[settings.guardRecharge]}</b> · Bowling: <b>${settings.throwBowling?'On':'Off'}</b> · Damage: <b>${damageC3()?'C3':'X39.08'}</b> · Podium: <b>${settings.medianWidth>0?'On':'Off'}</b> · HUD: <b>${HUD_INFO[settings.hudStyle]}</b> · Push/Dash: <b>${PUSH_LIMIT_INFO[settings.pushLimit]}${pushCharged()?'':settings.pushCooldown>0?` · ${settings.pushCooldown}s`:' · no cooldown'}</b> · Missed parry: <b>${settings.mashParry&&whiffCost()>0?`−${Math.round(whiffCost()*100)}%`:'free'}</b>`}
-function renderOptLine(){let el=$('#optLine');if(el)el.innerHTML=optLineHTML()}
 function padAbilityButton(ability){return settings[ABILITIES[ability].setting]?PAD_R2:PAD_R1}
 function abilityGlyph(j){return j.type==='pad'?[padAbilityButton(j.ability)===PAD_R2?'RT':'RB']:keysets[j.keyset].glyphs.ability}
 // Spawn index (top-left, top-right, bottom-right, bottom-left) to the HUD layer that holds that player's card.
@@ -101,17 +84,6 @@ const WV=(lane,type,beat=0,side=0)=>({lane,type,beat,side});
 // random (the same wave cycle, every pattern drawn evenly from all enabled ones).
 const TRAFFIC_MODES=['classic','steady','waves','random'];
 const TRAFFIC_INFO={classic:{label:'Classic',desc:'I39 traffic: fast lanes, trucks anywhere, big throws'},steady:{label:'Steady',desc:'Steady lanes, X39 cars and stagger'},waves:{label:'Waves',desc:'Rushes and lulls that get harder'},random:{label:'Random',desc:'Rushes and lulls, any pattern'}};
-// Grab modes. One shared grabMode picks what Grab does to a player: current (the grapple: hold, drag, mash out, Grab
-// again to throw), snap (a grab that connects winds up for snapWindup, aimed with the stick, then throws by itself;
-// both are untouchable meanwhile) or none (Grab only picks up and throws parts and the crown).
-const GRAB_MODES=['snap','current','none'];
-const GRAB_INFO={current:{label:'Current',desc:'X39.14 grapple: hold, drag, mash out, Grab again to throw'},snap:{label:'Snap',desc:'Grab throws at once: aim with the stick'},none:{label:'None',desc:'No grabbing critters: Grab picks up parts and the crown'}};
-function grabSnapOn(){return settings.grabMode==='snap'}
-function grabNone(){return settings.grabMode==='none'}
-function grabLabel(){return GRAB_INFO[settings.grabMode].label}
-const GRAB_MODE_DESC={snap:'X39.15 Snap: a slower start-up that a hit can stop, then a grab that connects (GRAB!) freezes both critters for the wind-up while the grabber aims with the stick (default: their facing), then throws by itself. Neither can be hit meanwhile; cars still hit. No hold, drag, mash or grab dash. The grab stays live briefly after start-up, two grabs on each other clash, and the thrown critter is immune to grabs for a while after landing.',
- current:'X39.14 unchanged: grab, hold and drag for up to the hold time, Grab again to throw, Push to grab dash; the victim mashes out or counters, and any hit on either frees them.',
- none:'X39.15 None: Grab never seizes a critter. It still picks up and throws parts and the crown, with no miss recovery.'};
 function classicTraffic(){return settings.trafficMode==='classic'}
 function wavesOn(){return settings.trafficMode==='waves'||settings.trafficMode==='random'}
 function trafficLabel(){return TRAFFIC_INFO[settings.trafficMode].label}
@@ -158,39 +130,43 @@ const WAVE_PATTERNS=freezeDeep([
   // pose; the dummy's reversals and blocks.
   duelRevWindow:.15,duelRevLock:.35,duelRevToRel:.35,duelRevFollow:.3,duelRevDmg:25,duelRevDist:1.75,duelRevUp:1.6,duelRevSpin:1,duelRevLift:1.4,duelRevStop:150,
   duelRevSlow:.3,duelRevSlowX:.4,duelRevHand:'lift',duelGuard:100,duelGuardRegen:25,duelGuardWait:1,duelChip:.25,duelBlockPush:.5,duelBreakStun:.8,
-  duelBreakRefill:.5,duelBlockPose:'body_block',duelDummyReverse:'off',duelDummyBlock:'off'};
- const DEFAULTS=Object.freeze({startHoldTime:3,...DUEL_DEFAULTS,...EXP.mashMelee&&{attackOutOfBlock:true,attackOutOfPhase:true,inputBufferTime:.15,snapMashBreak:3,snapMashCut:.2},...EXP.csRework&&{tutorialBubbles:false,inputBuffer:true},resumeDelay:0,debugOverlay:false,fxLungeAim:false,screenShake:true,roundWins:DUEL?3:2,roundTimeLimit:0,respawnDelay:2,
-  zoneRadius:90,zoneFillTime:20,zoneDrainRate:0,moveSpeed:255,acceleration:1040,iceFriction:1.5,pushForce:2000,pushMomentumScale:.42,pushRecovery:1.1,
-  pushCharges:2,pushMinGap:.2,pushChargeEnabled:true,pushChargeMin:.35,pushChargeTime:.8,pushChargeCurve:8,pushChargeMoveScale:.6,fxChargeRing:false,
-  pushChargeSteps:true,pushStepMidTime:.35,pushStepMidStrength:.65,chargePoseScale:1.5,fxChargeFlash:true,pushMaxHold:0,pushMaxHoldAction:'fire',
-  pushLungeDistance:300,pushLungeDuration:.25,knockbackStopSpeed:5,knockbackSteerRate:120,guardRecharge:'continuous',guardDuration:2,guardRegenTime:3,
-  guardRegenDelay:.4,guardBreakTime:2,blockBreakRefill:true,guardCooldown:3,phaseDrainScale:1,blockStartCost:.1,blockHitCost:.45,blockSlideFriction:3,blockMotionScale:.4,
-  blockBubbleRadius:1.8,blockBubbleMinScale:.45,parryWindow:.15,parryCooldown:0,parryStunTime:.8,parryStaminaDrain:.3,mashParry:true,parryWhiffCost:.15,
-  fxParryReady:true,fxParryWhiff:true,blockMoveScale:.5,blockVsCars:'destroy',blockCarCost:.35,blockCarTrucks:true,blockPadButton:0,phaseMoveScale:1,
-  phaseDuringKnockback:false,phaseWarnTime:.25,phaseSafeExit:true,phaseMinEnter:.15,phasePadButton:0,taxiSpeed:190,truckSpeed:130,sportSpeed:340,
-  carSpawnInterval:3.2,carSpawnJitter:0,carTelegraphLead:.6,fxCarThreat:true,carThreatLead:.5,truckChance:20,sportSpawnMultiplier:1,trafficMode:'waves',
-  carSpeed:260,sportCarSpeed:2.4,carDamage:80,carHitForce:10,firstRushDelay:5,rushDuration:6,lullDuration:8,rushWarnTime:1.5,waveCarGap:.45,patternBeat:.5,
-  rushPatternGap:.8,escalateEvery:1,lullTrickle:0,wavePatterns:WAVE_PATTERNS,solidObstacles:true,lowWallObstacles:true,hurdleObstacles:true,medianWidth:200,
-  sideEdges:1,oobDepth:100,oobKillTime:3,worldZoom:1.35,playerSize:2,fxParticles:true,particleAmount:1,fxAudio:true,hitStopMs:70,shakeIntensity:1,
-  fxKillCredit:true,fxCountdownRing:true,fxRespawn:true,respawnWarnTime:.6,dropInTime:.3,fxProtectBubble:true,fxCardFeedback:true,rumble:true,rumbleIntensity:1,
-  maxHealth:200,killCreditTime:3,healthRegen:0,healthRegenDelay:4,slamDamage:0,carsLethal:false,taxiDamage:40,truckDamage:100,sportDamage:70,carHitThrow:25,carHitGrace:.8,
-  lightDamage:34,lightStartup:.07,lightActive:.08,lightRecovery:.18,lightArc:110,lightReach:75,lightKnockback:250,lightFlinch:.15,lightMoveScale:.5,
-  heavyDamage:50,heavyStartup:.4,heavyActive:.1,heavyRecovery:.45,heavyArc:140,heavyReach:110,heavyStep:60,heavyKnockback:1000,heavyFlinch:.35,heavyTurnRate:180,
-  blockLightCost:.2,blockHeavyCost:.6,attackMode:'tap',heavyHoldTime:EXP.mashMelee?.22:.15,
-  grabStartup:.12,grabReach:45,grabMissRecovery:EXP.mashMelee?.6:.4,grabHoldTime:2,grabDragScale:.5,damageTune:'c3',throwDamage:EXP.mashMelee?40:60,throwForce:3000,throwImpactDamage:EXP.mashMelee?20:30,throwBowling:false,throwSteerScale:.5,grabBreakPresses:6,grabCounterWindow:.2,grabImmunity:.6,grabDashScale:.4,
-  grabMode:'snap',grabGuardOnly:false,snapStartup:EXP.mashMelee?.3:.2,snapActive:.1,snapWindup:.4,snapCounter:false,snapImmunity:1,fxThrowArrow:true,fxThrowTrail:true,
-  sharedStamina:true,staminaLightCost:.1,staminaHeavyCost:.3,staminaGrabCost:.2,
-  fxDamageFlash:true,fxHealthBars:true,fxDamageLook:true,fxDamageNumbers:false,comicScale:1.3,
-  goreLevel:2,partLife:6,partPickRefresh:true,poolFade:12,footprints:true,footprintFade:4,maxParts:48,ragdollBounce:.35,groundFriction:3.5,kickStrength:240,
-   puntStrength:520,throwSpeed:720,partDamage:20,crownDamage:30,crownDurability:3,partHitFlinch:.15,partHitKnockback:250,tauntLevel:2,tauntDuration:.8,
-   tauntMoveSlow:0,tauntStamina:.4,tauntDamageBuff:.5,tauntDefenceBuff:0,tauntBuffTime:4,tauntRewardCooldown:6,introCard:false,reactions:true,
-   reactionRadius:180,irisOut:true,moralCard:true,voiceBlips:true,music:true,musicVolume:.15,musicDuck:.65,masterVolume:1,sfxVolume:1,voiceVolume:1,
-  quality:'auto',lowLatencyCanvas:false,perfOverlay:false,autoLatePct:10,autoWindow:3,
-  shadows:true,outlines:true,outlineWidth:2.5,critterScale:1,nameTags:true,lowRenderScale:.75,cameraPitch:55,cameraFov:26,cameraMargin:0,cameraZoom:1.25,
-  hudStyle:'critter',indicatorVisibility:'contextual',pushLimit:'animation',hpCue:'ring',hpTier1:90,hpTier2:60,hpTier3:30,hurtDarken:30,hurtDroop:1,
-  guardCue:'x39.14',guardIconScale:1,fxReadyShake:true,fxFullSparkle:true,fxBrokenDazed:true,fxExhaustedLook:true,
-  parryWhiffScope:'all',pushCooldown:.4,
-  logAutoSave:true,logRatings:true,nearMissRadius:30});
+  duelBreakRefill:.5,duelBlockPose:'body_block',duelDummyReverse:'off',duelDummyBlock:'off',
+  // S5 context moves (src/js/duel-moves.js): the knee's run speed (R/s), startup speed, travel and leap (R), its fall's
+  // time (s), height lift (R), damage, knockback (R), hit-stop (ms) and knockdown; the sweep's crouch hold (s), startup,
+  // slide (R), damage, knockback and hit-stop; the flying kick's air window (s), startup, drive and rise (R), landing
+  // recovery (s), damage, knockback, hit-stop and knockdown.
+  duelKneeSpeed:10,duelSsKnee:1.5,duelKneeDist:4,duelKneeLeap:.8,duelKneeFall:.67,duelLiftKnee:1.3,duelDmgKnee:25,duelKnockKnee:2.5,duelStopKnee:110,duelKdKnee:true,
+  duelSweepHold:.15,duelSsSweep:1,duelSweepDist:3.5,duelDmgSweep:15,duelKnockSweep:1,duelStopSweep:70,
+  duelFlyFrom:.1,duelFlyLate:.15,duelSsFlyKick:1,duelFlyKickDist:3,duelFlyKickRise:.3,duelFlyKickLand:.35,duelDmgFlyKick:30,duelKnockFlyKick:3,duelStopFlyKick:120,duelKdFlyKick:true,
+  // S5 grab and counters (src/js/duel-grab.js): the grab's reach and lunge (R), startup speed, hold, tech window and aim
+  // turn (s), slam damage, distance (R) and speed (R/s), hit-stop (ms); the leg-catch's drive time (s) and damage; the
+  // air redirect's angle (°), kept speed (×), pop (R), damage, hit-stop (ms) and recovery (s); the wall-splat's speed
+  // (R/s), stick and slide (s), damage and hit-stop (ms); the dummy's moves and techs.
+  duelGrabReach:2.2,duelGrabLunge:.8,duelSsGrab:1.33,duelGrabHold:.35,duelGrabTech:.2,duelGrabTurn:.15,duelDmgGrab:20,duelGrabDist:1.5,duelGrabSpeed:8,duelStopGrab:60,
+  duelLegDrive:.35,duelLegDmg:25,duelRedirAngle:60,duelRedirKeep:.7,duelRedirUp:.5,duelRedirDmg:15,duelRedirStop:100,duelRedirRecover:.3,
+  duelSplatSpeed:5,duelSplatStick:.25,duelSplatSlide:.35,duelSplatDmg:10,duelSplatStop:90,duelDummyMoves:'string',duelDummyTech:'off'};
+ const DEFAULTS=Object.freeze({
+  startHoldTime:3,...DUEL_DEFAULTS,...EXP.csRework&&{tutorialBubbles:false},resumeDelay:0,debugOverlay:false,screenShake:true,roundWins:DUEL?3:2,
+  roundTimeLimit:0,respawnDelay:2,zoneRadius:90,zoneFillTime:20,zoneDrainRate:0,moveSpeed:255,acceleration:1040,iceFriction:1.5,pushForce:2000,
+  pushMomentumScale:.42,knockbackStopSpeed:5,knockbackSteerRate:120,guardRecharge:'continuous',guardDuration:2,guardRegenTime:3,guardRegenDelay:.4,
+  guardBreakTime:2,guardCooldown:3,phaseDrainScale:1,parryWindow:.15,blockPadButton:0,phaseMoveScale:1,phaseDuringKnockback:false,phaseWarnTime:.25,
+  phaseSafeExit:true,phaseMinEnter:.15,phasePadButton:0,taxiSpeed:190,truckSpeed:130,sportSpeed:340,carSpawnInterval:3.2,carSpawnJitter:0,
+  carTelegraphLead:.6,fxCarThreat:true,carThreatLead:.5,truckChance:20,sportSpawnMultiplier:1,trafficMode:'waves',carSpeed:260,sportCarSpeed:2.4,
+  carDamage:80,carHitForce:10,firstRushDelay:5,rushDuration:6,lullDuration:8,rushWarnTime:1.5,waveCarGap:.45,patternBeat:.5,rushPatternGap:.8,
+  escalateEvery:1,lullTrickle:0,wavePatterns:WAVE_PATTERNS,solidObstacles:true,lowWallObstacles:true,hurdleObstacles:true,medianWidth:200,sideEdges:1,
+  oobDepth:100,oobKillTime:3,worldZoom:1.35,playerSize:2,fxParticles:true,particleAmount:1,fxAudio:true,hitStopMs:70,shakeIntensity:1,
+  fxKillCredit:true,fxCountdownRing:true,fxRespawn:true,respawnWarnTime:.6,dropInTime:.3,fxProtectBubble:true,fxCardFeedback:true,rumble:true,
+  rumbleIntensity:1,maxHealth:200,carsLethal:false,taxiDamage:40,truckDamage:100,sportDamage:70,carHitThrow:25,carHitGrace:.8,lightDamage:34,
+  lightStartup:.07,lightActive:.08,lightRecovery:.18,lightArc:110,lightReach:75,lightKnockback:250,lightFlinch:.15,lightMoveScale:.5,heavyDamage:50,
+  heavyStartup:.4,heavyActive:.1,heavyRecovery:.45,heavyArc:140,heavyReach:110,heavyStep:60,heavyKnockback:1000,heavyFlinch:.35,heavyTurnRate:180,
+  attackMode:'tap',heavyHoldTime:EXP.mashMelee?.22:.15,fxDamageFlash:true,fxHealthBars:true,fxDamageLook:true,comicScale:1.3,goreLevel:2,partLife:6,
+  poolFade:12,footprints:true,footprintFade:4,maxParts:48,ragdollBounce:.35,groundFriction:3.5,kickStrength:240,puntStrength:520,tauntLevel:2,
+  tauntDuration:.8,tauntMoveSlow:0,tauntStamina:.4,tauntDamageBuff:.5,tauntDefenceBuff:0,tauntBuffTime:4,tauntRewardCooldown:6,introCard:false,
+  reactions:true,reactionRadius:180,irisOut:true,moralCard:true,voiceBlips:true,music:true,musicVolume:.15,musicDuck:.65,masterVolume:1,sfxVolume:1,
+  voiceVolume:1,quality:'auto',lowLatencyCanvas:false,perfOverlay:false,autoLatePct:10,autoWindow:3,shadows:true,outlines:true,outlineWidth:2.5,
+  critterScale:1,nameTags:true,lowRenderScale:.75,cameraPitch:55,cameraFov:26,cameraMargin:0,cameraZoom:1.25,hudStyle:'critter',
+  indicatorVisibility:'contextual',hpCue:'ring',hpTier1:90,hpTier2:60,hpTier3:30,hurtDarken:30,hurtDroop:1,guardCue:'x39.14',guardIconScale:1,
+  fxReadyShake:true,fxFullSparkle:true,fxBrokenDazed:true,fxExhaustedLook:true,logAutoSave:true,logRatings:true,nearMissRadius:30});
 // zoneScorerId is the lone player in the zone after the last step (-1 when empty or contested); zoneKingId is the last
 // lone occupant, kept while the zone is contested (see updateZone); zoneCount is how many players were inside.
 let simTime=0,settings={...DEFAULTS},joined=[],players=[],cars=[],keys=new Set(),phase='lobby',round=1,phaseTime=0,last=0,raf=0,previewRaf=0,roundData=[],audioOn=true,audioCtx=null,roundWinner=null,zoneScorerId=-1,zoneKingId=-1,zoneCount=0,roundRestarts=0,overtime=false;

@@ -28,8 +28,9 @@ function duelMod(name,P){if(name!=='crouched_walking')return;let d=duelSink()*se
 // taunting (the old pose draws) or down (the ragdoll draws); a get-up's comes from duelGetupWant. A strike plays its clip (keyed by its serial, so a fresh jab restarts it); the round's
 // winner cheers (Victory) from 0.6 s into the KO hold.
 function duelWant(p){let m=p.mv,S=settings,U=duelU(),sp=len(p.vx,p.vy),win=(k,dur,blend)=>{let [clip,a,b]=DUEL_CLIPS[k];return{key:k,clip,t0:a/ANIM_FPS,speed:(b-a)/ANIM_FPS/Math.max(.04,dur),blend}};
- if(p.taunt||m.st==='down')return null;if(m.st==='getup')return duelGetupWant(p);if(m.ctr)return duelCtrWant();if(duelDefending(p))return duelDefWant(p);
- if(m.atk){let c=duelMoveCfg(m.atk.i);return{key:'atk'+m.atk.n,clip:c.clip,blend:.06,ss:Math.max(.1,c.ss)}}
+ if(p.taunt||m.st==='down')return null;if(m.st==='getup')return duelGetupWant(p);if(m.ctr)return duelCtrKindWant(p);if(m.held)return{key:'held',clip:'fighting_idle',loop:true,blend:.08};
+ if(duelDefending(p))return duelDefWant(p);
+ if(m.atk){let c=duelMoveCfg(m.atk.i),X=DUEL_CTX[m.atk.i];return{key:'atk'+m.atk.n,clip:c.clip,t0:(X?.t0||0)/ANIM_FPS,blend:X?.08:.06,ss:Math.max(.1,c.ss)}}
  if(duelKO?.winner===p&&duelKO.t>=DUEL_CHEER_AT&&m.st==='ground')return{key:'victory',clip:'victory',blend:.25};
  if(m.st==='roll'){let [a,b]=DUEL_ROLL[m.roll.clip];return{key:'roll',clip:m.roll.clip,t0:a/ANIM_FPS,speed:(b-a)/ANIM_FPS/m.roll.dur,blend:.08}}
  if(m.st==='air')return win('air',S.duelJumpTime,.06);
@@ -59,7 +60,12 @@ function duelPose(pl,out){let lib=animLib(),c=lib[pl.clip];if(!c)return-1;animSa
   tk=duelTuckK(pl.from.clip,duelTmp)*(1-k)+tk*k;for(let j=0;j<out.length;j++)out[j]=duelTmp[j]+(out[j]-duelTmp[j])*k;w=(DUEL_LOCO.has(pl.from.clip)?1:0)*(1-k)+w*k}
  duelPoseTuck=tk;return w}
 // The retargeted pose a fighter draws and is hit with: the retarget, the head tuck (a.tuck, R) and a punch's lift.
-function duelRetarget(p,c,sp,w){let a=animRetarget(duelPoseBuf,c,sp,duelAnimT(w));a.tuck=duelPoseTuck*settings.duelHeadTuck;duelLift(p,a,sp);return a}
+// S5's context moves own their height (p.z, src/js/duel-moves.js): their clip's hips may sink (the knee's kneeling
+// landing, the sweep's slide) but never lift the body (a human's 2 m knee leap would carry the chibi 4 R up): the human
+// pose's hip rise over its rest is taken off every joint before the retarget (the knee then sits at hip height).
+function duelRetarget(p,c,sp,w){let at=p.mv?.atk;if(at&&DUEL_CTX[at.i]&&p.mv.pl.clip===c.name){let rise=duelPoseBuf[AJ.hips*3+1]-c.rest[0];
+  if(rise>0)for(let j=0;j<ANIM_NJ;j++)duelPoseBuf[j*3+1]=Math.max(c.rest[4]??0,duelPoseBuf[j*3+1]-rise)}
+ let a=animRetarget(duelPoseBuf,c,sp,duelAnimT(w));a.tuck=duelPoseTuck*settings.duelHeadTuck;duelLift(p,a,sp);return a}
 // The retarget's tuning for a pose whose walk clips weigh w (duelPose): their stride spread and step lift.
 function duelAnimT(w){return w>0?{...ANIM_TUNE,stride:ANIM_TUNE.hs/Math.max(.1,settings.duelCadence),strideW:w,lift:settings.duelStepLift}:ANIM_TUNE}
 // Draws a fighter: the baked pose retargeted onto its critter at its height, facing as the sim faces (eased, as

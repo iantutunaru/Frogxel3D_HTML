@@ -41,7 +41,8 @@ function duelDefWant(p){let d=p.mv.def;if(d.win>0){let [a,b]=DUEL_SWEEP;return{k
  let [clip,f]=DUEL_BLOCK_POSE[settings.duelBlockPose]||DUEL_BLOCK_POSE.body_block;return{key:'blk',clip,t0:f/ANIM_FPS,speed:0,blend:.1}}
 
 // ----- Block -----
-function duelBlockable(c){return c.i!==3}
+// The stomp and S5's slide sweep (it goes under) are never blocked.
+function duelBlockable(c){return c.i!==3&&c.i!==7}
 function duelBlockLand({p,q,z,c}){let S=settings,U=duelU(),m=q.mv,d=m.def,a=p.mv.atk,dx=q.x-p.x,dy=q.y-p.y,l=len(dx,dy)||1,dir={x:dx/l,y:dy/l},
   chip=c.dmg*S['duelX'+DUEL_ZONE_KEY[z]]*S.duelChip;if(a)a.blocked=true;
  d.guard=Math.max(0,d.guard-c.dmg);d.wait=S.duelGuardWait;d.flashT=simTime;
@@ -60,19 +61,16 @@ function duelGuardBreak(q,p){let S=settings,m=q.mv,d=m.def;d.guard=0;d.blk=false
 // ----- The reversal: catch, pin, throw -----
 let duelSlowT=0;
 function duelSlowK(dt){if(duelSlowT<=0)return 1;duelSlowT-=dt;return settings.duelRevSlowX}
-// p's strike c lands inside q's window: p goes ragdoll pinned to q's hand; q plays the throw.
-function duelCatch({p,q,c}){let S=settings,m=p.mv,n=q.mv,rg=duelRagOf(p);if(!rg)return false;n.def.caught=true;n.def.win=0;
- let dx=p.x-q.x,dy=p.y-q.y,l=len(dx,dy)||1,th=Math.atan2(dy,dx)-duelCtrOffset();q.fx=Math.cos(th);q.fy=Math.sin(th);q.yaw3=Math.atan2(-q.fy,q.fx);
+// p's strike c lands inside q's window: p goes ragdoll pinned to q's hand; q plays the throw. S5 (src/js/duel-grab.js):
+// the move picks the counter: the punches this arm-catch, the roundhouse and the get-up kick the leg-catch, the flying
+// knee and the flying kick the air redirect.
+function duelCatch(h){let {p,q,c}=h;if(c.i===2||c.i===4)return duelLegCatch(h);if(c.i===6||c.i===8)return duelRedirect(h);let m=p.mv,n=q.mv,rg=duelRagOf(p);if(!rg)return false;n.def.caught=true;n.def.win=0;
+ let dx=p.x-q.x,dy=p.y-q.y,th=Math.atan2(dy,dx)-duelCtrOffset();q.fx=Math.cos(th);q.fy=Math.sin(th);q.yaw3=Math.atan2(-q.fy,q.fx);
  if(p.taunt)cancelTaunt(p);if(m.getup){m.getup=null}
- let i=DUEL_CATCH_PART[c.md.limb]??5;duelFall(p,rg,false);m.down.pin={by:q,...duelPin(rg,i)};let from=m.down.pin.from;
- n.ctr={v:p,t:0,rel:false};n.atk=null;n.run=false;n.spd=0;q.vx=q.vy=0;
+ let i=DUEL_CATCH_PART[c.md.limb]??5;duelFall(p,rg,false,q);m.down.pin={by:q,...duelPin(rg,i)};
+ n.ctr={kind:'arm',v:p,t:0,rel:false};n.atk=null;n.run=false;n.spd=0;q.vx=q.vy=0;
  q.stats.counters++;p.stats.timesCountered++;q.stats.knockdowns++;p.stats.knockedDown++;logEv('reversal',q,{on:p.id,move:c.clip});
- // Feel: a slap, hit-stop, slow motion, a shake, both pads, the stamp.
- noise(.07,.11,2200,0,'bandpass');beep(520,.05,'square',.05);beep(260,.09,'triangle',.05,.02);
- gameScene.fx.push({kind:'flash',x:from[0],y:from[2],r:q.r*PLAYER_VISUAL_SCALE*1.1,t:0,life:.12},{kind:'stamp',x:q.x,y:q.y,text:'REVERSAL!',color:q.color,t:0,life:1});
- gameScene.hitStop=Math.max(gameScene.hitStop,S.duelRevStop/1000);duelSlowT=S.duelRevSlow;
- if(S.screenShake){gameScene.shakeAmp=Math.max(gameScene.shakeAmp,.6*S.shakeIntensity);gameScene.shakeTime=gameScene.shakeT=.15}
- if(gameScene.rumble){padRumble(p,240,1,.7);padRumble(q,140,.6,.4)}return true}
+ duelCatchFeel(p,q,m.down.pin.from);return true}
 // The clip's catching hand at the grab frame, as an angle off its facing: the counterer turns by it so the hand meets
 // the striker.
 const duelCtrOff={};
@@ -80,7 +78,7 @@ function duelCtrOffset(){let k=settings.duelRevHand==='hold'?'haL':'haR';if(duel
  let P=animSample(c,DUEL_CTR.a/ANIM_FPS,false),h=aj(P,k),o=aj(P,'hips');return duelCtrOff[k]=Math.atan2(h[2]-o[2],h[0]-o[0])}
 // The counterer's throw: the clip at the throw's two speeds; the release at its frame; at its end a fade to the idle.
 function duelCtrWant(){return{key:'ctr',clip:DUEL_CTR.clip,t0:DUEL_CTR.a/ANIM_FPS,speed:1,blend:.05}}
-function duelCounterStep(p,dt){let m=p.mv,k=m.ctr,S=settings,{a,rel,b}=DUEL_CTR,f=m.key==='ctr'?m.pl.t*ANIM_FPS:a;k.t+=dt;p.vx=p.vy=0;m.spd=0;
+function duelCounterStep(p,dt,i){if(p.mv.ctr.kind!=='arm'){duelTakedownStep(p,dt,i);return}let m=p.mv,k=m.ctr,S=settings,{a,rel,b}=DUEL_CTR,f=m.key==='ctr'?m.pl.t*ANIM_FPS:a;k.t+=dt;p.vx=p.vy=0;m.spd=0;
  if(m.key==='ctr')m.pl.speed=f<rel?(rel-a)/ANIM_FPS/Math.max(.05,S.duelRevToRel):(b-rel)/ANIM_FPS/Math.max(.05,S.duelRevFollow);
  if(!k.rel&&f>=rel){k.rel=true;duelThrowRelease(k.v,p)}
  if(f>=b-1e-3||k.t>4){if(!k.rel)duelThrowRelease(k.v,p);m.ctr=null;animPlay(m.pl,'fighting_idle',{blend:.25,loop:true});m.key='idle';m.keyT=0}}
@@ -92,6 +90,7 @@ function duelCounterStep(p,dt){let m=p.mv,k=m.ctr,S=settings,{a,rel,b}=DUEL_CTR,
 // follows the hand rather than whipping above it.
 const DUEL_LIFT=[74,92];
 function duelPinStep(p,d,dt){let pin=d.pin,q=pin.by,s=q.alive&&duelShape(q);if(!s){d.pin=null;d.rg.pin=null;return}
+ if(pin.kind){let h=duelHandsMid(s),n=q.mv;duelTdAim(d.rg,pin,[h[0],h[2],h[1]],n.key==='ctrG'||n.key==='ctrL'?n.pl.t*ANIM_FPS:DUEL_TD.grab,dt);return}
  let h=s.limb[settings.duelRevHand==='hold'?'haL':'haR'];duelPinAim(d.rg,pin,[h[0],h[2],h[1]],q.mv.key==='ctr'?q.mv.pl.t*ANIM_FPS:DUEL_CTR.a,duelU(),dt)}
 // The pin's aim for this step (the duel's and the Anim Lab's): h the counterer's hand in the ragdoll's world ([x,
 // height, z]), f the throw clip's frame, U world units per R. Keeps the hand's speed for the release (pin.v).
@@ -114,9 +113,10 @@ function duelThrowRelease(p,q){let m=p.mv,d=m.down;if(!d?.pin)return;let S=setti
  logEv('throw',q,{on:p.id,dmg});if(p.hp<=0){duelKOd(p,q,{i:5,clip:DUEL_CTR.clip,knock:S.duelRevDist},dir);duelRoundOver()}else voiceBlip(p,'ow')}
 
 // The release's launch (the duel's and the Anim Lab's): rg the ragdoll, v the hand's speed, (cx, cz) the counterer,
-// U world units per R, g gravity. Returns the throw's direction {x, y}.
-function duelThrowLaunch(rg,v,cx,cz,U,g){let S=settings,pv=rg.P[0],hx=v[0],hz=v[2],hl=Math.hypot(hx,hz);rg.pin=null;if(hl<U){hx=pv[0]-cx;hz=pv[2]-cz;hl=Math.hypot(hx,hz)||1}hx/=hl;hz/=hl;
- let tx=cx+hx*S.duelRevDist*U,tz=cz+hz*S.duelRevDist*U,y0=Math.max(0,pv[1]-.3*rg.R),vu=Math.sqrt(2*g*Math.max(0,S.duelRevUp*U-pv[1])),T=(vu+Math.sqrt(vu*vu+2*g*y0))/g,
+// U world units per R, g gravity. Returns the throw's direction {x, y}. o (S5's leg-catch) sets its own distance and
+// peak height (R).
+function duelThrowLaunch(rg,v,cx,cz,U,g,o){let S=settings,pv=rg.P[0],hx=v[0],hz=v[2],hl=Math.hypot(hx,hz);rg.pin=null;if(hl<U){hx=pv[0]-cx;hz=pv[2]-cz;hl=Math.hypot(hx,hz)||1}hx/=hl;hz/=hl;
+ let D=o?.dist??S.duelRevDist,tx=cx+hx*D*U,tz=cz+hz*D*U,y0=Math.max(0,pv[1]-.3*rg.R),vu=Math.sqrt(2*g*Math.max(0,(o?.up??S.duelRevUp)*U-pv[1])),T=(vu+Math.sqrt(vu*vu+2*g*y0))/g,
   fw=ragFrame(rg).fwd,ax=cross3(fw,[0,1,0]),al=Math.hypot(...ax),turn=Math.acos(clamp(fw[1],-1,1));
  ragLaunch(rg,[(tx-pv[0])/T*DUEL_THROW_CARRY,vu,(tz-pv[2])/T*DUEL_THROW_CARRY],al>.05?turn/T*S.duelRevSpin:0,STEP,al>.05?ax.map(x=>x/al):null);return{x:hx,y:hz}}
 

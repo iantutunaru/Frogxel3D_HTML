@@ -8,7 +8,21 @@
 // through a forced exit, a block or a respawn never starts a phase by itself. A fresh state starts with needsRelease
 // too, so a button held into a round or a respawn must be pressed again. The game and the settings preview both step
 // this state.
-const PHASE_GREY='#8a929b';
+// The guard helpers Phase shares with the Block it was built beside (from push.js, which left the build in kungfu-combat
+// S5 with the rest of King of the Hill's Block), and a standing push's knockback speed with the steer that bends it
+// (the knockback steer preview). Dead with the rest of Phase until Phase returns.
+function guardLegacy(){return settings.guardRecharge==='x39.08'}
+function guardCool(){return settings.guardRecharge==='cooldown'}
+function guardRegenDelay(){return guardLegacy()?settings.guardRegenDelay:0}
+// Cooldown mode: the guard is locked for guardCooldown, then full. cools counts them for the stats.
+function startCool(s){s.cool=settings.guardCooldown;s.cools=(s.cools||0)+1}
+function guardCooling(s){return(s.cool||0)>0}
+// A guard going down after a hold: in Cooldown mode a hold longer than the parry window starts the cooldown.
+function endHold(s){if(guardCool()&&(s.upT||0)>settings.parryWindow+GUARD_TAP_SLACK)startCool(s);s.upT=0}
+function pushForceFor(momentum){return settings.pushForce+settings.pushMomentumScale*Math.max(0,momentum)}
+// Steering turns a knockback toward the held direction by at most maxTurn radians, keeping its speed.
+function turnToward(kx,ky,ix,iy,maxTurn){let speed=len(kx,ky),cur=Math.atan2(ky,kx),d=Math.atan2(iy,ix)-cur;d=Math.atan2(Math.sin(d),Math.cos(d));let a=cur+clamp(d,-maxTurn,maxTurn);return{x:Math.cos(a)*speed,y:Math.sin(a)*speed}}
+const PHASE_GREY='#8a929b',DENY_FX=.3;
 function freshPhase(){return{meter:1,on:false,lock:0,wait:0,cool:0,upT:0,cools:0,needsRelease:true,kept:false}}
 function phaseRunTime(){return settings.guardDuration/Math.max(.01,settings.phaseDrainScale)}
 // phaseSafeExit: while the caller reports the phaser overlapping a vehicle (stuck), turning solid waits: a release or a

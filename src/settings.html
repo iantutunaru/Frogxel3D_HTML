@@ -5,8 +5,8 @@
     <div id="jsonBox" class="jsonbox"><textarea id="settingsJson" spellcheck="false"></textarea><div id="jsonError" class="error"></div></div>
     <div class="set-body">
       <nav class="cats" id="cats"><button data-cat="score" class="active">Score</button><button data-cat="lobby">Lobby</button><button data-cat="round">Round
-       &amp; Zone</button><button data-cat="move">Movement</button><button data-cat="push">Push/Dash</button><button data-cat="block">Block &amp;
-       Parry</button><button data-cat="phase">Phase</button><button data-cat="combat">Combat</button><button data-cat="traffic">Traffic</button><button
+       &amp; Zone</button><button data-cat="move">Movement</button><button data-cat="block">Guard
+       meter</button><button data-cat="phase">Phase</button><button data-cat="combat">Combat</button><button data-cat="traffic">Traffic</button><button
        data-cat="streets">Streets &amp; Furniture</button><button data-cat="bounds">Bounds</button><button data-cat="death">Death &amp; Respawn</button><button
        data-cat="slapstick">Slapstick</button><button data-cat="trash">Trash Talk</button><button data-cat="indicators">Indicators</button><button
        data-cat="display">Display</button><button data-cat="perf">View &amp; Performance</button><button data-cat="camera">Camera</button><button
@@ -24,7 +24,6 @@
         <h3>Character select</h3>
         <label class="control"><span>Hold to start (s, 0 starts at once)</span><input data-setting="startHoldTime" type="range" min="0" max="5" step="0.5"><output></output></label>
         <label class="check" data-exp="csRework"><input data-setting="tutorialBubbles" type="checkbox"> Tutorial bubbles in round 1 for every player (Match options)</label>
-        <label class="check" data-exp="csRework"><input data-setting="inputBuffer" type="checkbox"> Input buffer for every player (Match options; its length is under Combat)</label>
       </div><div class="cat-previews"></div></section>
       <section class="cat" data-cat="round"><div class="cat-controls">
         <h3>Round flow</h3>
@@ -38,40 +37,11 @@
         <label class="control" data-terrain="ice"><span>Slip acceleration</span><input data-setting="acceleration" type="range" min="200" max="2200" step="10"><output></output></label>
         <label class="control" data-terrain="ice"><span>Slip friction</span><input data-setting="iceFriction" type="range" min="0.25" max="8" step="0.25"><output></output></label>
         <h3>Knockback</h3>
+        <label class="control"><span>Push force</span><input data-setting="pushForce" type="range" min="300" max="4000" step="20"><output></output></label>
+        <label class="control"><span>Push momentum bonus</span><input data-setting="pushMomentumScale" type="range" min="0" max="1.5" step="0.01"><output></output></label>
         <label class="control"><span>Knockback stop speed</span><input data-setting="knockbackStopSpeed" type="range" min="0.5" max="60" step="0.5"><output></output></label>
         <label class="control"><span>Knockback steering</span><input data-setting="knockbackSteerRate" type="range" min="0" max="360" step="5"><output></output></label>
       </div><div class="cat-previews"><canvas id="movePreview" class="preview" width="500" height="84" data-terrain="ice"></canvas><canvas id="steerPreview" class="preview" width="500" height="150"></canvas></div></section>
-      <section class="cat" data-cat="push"><div class="cat-controls">
-        <h3>Limit</h3>
-        <div class="control"><span>Push/Dash limit</span><span class="seg" data-seg="pushLimit"><button type="button" data-v="animation">Animation</button><button type="button" data-v="charges">Charges</button></span></div>
-        <p id="pushLimitDesc" class="mode-desc"></p>
-        <label class="control" data-needs="charges"><span>Push charges</span><input data-setting="pushCharges" type="range" min="1" max="5" step="1"><output></output></label>
-        <label class="control" data-needs="charges"><span>Refill per charge</span><input data-setting="pushRecovery" type="range" min="0.15" max="3" step="0.05"><output></output></label>
-        <label class="control"><span>Minimum gap between pushes</span><input data-setting="pushMinGap" type="range" min="0" max="1" step="0.05"><output></output></label>
-        <label class="control" data-needs="animation"><span>Push/Dash cooldown, from firing (Animation only; 0: X39.10)</span><input data-setting="pushCooldown" type="range" min="0" max="1" step="0.05"><output></output></label>
-        <h3>Hold to charge</h3>
-        <label class="check"><input data-setting="pushChargeEnabled" type="checkbox"> Hold Push/Dash to charge, release to fire (off: fires on press at full strength)</label>
-        <label class="control" data-needs="pushChargeEnabled"><span>Tap strength</span><input data-setting="pushChargeMin" type="range" min="0.05" max="1" step="0.05"><output></output></label>
-        <label class="control" data-needs="pushChargeEnabled"><span>Time to full charge</span><input data-setting="pushChargeTime" type="range" min="0.1" max="3" step="0.05"><output></output></label>
-        <label class="control" data-needs="chargeSmooth"><span>Curve sharpness (smooth charge only)</span><input data-setting="pushChargeCurve" type="range" min="0.5" max="30" step="0.5"><output></output></label>
-        <label class="control" data-needs="pushChargeEnabled"><span>Walk speed while charging</span><input data-setting="pushChargeMoveScale" type="range" min="0" max="1" step="0.05"><output></output></label>
-        <label class="check" data-needs="pushChargeEnabled"><input data-setting="pushChargeSteps" type="checkbox"> Charge steps (X39.16): tap, mid and full, each a fixed strength (off: X39.15's smooth curve)</label>
-        <label class="control" data-needs="chargeSteps"><span>Mid step at</span><input data-setting="pushStepMidTime" type="range" min="0.05" max="2" step="0.05"><output></output></label>
-        <label class="control" data-needs="chargeSteps"><span>Mid step strength</span><input data-setting="pushStepMidStrength" type="range" min="0.05" max="1" step="0.05"><output></output></label>
-        <label class="control" data-needs="pushChargeEnabled"><span>Max hold past full (0: hold for ever)</span><input data-setting="pushMaxHold" type="range" min="0" max="5" step="0.25"><output></output></label>
-        <div class="control" data-needs="maxHold"><span>When max hold runs out</span><span class="seg" data-seg="pushMaxHoldAction"><button type="button" data-v="fire">Fire</button><button type="button" data-v="decay">Decay to tap</button></span></div>
-        <h3>Charge cue (X39.16)</h3>
-        <label class="control" data-needs="pushChargeEnabled"><span>Charge pose strength</span><input data-setting="chargePoseScale" type="range" min="0" max="3" step="0.1"><output></output></label>
-        <label class="check" data-needs="pushChargeEnabled"><input data-setting="fxChargeFlash" type="checkbox"> Full-charge flash: the body flashes white on reaching full</label>
-        <label class="check" data-needs="pushChargeEnabled"><input data-setting="fxChargeRing" type="checkbox"> Charge ring (X39.15; off in X39.16): a ring in the charger's colour fills with hold time and flashes when full. It sits under the HP ring</label>
-        <h3>Push/Dash (full strength)</h3>
-        <label class="control"><span>Push force</span><input data-setting="pushForce" type="range" min="300" max="4000" step="20"><output></output></label>
-        <label class="control"><span>Push momentum bonus</span><input data-setting="pushMomentumScale" type="range" min="0" max="1.5" step="0.01"><output></output></label>
-        <label class="control"><span>Lunge distance</span><input data-setting="pushLungeDistance" type="range" min="5" max="400" step="5"><output></output></label>
-        <label class="control"><span>Lunge duration</span><input data-setting="pushLungeDuration" type="range" min="0.03" max="0.5" step="0.01"><output></output></label>
-      </div><div class="cat-previews"><canvas id="chargePosePreview" class="preview" width="500" height="172"></canvas><canvas id="chargePreview"
-       class="preview" width="500" height="170"></canvas><canvas id="chargeTimeline" class="preview" width="500" height="110"></canvas><canvas id="forcePreview"
-       class="preview" width="500" height="84"></canvas><canvas id="pushPreview" class="preview" width="500" height="84"></canvas></div></section>
       <section class="cat" data-cat="block"><div class="cat-controls">
         <h3>Controls · keyboard H or ,</h3>
         <div class="control"><span>Block on gamepad</span><input data-setting="blockPadButton" type="range" min="0" max="1" step="1" hidden><span class="seg"
@@ -83,32 +53,7 @@
         <label class="control"><span>Refill from empty</span><input data-setting="guardRegenTime" type="range" min="0.5" max="8" step="0.1"><output></output></label>
         <label class="control" data-needs="guardLegacy"><span>Refill delay after release (X39.08 only)</span><input data-setting="guardRegenDelay" type="range" min="0" max="2" step="0.05"><output></output></label>
         <label class="control" data-needs="guardNotCool"><span>Break lockout (ran dry)</span><input data-setting="guardBreakTime" type="range" min="0" max="5" step="0.25"><output></output></label>
-        <label class="check" data-needs="breakRefill"><input data-setting="blockBreakRefill" type="checkbox"> Block refills while Broken: stamina refills through the break lockout, as Phase's meter does (X40.01; off: it waits at 0 until the lockout ends)</label>
         <label class="control" data-needs="guardCool"><span>Cooldown after a hold or a break, then full</span><input data-setting="guardCooldown" type="range" min="0" max="8" step="0.25"><output></output></label>
-        <label class="control" data-needs="guardLegacy"><span>Cost to raise (X39.08 only)</span><input data-setting="blockStartCost" type="range" min="0" max="0.5" step="0.05"><output></output></label>
-        <label class="control"><span>Cost per push absorbed</span><input data-setting="blockHitCost" type="range" min="0" max="1" step="0.05"><output></output></label>
-        <h3>Braking</h3>
-        <label class="control"><span>Slide friction while blocking</span><input data-setting="blockSlideFriction" type="range" min="1" max="8" step="0.25"><output></output></label>
-        <label class="control"><span>Lunge speed while blocking</span><input data-setting="blockMotionScale" type="range" min="0" max="1" step="0.05"><output></output></label>
-        <label class="control"><span>Walk speed while blocking (0: planted, as X39.07)</span><input data-setting="blockMoveScale" type="range" min="0" max="1" step="0.05"><output></output></label>
-        <h3>Bubble</h3>
-        <label class="control"><span>Bubble radius at full</span><input data-setting="blockBubbleRadius" type="range" min="1.2" max="3" step="0.1"><output></output></label>
-        <label class="control"><span>3D shield size at empty stamina (Smash-style shrink; limbs poke out)</span><input data-setting="blockBubbleMinScale" type="range" min="0.2" max="1" step="0.05"><output></output></label>
         <h3>Parry</h3>
         <label class="control"><span>Parry window after raising</span><input data-setting="parryWindow" type="range" min="0.05" max="0.4" step="0.01"><output></output></label>
-        <label class="check"><input data-setting="mashParry" type="checkbox"> Mash-friendly parry: a tap opens the full window and a missed tap costs stamina (off: releasing closes the window)</label>
-        <div class="control"><span>Missed-tap cost applies in</span><span class="seg" data-seg="parryWhiffScope"><button type="button" data-v="all">All modes</button><button type="button" data-v="x39.08">X39.08 only</button></span></div>
-        <p id="whiffScopeDesc" class="mode-desc"></p>
-        <label class="control" data-needs="whiffCost"><span>Stamina cost of a missed tap</span><input data-setting="parryWhiffCost" type="range" min="0" max="0.5" step="0.05"><output></output></label>
-        <label class="control"><span>Parry cooldown after a whiff</span><input data-setting="parryCooldown" type="range" min="0" max="2" step="0.05"><output></output></label>
-        <label class="control"><span>Attacker stun</span><input data-setting="parryStunTime" type="range" min="0.2" max="2" step="0.05"><output></output></label>
-        <label class="control"><span>Attacker stamina lost</span><input data-setting="parryStaminaDrain" type="range" min="0" max="1" step="0.05"><output></output></label>
-        <h3>Parry feedback</h3>
-        <label class="check"><input data-setting="fxParryReady" type="checkbox"> Parry-ready marker on the frog and card, break countdown, and a chime when parry returns</label>
-        <label class="check"><input data-setting="fxParryWhiff" type="checkbox"> Missed-tap feedback: a dull sound and a grey rim flash</label>
-        <h3>Cars</h3>
-        <div class="control"><span>Shield vs cars</span><span class="seg" data-seg="blockVsCars"><button type="button" data-v="destroy">Destroy</button><button type="button" data-v="none">None (X39.07)</button></span></div>
-        <label class="control" data-needs="shieldCars"><span>Stamina per vehicle (a truck costs double; a phaser pays it too)</span><input data-setting="blockCarCost" type="range" min="0" max="1" step="0.05"><output></output></label>
-        <label class="check" data-needs="shieldCars"><input data-setting="blockCarTrucks" type="checkbox"> The shield destroys trucks too (off: a truck drives through the shield and hits)</label>
-        <p class="muted" style="font-size:12px;margin:.4rem 0 0">Any raised shield destroys a vehicle it meets, parry window or not. A shield that can't pay breaks and the vehicle hits. Parry counters pushes, strikes and parts only.</p>
-      </div><div class="cat-previews"><canvas id="blockPreview" class="preview" width="500" height="226"></canvas><canvas id="shieldCarPreview" class="preview" width="500" height="200"></canvas></div></section>
+      </div><div class="cat-previews"></div></section>
