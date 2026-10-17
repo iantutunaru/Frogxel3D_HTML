@@ -1,7 +1,8 @@
 Status: agreed 2026-10-16 (grilled in 34 questions); S0 built as K01 and fixed as K02, and its test passed on K02
 (2026-10-16): **go** on the bake. S1 built as K03 and its test passed (2026-10-16). S2 built as K04 and its test passed
 (2026-10-16). S3 built as K05 and its test passed
-(2026-10-17). S4 built as K06 (2026-10-17); its test, the keep-or-bin gate, is next, on the `kungfu-combat` branch.
+(2026-10-17). S4 built as K06 and its test passed the
+keep-or-bin gate (2026-10-17): **keep**. S5 is next, on the `kungfu-combat` branch.
 
 # Kung fu combat (Lugaru-style experiment)
 
@@ -543,6 +544,13 @@ The median of `completedRounds[].duration` must fall within 20–60 s; read `cou
 designer then answers two yes/no questions: did timing beat mashing, and did a reversal feel great to land and to
 receive? A fail on either stops S5 and starts a rethink chat.
 
+**S4 test (K06, 2026-10-17): passed, the gate is a keep.** The designer tested K06 (reversals, the catch and throw,
+block and guard break, anti-mash, the dummy's defence, knockdowns, KO and rounds, the Lab) and found it working, with
+no notes: the experiment goes on to S5. K06's defaults stand (Settings › Duel › Defence: window 0.15 s, lockout 0.35 s;
+throw 0.35 s to the release and 0.3 s on, lift 1.4 R, height 1.6 R, distance 1.75 R, spin × 1, damage 25; hit-stop
+150 ms, slow motion 0.3 s at 0.4×; guard 100, regen 25/s after 1 s, chip 25%, pushback × 0.5, break 0.8 s, refill 50%;
+Body Block; the pinned ragdoll). Tuning is deferred to S6, the two-player tuning pass. The known gaps above stay open.
+
 ## Tickets
 
 - [x] Design grilling (2026-10-16): this spec
@@ -557,7 +565,7 @@ receive? A fail on either stops S5 and starts a rethink chat.
 - [x] S3 build: knockdown ragdoll, get-ups, stomp (K05, 2026-10-17; see the S3 build note)
 - [x] S3 test (2026-10-17): passed on K05, no notes; K05's defaults stand
 - [x] S4 build: reversal, block, guard break, anti-mash, defending dummy (K06, 2026-10-17; see the S4 build note)
-- [ ] S4 test: **gate**, run the success test
+- [x] S4 test (2026-10-17): passed on K06, the gate is a **keep**; K06's defaults stand, tuning in S6
 - [ ] S5 build: context moves, grab, extra counters, wall-splat
 - [ ] S5 test
 - [ ] S6: two-player tuning pass
