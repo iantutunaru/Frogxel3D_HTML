@@ -18,14 +18,14 @@ function updatePlayers(dt){
    ev=stepPhase(ph,i.phase&&!busy,dt,!busy&&!p.pushLunge&&p.stunT<=0&&(!knocked||settings.phaseDuringKnockback),settings.phaseSafeExit&&ph.on&&cars.some(car=>carOverlaps(p,car)));
   if(ev.entered)phaseEntered(p);if(ev.saved)phaseSaved(p);if(ev.denied)phaseDenied(p);if(ev.exited||ev.exhausted)phaseExited(p,ev.exhausted);if(ph.on)p.stats.timePhasing+=dt;
   // Cooldowns counted, a chime when a guard cools back to full, and seconds spent holding it.
-  for(let g of [p.block,ph])if(g.cools){p.stats.guardCooldowns+=g.cools;g.cools=0}if((p.ability==='phase'?ev.ready:guard.ready)&&p.alive&&!guardCue14())guardReadyChime(p);if(blocking||ph.on)p.stats.timeGuarding+=dt;
+  for(let g of [p.block,ph])if(g.cools){p.stats.guardCooldowns+=g.cools;g.cools=0}if((p.ability==='phase'?ev.ready:guard.ready)&&p.alive)guardReadyChime(p);if(blocking||ph.on)p.stats.timeGuarding+=dt;
   // C8: a break lockout ending flashes the guard arc gold too (Block's parry chime, when on, covers the sound).
-  {let gl=guardState(p).lock>0;if(p.guardLocked&&!gl&&critterHud()&&!guardCue14()){p.guardReadyFx=GUARD_READY_FX;if(!(p.ability==='block'&&settings.fxParryReady))guardReadyChime(p)}p.guardLocked=gl}
+  {let gl=guardState(p).lock>0;if(p.guardLocked&&!gl&&critterHud()){p.guardReadyFx=GUARD_READY_FX;if(!(p.ability==='block'&&settings.fxParryReady))guardReadyChime(p)}p.guardLocked=gl}
   // C8: the taunt reward's cooldown running out pops a megaphone over the head.
   if(critterHud()&&tauntRewardsOn()&&p.tauntReadyT>0&&!p.tauntRefreshed&&simTime>=p.tauntReadyT){p.tauntRefreshed=true;p.refreshFx=REFRESH_FX;refreshChime()}
   if(guard.started){beep(560,.06,'sine',.035);if(p.pushLunge)p.pushLunge.cancelled=true;if(p.block.stamina+raiseCost()<crackLine()-1e-9)p.stats.crackedRaises++}
   if(guard.broke)blockBroken(p);if(guard.whiff)p.stats.parryWhiffs++;if(guard.spent)p.stats.whiffMeterSpent+=guard.spent;if(guard.opened)p.stats.parryAttempts++;if(guard.missed&&settings.fxParryWhiff)parryMissFeedback(p);
-  if(p.block.lock>0)p.parryRearm=true;else if(p.parryRearm&&parryReady(p.block)){p.parryRearm=false;if(settings.fxParryReady&&!guardCue14())parryReadyChime()}if(blocking)p.stats.timeBlocking+=dt;guardCueStep(p,dt);
+  if(p.block.lock>0)p.parryRearm=true;else if(p.parryRearm&&parryReady(p.block)){p.parryRearm=false;if(settings.fxParryReady)parryReadyChime()}if(blocking)p.stats.timeBlocking+=dt;
   if(p.chargeT!=null&&(blocking||knocked||p.stunT>0||busy))cancelCharge(p);
   if(p.tapT!=null&&(blocking||knocked||p.stunT>0||busy||ph.on||p.pushLunge||p.carry))p.tapT=null;
   // A held victim only mashes or counters; the grabber places them (holdStep).

@@ -9,7 +9,7 @@ function freshStats(){return{taunts:0,tauntsPunished:0,partHits:0,partDamage:0,c
  pushesIntoPhase:0,carsPhased:0,phaseEndDeaths:0,phaseSaves:0,phaseDenied:0,chargesCancelled:0,pushChargesSpent:0,chargeSum:0,fullChargePushes:0,tapPushes:0,
  pushesTap:0,pushesMid:0,pushesFull:0,maxHoldFires:0,maxHoldDecays:0,emptyPushPresses:0,pushesQueued:0,whiffMeterSpent:0,lungeDistance:0,
  strikes:0,strikesLanded:0,whiffs:0,headHits:0,torsoHits:0,legsHits:0,hitsTaken:0,longestString:0,counterHits:0,
- knockdowns:0,knockedDown:0,stompsLanded:0,getupPlace:0,getupRoll:0,getupKick:0,
+ knockdowns:0,knockedDown:0,stompsLanded:0,getupPlace:0,getupRoll:0,getupKick:0,guardBroken:0,chipDamage:0,
  lightAttacks:0,lightHits:0,heavyAttacks:0,heavyHits:0,strikesBlocked:0,strikesParried:0,damageDealt:0,damageTaken:0,damageTakenStrikes:0,damageTakenCars:0,
   damageTakenThrows:0,combatKOs:0,combatDeaths:0,carHitsSurvived:0,grabAttempts:0,grabsLanded:0,throws:0,throwKills:0,timesGrabbed:0,grabBreaks:0,counters:0,
   timesCountered:0,timeHeld:0,thirdPartyRescues:0,staminaRefusals:0,flinches:0,lightTaps:0,heavyHolds:0,grabDashes:0,grabMisses:0,grabRefused:0,grabClashes:0,
@@ -89,7 +89,7 @@ function updateTutorials(dt){for(let p of players){let s=p.tut;if(!s||!p.alive)c
 function tutContent(p){let j=p.input,step=p.tut.steps[p.tut.i],pad=j.type==='pad',g=pad?PAD_GLYPHS:keysets[j.keyset].glyphs;
  if(step==='move')return{keys:g.move,label:'Move'};if(step==='push')return{keys:g.push,label:'Push/Dash',sub:settings.pushChargeEnabled?'hold to charge':''};
  if(step==='ability')return{keys:abilityGlyph(j),label:ABILITIES[p.ability].label,
-  sub:guardCue14()?(p.ability==='phase'?'hold · grey = wait':'hold · cracked = weak'):'hold'};if(step==='fight'){let m=settings.attackMode,kb=keysets[j.keyset];
+  sub:'hold'};if(step==='fight'){let m=settings.attackMode,kb=keysets[j.keyset];
   if(m==='split')return{keys:pad?['X','Y','B']:g.fight,label:'Light · Heavy · Grab'};return{keys:pad?['X','B']:[keyGlyph(kb.light),keyGlyph(kb.grab)],
   label:m==='tap'?'Tap · Hold · Grab':'Bonk · Grab',sub:grabSnapOn()?'grab throws: aim with the stick':grabNone()?'grab picks up parts':'grab again to throw'}}
  if(step==='taunt')return{keys:pad?['D-pad']:g.taunt,label:'Taunt',sub:'finish it to get pumped'};

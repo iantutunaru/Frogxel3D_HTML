@@ -63,7 +63,7 @@ function drawPlayerGround(x,p){if(!p.alive)return;let r=p.r*ZOOM,face=Math.atan2
   x.moveTo(r+8,0);x.lineTo(r-4,-8);x.lineTo(r-4,8);x.closePath();x.fill();x.stroke();x.globalAlpha=1;
   if(p.chargeT!=null&&settings.pushChargeEnabled)drawChargeArrow(x,r,chargeStrength(p.chargeT))}if(p.pushFlash>0){x.strokeStyle='#fff5b8';x.lineWidth=7;
   x.beginPath();x.arc(26,0,19,-1.1,1.1);x.stroke()}x.restore();
- if(critterHud()){if(!guardCue14())drawGuardArc(x,r,p)}else drawPhaseArc(x,r,ph);drawDefenceCues(x,r,p);drawCombatCues(x,r,p);
+ if(critterHud())drawGuardArc(x,r,p);else drawPhaseArc(x,r,ph);drawDefenceCues(x,r,p);drawCombatCues(x,r,p);
  if(p.immuneFlash>0){x.strokeStyle=`rgba(255,255,255,${Math.min(1,p.immuneFlash/.15)})`;x.lineWidth=6;x.beginPath();x.arc(0,0,r*1.25+15,0,TAU);x.stroke()}
  x.restore();
  if(p.oobT>0){let R=p.r*ZOOM*PLAYER_VISUAL_SCALE,on=oobBlinkOn(p);x.save();frogFrame(x,p);x.lineWidth=14;x.strokeStyle='rgba(15,19,24,.45)';x.beginPath();x.arc(0,0,R*1.15+10,0,TAU);x.stroke();x.lineWidth=on?10:7;x.strokeStyle=on?'#fff':p.color;x.stroke();x.restore()}}

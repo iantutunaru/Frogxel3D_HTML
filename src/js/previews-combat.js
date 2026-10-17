@@ -139,11 +139,10 @@ function drawWavePreview(){let c=$('#wavePreview');if(!c)return;c.hidden=!wavesO
   x.fillStyle=i===shown?'#ffd23f':p.on?'#ccd':'#5d636c';
   x.fillText(`${p.on?'■':'□'} ${p.name} · ${TIER_NAMES[p.tier][0]} · ${p.cars.length} veh · ${wpCache.plans[i].end.toFixed(1)}s`,8+col*246,yy)})}
  // Only the open category's previews are drawn each frame; the rest catch up when their tab opens.
- const PREVIEW_DRAWS=[['indicatorPreview',drawIndicatorPreview],['guardCuePreview',drawGuardCuePreview],['hallPreview',drawHallPreview],['boundsPreview',
+ const PREVIEW_DRAWS=[['boundsPreview',
   drawBoundsPreview],['oobPreview',drawOobPreview],['grapplePreview',drawGrapplePreview],['damagePreview',
   drawDamagePreview],['carDamagePreview',drawCarDamagePreview],['avatarPreview',drawAvatarPreview],['comicPreview',drawComicPreview],['pushPreview',
-  drawPushPreview],['chargePosePreview',drawChargePosePreview],['chargePreview',drawChargePreview],['chargeTimeline',drawChargeTimeline],['blockPreview',
-  drawBlockPreview],['shieldCarPreview',drawShieldCarPreview],['phaseMeterPreview',drawPhaseMeterPreview],
+  drawPushPreview],['chargePosePreview',drawChargePosePreview],['chargePreview',drawChargePreview],['chargeTimeline',drawChargeTimeline],['phaseMeterPreview',drawPhaseMeterPreview],
   ['phaseCrossPreview',drawPhaseCrossPreview],['deathPreview',drawDeathPreview],['slapPreview',drawSlapPreview],['cameraPreview',drawCameraPreview],
   ['outlinePreview',drawOutlinePreview]];
  function pvOn(id){return!!document.getElementById(id)?.closest(EXP.settingsRework?'.cat.active,#sxPv':'.cat.active')}

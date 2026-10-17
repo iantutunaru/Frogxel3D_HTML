@@ -7,19 +7,20 @@
 // squash left; the roll's clip, direction, time and progress along the clip's own travel curve; pl the clip player
 // (src/js/duel-anim.js picks its clip from this state). Walls, arena and camera: src/js/duel-world.js.
 // Input (duelInput): Move, Jump (the Push slot), Crouch held (the Heavy slot), Attack (the Light slot; S2's string,
-// src/js/duel-strike.js) and Taunt. Reverse/Block and Grab do nothing until their slices (S4, S5). Nobody gets input
-// during the round intro, the KO hold or a hit-stun (duelStep).
+// src/js/duel-strike.js), Reverse/Block held (the Ability slot; S4, src/js/duel-guard.js) and Taunt. Grab does nothing
+// until S5. Nobody gets input during the round intro or the KO hold; a hit-stun keeps only the held Reverse/Block, so a
+// hold through it never presses again.
 const DUMMY_COLOR='#cdb47c';
 // One R in world units: the critter's drawn body radius at Critter size 1 (crR without the visual-only scale).
 function duelU(){return PLAYER_R*PLAYER_VISUAL_SCALE}
 // The jump: its launch speed and gravity from its height and air time (world units, seconds).
 function duelJump(){let h=settings.duelJumpHeight*duelU(),T=Math.max(.1,settings.duelJumpTime);return{vz:4*h/T,g:8*h/T/T}}
 function duelFresh(){return{st:'ground',crouch:false,run:false,spd:0,holdT:0,landT:0,roll:null,airSpeed:0,pl:animPlayer('fighting_idle'),key:'',keyT:0,
- atk:null,stun:0,kb:null,react:null,wait:null,eyes:0,topDy:0,down:null,getup:null}}
-const DUEL_IDLE={x:0,y:0,mag:0,pad:false,jump:false,crouch:false,crouchEdge:false,attack:false,taunt:-1};
-// Pad: A jumps, B crouches (held), X attacks, the D-pad taunts. Keyboard: the Push key jumps, the Heavy key crouches. A stick's
+ atk:null,stun:0,kb:null,react:null,wait:null,eyes:0,topDy:0,down:null,getup:null,def:duelDefFresh(),ctr:null}}
+const DUEL_IDLE={x:0,y:0,mag:0,pad:false,jump:false,crouch:false,crouchEdge:false,attack:false,def:false,taunt:-1};
+// Pad: A jumps, B crouches (held), X attacks, RB or RT reverses and blocks, the D-pad taunts. Keyboard: the Push key jumps, the Heavy key crouches. A stick's
 // tilt is its length past the 0.18 dead zone, kept raw so a full tilt reads 1.
-function duelInput(p){let j=p.input,o={...DUEL_IDLE};
+function duelInput(p){let j=p.input,o={...DUEL_IDLE,def:duelDefHeld(p)};
  if(j.type==='keyboard'){let k=keysets[j.keyset],m=k.move;o.x=(keys.has(m.right)?1:0)-(keys.has(m.left)?1:0);o.y=(keys.has(m.down)?1:0)-(keys.has(m.up)?1:0);
   o.jump=pressed.has(k.push);o.crouch=keys.has(k.heavy);o.crouchEdge=pressed.has(k.heavy);o.attack=pressed.has(k.light);if(k.taunt&&pressed.has(k.taunt))o.taunt=Math.floor(Math.random()*4)}
  else if(j.type==='pad'){let g=navigator.getGamepads?.()[j.pad];if(g){let ax=g.axes[0]||0,ay=g.axes[1]||0,b=padEdges[j.pad]||[];o.pad=true;
@@ -27,14 +28,14 @@ function duelInput(p){let j=p.input,o={...DUEL_IDLE};
  let l=len(o.x,o.y);if(l>1){o.x/=l;o.y/=l;l=1}o.mag=l;return o}
 // One fixed step: the round's clock (duelRoundStep, which slows the step in a KO's slow motion), each living fighter
 // moves, bodies and walls resolve, each clip player advances, then the strikes' active frames test their hits.
-function duelStep(dt){dt*=duelRoundStep(dt);let frozen=phase!=='play'||!!duelKO;
+function duelStep(dt){dt*=duelRoundStep(dt)*duelSlowK(dt);let frozen=phase!=='play'||!!duelKO;
  for(let p of players){p.mv??=duelFresh();if(!p.alive){if(p.mv.down)duelDownStep(p,DUEL_IDLE,dt);continue}duelReactStep(p,dt);if(p.dummy)duelDummy(p,frozen,dt);else duelMove(p,frozen?DUEL_IDLE:duelInput(p),dt)}
  duelCollide();for(let p of players)if(p.alive)duelAnimStep(p,dt);duelHits()}
-function duelMove(p,i,dt){let m=p.mv,S=settings,U=duelU();m.landT=Math.max(0,m.landT-dt);
- // Down and getting up (S3, src/js/duel-down.js).
- if(m.st==='down'){duelDownStep(p,i,dt);return}if(m.st==='getup'){duelGetupStep(p,i,dt);return}duelKnockStep(p,dt);
+function duelMove(p,i,dt){let m=p.mv,S=settings,U=duelU();m.landT=Math.max(0,m.landT-dt);let dfd=duelDefStep(p,i,dt);
+ // Down and getting up (S3, src/js/duel-down.js); the counter-throw (S4, src/js/duel-guard.js).
+ if(m.st==='down'){duelDownStep(p,i,dt);return}if(m.st==='getup'){duelGetupStep(p,i,dt);return}duelKnockStep(p,dt);if(m.ctr){duelCounterStep(p,dt);return}
  // Hit-stun: no input (a stunned crouch stays down); the knockback slides the body. A move plays out with no new input.
- if(m.stun>0){m.stun=Math.max(0,m.stun-dt);i={...DUEL_IDLE,crouch:m.crouch}}
+ if(m.stun>0){m.stun=Math.max(0,m.stun-dt);i={...DUEL_IDLE,crouch:m.crouch,def:i.def}}if(dfd)return;
  if(m.atk&&m.st==='ground'){duelStrikeStep(p,i,dt);return}m.atk=null;let want=i.mag>.1;
  // Running: a full tilt runs at once, a partial one walks; a key walks duelRunDelay first. Letting go ends it.
  if(!want){m.holdT=0;m.run=false}else{m.holdT+=dt;if(i.pad?i.mag>=S.duelRunTilt:m.holdT>=S.duelRunDelay)m.run=true}
@@ -70,12 +71,15 @@ function duelRollK(clip,u,win=DUEL_ROLL[clip]){let c=animLib()[clip],[a,b]=win;i
 function duelRollStep(p,i,dt){let m=p.mv,r=m.roll,dist=settings.duelRollDist*duelU();r.t+=dt;let k=duelRollK(r.clip,clamp(r.t/r.dur,0,1)),s=(k-r.k)*dist;r.k=k;
  p.x+=r.d.x*s;p.y+=r.d.y*s;p.vx=dt>0?r.d.x*s/dt:0;p.vy=dt>0?r.d.y*s/dt:0;
  if(r.t>=r.dur){m.st='ground';m.roll=null;m.crouch=i.crouch;let sp=i.mag>.1&&!m.crouch?(m.run?settings.duelRunSpeed:settings.duelWalkSpeed)*duelU()*.5:0;p.vx=r.d.x*sp;p.vy=r.d.y*sp;m.spd=sp}}
-// The dev-only sparring dummy (duelDummy setting): stands in its fighting idle, turns to face the nearest fighter and
-// strikes on its rhythm (duelDummyAttack, src/js/duel-strike.js). It is planted: bodies that meet it take the whole
+// The dev-only sparring dummy (duelDummy setting): stands in its fighting idle, turns to face the nearest fighter,
+// strikes on its rhythm (duelDummyAttack, src/js/duel-strike.js) and reverses or blocks by its settings (duelDummyDef,
+// src/js/duel-guard.js). It is planted: bodies that meet it take the whole
 // separation (duelCollide); only its strikes' lunges and a hit's knockback move it.
 const DUMMY_TURN=5;
-function duelDummy(p,frozen,dt){let m=p.mv;p.vx=p.vy=0;if(m.st==='down'){duelDownStep(p,frozen?DUEL_IDLE:duelDummyDown(p),dt);return}
- if(m.st==='getup'){duelGetupStep(p,DUEL_IDLE,dt);return}duelKnockStep(p,dt);if(m.stun>0){m.stun=Math.max(0,m.stun-dt);m.wait=null}
+function duelDummy(p,frozen,dt){let m=p.mv;p.vx=p.vy=0;let dfd=duelDefStep(p,{...DUEL_IDLE,def:!frozen&&duelDummyDef(p)},dt);
+ if(m.st==='down'){duelDownStep(p,frozen?DUEL_IDLE:duelDummyDown(p),dt);return}
+ if(m.st==='getup'){duelGetupStep(p,DUEL_IDLE,dt);return}duelKnockStep(p,dt);if(m.ctr){duelCounterStep(p,dt);return}if(m.stun>0){m.stun=Math.max(0,m.stun-dt);m.wait=null}
+ if(dfd){m.wait=null;return}
  if(m.atk){duelStrikeStep(p,DUEL_IDLE,dt);return}if(!frozen&&duelDummyAttack(p,dt)){duelStrikeStep(p,DUEL_IDLE,dt);return}
  let q=duelFoe(p);if(!q||m.stun>0)return;
  let want=Math.atan2(q.y-p.y,q.x-p.x),now=Math.atan2(p.fy,p.fx),d=wrapAngle(want-now),a=now+clamp(d,-DUMMY_TURN*dt,DUMMY_TURN*dt);p.fx=Math.cos(a);p.fy=Math.sin(a)}
@@ -104,7 +108,7 @@ function duelStartRound(){roundDeaths={};placeLayout();let A=duelArena();players
  alive:true,protected:false,respawn:0,score:0,fill:0,fillState:'idle',pushT:0,pushFlash:0,...freshCharges(),immuneFlash:0,blockHitFx:0,blockBreakFx:0,parryFx:0,
  ...COMBAT_RESET,hp:settings.duelHp,hpLag:settings.duelHp,hpMax:settings.duelHp,dmgFlashT:0,dmgFlashK:0,block:freshBlock(),phaseState:freshPhase(),phasedCars:new Set(),
  lastPhaseCars:new Set(),carGraceT:0,graceCars:new Set(),tauntReadyT:0,fx:-s,fy:0,mv:duelFresh(),yaw3:null,ix:null});p.stats=loggedStats(p,freshStats());p.tut=null});
- hideFlow();simTime=0;cars.length=0;phase='countdown';phaseTime=Math.max(.1,settings.duelIntro);duelKO=null;roundWinner=null;overtime=false;zoneScorerId=-1;zoneKingId=-1;zoneCount=0;zonePulse=null;
+ hideFlow();simTime=0;duelSlowT=0;cars.length=0;phase='countdown';phaseTime=Math.max(.1,settings.duelIntro);duelKO=null;roundWinner=null;overtime=false;zoneScorerId=-1;zoneKingId=-1;zoneCount=0;zonePulse=null;
  clearScene(gameScene,players);shownCount=0;clearPause();hidePauseMenu();consumeInputEdges();
  callout({sub:`FIRST TO ${settings.roundWins}`,big:`ROUND ${round}`},phaseTime*1000);beep(440,.08,'square',.04);show('game');document.body.classList.add('duel');
  buildHUD();updateHUD();last=performance.now();duelCamReset();perfGrace(1000);matchLive=true;pauseDrawn=false;logRoundStart()}

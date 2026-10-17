@@ -58,12 +58,11 @@ function drawPlayerAvatar(p,x=ctx){if(!p.alive)return;let sq=p.landT>0?landSquas
   x.moveTo(r+8,0);x.lineTo(r-4,-8);x.lineTo(r-4,8);x.closePath();x.fill();x.stroke();x.globalAlpha=1;
   if(p.chargeT!=null&&settings.pushChargeEnabled)drawChargeArrow(x,r,chargeStrength(p.chargeT))}if(p.pushFlash>0){x.strokeStyle='#fff5b8';x.lineWidth=7;
   x.beginPath();x.arc(26,0,19,-1.1,1.1);x.stroke()}x.restore();
- if(critterHud()){if(!guardCue14())drawGuardArc(x,r,p)}else drawPhaseArc(x,r,ph);drawDefenceCues(x,r,p);drawCombatCues(x,r,p);drawHealthBar(x,p,AV_FOOT*r+9,r*1.7);
+ if(critterHud())drawGuardArc(x,r,p);else drawPhaseArc(x,r,ph);drawDefenceCues(x,r,p);drawCombatCues(x,r,p);drawHealthBar(x,p,AV_FOOT*r+9,r*1.7);
  x.translate(0,mid);
  if(p.immuneFlash>0){x.strokeStyle=`rgba(255,255,255,${Math.min(1,p.immuneFlash/.15)})`;x.lineWidth=6;x.beginPath();x.arc(0,0,r*1.25+15,0,TAU);x.stroke()}
  if(p.protected&&settings.fxProtectBubble)drawProtectBubble(x,{color:p.color,r:r*1.25});
  if(p.carGraceT>0&&Math.floor(t*12)%2===0)drawProtectBubble(x,{color:p.color,r:r*1.25});
- if(p.block.blocking)drawBlockBubble(x,r,p.block.stamina,Math.max(p.blockHitFx/BLOCK_HIT_FX,(p.parryFx||0)/PARRY_FX),inParryWindow(p.block)||p.parryFx>0);if(p.blockBreakFx>0)drawBlockShards(x,r,p.blockBreakFx/BLOCK_BREAK_FX);
  if(p.stunT>0){x.translate(0,(AV_TOP+AV_FOOT)*r-mid+r+4);drawStun(x,r)}x.restore()}
 // Charge wind-up: dust kicked up behind the planted feet (opposite the facing), and steam puffs rising over the head
 // once the charge is full. Drawn in the player's scaled frame.
@@ -86,7 +85,7 @@ function drawDefenceCues(x,r,p){let b=p.block;x.save();x.lineCap='round';
   0,R,0,TAU);x.stroke();if(u>.001){x.lineWidth=3;x.strokeStyle=PHASE_GREY;x.beginPath();x.arc(0,0,R,-Math.PI/2,-Math.PI/2+u*TAU);x.stroke()}}}
   else if(parryReady(b)&&!critterHud())drawParryNotch(x,r+17,Math.atan2(p.fy,p.fx))}
  if(settings.fxParryWhiff&&p.whiffFx>0){let k=p.whiffFx/WHIFF_FX;x.globalAlpha=k;x.lineWidth=4;x.strokeStyle=PHASE_GREY;x.beginPath();x.arc(0,0,r*settings.blockBubbleRadius*(1+.15*(1-k)),0,TAU);x.stroke();x.globalAlpha=1}
- if(p.phaseDenyFx>0&&!guardCue14()){x.globalAlpha=p.phaseDenyFx/DENY_FX;x.lineWidth=6;x.strokeStyle=PHASE_GREY;x.beginPath();x.arc(0,0,r+7,0,TAU);x.stroke();x.globalAlpha=1}
+ if(p.phaseDenyFx>0){x.globalAlpha=p.phaseDenyFx/DENY_FX;x.lineWidth=6;x.strokeStyle=PHASE_GREY;x.beginPath();x.arc(0,0,r+7,0,TAU);x.stroke();x.globalAlpha=1}
  if(settings.fxCarThreat&&p.threat){let k=clamp(1-p.threat.t/settings.carThreatLead,0,1),rgb=TELEGRAPH_RGB[p.threat.type]||TELEGRAPH_RGB.car,
   R=r+19+3*Math.sin(performance.now()*.02),bx=R*.72,by=-R*.72;x.lineWidth=7;x.strokeStyle='rgba(15,19,24,.5)';x.beginPath();x.arc(0,0,R,0,TAU);x.stroke();
   x.lineWidth=3+2*k;x.strokeStyle=`rgba(${rgb},${.45+.55*k})`;x.stroke();if(!floor3D){x.font='900 18px system-ui';x.textAlign='center';x.textBaseline='middle';

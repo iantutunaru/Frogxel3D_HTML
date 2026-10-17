@@ -14,11 +14,11 @@ function logMatchStart(){if(logLive())logFinalize(false,'replaced');let cur={...
   events:[],inputs:[],snapshots:[],markers:[],ratings:null,prev:null,g:null,near:new Map()};
  session.prevSettings=cur;updateLogStatus()}
 function logRoundStart(){if(!logLive())return;mlog.prev=null;mlog.g=null;mlog.near.clear();for(let p of players)p.logFill=0;logEv('roundStart',null,{round,wall:new Date().toISOString(),bases:Object.fromEntries(players.map(p=>[p.id,p.baseSlot]))})}
-function logState(p){let a=p.alive;return{alive:a,guard:a&&!!p.block?.blocking,phase:isPhasing(p),stun:a&&p.stunT>0,knock:a&&!!p.knockActive,held:!!p.heldBy,
+function logState(p){let a=p.alive;return{alive:a,guard:a&&(!!p.block?.blocking||duelDefending(p)),phase:isPhasing(p),stun:a&&p.stunT>0,knock:a&&!!p.knockActive,held:!!p.heldBy,
  holding:!!p.holding,carry:!!p.carry,zone:inZone(p),fill:p.fillState,oob:a&&outOfBounds(p),pumped:a&&p.pumpT>0,protected:a&&!!p.protected,lowHp:lowHp(p)}}
 function snapState(p){if(!p.alive)return'dead';if(p.heldBy)return'held';if(p.holding)return'holding';if(p.stunT>0)return'stunned';if(p.flinchT>0)return'flinch';
  if(isKnockedBack(p))return p.thrown?'thrown':'knocked';if(p.atk)return p.atk.kind;if(p.taunt)return'taunt';if(isPhasing(p))return'phase';
- if(p.block.blocking)return'block';if(p.pushLunge)return'lunge';if(p.chargeT!=null)return'charge';if(p.carry)return'carry';return len(p.vx,p.vy)>1?'walk':'idle'}
+ if(p.block?.blocking||duelDefending(p))return'block';if(p.pushLunge)return'lunge';if(p.chargeT!=null)return'charge';if(p.carry)return'carry';return len(p.vx,p.vy)>1?'walk':'idle'}
 function stickOf(p){let x=0,y=0,j=p.input;if(j.type==='keyboard'){let m=keysets[j.keyset].move;x=(keys.has(m.right)?1:0)-(keys.has(m.left)?1:0);y=(keys.has(m.down)?1:0)-(keys.has(m.up)?1:0)}else{let g=navigator.getGamepads?.()[j.pad];if(g){x=g.axes[0]||0;y=g.axes[1]||0}}
  return len(x,y)<.3?'':STICK_DIRS[(Math.round(Math.atan2(y,x)/(Math.PI/4))+8)%8]}
 // Once per simulation step after everything has moved: player state changes, zone-fill marks, the zone king, contests and
@@ -31,7 +31,7 @@ function logStep(){if(!logLive())return;let L=mlog;L.steps++;L.prev??={};
  let R=settings.nearMissRadius;if(R>0&&phase==='play')for(let p of players){let m=L.near.get(p.id);if(!m)L.near.set(p.id,m=new Map());if(!p.alive){m.clear();continue}
   let probe={x:p.x,y:p.y,r:p.r+R/.75};for(let car of cars){if(!carOverlaps(probe,car))continue;let touch=carOverlaps(p,car);if(!m.has(car)||touch)m.set(car,touch||!!m.get(car))}
   for(let [car,touched] of m)if(!cars.includes(car)||!carOverlaps(probe,car)){m.delete(car);if(!touched&&!p.protected)logEv('nearMiss',p,{car:car.type})}}
- if(phase==='play'&&L.steps%SNAP_EVERY===0)for(let p of players)L.snapshots.push([+L.t.toFixed(2),p.id,Math.round(p.x),Math.round(p.y),Math.max(0,Math.round(p.hp)),Math.round(staminaMeter(p)*100)/100,snapState(p),stickOf(p),dp1(p.fill),inZone(p)?1:0])}
+ if(phase==='play'&&L.steps%SNAP_EVERY===0)for(let p of players)L.snapshots.push([+L.t.toFixed(2),p.id,Math.round(p.x),Math.round(p.y),Math.max(0,Math.round(p.hp)),Math.round((p.mv?.def?.guard??0)/settings.duelGuard*100)/100,snapState(p),stickOf(p),dp1(p.fill),inZone(p)?1:0])}
 // Button presses and releases while the match runs unpaused, by player.
 function logInputsOn(){return logLive()&&inMatchPlay()&&!paused}
 function logKey(code,down){if(!logInputsOn())return;for(let p of players){let j=p.input;if(j.type!=='keyboard')continue;let b=keyBinds[j.keyset],a=KEY_ACTIONS.find(k=>b[k]===code);if(a){mlog.inputs.push([+mlog.t.toFixed(3),p.id,a,down,code]);return}}}

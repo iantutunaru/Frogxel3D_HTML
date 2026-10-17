@@ -118,7 +118,7 @@ function animRetarget(P,c,sp,T=ANIM_TUNE){if(ANIM_FULL.has(c.name))return animRe
 // floor; each limb keeps the human's direction at the chibi's own reach (as Limb reach does), hands and feet above
 // the floor. kick_up's feet instead reach as the standing kicks' do (the human's offset from the hip × Spread, the
 // knee by IK), so the kick reaches out. The head nods and tilts as in the standing retarget.
-const ANIM_FULL=new Set(['getting_up_from_back','getting_up_from_front','kick_up']),ANIM_FULL_FEET=new Set(['kick_up']),ANIM_TORSO=[.5,.56,.5];
+const ANIM_FULL=new Set(['getting_up_from_back','getting_up_from_front','kick_up','shoulder_throw_victim']),ANIM_FULL_FEET=new Set(['kick_up']),ANIM_TORSO=[.5,.56,.5];
 function animRetargetFull(P,c,sp,T){let [hipH,shH,headH,topH]=c.rest,[HY,HR]=crHeadY(sp),hl=[0,hipH,shH,(headH+topH)/2,topH],cl=[0,CR_HIP[1],1.02,HY,HY+HR],
   dir=(a,b)=>nrm3(sub3(b,a)),hips=aj(P,'hips'),up=dir(hips,aj(P,'neck')),r0=add3(dir(aj(P,'shL'),aj(P,'shR')),dir(aj(P,'upL'),aj(P,'upR'))),
   right=nrm3(sub3(r0,up.map(v=>v*dot3(r0,up)))),fwd=cross3(up,right),H=animHead(P),D=Math.PI/180,

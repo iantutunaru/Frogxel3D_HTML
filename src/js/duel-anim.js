@@ -28,7 +28,7 @@ function duelMod(name,P){if(name!=='crouched_walking')return;let d=duelSink()*se
 // taunting (the old pose draws) or down (the ragdoll draws); a get-up's comes from duelGetupWant. A strike plays its clip (keyed by its serial, so a fresh jab restarts it); the round's
 // winner cheers (Victory) from 0.6 s into the KO hold.
 function duelWant(p){let m=p.mv,S=settings,U=duelU(),sp=len(p.vx,p.vy),win=(k,dur,blend)=>{let [clip,a,b]=DUEL_CLIPS[k];return{key:k,clip,t0:a/ANIM_FPS,speed:(b-a)/ANIM_FPS/Math.max(.04,dur),blend}};
- if(p.taunt||m.st==='down')return null;if(m.st==='getup')return duelGetupWant(p);
+ if(p.taunt||m.st==='down')return null;if(m.st==='getup')return duelGetupWant(p);if(m.ctr)return duelCtrWant();if(duelDefending(p))return duelDefWant(p);
  if(m.atk){let c=duelMoveCfg(m.atk.i);return{key:'atk'+m.atk.n,clip:c.clip,blend:.06,ss:Math.max(.1,c.ss)}}
  if(duelKO?.winner===p&&duelKO.t>=DUEL_CHEER_AT&&m.st==='ground')return{key:'victory',clip:'victory',blend:.25};
  if(m.st==='roll'){let [a,b]=DUEL_ROLL[m.roll.clip];return{key:'roll',clip:m.roll.clip,t0:a/ANIM_FPS,speed:(b-a)/ANIM_FPS/m.roll.dur,blend:.08}}
@@ -69,7 +69,7 @@ function duelAnimT(w){return w>0?{...ANIM_TUNE,stride:ANIM_TUNE.hs/Math.max(.1,s
 const duelPoseBuf=new Float32Array(ANIM_NJ*3);
 function duelCritter(list,p,t,dt){let m=p.mv??=duelFresh();if(!p.alive&&!m.down)return;let want=Math.atan2(-p.fy,p.fx),sp=avSpecies(p),R=crR(p),tt=p.taunt;
  p.yaw3=p.yaw3==null||m.down?want:p.yaw3+wrapAngle(want-p.yaw3)*Math.min(1,dt*20);
- let o={sp,color:avatarColor(p),x:p.x,z:p.y,y:p.z||0,yaw:p.yaw3,R,t,seed:p.id,sil:rgb(p.color),face:tt?(tt.rude&&tt.kind!=='butt'?'annoyed':'happy'):null};
+ let o={sp,color:avatarColor(p),x:p.x,z:p.y,y:p.z||0,yaw:p.yaw3,R,t,seed:p.id,sil:rgb(p.color),face:tt?(tt.rude&&tt.kind!=='butt'?'annoyed':'happy'):null,dazed:m.def?.stag>0||undefined};
  if(m.down){duelDownCritter(list,p,o);return}
  if(tt){critter3D(list,{...o,pose:'taunt',taunt:{kind:tt.kind,k:tt.t/tt.dur,rude:tt.rude}});return}
  let w=duelPose(m.pl,duelPoseBuf),c=animLib()[m.pl.clip];if(w<0||!c){critter3D(list,{...o,pose:'idle'});return}

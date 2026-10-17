@@ -79,24 +79,15 @@ function toggleTips(open){let o=$('#tipsOverlay');if(!o)return;let want=open??!t
 // devices are highlighted. Its button opens the Key Bindings page, which returns here.
 function controlsOpen(){return $('#controlsOverlay').classList.contains('open')}
 function toggleControls(open){let o=$('#controlsOverlay');if(!o)return;let want=open??!controlsOpen();if(want===controlsOpen())return;if(want)toggleTips(false);o.classList.toggle('open',want);if(want)renderControls();beep(want?700:500,.05,'triangle',.03)}
-// kungfu-combat: the duel's controls (Attack, Reverse/Block and Grab arrive in later slices).
-const CTL_ROWS_DUEL=[
- {ico:'move',name:'Move',desc:()=>'Walk · full stick, or keep a key held, to run',kb:i=>keysets[i].glyphs.move,pad:['L-Stick']},
- {ico:'push',name:'Jump',desc:()=>'Keeps your speed · steer a little in the air',kb:i=>keysets[i].glyphs.push,pad:['A']},
- {ico:'heavy',name:'Crouch',desc:()=>'Hold · move while crouched to sneak · press while moving to roll',kb:i=>[keyGlyph(keysets[i].heavy)],pad:['B']},
- {ico:'light',name:'Attack',desc:()=>'Not in this build yet',kb:i=>[keyGlyph(keysets[i].light)],pad:['X']},
- {ico:'block',name:'Reverse / Block',desc:()=>'Not in this build yet',kb:i=>keysets[i].glyphs.ability,pad:['RB']},
- {ico:'grab',name:'Grab',desc:()=>'Not in this build yet',kb:i=>[keyGlyph(keysets[i].grab)],pad:['Y']},
- {ico:'taunt',name:'Taunt',desc:()=>settings.tauntLevel<=0?'Off in Settings':'Pull a cheeky face',kb:i=>keysets[i].glyphs.taunt,pad:['D-pad']},
- {ico:'pause',name:'Pause',desc:()=>'',kb:()=>['Esc'],pad:['Start']}];
-const CTL_ROWS=DUEL?CTL_ROWS_DUEL:[
+// kungfu-combat: the duel's rows are CTL_ROWS_DUEL (src/js/duel-set.js).
+const CTL_ROWS_KOTH=[
  {ico:'move',name:'Move',desc:()=>'',kb:i=>keysets[i].glyphs.move,pad:['L-Stick']},
  {ico:'push',name:'Push/Dash',desc:()=>(settings.pushChargeEnabled?'Hold to charge, release to lunge':'Shove')+(settings.grabDashScale>0?' · dashes while grabbing':' · throws while grabbing'),kb:i=>keysets[i].glyphs.push,pad:['A']},
  {ico:'block',name:'Block',tag:'Loadout',
-  desc:()=>(settings.blockMoveScale>0?'Hold, walk slowly':'Hold')+(shieldsCars()?' · cars smash on it (costs stamina)':'')+' · tap on impact to parry'+(guardCue14()?' · a cracked shield over your head won\'t take a push':''),
+  desc:()=>(settings.blockMoveScale>0?'Hold, walk slowly':'Hold')+(shieldsCars()?' · cars smash on it (costs stamina)':'')+' · tap on impact to parry',
   kb:i=>keysets[i].glyphs.ability,pad:()=>[settings.blockPadButton?'RT':'RB']},
  {ico:'phase',name:'Phase',tag:'Loadout',
-  desc:()=>(shieldsCars()&&settings.blockCarCost>0?'Hold · pass through critters and cars (each car costs stamina)':'Hold · pass through critters and cars')+(guardCue14()?' · a grey ghost over your head: not yet':''),
+  desc:()=>(shieldsCars()&&settings.blockCarCost>0?'Hold · pass through critters and cars (each car costs stamina)':'Hold · pass through critters and cars'),
   kb:i=>keysets[i].glyphs.ability,pad:()=>[settings.phasePadButton?'RT':'RB']},
  {ico:'light',name:()=>settings.attackMode==='split'?'Light':'Attack',desc:()=>({tap:'Tap for a quick slap · hold for a big bonk',heavy:'A slow, big bonk',split:'A quick slap'})[settings.attackMode],kb:i=>[keyGlyph(keysets[i].light)],pad:['X']},
  {ico:'heavy',name:'Heavy',show:()=>settings.attackMode==='split',desc:()=>'A slow, big bonk',kb:i=>[keyGlyph(keysets[i].heavy)],pad:['Y']},
@@ -108,7 +99,7 @@ const CTL_ROWS=DUEL?CTL_ROWS_DUEL:[
 function renderControls(){let on=i=>joined.some(j=>j.type==='keyboard'&&j.keyset===i)?' on':'',padOn=joined.some(j=>j.type==='pad')?' on':'',val=v=>typeof v==='function'?v():v;
  $('#ctlTable').innerHTML=`<div class="ctl-row ctl-head"><span></span><span></span><span class="ctl-col${on(0)}">${keysets[0].short}<small>${moveName(keyBinds[0])}</small></span><span class="ctl-col${on(1)}">${keysets[1].short}<small>${moveName(keyBinds[1])}</small></span><span class="ctl-col${padOn}">Gamepad<small>Standard</small></span>
   </div>`+
- CTL_ROWS.filter(r=>!r.show||r.show()).map(r=>`<div class="ctl-row"><canvas class="ctl-ico" data-ico="${r.ico}" width="112" height="112"></canvas>
+ (DUEL?CTL_ROWS_DUEL:CTL_ROWS_KOTH).filter(r=>!r.show||r.show()).map(r=>`<div class="ctl-row"><canvas class="ctl-ico" data-ico="${r.ico}" width="112" height="112"></canvas>
   <div class="ctl-name"><b>${val(r.name)}${r.tag?`<em>${r.tag}</em>`:''}</b><span>${r.desc()}</span>
   </div><span class="ctl-col${on(0)}">${keycaps(r.kb(0))}</span><span class="ctl-col${on(1)}">${keycaps(r.kb(1))}</span><span class="ctl-col${padOn}">${keycaps(val(r.pad),
   true)}</span></div>`).join('')}
@@ -150,7 +141,7 @@ function drawStartCircle(t){let c=$('#startCanvas'),{x,w,h}=fitCanvas(c),on=!$('
 // cancels). A key already used anywhere swaps with the edited one; reserved keys are refused. Holding Backspace (or
 // the button) for KB_HOLD restores the defaults. Esc, Ability or B goes back.
 // kungfu-combat: the duel's names for the same slots (Push jumps, Heavy crouches, Light attacks, the ability reverses
-// and blocks), and its pad: B crouches, Y grabs.
+// and blocks), and its pad: B crouches, Y grabs, Reverse / Block on RB or RT (one cell; Phase's is gone).
 const KB_ROWS=[['up','Move up'],['down','Move down'],['left','Move left'],['right','Move right'],['push',DUEL?'Jump':'Push/Dash'],['ability',DUEL?'Reverse / Block':'Block / Phase'],['light',
  DUEL?'Attack':'Light'],['heavy',DUEL?'Crouch':'Heavy'],['grab','Grab'],['taunt','Taunt']],KB_PAD={up:'L-Stick',down:'L-Stick',left:'L-Stick',right:'L-Stick',push:'A',light:'X',heavy:DUEL?'B':'Y',
  grab:DUEL?'Y':'B · LB',taunt:'D-pad'},KB_HOLD=1;
@@ -158,14 +149,14 @@ const KB_ROWS=[['up','Move up'],['down','Move down'],['left','Move left'],['righ
 const KB_PAD_ICO={up:'ls:up',down:'ls:down',left:'ls:left',right:'ls:right',push:'a',light:'x',heavy:DUEL?'b':'y',grab:DUEL?'y':'b lb',taunt:'dpad'};
 function kbPadKey(name){return EXP.menuStage?csBtn(name.toLowerCase()):`<i class="key">${name}</i>`}
 let kbSel={r:0,c:0},kbListen=null,kbFrom='menu',kbHold={on:false,t0:0,done:false},kbMouseHold=false;
-function kbCols(r){return KB_ROWS[r][0]==='ability'?4:2}
+function kbCols(r){return KB_ROWS[r][0]==='ability'?DUEL?3:4:2}
 function openKeybinds(from){kbFrom=from;kbSel={r:0,c:0};kbListen=null;toggleControls(false);toggleTips(false);show('keybinds');renderKeybinds()}
 function closeKeybinds(){kbListen=null;if(kbFrom==='join'){show('join');renderJoin();toggleControls(true)}else if(kbFrom==='settings'){show('settings');sxOpen()}else goMainMenu();beep(500,.05,'triangle',.03)}
 function renderKeybinds(){let cell=(r,c,inner,cls='')=>`<button type="button" class="kb-cell${cls}${kbSel.r===r&&kbSel.c===c?' sel':''}" data-r="${r}" data-c="${c}">${inner}</button>`;
  $('#kbTable').innerHTML=`<span></span><span class="kb-colh">${keysets[0].short}</span><span class="kb-colh">${keysets[1].short}</span><span class="kb-colh">Gamepad</span>`+KB_ROWS.map(([a,
   label],r)=>{let kb=c=>kbListen&&kbListen.set===c&&kbListen.action===a?cell(r,c,'<i class="key wide">Press a key…</i>',' listen'):cell(r,c,
   `<i class="key${keyGlyph(keyBinds[c][a]).length>1?' wide':''}">${keyGlyph(keyBinds[c][a])}</i>`);
-  let pad=a==='ability'?`<span class="kb-pad">${cell(r,2,`Block ${kbPadKey(settings.blockPadButton?'RT':'RB')}`,' seg')}${cell(r,3,`Phase ${kbPadKey(settings.phasePadButton?'RT':'RB')}`,' seg')}</span>`:`<span class="kb-pad fixed">${EXP.menuStage?KB_PAD_ICO[a].split(' ').map(k=>csBtn(...k.split(':'))).join(''):keycaps(KB_PAD[a].split(' · '),true)}</span>`;
+  let pad=a==='ability'?`<span class="kb-pad">${cell(r,2,`${DUEL?'':'Block '}${kbPadKey(settings.blockPadButton?'RT':'RB')}`,' seg')}${DUEL?'':cell(r,3,`Phase ${kbPadKey(settings.phasePadButton?'RT':'RB')}`,' seg')}</span>`:`<span class="kb-pad fixed">${EXP.menuStage?KB_PAD_ICO[a].split(' ').map(k=>csBtn(...k.split(':'))).join(''):keycaps(KB_PAD[a].split(' · '),true)}</span>`;
   if(a==='heavy'&&settings.attackMode!=='split')return `<span class="kb-label off">${label} <small>(Split only)</small></span>${kb(0).replace('kb-cell','kb-cell off')}${kb(1).replace('kb-cell','kb-cell off')}${pad.replace('kb-pad','kb-pad off')}`;
   if(a==='light'&&settings.attackMode!=='split')label=settings.attackMode==='tap'?'Attack (tap/hold)':'Attack (Heavy)';
   return `<span class="kb-label">${label}</span>${kb(0)}${kb(1)}${pad}`}).join('')}

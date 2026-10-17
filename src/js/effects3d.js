@@ -116,7 +116,7 @@ function drawSeal(x,R){let s=sealSprite();x.save();x.globalAlpha=MEDIAN_HALF?.92
 // blocked hit and gold in the parry window) and its shards when it breaks; the protection bubble in the slot colour
 // with a turning highlight (flickering through a car hit's grace); three gold stars circling a stunned head; charge
 // dust kicked up behind the feet and steam off a full charge. The phase ghost shimmers in critter3D (wob).
-const STAR_GOLD=rgb(PARRY_GOLD),PALE_STAR=rgb('#dbe8ff'),SWEAT_BLUE=rgb('#8fd3ff');
+const STAR_GOLD=rgb(PARRY_GOLD);
 // The shield's centre height and full radius: half the critter's height (ears included), and enough to hold all of it.
 function shieldGeom(p,R){let top=crTop(p);return{cy:top*.5,full:Math.max(top*.62,R*1.55)*settings.blockBubbleRadius/1.8}}
 function cues3D(list,p,t){if(!p.alive)return;let R=crR(p),mid=CR.mid*R,top=crTop(p),T={pass:'t',ow:0,cast:false,mode:3},C=M4.t(p.x,mid,p.y);
@@ -126,13 +126,9 @@ function cues3D(list,p,t){if(!p.alive)return;let R=crR(p),mid=CR.mid*R,top=crTop
  let sh=shieldGeom(p,R);
  if(p.block.blocking){let st=clamp(p.block.stamina,0,1),br=sh.full*(settings.blockBubbleMinScale+(1-settings.blockBubbleMinScale)*st),SC=M4.t(p.x,sh.cy,p.y),
   hit=Math.max(p.blockHitFx/BLOCK_HIT_FX,(p.parryFx||0)/PARRY_FX),parry=inParryWindow(p.block)||p.parryFx>0,
-  crk=guardCue14()&&st<crackLine()&&Math.floor(t*16)%2===0,
-   c=mixc(mixc(rgb(p.color),[1,.22,.28],(1-st)**1.5*.75),parry?STAR_GOLD:[1,1,1],parry?.55:Math.max(hit*.6,crk?.55:0)),S5={...T,mode:5},pul=1+Math.sin(t*9)*.015;
+   c=mixc(mixc(rgb(p.color),[1,.22,.28],(1-st)**1.5*.75),parry?STAR_GOLD:[1,1,1],parry?.55:hit*.6),S5={...T,mode:5},pul=1+Math.sin(t*9)*.015;
   P(list,SHAPE.sphere,SC,[br*pul,br*pul,br*pul],[...c,.85],S5);P(list,SHAPE.sphere,SC,[br*.55,br*.55,br*.55],[1,1,1,.35+.3*hit],S5);
   if(hit>0){let rr=br*(1+(1-hit)*.45);P(list,SHAPE.tube,M4.ch(SC,M4.rx(Math.PI/2)),[rr,4,rr],[1,1,1,hit],{...T,mode:1})}
-  // Below the crack line (blockHitCost: one more push breaks it) white cracks flicker over the shield.
-  if(guardCue14()&&st<crackLine()){let seed=Math.floor(t*14);for(let i=0;i<5;i++){let h=Math.sin(seed*91.7+i*13.3)*43758.5;h-=Math.floor(h);let a=h*TAU,e=(i-2)*.38,ce=Math.cos(e),bo=br*1.06,cp=M4.t(p.x+Math.cos(a)*bo*ce,sh.cy+Math.sin(e)*bo,p.y+Math.sin(a)*bo*ce);
-   P(list,SHAPE.box,M4.ch(cp,M4.ry(-a),M4.rx(h*5-2.5)),[4,br*(.4+.2*h),4],[1,1,1,1],{...T,mode:1});P(list,SHAPE.box,M4.ch(cp,M4.ry(-a),M4.rx(h*5-1),M4.t(0,br*.25,0)),[3,br*.25,3],[1,1,1,.9],{...T,mode:1})}}
   if(parry)P(list,SHAPE.tube,M4.t(p.x,sh.cy-br*.35,p.y),[br*.94,4,br*.94],[...STAR_GOLD,.85],{...T,mode:1})}
  if(p.blockBreakFx>0){let k=p.blockBreakFx/BLOCK_BREAK_FX,br=sh.full*settings.blockBubbleMinScale*(1+(1-k)*1.6),c=rgb(p.color);for(let i=0;i<14;i++){
   let a=i/14*TAU+i,e=(i%3-1)*.7;P(list,SHAPE.box,M4.ch(M4.t(p.x+Math.cos(a)*br,sh.cy+Math.sin(e)*br,p.y+Math.sin(a)*br),M4.ry(-a+t*6),M4.rz(i)),[12,8,2],
@@ -141,15 +137,6 @@ function cues3D(list,p,t){if(!p.alive)return;let R=crR(p),mid=CR.mid*R,top=crTop
  let prot=p.protected&&settings.fxProtectBubble,grace=p.carGraceT>0&&Math.floor(t*12)%2===0;
  if(prot||grace){let pr=R*1.45+Math.sin(t*5)*1.5,c=rgb(p.color);P(list,SHAPE.sphere,C,[pr,pr*.95,pr],[...c,.55],T);P(list,SHAPE.tube,M4.ch(C,M4.ry(t*2.4),M4.rx(.5)),[pr*1.01,3,pr*1.01],[1,1,1,.7],{...T,mode:1})}
  if(p.stunT>0)for(let i=0;i<3;i++){let a=t*5+i*TAU/3,sm=M4.ch(M4.t(p.x+Math.cos(a)*R*.85,top+R*.2+Math.sin(a*2)*R*.06,p.y+Math.sin(a)*R*.85),M4.ry(t*4+i),M4.rx(Math.PI/2));P(list,SHAPE.star,sm,[R*.2,R*.06,R*.2],STAR_GOLD,{pass:'r',ow:INKW()*.6,cast:false,ink:rgb(PAL.ink)})}
- // Broken (fxBrokenDazed): pale, smaller, slower stars on a wider, lower orbit than the gold parry-stun stars; both
- // show when both apply.
- if(brokenLook(p))for(let i=0;i<3;i++){let a=-t*2.6+i*TAU/3,sm=M4.ch(M4.t(p.x+Math.cos(a)*R*.95,top+R*.32+Math.sin(a*2)*R*.05,p.y+Math.sin(a)*R*.95),M4.ry(t*2+i),M4.rx(Math.PI/2));P(list,SHAPE.star,sm,[R*.22,R*.07,R*.22],PALE_STAR,{pass:'r',ow:INKW()*.8,cast:false,ink:rgb(PAL.ink)})}
- // Exhausted (fxExhaustedLook): sweat drops flicked off the head, and the ghost's last wisps leaking up off the body.
- if(exhaustedLook(p)){for(let i=0;i<4;i++){let u=(t*1.3+i/4)%1,a=p.id*1.3+i*2.1+Math.floor(t*1.3+i/4)*1.7,d=R*(.55+.8*u),k=R*.11*(1-u*.4);P(list,SHAPE.ball,
-  M4.t(p.x+Math.cos(a)*d,top*.8+R*.45*Math.sin(u*Math.PI)-u*R*.5,p.y+Math.sin(a)*d),[k,k*1.3,k],SWEAT_BLUE,{pass:'r',ow:INKW()*.5,cast:false,ink:rgb(PAL.ink)})}
-  for(let i=0;i<4;i++){let u=(t*.7+i/4)%1,a=i*TAU/4+t*.6,rr=R*.45*(1+u*.6),k=R*(.14+.14*u);P(list,SHAPE.ball,M4.t(p.x+Math.cos(a)*rr,mid+u*top*.9,p.y+Math.sin(a)*rr),[k,k*1.2,k],[.86,.89,.97,(1-u)*.8],{...T,mode:1})}}
- // Phase deny: a grey puff bursting off the body (the floor flash under the 'x39.13' guard cue).
- if(guardCue14()&&p.phaseDenyFx>0){let k=p.phaseDenyFx/DENY_FX;for(let i=0;i<7;i++){let a=i/7*TAU+p.id,d=R*(.7+(1-k)*.9),r=R*(.16+.14*(1-k));P(list,SHAPE.ball,M4.t(p.x+Math.cos(a)*d,mid+Math.sin(i*1.7)*R*.35,p.y+Math.sin(a)*d),[r,r,r],[.62,.66,.71,k*.85],{...T,mode:1})}}
  if(p.chargeT!=null&&settings.pushChargeEnabled&&p.alive){let full=chargeStrength(p.chargeT)>=.999;for(let i=0;i<3;i++){let u=(t*2.2+i/3)%1,d=R*(.55+u*.9),
   r=R*(.1+.14*u);P(list,SHAPE.ball,M4.t(p.x-p.fx*d+(i-1)*p.fy*R*.25,R*(.12+u*.35),p.y-p.fy*d-(i-1)*p.fx*R*.25),[r,r,r],[.94,.89,.77,(1-u)*.8],{pass:'t',ow:0,
   cast:false,mode:0})}

@@ -6,7 +6,8 @@
 // the hit sphere riding the move's limb, grey in startup, red while active, pale blue in recovery; the duel's hurt
 // zones (Hurt zones, S2); the move's frames
 // edited live (with the startup's playback speed: the duel's moves edit Settings › Duel's, the one copy) and copied out
-// as an ANIM_MOVES line; Ragdoll (S3) knocks the critters down and gets them up (labRag). The root channel shows as dots on the floor, and with Root motion
+// as an ANIM_MOVES line; Ragdoll (S3) knocks the critters down and gets them up (labRag); Reversal and Block pose (S4,
+// src/js/animlab-def.js). The root channel shows as dots on the floor, and with Root motion
 // the figures travel along it. Rendered on the shared offscreen context (UG) into the Lab's own canvas.
 const LAB_SPECIES=['rat','cat','frog','penguin'],LAB_COLORS=['#ff5c7c','#3fa7ff','#4cc95a','#ffb02e'],LAB_GAP=3.8,LAB_FOV=30*Math.PI/180,
  LAB_STRING=['left_jab','right_hook','roundhouse_kick','fighting_idle'],LAB_SPEEDS=[.1,.25,.5,1],
@@ -15,7 +16,7 @@ const LAB_SPECIES=['rat','cat','frog','penguin'],LAB_COLORS=['#ff5c7c','#3fa7ff'
   ['hips','upL'],['upL','knL'],['knL','ftL'],['hips','upR'],['upR','knR'],['knR','ftR'],['head','nose']],
  LAB_SLIDERS=[['hs','Spread R/cm',.008,.03,.001],['ls','Stance spread R/cm',0,.03,.001],['arm','Arm reach',.3,1.6,.02],['leg','Leg reach',.15,1.6,.01],
   ['lean','Body lean ×',0,1,.05],['twist','Twist cap °',0,180,5],['head','Head ×',0,1,.05],['neck','Neck cap °',0,120,5],['blend','Fade s',0,.4,.01]];
-const lab={open:false,built:false,pl:null,play:true,cam:'side',yaw:0,pitch:.14,zoom:1,focus:-1,axis:[1,0,0],face:0,root:false,hurt:true,skel:true,last:0,raf:0,drag:null,slots:[],vp:null};
+const lab={open:false,built:false,pl:null,play:true,cam:'side',yaw:0,pitch:.14,zoom:1,focus:-1,axis:[1,0,0],face:0,root:false,hurt:true,skel:true,last:0,raf:0,drag:null,slots:[],vp:null,gapK:1};
 function labR(){return PLAYER_R*PLAYER_VISUAL_SCALE*settings.critterScale}
 function labMove(name=lab.pl?.clip){return ANIM_MOVES[name]??=animGuess(name)}
 function labFrameNo(){let c=animLib()[lab.pl.clip],f=Math.round(lab.pl.t*ANIM_FPS),n=c.frames-1;return animLoops(lab.pl,c)&&n>0?((f%n)+n)%n:clamp(f,0,n)}
@@ -44,7 +45,7 @@ function labBuild(){if(lab.built)return;lab.built=true;let lib=animLib(),names=O
   <h3>Ragdoll</h3><label class="lab-sl">Launch ×<input type="range" id="labRagL" min=".2" max="3" step=".05" value="1"><output>1</output></label>
   <label class="lab-sl">Hit from °<input type="range" id="labRagDir" min="-180" max="180" step="15" value="0"><output>0</output></label>
   <div class="lab-row"><label>Then <select id="labRagThen"><option value="stay">stay down</option><option value="place">get up</option><option value="roll">roll away</option><option value="kick">get-up kick</option></select></label><button type="button" id="labRag">Ragdoll</button></div>
-  <div id="labRagInfo"></div><button type="button" id="labBack">Back</button></aside></section>`);
+  <div id="labRagInfo"></div>${labDefHTML()}<button type="button" id="labBack">Back</button></aside></section>`);
  let set=n=>{let loop=$('#labLoop').checked;animPlay(lab.pl,n,{blend:0,queue:[]});lab.pl.from=null;lab.pl.loop=loop;labForm()};
  $('#labClip').onchange=e=>set(e.target.value);$('#labPlay').onclick=()=>{lab.play=!lab.play};$('#labRestart').onclick=()=>{lab.pl.t=0;lab.pl.from=null;lab.play=true};
  $('#labScrub').oninput=e=>{lab.play=false;lab.pl.from=null;lab.pl.t=+e.target.value/ANIM_FPS};$('#labLoop').onchange=e=>{lab.pl.loop=e.target.checked};
@@ -55,7 +56,7 @@ function labBuild(){if(lab.built)return;lab.built=true;let lib=animLib(),names=O
  for(let i of $$('#animLab [data-k]'))i.oninput=()=>{ANIM_TUNE[i.dataset.k]=+i.value};$('#labFace').oninput=e=>{lab.face=+e.target.value};
  $('#labStraight').onchange=e=>{ANIM_TUNE.straight=e.target.checked};$('#labSkel').onchange=e=>{lab.skel=e.target.checked;labLineup()};$('#labRoot').onchange=e=>{lab.root=e.target.checked};$('#labHurt').onchange=e=>{lab.hurt=e.target.checked};
  for(let i of $$('#animLab [data-f]'))i.oninput=()=>{let mv=labMove(),k=i.dataset.f,v=Math.max(0,+i.value||0),key=ANIM_SS_KEY[lab.pl.clip];if(k==='ss'&&key)settings[key]=v;else mv[k]=k==='limb'?i.value:v};
- for(let id of ['labRagL','labRagDir'])$('#'+id).oninput=e=>{e.target.nextElementSibling.value=e.target.value};$('#labRag').onclick=labRag;
+ for(let id of ['labRagL','labRagDir'])$('#'+id).oninput=e=>{e.target.nextElementSibling.value=e.target.value};$('#labRag').onclick=labRag;labDefBind();
  $('#labGuess').onclick=()=>{ANIM_MOVES[lab.pl.clip]=animGuess(lab.pl.clip);labForm()};
  $('#labCopy').onclick=()=>{let m=labMove();labClip(`${lab.pl.clip}:{s:${m.s},a:${m.a},r:${m.r},limb:'${m.limb}',rad:${m.rad},ss:${animSs(lab.pl.clip)||1}},`,'Frame data copied')};
  $('#labCopyTune').onclick=()=>labClip(JSON.stringify(ANIM_TUNE),'Retarget tuning copied');
@@ -67,10 +68,11 @@ function labBuild(){if(lab.built)return;lab.built=true;let lib=animLib(),names=O
   if(e.code==='Escape'){e.preventDefault();labClose()}else if(e.code==='Space'){e.preventDefault();lab.play=!lab.play}
   else if(e.code==='ArrowLeft'||e.code==='ArrowRight'){e.preventDefault();lab.play=false;lab.pl.from=null;let c=animLib()[lab.pl.clip];lab.pl.t=clamp((labFrameNo()+(e.code==='ArrowLeft'?-1:1))/ANIM_FPS,0,c.dur)}},true)}
 async function labClip(s,msg){try{await navigator.clipboard.writeText(s);toast(msg)}catch{prompt('Copy',s)}}
-// The figures stand in a row along the camera's right as the preset set it: the skeleton first, then the four critters.
+// The figures stand in a row along the camera's right as the preset set it: the skeleton first, then the four critters,
+// LAB_GAP R apart (× gapK: Ragdoll spreads them, so a body knocked back never lands in the next slot).
 // The camera sits at (sin yaw, cos yaw) round its target: yaw 0 looks from +z, so the figures face screen right.
 function labLineup(){let c=Math.cos(lab.yaw),s=Math.sin(lab.yaw),ax=[c,0,-s],n=lab.skel?5:4;lab.axis=ax;
- lab.slots=Array.from({length:n},(_,i)=>{let k=(i-(n-1)/2)*LAB_GAP*labR();return{sp:lab.skel?(i?LAB_SPECIES[i-1]:null):LAB_SPECIES[i],x:ax[0]*k,z:ax[2]*k}})}
+ lab.slots=Array.from({length:n},(_,i)=>{let k=(i-(n-1)/2)*LAB_GAP*lab.gapK*labR();return{sp:lab.skel?(i?LAB_SPECIES[i-1]:null):LAB_SPECIES[i],x:ax[0]*k,z:ax[2]*k}})}
 function labCam(k){if(k!=='all'){[lab.yaw,lab.pitch]=LAB_CAMS[k];lab.cam=k;labLineup()}lab.focus=-1;lab.zoom=1;for(let b of $$('#labCams button'))b.classList.toggle('on',b.dataset.cam===lab.cam)}
 function labPick(e){let cv=$('#labView'),b=cv.getBoundingClientRect(),best=-1,bd=120;lab.slots.forEach((s,i)=>{let q=labProject(s.x,labR()*1.2,s.z);if(!q)return;
  let d=Math.hypot(q.x-(e.clientX-b.left),q.y-(e.clientY-b.top));if(d<bd){bd=d;best=i}});lab.focus=best===lab.focus?-1:best;lab.zoom=1}
@@ -89,16 +91,16 @@ function labOpen(){labBuild();lab.open=true;if(!lab.pl){lab.pl=animPlayer('left_
  $('#labFace').value=lab.face;$('#labStraight').checked=ANIM_TUNE.straight;cancelAnimationFrame(lab.raf);lab.last=0;lab.raf=requestAnimationFrame(labFrame)}
 function labClose(){lab.open=false;cancelAnimationFrame(lab.raf);goMainMenu()}
 function labFrame(now){if(!lab.open)return;lab.raf=requestAnimationFrame(labFrame);let dt=Math.min(.1,(now-(lab.last||now))/1000);lab.last=now;
- if(lab.play){animStep(lab.pl,dt);if(lab.rag)labRagStep(dt)}labSyncUI();labDraw()}
+ if(lab.play){animStep(lab.pl,dt);if(lab.rag)labRagStep(dt);if(lab.rev)labRevStep(dt)}labSyncUI();labDraw()}
 function labDraw(){let cv=$('#labView'),d=renderDpr(),w=Math.max(1,Math.round(cv.clientWidth*d)),h=Math.max(1,Math.round(cv.clientHeight*d));if(w<4||h<4||w>4096||h>4096)return;
  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
  let R=labR(),lib=animLib(),c=lib[lab.pl.clip],HP=animPose(lab.pl),mv=labMove(),ph=labPhase(mv,labFrameNo()),yaw=lab.face*Math.PI/180,cy=Math.cos(yaw),sy=Math.sin(yaw),
-  wor=(fx,fz)=>[cy*fx+sy*fz,-sy*fx+cy*fz],tr=lab.root?animRoot(c,lab.pl.t):[0,0],asp=w/h,fs=lab.slots[lab.focus],half=fs?3*R:(lab.slots.length*LAB_GAP/2+1.2)*R,
+  wor=(fx,fz)=>[cy*fx+sy*fz,-sy*fx+cy*fz],tr=lab.root?animRoot(c,lab.pl.t):[0,0],asp=w/h,fs=lab.rev?null:lab.slots[lab.focus],half=lab.rev?3.2*R:fs?3*R:(lab.slots.length*LAB_GAP*lab.gapK/2+1.2)*R,
   T=fs?[fs.x,1.3*R,fs.z]:[0,1.3*R,0],dist=half/(Math.tan(LAB_FOV/2)*Math.min(asp,1.6))*lab.zoom,eye=[T[0]+dist*Math.cos(lab.pitch)*Math.sin(lab.yaw),T[1]+dist*Math.sin(lab.pitch),T[2]+dist*Math.cos(lab.pitch)*Math.cos(lab.yaw)];
  lab.vp=M4.mul(M4.persp(LAB_FOV,asp,dist*.05,dist*6),M4.look(eye,T,[0,1,0]));
  let list=[],sph=(M,p,r,col)=>labSphere(list,M,p,r,col),hitCol=ph==='s'?[.55,.58,.64,.35]:ph==='a'?[1,.2,.25,.55]:ph==='r'?[.55,.72,1,.25]:null,limb=mv?.limb||'haL';
  useGL(UG);P(list,SHAPE.box,M4.t(T[0],-R*.5,T[2]),[R*80,R,R*80],rgb('#e8e1d2'),{ow:0,cast:false});
- for(let [i,s] of lab.slots.entries()){let k=s.sp?ANIM_TUNE.hs:2.75/c.rest[3],o=wor(tr[0]*k*R,tr[1]*k*R),x=s.x+o[0],z=s.z+o[1],Mr=M4.ch(M4.t(x,0,z),M4.ry(yaw),M4.s(R));
+ if(lab.rev)labRevDraw(list);for(let [i,s] of (lab.rev?[]:lab.slots).entries()){let k=s.sp?ANIM_TUNE.hs:2.75/c.rest[3],o=wor(tr[0]*k*R,tr[1]*k*R),x=s.x+o[0],z=s.z+o[1],Mr=M4.ch(M4.t(x,0,z),M4.ry(yaw),M4.s(R));
   if(c.travel||lab.root)for(let f=0;f<c.frames;f+=3){let q=animRoot(c,f/ANIM_FPS),p=wor(q[0]*k*R,q[1]*k*R);P(list,SHAPE.dot,M4.t(s.x+p[0],.4,s.z+p[1]),[R*.06,.8,R*.06],rgb('#7d6b5a'),{ow:0,cast:false})}
   if(!s.sp){let J=n=>aj(HP,n).map(v=>v*k);for(let [a,b] of LAB_BONES){let g=seg(J(a),J(b)),side=rgb(b.endsWith('L')?'#3f7fe0':b.endsWith('R')?'#ff8a3d':'#3b3f4a');
     P(list,SHAPE.sphere,M4.mul(Mr,g.m),[.045,g.l/2,.045],side,{ow:0})}
@@ -109,7 +111,7 @@ function labDraw(){let cv=$('#labView'),d=renderDpr(),w=Math.max(1,Math.round(cv
   if(hitCol)sph(Mr,limb[0]==='h'?a.hand[limb[2]]:a.foot[limb[2]],mv.rad,hitCol);if(lab.hurt)labHurt(list,Mr,a,s.sp)}
  let img=smallRender(w,h,list,{vp:lab.vp,eye}),x2=cv.getContext('2d');x2.setTransform(1,0,0,1,0,0);x2.clearRect(0,0,w,h);x2.drawImage(img,0,0,w,h,0,0,w,h);
  x2.setTransform(d,0,0,d,0,0);x2.font='800 13px system-ui';x2.textAlign='center';x2.fillStyle='#2b3442';
- for(let s of lab.slots){let q=labProject(s.x,-.2*R,s.z);if(q)x2.fillText(s.sp||'Mixamo',q.x,q.y+16)}}
+ for(let s of lab.rev?[]:lab.slots){let q=labProject(s.x,-.2*R,s.z);if(q)x2.fillText(s.sp||'Mixamo',q.x,q.y+16)}}
 // The duel's hurt zones (DUEL_HURT, as duelShape tests them), see-through green: the head sphere, the torso from hips
 // to shoulders and each leg's thigh and shin, the capsules drawn as stretched spheres.
 function labHurt(list,M,a,sp){let X=animBody(a),[HY]=crHeadY(sp),col=[.2,.85,.45,.18],cap=(p,q,r)=>{let g=seg(p,q);P(list,SHAPE.sphere,M4.mul(M,g.m),[r,g.l/2+r,r],col,{pass:'t',ow:0,cast:false})};
@@ -122,7 +124,7 @@ function labSphere(list,M,p,r,col){P(list,SHAPE.sphere,M4.mul(M,M4.t(p[0],p[1],p
 // hit from Hit from ° (0: the front, so it lands on its back), through the duel's ragdoll and its Settings › Duel ›
 // Knockdown tuning, on an open floor. Once all have settled and Min down has passed, Then gets each up as the duel
 // would (the clip by how it landed, faded from the ragdoll), each on its own clip player; then the row stands again.
-function labRag(){let R=labR(),lib=animLib(),c=lib[lab.pl.clip],HP=animPose(lab.pl),yaw=lab.face*Math.PI/180,U=R,J={g:8*settings.duelJumpHeight*U/settings.duelJumpTime**2},
+function labRag(){lab.rev=null;lab.gapK=2.2;labLineup();let R=labR(),lib=animLib(),c=lib[lab.pl.clip],HP=animPose(lab.pl),yaw=lab.face*Math.PI/180,U=R,J={g:8*settings.duelJumpHeight*U/settings.duelJumpTime**2},
   h=Math.PI+(+$('#labRagDir').value)*Math.PI/180+yaw,dir=[Math.cos(h),0,-Math.sin(h)],hs=Math.max(settings.duelKnockKick,1.5)*U/.4*settings.duelRagLaunch*(+$('#labRagL').value);
  lab.rag={t:0,g:J.g,then:$('#labRagThen').value,dir,slots:lab.slots.map(s=>{if(!s.sp)return null;let a=animRetarget(HP,c,s.sp),rg=ragFromPose(a,M4.ch(M4.t(s.x,0,s.z),M4.ry(yaw),M4.s(R)),s.sp,R);
   ragLaunch(rg,[dir[0]*hs,Math.sqrt(2*J.g*settings.duelRagUp*U),dir[2]*hs],settings.duelRagSpin);return{sp:s.sp,rg,gu:null,setT:-1}})};lab.play=true}
@@ -136,7 +138,7 @@ function labRagTick(dt){let L=lab.rag,S=settings,R=labR(),live=L.slots.filter(Bo
    hd=nrm3([fr.up[0],0,fr.up[2]]),f=k==='roll'?[L.dir[0],L.dir[2]]:[hd[0]*G.face,hd[2]*G.face],pv=s.rg.P[0];
   Object.assign(s,{x:pv[0],z:pv[2],yaw:Math.atan2(-f[1],f[0]),pl:animPlayer(G.clip)});s.pl.t=G.a/ANIM_FPS;s.pl.speed=(G.b-G.a)/ANIM_FPS/Math.max(.1,S[G.set]);s.pl.ss=1;
   s.gu={k,t:0,dur:Math.max(.1,S[G.set]),rk:0,d:f,from:ragPose(s.rg,s.x,s.z,s.yaw,R)}}
- if(live.length&&live.every(s=>s.gu&&s.gu.t>=s.gu.dur+.3))lab.rag=null}
+ if(live.length&&live.every(s=>s.gu&&s.gu.t>=s.gu.dur+.3)){lab.rag=null;lab.gapK=1;labLineup()}}
 function labRagDraw(list,s,R,i){let o={sp:s.sp,color:LAB_COLORS[LAB_SPECIES.indexOf(s.sp)],R,pose:'idle',t:lab.last*.001,seed:i,sil:rgb(LAB_COLORS[LAB_SPECIES.indexOf(s.sp)])};
  if(!s.gu){critter3D(list,{...o,x:0,z:0,yaw:0,anim:ragPose(s.rg,0,0,0,R),dazed:true});return}
  let lib=animLib(),c=lib[s.pl.clip],a=animRetarget(animPose(s.pl),c,s.sp),k=clamp(s.gu.t/DUEL_GETUP_MIX,0,1);

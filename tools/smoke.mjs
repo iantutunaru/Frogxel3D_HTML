@@ -11,7 +11,9 @@
 // over a crouch, S3's knockdown (the roundhouse floors the victim, which lands on its back; only the stomp hits it, once;
 // each get-up: in place, roll away, the get-up kick), a KO, a double KO, rounds to the tally and awards, the results
 // JSON and rematch; the dummy striking on its rhythm, knocked down and getting up; quit to character select and the
-// main menu. The Anim Lab's Ragdoll button.
+// main menu. The Anim Lab's Ragdoll button. S4: a reversal catching each string hit, the counter-throw into the ragdoll,
+// block, chip, a guard break, the anti-mash lockout, the dummy reversing and blocking, the Lab's Reversal and Block pose,
+// and Key Bindings' one Reverse / Block cell.
 // Gameplay feel stays a manual check.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -177,6 +179,28 @@ async function main() {
   const kick = await dbg(`let a=players[0],b=players[1],m=b.mv,U=duelU();DBG.step(.3);b.x=W/2;b.y=H/2;DBG.face(0,1);DBG.down(1,0);DBG.settle(1);DBG.step(settings.duelDownMin+.05);
     Object.assign(a,{x:b.x-1.7*U,y:b.y,fx:1,fy:0});let h=a.hp;DBG.attack(1);let k=m.getup?.kind,c=m.pl.clip;DBG.step(1.2);({k,c,st:m.st,dmg:Math.round(h-a.hp),n:b.stats.getupKick})`);
   step('Attack while down: the get-up kick lands', kick.k === 'kick' && kick.c === 'kick_up' && kick.st === 'ground' && kick.dmg > 0 && kick.n === 1, `${kick.c}, ${kick.dmg} damage`);
+
+  // S4 defence. P2 taps RB just before each string hit lands: caught, pinned to P2's hand, thrown into the ragdoll on its back.
+  const revs = [];
+  for (const i of [0, 1, 2]) revs.push(await dbg(`DBG.step(.3);DBG.stand(0);DBG.stand(1);let a=players[0],b=players[1];a.hp=b.hp=100;b.mv.def=duelDefFresh();DBG.face(0,1);DBG.step(.5);
+    let c0=b.stats.counters;duelStartStrike(a,${i});let md=duelMoveCfg(${i}).md,pressed=false,pinned=false,ctr=false;
+    for(let g=0;g<600;g++){if(!pressed&&duelAtkFrame(a)>=md.s-3){DBG.press(1,5,true);stepOnce();DBG.press(1,5,false);pressed=true;continue}stepOnce();
+     pinned||=!!a.mv.down?.pin;ctr||=!!b.mv.ctr;if(a.mv.st==='down'&&!a.mv.down.pin&&a.mv.down.set)break}
+    ({move:DUEL_MOVES[${i}],pinned,ctr,st:a.mv.st,landed:a.mv.down&&ragLanded(a.mv.down.rg),dmg:Math.round(100-a.hp),bhp:Math.round(b.hp),n:b.stats.counters-c0})`));
+  step('a reversal catches each string hit', revs.every(r => r.pinned && r.ctr && r.n === 1 && r.bhp === 100), revs.map(r => `${r.move}: ${r.n ? 'caught' : 'hit'}`).join(', '));
+  step('the counter-throw: pinned, thrown into the ragdoll, on its back, for the throw damage', revs.every(r => r.st === 'down' && r.landed === 'back' && r.dmg === settings0('duelRevDmg')),
+    revs.map(r => `${r.landed} ${r.dmg}`).join(', '));
+  const blk = await dbg(`for(let g=0;g<600&&players[0].mv.st!=='ground';g++)stepOnce();DBG.step(.3);DBG.stand(0);DBG.stand(1);let a=players[0],b=players[1];a.hp=b.hp=100;b.mv.def=duelDefFresh();DBG.face(0,1);
+    DBG.press(1,5,true);DBG.step(.4);let blk0=b.mv.def.blk;DBG.attack(0);for(let g=0;g<480;g++){let k=a.mv.atk;if(k&&k.i<2&&!k.next)DBG.attack(0);else stepOnce();if(!a.mv.atk&&g>60)break}
+    let r={blk0,blocks:b.stats.strikesBlocked,chip:+(100-b.hp).toFixed(1),guard:Math.round(b.mv.def.guard),pose:b.mv.pl.clip,st:b.mv.st,whiffs:a.stats.whiffs};DBG.press(1,5,false);r`);
+  step('block: a held RB blocks the string in the block pose', blk.blk0 && blk.blocks === 3 && blk.st === 'ground' && blk.pose === 'body_block', `${blk.blocks} blocked, ${blk.pose}`);
+  step('chip damage gets through and drains the guard', blk.chip > 0 && blk.chip < 30 && blk.guard === settings0('duelGuard') - 64, `${blk.chip} chip, guard ${blk.guard}`);
+  const brk = await dbg(`DBG.step(.5);let a=players[0],b=players[1],d=b.mv.def;DBG.face(0,1);DBG.press(1,5,true);DBG.step(.3);d.guard=10;let g0=b.stats.guardBroken;DBG.attack(0);
+    let stag=0;for(let g=0;g<200;g++){stepOnce();stag=Math.max(stag,d.stag)}let r={broken:b.stats.guardBroken-g0,stag:+stag.toFixed(2),blk:d.blk};DBG.press(1,5,false);DBG.step(1);r.refill=Math.round(d.guard);r`);
+  step('a guard break: the stagger, then the guard refills', brk.broken === 1 && brk.stag > .5 && !brk.blk && brk.refill >= settings0('duelGuard') * settings0('duelBreakRefill') - 1, `stagger ${brk.stag} s, guard ${brk.refill}`);
+  const mash = await dbg(`DBG.step(1);let a=players[1],d=a.mv.def;DBG.press(1,5,true);stepOnce();let open1=d.win>0;DBG.press(1,5,false);DBG.step(.15);
+    DBG.press(1,5,true);stepOnce();let open2=d.win>0,blk2=d.blk;DBG.press(1,5,false);DBG.step(.6);DBG.press(1,5,true);stepOnce();let open3=d.win>0;DBG.press(1,5,false);DBG.step(.3);({open1,open2,blk2,open3})`);
+  step('anti-mash: a press within the lockout only blocks', mash.open1 && !mash.open2 && mash.blk2 && mash.open3, JSON.stringify(mash));
   const ko = await dbg(`DBG.step(1);DBG.face(0,1);players[1].hp=5;DBG.attack(0);for(let g=0;g<600&&!duelKO;g++)stepOnce();
     ({alive:players[1].alive,wins:players[0].roundWins,call:$('#callout').textContent,end:roundData.at(-1)?.endReason})`);
   step('a KO: the struck fighter comes apart, P1 takes the round', !ko.alive && ko.wins === 1 && ko.call.includes('K.O.') && ko.end === 'ko', ko.call);
@@ -193,7 +217,7 @@ async function main() {
   // Results JSON: the stamp and every round, with the shared and the duel's stats.
   const res = await dbg(`let r=JSON.parse(resultsJSON()),R=r.match.completedRounds,q=R[0].players[0];({id:r.id,version:r.version,again:JSON.stringify(JSON.parse(JSON.stringify(r)))===JSON.stringify(r),
     ends:R.map(d=>d.endReason).join(),need:r.match.requiredRoundWins,shared:['score','prizesBanked','prizesDropped','deaths','pushesLanded','carrierInterceptions','timeCarrying'].every(k=>k in q),
-    duel:['strikes','strikesLanded','whiffs','headHits','longestString'].every(k=>k in q)})`);
+    duel:['strikes','strikesLanded','whiffs','headHits','longestString','counters','timesCountered','strikesBlocked','guardBroken','blocksBroken','chipDamage','parryWhiffs'].every(k=>k in q)})`);
   step('results JSON', res.id && res.again && res.ends === 'ko,doubleKO,ko,ko' && res.need === 3 && res.shared && res.duel, `${res.id} v${res.version}, rounds ${res.ends}`);
   const rem = await dbg(`flowAt-=FLOW_LOCK*1000;awardAction('rematch');({phase,round,wins:players.map(p=>p.roundWins),hp:players.map(p=>p.hp),flow})`);
   step('rematch', rem.phase === 'countdown' && rem.round === 1 && rem.wins.join() === '0,0' && !rem.flow, `phase ${rem.phase}`);
@@ -205,9 +229,23 @@ async function main() {
   const dd = await dbg(`settings.duelDummyAttack='off';let d=players[1],m=d.mv;DBG.face(0,1,2.4);DBG.down(1,0);let s=DBG.settle(1);let k=null;
     for(let g=0;g<900&&m.st!=='ground';g++){stepOnce();k??=m.getup?.kind}({landed:s?.landed,k,st:m.st,got:d.stats.getupPlace+d.stats.getupRoll+d.stats.getupKick})`);
   step('the dummy is knocked down and gets up', dd.landed && dd.k && dd.st === 'ground' && dd.got === 1, `landed on its ${dd.landed}, ${dd.k}`);
+  // S4: told to, the dummy reverses your jab, then blocks your string.
+  const drev = await dbg(`let a=players[0],d=players[1];for(let g=0;g<600&&d.mv.st!=='ground';g++)stepOnce();settings.duelDummyReverse='always';DBG.step(.5);DBG.stand(0);a.hp=100;DBG.face(0,1);
+    let c0=d.stats.counters;DBG.attack(0);for(let g=0;g<600;g++){stepOnce();if(a.mv.st==='down'&&!a.mv.down.pin&&a.mv.down.set)break}({n:d.stats.counters-c0,st:a.mv.st,dmg:Math.round(100-a.hp)})`);
+  step('the dummy reverses', drev.n === 1 && drev.st === 'down' && drev.dmg === settings0('duelRevDmg'), `${drev.n} reversal, ${drev.dmg} damage`);
+  const dblk = await dbg(`let a=players[0],d=players[1];for(let g=0;g<900&&a.mv.st!=='ground';g++)stepOnce();settings.duelDummyReverse='off';settings.duelDummyBlock='always';DBG.step(.5);d.hp=100;DBG.face(0,1);
+    let b0=d.stats.strikesBlocked;DBG.attack(0);for(let g=0;g<480;g++){let k=a.mv.atk;if(k&&k.i<2&&!k.next)DBG.attack(0);else stepOnce();if(!a.mv.atk&&g>60)break}
+    settings.duelDummyBlock='off';({n:d.stats.strikesBlocked-b0,hp:+d.hp.toFixed(1)})`);
+  step('the dummy blocks', dblk.n === 3 && dblk.hp > 70 && dblk.hp < 100, `${dblk.n} blocked, at ${dblk.hp}`);
 
   const back = await dbg(`leaveMatch('menu');({live:matchLive,menu:$('#mainMenu').classList.contains('active')})`);
   step('back to the main menu', back.menu && !back.live, back.live ? 'match still live' : '');
+  const lab4 = await dbg(`DBG.lab('fighting_idle',0,{cam:'side'});$('#labRevStrike').value='2';$('#labRev').click();let n=0;while(lab.rev&&n<900){labRevStep(1/60);n++}
+    let info=$('#labRevInfo').textContent;$('#labBlockPose').value='block';$('#labBlockShow').click();let bp=lab.pl.clip;$('#labBack').click();({info,bp,s:settings.duelBlockPose})`);
+  step('Anim Lab: Reversal throws the caught roundhouse; Block pose shows', /landed on its back/.test(lab4.info) && lab4.bp === 'block' && lab4.s === 'block', lab4.info);
+  await dbg(`settings.duelBlockPose=DEFAULTS.duelBlockPose;0`);
+  const kbr = await dbg(`openKeybinds('menu');let t=$('#kbTable').textContent;closeKeybinds();({rb:/RB/.test(t),phase:/Phase/.test(t)})`);
+  step('Key Bindings: one Reverse / Block pad cell, no Phase', kbr.rb && !kbr.phase);
   await sleep(500);
 }
 

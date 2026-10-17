@@ -13,7 +13,7 @@ function renderPatternList(){let el=$('#patternList');if(!el)return;let h=t=>Str
 // data-needs names a boolean setting, or one of these traffic-mode groups.
 const TRAFFIC_NEEDS={charges:()=>pushCharged(),chargeSteps:()=>settings.pushChargeEnabled&&settings.pushChargeSteps,
  chargeSmooth:()=>settings.pushChargeEnabled&&!settings.pushChargeSteps,maxHold:()=>settings.pushChargeEnabled&&settings.pushMaxHold>0,
- critterHud:()=>critterHud(),guard14:()=>guardCue14(),cardsHud:()=>!critterHud(),guardCool:()=>guardCool(),guardNotCool:()=>!guardCool(),breakRefill:()=>settings.guardRecharge==='continuous',
+ critterHud:()=>critterHud(),guard14:()=>false,cardsHud:()=>!critterHud(),guardCool:()=>guardCool(),guardNotCool:()=>!guardCool(),breakRefill:()=>settings.guardRecharge==='continuous',
  whiffCost:()=>whiffScoped()&&settings.mashParry,animation:()=>!pushCharged(),attackCosts:()=>attackCostsOn(),c3:()=>damageC3(),
  impact:()=>damageC3()&&settings.throwImpactDamage>0,r3d:()=>true,r3dOutline:()=>settings.outlines,shieldCars:()=>shieldsCars(),
  tapAttack:()=>settings.attackMode==='tap',rewards:()=>tauntRewardsOn(),autoQ:()=>settings.quality==='auto',waves:()=>wavesOn(),
@@ -80,8 +80,8 @@ function updateSettingsUI(){for(let el of $$('[data-exp]'))el.hidden=!EXP[el.dat
  $('#guardCueDesc').textContent=GUARD_CUE_DESC[settings.guardCue];$('#pushLimitDesc').textContent=PUSH_LIMIT_DESC[settings.pushLimit];
  $('#whiffScopeDesc').textContent=WHIFF_SCOPE_DESC[settings.parryWhiffScope];document.body.classList.toggle('hud-critter',critterHud());
  $('#drainRule').textContent=`Timers pause · outside, they ${settings.zoneDrainRate>0?'drain':'hold'}`;
- $('#blockHint').textContent=(shieldsCars()?'Walk with it · cars smash on it · tap on impact to parry':'Tap on impact to parry')+(guardCue14()?' · cracked: one push breaks it':'')+(mashOn()&&settings.attackOutOfBlock?' · attack to drop it':'');
- $('#phaseHint').textContent=(shieldsCars()&&settings.blockCarCost>0?'Pass through critters & cars (cars cost stamina)':'Pass through critters & cars')+(guardCue14()?' · grey: not yet':'')+(mashOn()&&settings.attackOutOfPhase?' · attack to turn solid':'');
+ $('#blockHint').textContent=(shieldsCars()?'Walk with it · cars smash on it · tap on impact to parry':'Tap on impact to parry')+(mashOn()&&settings.attackOutOfBlock?' · attack to drop it':'');
+ $('#phaseHint').textContent=(shieldsCars()&&settings.blockCarCost>0?'Pass through critters & cars (cars cost stamina)':'Pass through critters & cars')+(mashOn()&&settings.attackOutOfPhase?' · attack to turn solid':'');
  $('#fightRule').textContent=fightRuleText();renderOptLine();for(let el of $$('[data-setting]')){let k=el.dataset.setting;
  if(el.type==='checkbox')el.checked=settings[k];else el.value=settings[k];let o=el.parentElement.querySelector('output');if(o)o.textContent=fmtSetting(k,
  settings[k])}for(let b of $$('[data-seg] button'))b.classList.toggle('on',String(settings[b.parentElement.dataset.seg])===b.dataset.v);

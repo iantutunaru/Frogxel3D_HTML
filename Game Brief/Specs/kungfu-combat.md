@@ -1,7 +1,7 @@
 Status: agreed 2026-10-16 (grilled in 34 questions); S0 built as K01 and fixed as K02, and its test passed on K02
 (2026-10-16): **go** on the bake. S1 built as K03 and its test passed (2026-10-16). S2 built as K04 and its test passed
 (2026-10-16). S3 built as K05 and its test passed
-(2026-10-17). S4 (the gate) is next, on the `kungfu-combat` branch.
+(2026-10-17). S4 built as K06 (2026-10-17); its test, the keep-or-bin gate, is next, on the `kungfu-combat` branch.
 
 # Kung fu combat (Lugaru-style experiment)
 
@@ -465,6 +465,84 @@ knocks down, jab and hook don't; Launch × 1, pop 0.8 R, Spin 3 rad/s, Bounce 0.
 a 0.8 R lunge; stomp range 1.6 R, damage 20; KO launch 1.5; the dummy's get-up Random, stomps on). The known gaps above
 stay open.
 
+## S4 build note (K06, 2026-10-17)
+
+`prototypes/K06-duel-defence.html` (`0.31.0+K06`, every X42 flag on). S4's grilling (23 questions, two rounds, every
+recommendation taken) settled it; every value is in **Settings › Duel › Defence** (`src/js/duel-guard.js`):
+
+- **Reverse/Block** (H, `,`, pad RB, or RT by Block on gamepad): works standing, walking or running (the run brakes);
+  crouched, rolling, airborne, stunned, down, getting up, countering or during your own strike a press is dropped,
+  not buffered (a hold through a hit-stun never presses again). Defending plants you, facing the opponent within the
+  snap range. A press opens the **reversal window** (0.15 s): Outward Block's forearm sweep (frames 8–20) and a thick
+  white ring outside the floor disc. Still held when it closes, you **block** (Block pose, default Body Block f36:
+  Block's own guard looks like the fighting idle); let go, you are free. **Anti-mash:** for 0.35 s after any release a
+  press skips the window and only blocks. A held block never reverses. A whiff costs nothing more.
+- **What is caught or blocked:** jab, hook, roundhouse and the get-up kick; never the stomp (a downed fighter cannot
+  defend).
+- **The catch:** the strike does no damage; the striker becomes a ragdoll at once (`duelRagOf`, `duelFall`), the
+  striking fist or foot pinned to the counterer's lifting (right) hand (Catching hand: or the holding left). The
+  counterer snaps to the striker, turned so the clip's catching hand meets it, and plays Shoulder Throw, Aggressor
+  frames 58–98 in 0.35 s, the release, then 98–115 in 0.3 s and a 0.25 s fade to the idle; it cannot be hit
+  throughout. At the release the body flies along the hand's swing, its hips peaking at Throw height (1.6 R), timed to
+  land Throw distance (1.75 R) out, turned belly-up by the landing; a flat 25 damage that can KO (a heavy KO); then S3's
+  ground state (get-ups, one stomp). **Measured:** jab 1.5 R, hook 1.7 R, roundhouse 2.2 R from the counterer, all on
+  the back (21 of 21); the body lands on the striker's side of the counterer, in front of it, not behind.
+- **Found in the build** (the pin): retargeted, the clip's lifting hand tops out at the chibi's chest (0.74 R), so the
+  caught body only stood there holding hands: **Throw lift** (1.4 R) raises the pin through the clip's lift (frames
+  74–92), taking the body off its feet and over the counterer. The grab drops to the knees, which yanked the body into
+  the floor and bounced it 3 R up: the fist now stays at its caught height until the lift. The jab's rubbery arm left
+  the neck 0.7 R past the pin's reach (another bounce): the reach starts at the caught stretch and eases in over
+  0.15 s. The hanging body is damped so it follows the hand instead of whipping above it. A launch pop on top of the
+  lift threw it 3.8 R high, so Throw height is a peak, not a pop. Throw spin was a fixed rate with a random roll, and
+  the caught roundhouse (hanging head-down by the foot) landed face-down 3 times in 5: the throw now turns the belly
+  straight up by the landing (Throw spin × 1) with no roll.
+- **Feel:** catch hit-stop 150 ms, 0.4× slow motion for 0.3 s, a slap, a medium shake, both pads rumbling (the
+  victim's harder), a REVERSAL! stamp; a whoosh on the release; a heavy thud and a harder shake where the body lands.
+- **Block:** guard 100; a blocked hit drains the strike's base damage (jab 14, hook 20, roundhouse 30, get-up kick 12)
+  and lets 25% of the would-be damage through as chip (it can KO); the blocker slides back half the strike's knockback
+  (at least 0.3 R) and rocks back (chest 12°, head 8°); a blocked roundhouse never knocks down; 40 ms hit-stop. Out of
+  block the guard refills 25 per second after 1 s. At 0 the guard breaks: 0.8 s stagger, dizzy, no input, hittable, a
+  GUARD BREAK! stamp; then the guard is back at 50%. **Measured:** a blocked string drains 64 (guard 36) and chips 17.
+- **HUD:** a thin guard bar under each health bar, shown only below full, brightening on each blocked hit and pulsing
+  red through a break. Stats panel: a Defence table.
+- **Dummy:** Dummy reverses and Dummy blocks, each Off (default), Always or 50% per strike (the reversal rolled first).
+  Reversing it presses just before your strike's active frames (Always is never beaten); blocking it holds from your
+  wind-up to 0.3 s after your string. It keeps the lockout and guard rules.
+- **Stats** (results JSON, Defence table): existing keys where they fit: `counters` (reversals), `timesCountered`
+  (reversed, in place of the grilled `reversed`), `parryAttempts` (windows), `parryWhiffs` (whiffed windows, in place
+  of `reversalWhiffs`), `strikesBlocked`, `blocksBroken` (guard breaks caused), `timeBlocking`; new `guardBroken`,
+  `chipDamage`. Award: **Turn the Tables** (most reversals).
+- **guard.js left the build** with `previews-defence.js`: King of the Hill's Block stamina (`freshBlock`, `stepBlock`
+  and its helpers) moved to `push.js` for the dead code that still calls it (it leaves with push.js in S5); the guard
+  cues, icon and looks and the block, indicator, hall and shield-car previews went with their callers; the taunt's
+  stamina refill went; log snapshots record the duel's guard.
+- **Key Bindings:** one Reverse / Block pad cell (RB ↔ RT), Phase's gone (S1's gap). The Controls card describes
+  Attack and Reverse / Block; its duel rows moved to `duel-set.js` (menus.js 37.8 KB).
+- **Anim Lab:** Reversal (Strike, Counterer, Victim: Pinned ragdoll or Victim clip, Shoulder Throw, Victim frames 60–100
+  through the whole-body retarget, then the same release) with a line saying how the body landed and how far; Block
+  pose shows the three holds on the row (and sets Settings' Block pose). Ragdoll spreads the row ×2.2, so bodies no
+  longer fall into the next slot (S3's gap).
+- **Tools:** the smoke check adds a reversal catching each string hit, the counter-throw into the ragdoll, block,
+  chip, a guard break, the anti-mash lockout, the dummy reversing and blocking, the Lab's Reversal and Block pose and
+  Key Bindings' cell (54 steps).
+
+**Known gaps:** the throw lands in front of the counterer, not behind; Always on Dummy reverses is unbeatable (use 50%);
+no moving or attacking out of a held block (only letting go); the Lab's victim clip is faced by its body only, its
+root travel ignored; the guard bar is small (7 px) and pale on the straw dummy; the throw's damage lands at the release,
+not the landing. S3's gaps stand: the planted dummy stomps only within 1.6 R; a body landing near a fence (a throw too)
+usually lands face-down; a get-up kick from a front landing fades through a turn.
+
+**Open for the S4 test (the gate):** the success test (below); then the window, lockout and whether timing beats
+mashing; the throw's timing, lift, height, distance, spin and damage; pinned ragdoll or victim clip; the block pose;
+guard size, drain, chip, regen and break; the readability of the ring, guard bar and break; hit-stop, slow motion and
+shake on a reversal; the dummy's settings. Watch items: the hook's back turn, the roundhouse's head tilt.
+
+**Running the gate:** at least 10 rounds against the dummy (Dummy attacks Random, Dummy string length Random, Dummy
+reverses 50%, Dummy blocks 50%), plus 5 or more against a friend if possible; export the results JSON after each match.
+The median of `completedRounds[].duration` must fall within 20–60 s; read `counters` and `parryWhiffs` too. The
+designer then answers two yes/no questions: did timing beat mashing, and did a reversal feel great to land and to
+receive? A fail on either stops S5 and starts a rethink chat.
+
 ## Tickets
 
 - [x] Design grilling (2026-10-16): this spec
@@ -478,7 +556,7 @@ stay open.
 - [x] S2 test (2026-10-16): passed on K04, no notes; K04's defaults stand
 - [x] S3 build: knockdown ragdoll, get-ups, stomp (K05, 2026-10-17; see the S3 build note)
 - [x] S3 test (2026-10-17): passed on K05, no notes; K05's defaults stand
-- [ ] S4 build: reversal and block
+- [x] S4 build: reversal, block, guard break, anti-mash, defending dummy (K06, 2026-10-17; see the S4 build note)
 - [ ] S4 test: **gate**, run the success test
 - [ ] S5 build: context moves, grab, extra counters, wall-splat
 - [ ] S5 test

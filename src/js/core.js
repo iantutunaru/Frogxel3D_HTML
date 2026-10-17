@@ -151,7 +151,14 @@ const WAVE_PATTERNS=freezeDeep([
   // roll's distance (R); the stomp's range (R), damage and startup speed; the get-up kick's damage and knockback; the dummy's.
   duelKdJab:false,duelKdHook:false,duelKdKick:true,duelRagLaunch:1,duelRagUp:.8,duelRagSpin:3,duelRagBounce:.35,duelRagLoose:.7,duelRagSettle:.8,duelKoLaunch:1.5,
   duelDownMin:.5,duelDownAuto:1.5,duelGetBack:.8,duelGetFront:1,duelGetRoll:.55,duelGetRollDist:4,duelGetKick:.7,duelStompRange:1.6,duelDmgStomp:20,duelSsStomp:2.1,
-  duelDmgKickUp:12,duelKnockKickUp:1.5,duelLungeKickUp:.8,duelDummyGetup:'random',duelDummyStomps:true};
+  duelDmgKickUp:12,duelKnockKickUp:1.5,duelLungeKickUp:.8,duelDummyGetup:'random',duelDummyStomps:true,
+  // S4 defence (src/js/duel-guard.js): the reversal window and lockout (s); the counter-throw's two speeds (s), damage,
+  // landing distance (R), peak height (R), spin (×), lift (R), hit-stop (ms), slow motion (s, ×) and catching hand; the guard meter,
+  // its regen (per s) and delay (s), chip (×), block pushback (× knockback), break stagger (s) and refill (×); the block
+  // pose; the dummy's reversals and blocks.
+  duelRevWindow:.15,duelRevLock:.35,duelRevToRel:.35,duelRevFollow:.3,duelRevDmg:25,duelRevDist:1.75,duelRevUp:1.6,duelRevSpin:1,duelRevLift:1.4,duelRevStop:150,
+  duelRevSlow:.3,duelRevSlowX:.4,duelRevHand:'lift',duelGuard:100,duelGuardRegen:25,duelGuardWait:1,duelChip:.25,duelBlockPush:.5,duelBreakStun:.8,
+  duelBreakRefill:.5,duelBlockPose:'body_block',duelDummyReverse:'off',duelDummyBlock:'off'};
  const DEFAULTS=Object.freeze({startHoldTime:3,...DUEL_DEFAULTS,...EXP.mashMelee&&{attackOutOfBlock:true,attackOutOfPhase:true,inputBufferTime:.15,snapMashBreak:3,snapMashCut:.2},...EXP.csRework&&{tutorialBubbles:false,inputBuffer:true},resumeDelay:0,debugOverlay:false,fxLungeAim:false,screenShake:true,roundWins:DUEL?3:2,roundTimeLimit:0,respawnDelay:2,
   zoneRadius:90,zoneFillTime:20,zoneDrainRate:0,moveSpeed:255,acceleration:1040,iceFriction:1.5,pushForce:2000,pushMomentumScale:.42,pushRecovery:1.1,
   pushCharges:2,pushMinGap:.2,pushChargeEnabled:true,pushChargeMin:.35,pushChargeTime:.8,pushChargeCurve:8,pushChargeMoveScale:.6,fxChargeRing:false,

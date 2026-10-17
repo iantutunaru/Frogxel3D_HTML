@@ -228,8 +228,6 @@ function crown3D(add,C){let gold=rgb('#ffcf3f');add(SHAPE.frustum,C,[.32,.2,.32]
 // phase ghost and the damage tint all come from the player's sim state. The round's winner cheers through
 // the round-end beat, turned to the camera, hopping with its arms up and happy eyes.
 function crR(p){return p.r*PLAYER_VISUAL_SCALE*settings.critterScale}
-// Ready (fxReadyShake): a quick squash-and-stretch shake-off over the first 0.4 s of the ready pop.
-function readyShake(p){if(!settings.fxReadyShake||!(p.gcReadyFx>0)||!guardCue14())return 0;let c=GC_READY_FX-p.gcReadyFx;return Math.sin(c*28)*Math.max(0,1-c/.4)*.5}
 function playerCritter(list,p,t,dt){let cheer=phase==='roundEnd'&&p===roundWinner,tt=p.taunt,pose=cheer?'knock':tt?'taunt':avPose(p),ph=p.phaseState,kn=norm(p.kx||0,p.ky||0),want=cheer?-Math.PI/2:Math.atan2(-p.fy,p.fx);
  p.yaw3=p.yaw3==null?want:p.yaw3+wrapAngle(want-p.yaw3)*Math.min(1,dt*20);
  // Secondary motion: the tail swings against turns and lifts with speed and knockback, the ears press back, each on a
@@ -242,10 +240,10 @@ function playerCritter(list,p,t,dt){let cheer=phase==='roundEnd'&&p===roundWinne
  let ck=p.carry?carryKind(p.carry):null,out=ck||tt?{}:null,yaw3=p.yaw3+(p.spinFx>0?(1-p.spinFx/SPIN_FX)*TAU*(p.avFlip||1):0);
  critter3D(list,{sp:avSpecies(p),color:avatarColor(p),x:p.x+mashWiggle(p),z:p.y,yaw:yaw3,R:crR(p),pose,t,walk,phase:p.gait3,
   charge:chargePoseK(p),full:p.chargeT!=null&&chargeStrength(p.chargeT)>=.999,
-   face:p.faceFix?p.faceFix:cheer?'happy':tt?(tt.rude&&tt.kind!=='butt'?'annoyed':'happy'):p.horrorT>0?'horror':exhaustedLook(p)?'tired':p.pumpT>0?'smug':p.annoyT>0?'annoyed':pose==='charge'?'strain':null,
+   face:p.faceFix?p.faceFix:cheer?'happy':tt?(tt.rude&&tt.kind!=='butt'?'annoyed':'happy'):p.horrorT>0?'horror':p.pumpT>0?'smug':p.annoyT>0?'annoyed':pose==='charge'?'strain':null,
    pumped:p.pumpT>0?{k:clamp(p.pumpT/PUMP_EASE,0,1),age:settings.tauntBuffTime-p.pumpT,e:critterHud()?clamp(p.pumpT/PUMP_EMBER_EASE,0,1):null}:null,taunt:tt?{
    kind:tt.kind,k:tt.t/tt.dur,rude:tt.rude}:null,y:(cheer?Math.abs(Math.sin(t*6))*crR(p)*.35:0)+kerbLift(p.x,p.y),
-  crown:isCrowned(p),hurt:hurtK(p),alpha:ghostAlpha(ph),wob:ph?.on?2.2:0,sway:{ta:q.ta,tb:q.tb,ea:q.ea},sil:rgb(p.color),tilt,squash:p.landT>0?landSquash(p.landT/LAND_TIME):readyShake(p),dmg:dmgTier(p),seed:p.id,carry:ck,out,dazed:brokenLook(p)});
+  crown:isCrowned(p),hurt:hurtK(p),alpha:ghostAlpha(ph),wob:ph?.on?2.2:0,sway:{ta:q.ta,tb:q.tb,ea:q.ea},sil:rgb(p.color),tilt,squash:p.landT>0?landSquash(p.landT/LAND_TIME):0,dmg:dmgTier(p),seed:p.id,carry:ck,out});
  p.c3=ck?{Bm:out.Bm,hands:out.hands,R:crR(p),yaw:yaw3,kind:ck}:null;
  // Where the censor mosaic sits in the world: the taunting hand, or the rump.
  p.tauntW=tt&&out.Bm?{hand:M4.ap(out.Bm,out.hands.R[0]+.03,out.hands.R[1]+.12,out.hands.R[2]),rump:M4.ap(out.Bm,-.52,.62,0)}:null}

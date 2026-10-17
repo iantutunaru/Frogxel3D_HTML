@@ -46,7 +46,7 @@ function duelAtkFrame(p){let m=p.mv,a=m.atk;return a&&m.key==='atk'+a.n?m.pl.t*A
 function duelStrikeStep(p,i,dt){let m=p.mv,a=m.atk,c=duelMoveCfg(a.i),md=c.md,f=duelAtkFrame(p),U=duelU();
  if(i.attack&&a.i<2)a.next=true;if(p.dummy&&a.i+1<a.want)a.next=true;
  let lg=a.lunge??c.lunge;if(f<md.s&&lg){let T=md.s/ANIM_FPS/Math.max(.1,c.ss),v=lg*U/Math.max(.02,T);p.vx=p.fx*v;p.vy=p.fy*v;p.x+=p.vx*dt;p.y+=p.vy*dt}else p.vx=p.vy=0;
- if(!a.over&&f>=md.s+md.a){a.over=true;if(!a.landed)p.stats.whiffs++}
+ if(!a.over&&f>=md.s+md.a){a.over=true;if(!a.landed&&!a.blocked)p.stats.whiffs++}
  if(a.next&&a.i<2&&a.over&&f>=md.s+md.a+settings.duelChain){duelStartStrike(p,a.i+1,a);return}
  let clip=animLib()[c.clip],end=Math.min(md.s+md.a+md.r,clip?clip.frames-1:0);if(f>=end-1e-6&&m.key==='atk'+a.n)m.atk=null}
 // Hit-stun and knockback: no input while stunned; the knockback slides the body back, easing out over DUEL_KB_TIME.
@@ -69,7 +69,9 @@ function duelZoneHit(c,r,s){let R=s.R;if(Math.hypot(...sub3(c,s.head))<r+DUEL_HU
 function duelHits(){let hits=[];for(let p of players){let a=p.mv?.atk;if(!a||!p.alive)continue;let c=duelMoveCfg(a.i),md=c.md,f=duelAtkFrame(p);
   if(f<md.s||f>=md.s+md.a)continue;let s=duelShape(p);if(!s)continue;let ctr=s.limb[md.limb],r=md.rad*s.R;
   for(let q of players){if(q===p||!q.alive||a.hit.has(q.id)||!duelHittable(q,a.i))continue;let qs=duelShape(q),z=qs&&duelZoneHit(ctr,r,qs);if(z){a.hit.add(q.id);hits.push({p,q,z,c})}}}
- for(let h of hits)if(h.q.alive)h.c.i===3?duelStompLand(h):duelLand(h);if(hits.length)duelRoundOver()}
+ // S4 (src/js/duel-guard.js): a strike landing in the defender's reversal window is caught; one landing on a block is blocked.
+ for(let h of hits){if(!h.q.alive)continue;let d=h.q.mv.def;if(h.c.i===3)duelStompLand(h);else if(d?.win>0)duelCatch(h)||duelLand(h);
+  else if(d?.blk&&duelBlockable(h.c))duelBlockLand(h);else duelLand(h)}if(hits.length)duelRoundOver()}
 function duelLand({p,q,z,c}){let S=settings,U=duelU(),m=q.mv,K=DUEL_ZONE_KEY[z],fx=DUEL_ZONE_FX[z],dmg=c.dmg*S['duelX'+K],dx=q.x-p.x,dy=q.y-p.y,d=len(dx,dy)||1,
   dir={x:dx/d,y:dy/d},a=p.mv.atk;if(m.st==='getup'){m.st='ground';m.getup=null}
  if(a){a.landed=true;a.str.hits++;p.stats.longestString=Math.max(p.stats.longestString||0,a.str.hits)}
@@ -88,8 +90,8 @@ function duelLand({p,q,z,c}){let S=settings,U=duelU(),m=q.mv,K=DUEL_ZONE_KEY[z],
  if(gameScene.rumble)padRumble(q,...fx.rumble);
  if(q.hp<=0)duelKOd(q,p,c,dir);else if(c.kd)duelKnockdown(q,dir,c,p)}
 // A KO: the body goes ragdoll (launched × KO launch; one already down keeps tumbling) and koFeedback plays its gore on it.
-// The roundhouse and the stomp KO 'heavy', the punches and the get-up kick 'light'.
-function duelKOd(q,p,c,dir){Object.assign(q,{alive:false,hp:0,deathStyle:c.i===2||c.i===3?'heavy':'light',deathDir:Math.atan2(dir.y,dir.x),deathVariant:null});
+// The roundhouse, the stomp and the counter-throw (5) KO 'heavy', the punches and the get-up kick 'light'.
+function duelKOd(q,p,c,dir){Object.assign(q,{alive:false,hp:0,deathStyle:c.i===2||c.i===3||c.i===5?'heavy':'light',deathDir:Math.atan2(dir.y,dir.x),deathVariant:null});
  duelKnockdown(q,dir,c,p,true);Object.assign(q.mv,{atk:null,react:null,kb:null,stun:0});roundDeaths[q.deathStyle]=(roundDeaths[q.deathStyle]||0)+1;
  q.stats.deaths++;q.stats.combatDeaths++;p.stats.combatKOs++;koFeedback(gameScene,q,q.deathDir,[p]);
  gameScene.hitStop=Math.max(gameScene.hitStop,settings.duelKoStop/1000);if(q.deathStyle==='heavy'&&q.deathVariant==='head')p.stats.headsOff++;
@@ -98,13 +100,14 @@ function duelKOd(q,p,c,dir){Object.assign(q,{alive:false,hp:0,deathStyle:c.i===2
 // ----- Procedural hit reactions -----
 // The struck zone is pushed along the impact and springs back: it rises to its peak over the first DUEL_REACT_PEAK of
 // the reaction, then eases back with one undershoot. Head: the head nods and tilts away from the hit (35°). Torso: the
-// chest folds forward (25°). Legs: the hips dip (0.12 R) and the struck leg's knee buckles forward. × Hit reaction ×.
+// chest folds forward (25°). Legs: the hips dip (0.12 R) and the struck leg's knee buckles forward. A blocked hit (S4)
+// rocks the guard back: the chest leans back 12° and the head nods 8°. × Hit reaction ×.
 const DUEL_REACT_PEAK=.18;
 function duelReactStep(p,dt){let r=p.mv.react;if(r&&(r.t+=dt)>=r.dur)p.mv.react=null}
 function duelReact(a,r){if(!r)return;let u=clamp(r.t/r.dur,0,1),A=DUEL_REACT_PEAK,v=(u-A)/(1-A),e=u<A?Math.sin(u/A*Math.PI/2):Math.cos(v*Math.PI*1.25)*(1-v),
   k=e*settings.duelReact,D=Math.PI/180;
  if(r.zone==='head'){a.nod+=35*D*k*r.lx;a.tilt+=35*D*k*r.lz}
- else if(r.zone==='torso')a.lean+=25*D*k;
+ else if(r.zone==='torso')a.lean+=25*D*k;else if(r.zone==='block'){a.lean-=12*D*k;a.nod-=8*D*k}
  else{let d=.12*k;a.lift-=d;for(let s of ['L','R']){let g=a.leg[s];g.hip=[g.hip[0],g.hip[1]-d,g.hip[2]];g.k=[g.k[0]+(s===r.side?.1*k:0),g.k[1]-d*.5,g.k[2]]}}}
 // Eyes on the opponent: during a strike the head turns toward the nearest fighter, within the neck's reach of the
 // body, eased in and out (p.mv.eyes, 0–1) so it never pops. yaw is the drawn facing.

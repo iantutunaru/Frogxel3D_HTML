@@ -18,18 +18,23 @@ function duelRagBox(){let A=duelArena();return{x0:A.x0,x1:A.x1,z0:A.y0,z1:A.y1}}
 // The fighter's root (figure units → world) at the sim's facing (the drawn yaw eases after it).
 function duelRoot(p){return M4.ch(M4.t(p.x,p.z||0,p.y),M4.ry(Math.atan2(-p.fy,p.fx)),M4.s(crR(p)))}
 // Knocks q down (or, ko, throws its KO'd body) from a hit by move c of p along dir. A fighter already down keeps its body.
-function duelKnockdown(q,dir,c,p,ko){let m=q.mv,S=settings,U=duelU(),sp=avSpecies(q);if(q.taunt)cancelTaunt(q);
+function duelKnockdown(q,dir,c,p,ko){let m=q.mv,S=settings,U=duelU();if(q.taunt)cancelTaunt(q);
  if(m.st==='down'){m.down.ko||=!!ko;return}
- let cl=animLib()[m.pl.clip],w=duelPose(m.pl,duelPoseBuf),a=cl&&w>=0?duelRetarget(q,cl,sp,w):null,R=crR(q);if(!a)return;
- let rg=ragFromPose(a,duelRoot(q),sp,R),J=duelJump(),hs=Math.max(c.knock||0,1.5)*U/.4*S.duelRagLaunch*(ko?S.duelKoLaunch:1);
- ragLaunch(rg,[dir.x*hs,Math.sqrt(2*J.g*S.duelRagUp*U),dir.y*hs],S.duelRagSpin*(ko?1.2:1));
- Object.assign(m,{st:'down',down:{rg,t:0,set:false,setT:0,stomped:false,ko:!!ko,hide:null,auto:false,thudT:0,bleed:0,pick:null},getup:null,atk:null,react:null,kb:null,
-  stun:0,crouch:false,run:false,spd:0,roll:null,topDy:-R*1.4});q.vx=q.vy=q.vz=0;q.z=0;
+ let rg=duelRagOf(q);if(!rg)return;let J=duelJump(),hs=Math.max(c.knock||0,1.5)*U/.4*S.duelRagLaunch*(ko?S.duelKoLaunch:1);
+ ragLaunch(rg,[dir.x*hs,Math.sqrt(2*J.g*S.duelRagUp*U),dir.y*hs],S.duelRagSpin*(ko?1.2:1));duelFall(q,rg,ko);
  if(!ko){q.stats.knockedDown++;if(p)p.stats.knockdowns++;logEv('knockdown',q,{by:p?.id??null,move:c.clip})}}
+// The ragdoll of the fighter's drawn pose, at rest (null with no pose).
+function duelRagOf(q){let m=q.mv,sp=avSpecies(q),cl=animLib()[m.pl.clip],w=duelPose(m.pl,duelPoseBuf),a=cl&&w>=0?duelRetarget(q,cl,sp,w):null;return a&&ragFromPose(a,duelRoot(q),sp,crR(q))}
+// Into the down state on the ragdoll rg (pin: S4's catch, set by the caller).
+function duelFall(q,rg,ko){let m=q.mv;Object.assign(m,{st:'down',down:{rg,t:0,set:false,setT:0,stomped:false,ko:!!ko,hide:null,auto:false,thudT:0,bleed:0,pick:null,pin:null,thrown:false},
+  getup:null,atk:null,react:null,kb:null,stun:0,crouch:false,run:false,spd:0,roll:null,ctr:null,topDy:-crR(q)*1.4});if(m.def){m.def.win=0;m.def.blk=false}q.vx=q.vy=q.vz=0;q.z=0}
 // While down: the body tumbles and settles; the living pick a get-up once the down clock allows. The dead only tumble.
-function duelDownStep(p,i,dt){let m=p.mv,d=m.down,S=settings,rg=d.rg,hit=ragStep(rg,dt,duelJump().g,duelRagBox()),U=duelU();d.t+=dt;
- let pv=rg.P[0];p.x=pv[0];p.y=pv[2];p.z=0;p.vx=p.vy=0;
- if((d.thudT-=dt)<=0&&hit>U*4){d.thudT=.12;let k=clamp(hit/(U*14),.3,1);noise(.07,.05*k,420);beep(92,.07,'triangle',.035*k)}
+// A caught body hangs on the counterer's hand (duelPinStep) and never settles until thrown; a thrown body's first
+// landing thuds harder and shakes the screen.
+function duelDownStep(p,i,dt){let m=p.mv,d=m.down,S=settings,rg=d.rg;if(d.pin)duelPinStep(p,d,dt);let hit=ragStep(rg,dt,duelJump().g,duelRagBox()),U=duelU();d.t+=dt;
+ let pv=rg.P[0];p.x=pv[0];p.y=pv[2];p.z=0;p.vx=p.vy=0;if(d.pin){rg.calm=0;return}
+ if((d.thudT-=dt)<=0&&hit>U*4){d.thudT=.12;let k=clamp(hit/(U*14),.3,1);noise(.07,.05*k,420);beep(92,.07,'triangle',.035*k);
+  if(d.thrown){d.thrown=false;sweep(170,42,.26,'sawtooth',.06);if(S.screenShake){gameScene.shakeAmp=Math.max(gameScene.shakeAmp,.9*S.shakeIntensity);gameScene.shakeTime=gameScene.shakeT=.2}}}
  if(d.bleed>0){d.bleed-=dt;if((d.bleedT=(d.bleedT||0)-dt)<=0){d.bleedT=.07;let n=rg.P[1];spray(gameScene,n[0],n[2],n[1],2,null,140,[160,300],.8)}}
  if(!d.set&&ragSettled(rg)){d.set=true;d.setT=0;if(d.ko&&goreFull())addPool(gameScene,pv[0],pv[2],crR(p)*1.1,1.4)}
  if(!p.alive||!d.set)return;d.setT+=dt;if(d.setT<S.duelDownMin&&!d.auto)return;
@@ -48,15 +53,15 @@ function duelGetupWant(p){let m=p.mv,g=m.getup,G=DUEL_GETUP[g.k],sp=(G.b-G.a)/AN
 // active frames pass and springs Get-up kick lunge R forward over its wind-up. At its time the fighter stands.
 function duelGetupStep(p,i,dt){let m=p.mv,g=m.getup,G=DUEL_GETUP[g.k];g.t+=dt;p.vx=p.vy=0;
  if(g.kind==='roll'){let k=duelRollK(G.clip,clamp(g.t/g.dur,0,1),[G.a,G.b]),s=(k-g.rk)*settings.duelGetRollDist*duelU();g.rk=k;p.x+=g.d.x*s;p.y+=g.d.y*s;if(dt>0){p.vx=g.d.x*s/dt;p.vy=g.d.y*s/dt}}
- let a=m.atk;if(a){let c=duelMoveCfg(a.i),md=c.md,f=duelAtkFrame(p);if(!a.over&&f>=md.s+md.a){a.over=true;if(!a.landed)p.stats.whiffs++}
+ let a=m.atk;if(a){let c=duelMoveCfg(a.i),md=c.md,f=duelAtkFrame(p);if(!a.over&&f>=md.s+md.a){a.over=true;if(!a.landed&&!a.blocked)p.stats.whiffs++}
   if(f<md.s&&c.lunge){let v=c.lunge*duelU()/Math.max(.05,g.dur*md.s/(G.b-G.a));p.vx=p.fx*v;p.vy=p.fy*v;p.x+=p.vx*dt;p.y+=p.vy*dt}}
  if(g.t>=g.dur){m.st='ground';m.getup=null;m.atk=null;m.crouch=false;m.spd=0}}
 // Who a move may strike: a downed fighter only by the stomp (and the stomp nobody else); a get-up never, except the
 // kick from its active frames on.
-function duelHittable(q,i){let m=q.mv;if(i===3)return m.st==='down'&&!m.down.stomped;if(m.st==='down')return false;
+function duelHittable(q,i){let m=q.mv;if(m.ctr)return false;if(i===3)return m.st==='down'&&!m.down.stomped&&!m.down.pin;if(m.st==='down')return false;
  if(m.st==='getup'){let a=m.atk;return!!a&&a.i===4&&duelAtkFrame(q)>=duelMoveCfg(4).md.s}return true}
 // The downed opponent a stomp would take: alive, down, not stomped yet, its pelvis within Stomp range.
-function duelStompFoe(p){let q=duelFoe(p);return q&&q.mv?.st==='down'&&!q.mv.down.stomped&&len(q.x-p.x,q.y-p.y)<=settings.duelStompRange*duelU()?q:null}
+function duelStompFoe(p){let q=duelFoe(p);return q&&q.mv?.st==='down'&&!q.mv.down.stomped&&!q.mv.down.pin&&len(q.x-p.x,q.y-p.y)<=settings.duelStompRange*duelU()?q:null}
 // The stomp faces the torso and steps (at most 1 R either way) so its foot comes down on it.
 function duelStompAim(p,q){let s=ragShape(q.mv.down.rg),c=[(s.hip[0]+s.neck[0])/2,(s.hip[1]+s.neck[1])/2],dx=c[0]-p.x,dy=c[1]-p.y,d=len(dx,dy),U=duelU();
  if(d>1e-3){p.fx=dx/d;p.fy=dy/d}p.mv.atk.lunge=clamp(d-DUEL_STOMP_REACH*U,-U,U)/U}

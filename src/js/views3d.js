@@ -156,9 +156,8 @@ function drawOverlay3D(t){let o=ovBegin(),saved=ctx,sc=gameScene;ctx=o;
 // it. A duel fighter's stack drops with its head (mv.topDy: a crouch).
 function overlayPlayer(o,p,t){if(!p.alive)return;let r=p.r*ZOOM,V=PLAYER_VISUAL_SCALE*settings.critterScale/ZOOM,top=Math.max(crTop(p),carryTop(p))+(p.z||0)+(p.mv?.topDy||0);
  o.save();bbAt(o,p.x,0,p.y,p.x,p.y);o.translate(p.x,p.y);o.scale(V,V);drawHealthBar(o,p,9,r*1.7);o.restore();
- // The guard icon over the head, above the stars; the digit, bubble, name tag and megaphone stack above it (lift).
- let gi=guardIconState(p),gs=GUARD_ICON*settings.guardIconScale,lift=gi?gs*2.5+4:0;
- if(gi){o.save();pxAt(o,p.x,top,p.y);o.translate(0,-GUARD_ICON_GAP-gs*1.35);drawGuardIcon(o,gi,gs);o.restore()}
+ // The digit, bubble, name tag and megaphone stack above the head (lift: once the guard icon's room, gone with guard.js in S4).
+ let lift=0;
  if(p.oobT>0){let left=Math.max(0,settings.oobKillTime-p.oobT),u=clamp(p.oobT/settings.oobKillTime,0,1),on=oobBlinkOn(p),n=String(Math.max(1,Math.ceil(left))),fs=Math.round(OOB_DIGIT*(1+.5*u));
   o.save();bbAt(o,p.x,top,p.y,p.x,p.y);liftOv(o,lift);frogFrame(o,p);let y=-fs*.5-8;o.font=`900 ${fs}px system-ui,sans-serif`;o.textAlign='center';
    o.textBaseline='middle';o.lineJoin='round';o.lineWidth=fs*.16;o.strokeStyle=PAL.ink;o.strokeText(n,0,y);o.fillStyle=on?'#fff':p.color;o.fillText(n,0,y);

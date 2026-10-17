@@ -32,16 +32,19 @@ function ragFrame(rg){let [pv,nk]=rg.P,bl=add3(rg.P[2],rg.P[8]).map(v=>v/2),up=n
 function ragAt(fr,q,R){return add3(fr.O,add3(add3(fr.fwd.map(v=>v*q[0]*R),fr.up.map(v=>v*q[1]*R)),fr.right.map(v=>v*q[2]*R)))}
 // The launch: every particle takes the velocity v (world units/s) plus a spin of w rad/s about the axis across the hit
 // (the head goes with the hit, the feet against it, so a blow to the front lands the body on its back), with a little
-// random roll about the hit's own line.
-function ragLaunch(rg,v,w,dt=STEP){let c=rg.P.reduce((s,p)=>add3(s,p),[0,0,0]).map(x=>x/RAG_N),h=nrm3([v[0],0,v[2]]),ax=cross3([0,1,0],h),
-  roll=rand(-.25,.25)*w;
+// random roll about the hit's own line. axis (unit) spins it about that axis instead, with no roll (S4's throw, so the
+// same catch always lands the same way).
+function ragLaunch(rg,v,w,dt=STEP,axis=null){let c=rg.P.reduce((s,p)=>add3(s,p),[0,0,0]).map(x=>x/RAG_N),h=nrm3([v[0],0,v[2]]),ax=axis||cross3([0,1,0],h),
+  roll=axis?0:rand(-.25,.25)*w;
  rg.P.forEach((p,i)=>{let d=sub3(p,c),u=add3(add3(v,cross3(ax,d).map(x=>x*w)),cross3(h,d).map(x=>x*roll));rg.Q[i]=sub3(p,u.map(x=>x*dt))});rg.t=0;rg.calm=0}
 // A jolt (the stomp): particles near the point c are pushed by v, and the body wakes for a moment.
 function ragJolt(rg,c,v,dt=STEP){let S=settings.duelRagSettle;rg.P.forEach((p,i)=>{let k=Math.max(0,1-Math.hypot(...sub3(p,c))/(rg.R*1.4));if(k>0)rg.Q[i]=sub3(rg.Q[i],v.map(x=>x*k*dt))});
  rg.calm=Math.min(rg.calm,S*.4)}
 function ragSettled(rg){let S=settings.duelRagSettle;return rg.calm>=S*2||rg.calm>=S&&rg.P.every((p,i)=>Math.hypot(...sub3(p,rg.Q[i]))<rg.R*2*STEP)}
 // One step: g (world units/s²), the box b {x0, x1, z0, z1} the particles stay inside (null: none). Returns the
-// hardest floor or fence impact this step (world units/s), for the thud.
+// hardest floor or fence impact this step (world units/s), for the thud. rg.pin {i, at} holds particle i at the point
+// at (S4: the caught fist or foot in the counterer's hand) through every constraint pass, and keeps the neck (a hand) or
+// the pelvis (a foot) within the limb's reach of it (or rg.pin.L, if longer), so the body hangs from the pin and swings.
 function ragStep(rg,dt,g,b){let S=settings,R=rg.R,sp=rg.sp,P=rg.P,Q=rg.Q,ramp=clamp((rg.calm-S.duelRagSettle*.6)/(S.duelRagSettle*.4),0,1),
   air=1-dt*.4,limb=1-dt*3,drag=Math.max(0,1-dt*14*ramp),fr=.25,bo=S.duelRagBounce,hit=0,lk=(1-clamp(S.duelRagLoose,0,1))*14;
  rg.t+=dt;rg.calm+=dt;
@@ -53,12 +56,18 @@ function ragStep(rg,dt,g,b){let S=settings,R=rg.R,sp=rg.sp,P=rg.P,Q=rg.Q,ramp=cl
   rest=(i,j)=>Math.hypot(...sub3(ragRest(sp,i),ragRest(sp,j)))*R,anchor=(i,q,lo,hi)=>{let d=sub3(P[i],q),l=Math.hypot(...d)||1e-6,t=clamp(l,lo*R,hi*R);if(t!==l)P[i]=add3(q,d.map(x=>x*t/l))};
  for(let it=0;it<RAG_ITER;it++){for(let x=0;x<6;x++)for(let y=x+1;y<6;y++){let i=RAG_TORSO[x],j=RAG_TORSO[y];link(i,j,rest(i,j))}link(1,3,rest(1,3));link(0,3,rest(0,3),.82,1);
   let fr=ragFrame(rg),T=ANIM_TUNE;for(let s of [0,1]){let sg=s?1:-1;anchor(4+s,ragAt(fr,crShoulder(sp,sg),R),.15,T.arm);anchor(6+s,ragAt(fr,[CR_HIP[0],CR_HIP[1],sg*CR_HIP[2]],R),.1,Math.max(T.leg,.3))}
-  for(let i=0;i<RAG_N;i++){let p=P[i],r=ragRad(sp,i)*R;if(p[1]<r)p[1]=r;if(b){p[0]=clamp(p[0],b.x0+r,b.x1-r);p[2]=clamp(p[2],b.z0+r,b.z1-r)}}}
+  if(rg.pin){let i=rg.pin.i,j=i<6?1:0,at=rg.pin.at,L=Math.max(ragPinReach(rg,i),rg.pin.L||0),d=sub3(P[j],at),l=Math.hypot(...d);
+   if(l>L)P[j]=add3(at,d.map(x=>x*L/l));P[i]=at.slice()}
+  for(let i=0;i<RAG_N;i++){let p=P[i],r=ragRad(sp,i)*R;if(p[1]<r)p[1]=r;if(b){p[0]=clamp(p[0],b.x0+r,b.x1-r);p[2]=clamp(p[2],b.z0+r,b.z1-r)}}
+  if(rg.pin)P[rg.pin.i]=rg.pin.at.slice()}
  // Contacts: floor drag and bounce; the fences bounce the body back at half its speed.
  for(let i=0;i<RAG_N;i++){let p=P[i],q=Q[i],r=ragRad(sp,i)*R,d=sub3(p,q);
   if(p[1]<=r+1e-3){if(d[1]<0){hit=Math.max(hit,-d[1]/dt);q[1]=p[1]+d[1]*bo}q[0]=p[0]-d[0]*(1-fr);q[2]=p[2]-d[2]*(1-fr)}
   if(b)for(let [k,lo,hi] of [[0,b.x0,b.x1],[2,b.z0,b.z1]])if(p[k]<=lo+r+1e-3&&d[k]<0||p[k]>=hi-r-1e-3&&d[k]>0){hit=Math.max(hit,Math.abs(d[k])/dt);q[k]=p[k]+d[k]*.5}}
  return hit}
+// How far the neck (a hand pinned) or the pelvis (a foot) may be from the pinned particle: the limb's reach from its
+// shoulder or hip, plus that joint's offset.
+function ragPinReach(rg,i){return(i<6?ANIM_TUNE.arm+Math.abs(crShoulder(rg.sp,1)[2]):Math.max(ANIM_TUNE.leg,.3)+CR_HIP[2])*rg.R}
 // Back or front: where the belly faces.
 function ragLanded(rg){return ragFrame(rg).fwd[1]>=0?'back':'front'}
 // The ragdoll as a critter3D pose (o.anim) in the figure frame of the root at (x, z) facing yaw, R world units per

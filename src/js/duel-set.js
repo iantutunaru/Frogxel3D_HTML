@@ -1,7 +1,7 @@
 // ---------- Duel settings (kungfu-combat) ----------
 // The X42.06 Settings screen on this branch: a Duel tab (group Fighting) with S1's tuning, and the tabs and rows that
 // King of the Hill needed hidden (DUEL_HIDDEN; Rules keeps its Lobby section, Controls its Key Bindings button). Runs
-// before setx.js indexes SX_TABS. R is the critter's body radius (Settings help: "R").
+// before setx.js indexes SX_TABS. R is the critter's body radius (Settings help: "R"). Also the duel's Controls card rows.
 const DUEL_HIDDEN=new Set(['round','move','push','block','phase','combat','traffic','streets','bounds','death','slapstick','indicators','camera']);
 const DUEL_TAB={id:'duel',g:'fighting',name:'Duel',pv:[],secs:[
  {s:'Movement',rows:[
@@ -96,6 +96,30 @@ const DUEL_TAB={id:'duel',g:'fighting',name:'Duel',pv:[],secs:[
   {k:'duelSsStomp',l:'Stomp startup speed',r:[.5,4,.1],h:'How fast the stomp\'s wind-up plays (× the clip)'},
   {k:'duelDummyGetup',l:'Dummy get-up',o:[['random','Random'],['place','In place'],['roll','Roll away'],['kick','Kick']],b:1,h:'How the dummy gets up, 0.3 s after Min down'},
   {k:'duelDummyStomps',l:'Dummy stomps',c:1,h:'When you are down within its reach, the dummy\'s rhythm throws the stomp'}]},
+ {s:'Defence',rows:[
+  {k:'duelRevWindow',l:'Reversal window',r:[.05,.4,.01],b:1,h:'Seconds a Reverse/Block press stays open: a strike landing inside it is caught and thrown. The floor disc rings white'},
+  {k:'duelRevLock',l:'Anti-mash lockout',r:[0,1,.05],b:1,h:'Seconds after letting go when a press opens no window and only blocks'},
+  {k:'duelRevToRel',l:'Catch to release',r:[.15,1,.05],b:1,h:'Seconds of Shoulder Throw from the grab to the release (frames 58–98)'},
+  {k:'duelRevFollow',l:'Follow-through',r:[.1,1,.05],h:'Seconds from the release to the crouch (frames 98–115), then a 0.25 s fade to the idle. The counterer cannot be hit'},
+  {k:'duelRevDmg',l:'Throw damage',r:[0,60,1],b:1,h:'Flat damage on the release (no zone ×); it can KO'},
+  {k:'duelRevDist',l:'Throw distance',r:[.5,4,.05],b:1,h:'R from the counterer where the thrown body lands, along the hand\'s swing'},
+  {k:'duelRevLift',l:'Throw lift',r:[0,3,.05],b:1,h:'R the caught fist or foot rises above the counterer\'s hand through the lift, so the body leaves the floor'},
+  {k:'duelRevUp',l:'Throw height',r:[.5,4,.05],h:'R above the floor the thrown body\'s hips peak at; released higher, it just falls'},
+  {k:'duelRevSpin',l:'Throw spin ×',r:[0,2,.05],h:'How far the thrown body turns in the air: 1 turns it belly-up by the landing'},
+  {k:'duelRevHand',l:'Catching hand',o:[['lift','Lifting (right)'],['hold','Holding (left)']],h:'The hand the caught fist or foot is pinned to'},
+  {k:'duelRevStop',l:'Reversal hit-stop',r:[0,400,10],h:'Milliseconds the game freezes on the catch'},
+  {k:'duelRevSlow',l:'Reversal slow motion',r:[0,1.5,.05],h:'Seconds of slow motion after the catch'},
+  {k:'duelRevSlowX',l:'Reversal slow motion speed',r:[.1,1,.05],h:'Game speed during it'},
+  {k:'duelGuard',l:'Guard',r:[20,300,5],b:1,h:'The guard meter. A blocked hit drains its base damage (jab 14, hook 20, roundhouse 30)'},
+  {k:'duelGuardRegen',l:'Guard regen',r:[0,100,1],b:1,h:'Guard per second refilled out of block'},
+  {k:'duelGuardWait',l:'Guard regen delay',r:[0,3,.1],h:'Seconds out of block before the guard refills'},
+  {k:'duelChip',l:'Chip',r:[0,1,.05],b:1,h:'Share of the would-be damage a blocked hit still deals; chip can KO'},
+  {k:'duelBlockPush',l:'Block pushback',r:[0,2,.05],h:'× the strike\'s knockback (at least 0.3 R). A blocked roundhouse never knocks down'},
+  {k:'duelBreakStun',l:'Guard break stagger',r:[.2,2,.05],b:1,h:'Seconds a broken guard leaves the fighter dizzy, with no input and hittable'},
+  {k:'duelBreakRefill',l:'Guard after break',r:[0,1,.05],h:'Share of the guard back when the stagger ends'},
+  {k:'duelBlockPose',l:'Block pose',o:[['body_block','Body Block (hands at the face)'],['block','Block (chest guard)'],['outward_block','Outward Block (forearm up)']],b:1,h:'The pose held while blocking'},
+  {k:'duelDummyReverse',l:'Dummy reverses',o:[['off','Off'],['always','Always'],['half','50% per strike']],b:1,h:'The dummy presses just as your strike\'s active frames come'},
+  {k:'duelDummyBlock',l:'Dummy blocks',o:[['off','Off'],['always','Always'],['half','50% per strike']],b:1,h:'Rolled after the reversal: the dummy holds block from your wind-up to 0.3 s after your string'}]},
  {s:'KO and rounds',rows:[
   {k:'roundWins',l:'Rounds to win',r:[1,5,1],b:1,h:'First to this many round wins takes the match'},
   {k:'duelIntro',l:'Round intro',r:[.5,3,.1],h:'Seconds of ROUND n, then FIGHT!, before each round; nobody moves'},
@@ -103,6 +127,16 @@ const DUEL_TAB={id:'duel',g:'fighting',name:'Duel',pv:[],secs:[
   {k:'duelKoSlow',l:'KO slow motion',r:[0,2,.05],h:'Seconds of slow motion after the knockout'},
   {k:'duelKoSlowX',l:'KO slow motion speed',r:[.1,1,.05],h:'Game speed during the KO slow motion'},
   {k:'duelRoundHold',l:'Round end hold',r:[1,5,.1],h:'Seconds from the KO to the next round. The winner cheers after 0.6 s'}]}]};
+// ----- The duel's Controls card (menus.js shows it in place of King of the Hill's rows) -----
+const CTL_ROWS_DUEL=[
+ {ico:'move',name:'Move',desc:()=>'Walk · full stick, or keep a key held, to run',kb:i=>keysets[i].glyphs.move,pad:['L-Stick']},
+ {ico:'push',name:'Jump',desc:()=>'Keeps your speed · steer a little in the air',kb:i=>keysets[i].glyphs.push,pad:['A']},
+ {ico:'heavy',name:'Crouch',desc:()=>'Hold · move while crouched to sneak · press while moving to roll · down: a direction rolls away',kb:i=>[keyGlyph(keysets[i].heavy)],pad:['B']},
+ {ico:'light',name:'Attack',desc:()=>'Jab · press again for hook, then roundhouse · next to a downed foe: stomp · down: get-up kick',kb:i=>[keyGlyph(keysets[i].light)],pad:['X']},
+ {ico:'block',name:'Reverse / Block',desc:()=>'Tap as a strike lands to catch and throw it · hold to block (drains your guard) · no mashing',kb:i=>keysets[i].glyphs.ability,pad:()=>[settings.blockPadButton?'RT':'RB']},
+ {ico:'grab',name:'Grab',desc:()=>'Not in this build yet',kb:i=>[keyGlyph(keysets[i].grab)],pad:['Y']},
+ {ico:'taunt',name:'Taunt',desc:()=>settings.tauntLevel<=0?'Off in Settings':'Pull a cheeky face',kb:i=>keysets[i].glyphs.taunt,pad:['D-pad']},
+ {ico:'pause',name:'Pause',desc:()=>'',kb:()=>['Esc'],pad:['Start']}];
 {let keep=SX_TABS.filter(t=>!DUEL_HIDDEN.has(t.id));SX_TABS.length=0;SX_TABS.push(...keep);
  let rules=SX_TABS.find(t=>t.id==='rules');if(rules)rules.secs=rules.secs.filter(s=>s.s==='Lobby');
  let ctl=SX_TABS.find(t=>t.id==='controls');if(ctl)for(let s of ctl.secs)s.rows=s.rows.filter(r=>r.btn);

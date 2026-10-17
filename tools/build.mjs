@@ -30,11 +30,11 @@ const BUDGET = 40 * 1024;
 
 // Run order. Every file in src/js must be listed exactly once. 'anim-data-*' stands for tools/bake-anims.mjs's files.
 const JS_ORDER = [
-  'core', 'join', 'menus', 'settings', 'guard', 'previews-defence', 'phase', 'previews-moves', 'previews-combat',
+  'core', 'join', 'menus', 'settings', 'phase', 'previews-moves', 'previews-combat',
   'arena', 'players', 'push', 'grapple', 'feedback', 'movement', 'duel', 'mash', 'rules', 'csx', 'padicons', 'setrows', 'setrows2', 'duel-set', 'setx', 'traffic', 'match', 'log',
   'draw2d-town', 'draw2d-road', 'avatar2d', 'player2d', 'remains', 'audio', 'fx', 'hud', 'main',
-  'gl', 'skins', 'world3d', 'town3d', 'critters3d', 'anim', 'anim-data-*', 'ragdoll', 'duel-anim', 'duel-strike', 'duel-down', 'duel-match', 'duel-world',
-  'vehicles3d', 'effects3d', 'civic3d', 'render3d', 'views3d', 'animlab', 'init',
+  'gl', 'skins', 'world3d', 'town3d', 'critters3d', 'anim', 'anim-data-*', 'ragdoll', 'duel-anim', 'duel-strike', 'duel-down', 'duel-guard', 'duel-match', 'duel-world',
+  'vehicles3d', 'effects3d', 'civic3d', 'render3d', 'views3d', 'animlab', 'animlab-def', 'init',
 ];
 
 const BUILD_RE = /const BUILD=Object\.freeze\(\{id:'([^']*)',build:'(\d+)',version:'([^']*)',name:'([^']*)'\}\);/;

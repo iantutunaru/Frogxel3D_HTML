@@ -182,7 +182,7 @@
        edge, a white lag chunk behind, a gold pip per round won (src/js/duel-match.js). */
     #duelHud{display:none;position:absolute;left:0;right:0;top:12px;padding:0 16px;justify-content:space-between;gap:24px;pointer-events:none;z-index:3}
     body.duel #duelHud{display:flex}
-    #duelHud .dh{--h:1;--l:1;flex:0 1 38%;display:flex;flex-direction:column;gap:5px;font:900 14px/1 system-ui,sans-serif;color:#fff;text-shadow:0 2px 0 #0008}
+    #duelHud .dh{--h:1;--l:1;--g:1;flex:0 1 38%;display:flex;flex-direction:column;gap:5px;font:900 14px/1 system-ui,sans-serif;color:#fff;text-shadow:0 2px 0 #0008}
     #duelHud .dh.east{align-items:flex-end}
     #duelHud .dh-top{display:flex;gap:8px;align-items:center;letter-spacing:.08em;text-transform:uppercase}
     #duelHud .dh-top b{background:var(--ink);color:var(--pc);border-radius:6px;padding:2px 7px;text-shadow:none}
@@ -195,3 +195,7 @@
     #duelHud .dh-down{display:none;font-style:normal;background:#ffcf3f;color:var(--ink);border-radius:6px;padding:2px 7px;text-shadow:none;animation:dhPulse .3s infinite alternate}#duelHud .dh.down .dh-down{display:inline-block}
     #duelHud .dh-pips{display:flex;gap:6px}#duelHud .dh-pips i{width:14px;height:14px;border-radius:50%;background:rgba(15,19,24,.5);box-shadow:inset 0 0 0 2px var(--ink)}
     #duelHud .dh-pips i.won{background:#ffcf3f}
+    #duelHud .dh-guard{position:relative;width:62%;height:7px;border-radius:99px;background:rgba(15,19,24,.5);box-shadow:inset 0 0 0 1.5px var(--ink);overflow:hidden;opacity:0;transition:opacity .2s}
+    #duelHud .dh-guard i{position:absolute;top:0;bottom:0;left:0;width:calc(var(--g)*100%);border-radius:inherit;background:linear-gradient(#fff,var(--pc))}.east .dh-guard i{left:auto;right:0}
+    #duelHud .dh.guarding .dh-guard{opacity:1}#duelHud .dh.gflash .dh-guard i{filter:brightness(1.8)}
+    #duelHud .dh.gbroken .dh-guard{opacity:1;animation:dhPulse .15s infinite alternate}#duelHud .dh.gbroken .dh-guard i{background:#ff4f5e}

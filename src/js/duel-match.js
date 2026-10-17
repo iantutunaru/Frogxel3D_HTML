@@ -24,13 +24,16 @@ function duelRoundNext(w){if(w&&w.roundWins>=settings.roundWins){phase='roundEnd
 // ----- The duel's HUD: a health bar per fighter along the top -----
 // P1 on the left, P2 mirrored on the right: the tag and name, the health bar in the fighter's colour over the lag chunk
 // (hpLag, the white that drains after a hit), turning red under hpTier3, a pip per round win needed, and a DOWN tag while
-// the fighter is knocked down.
+// the fighter is knocked down. S4: a thin guard bar under the health bar, shown only while the guard is below full,
+// brightening for a moment on each blocked hit and pulsing red through a guard break's stagger.
 function duelHudBuild(){let el=$('#duelHud');if(!el){el=document.createElement('div');el.id='duelHud';$('#game .canvas-wrap').append(el)}
  el.innerHTML=players.slice().sort((a,b)=>a.slot-b.slot).map((p,i)=>{let [tag,name]=p.name.split(' ');return `<div class="dh${i?' east':''}" data-id="${p.id}"
-  style="--pc:${p.color}"><div class="dh-top"><b>${tag}</b><span>${name}</span><em class="dh-down">DOWN</em></div><div class="dh-bar"><i class="dh-lag"></i><i class="dh-hp"></i></div>
+  style="--pc:${p.color}"><div class="dh-top"><b>${tag}</b><span>${name}</span><em class="dh-down">DOWN</em></div><div class="dh-bar"><i class="dh-lag"></i><i class="dh-hp"></i></div><div class="dh-guard"><i></i></div>
   <div class="dh-pips">${'<i></i>'.repeat(settings.roundWins)}</div></div>`}).join('');el.hidden=false}
 function duelHudUpdate(){for(let el of $$('#duelHud .dh')){let p=players.find(q=>q.id===+el.dataset.id);if(!p)continue;let max=p.hpMax||settings.duelHp,
-  h=Math.round(clamp(p.hp/max,0,1)*200)/200,l=Math.round(clamp((p.hpLag??p.hp)/max,0,1)*200)/200,dn=p.alive&&p.mv?.st==='down',key=`${h}|${l}|${p.roundWins}|${p.alive}|${dn}`;if(el.dataset.k===key)continue;el.dataset.k=key;
+  h=Math.round(clamp(p.hp/max,0,1)*200)/200,l=Math.round(clamp((p.hpLag??p.hp)/max,0,1)*200)/200,dn=p.alive&&p.mv?.st==='down',df=p.mv?.def,g=df?Math.round(clamp(df.guard/settings.duelGuard,0,1)*100)/100:1,gf=!!df&&simTime-df.flashT<.12,gb=!!df&&df.stag>0,
+  key=`${h}|${l}|${p.roundWins}|${p.alive}|${dn}|${g}|${gf}|${gb}`;if(el.dataset.k===key)continue;el.dataset.k=key;
+  el.style.setProperty('--g',g);el.classList.toggle('guarding',p.alive&&g<1);el.classList.toggle('gflash',gf);el.classList.toggle('gbroken',gb);
   el.style.setProperty('--h',h);el.style.setProperty('--l',l);el.classList.toggle('low',p.alive&&h<settings.hpTier3/100);el.classList.toggle('dead',!p.alive);el.classList.toggle('down',dn);
   [...el.querySelectorAll('.dh-pips i')].forEach((pip,i)=>pip.classList.toggle('won',i<p.roundWins))}}
 
@@ -41,7 +44,8 @@ const DUEL_AWARDS=[
  {id:'untouchable',title:'Untouchable',v:t=>t.hitsTaken,min:true,fmt:v=>v?`only ${v} hit${v===1?'':'s'} taken`:'never got hit',w:1.2},
  {id:'whiff',title:'Whiff Merchant',v:t=>t.whiffs,fmt:v=>`${v} whiff${v===1?'':'s'}`},
  {id:'combo',title:'Combo Artist',v:t=>t.longestString,fmt:v=>`landed a ${v}-hit string`,w:1.1},
- {id:'floor',title:'Floor Inspector',v:t=>t.stompsLanded,fmt:v=>`${v} stomp${v===1?'':'s'} landed`,w:1.1}];
+ {id:'floor',title:'Floor Inspector',v:t=>t.stompsLanded,fmt:v=>`${v} stomp${v===1?'':'s'} landed`,w:1.1},
+ {id:'tables',title:'Turn the Tables',v:t=>t.counters,fmt:v=>`${v} reversal${v===1?'':'s'}`,w:1.3}];
 // The stats panel: the shared required table (score is rounds won; the prize, push and carrier columns stay 0 in the
 // duel), then the duel's own table for the match and one row per round.
 function duelBuildStats(T){let list=players.slice().sort((a,b)=>b.roundWins-a.roundWins||a.slot-b.slot),name=p=>`<td style="--pc:${p.color}"><b>${p.name}</b></td>`,
@@ -55,6 +59,8 @@ function duelBuildStats(T){let list=players.slice().sort((a,b)=>b.roundWins-a.ro
    <td>${m.torsoHits||0}</td><td>${m.legsHits||0}</td><td>${m.counterHits||0}</td><td>${m.longestString||0}</td><td>${Math.round(m.damageDealt||0)}</td>
    <td>${Math.round(m.damageTaken||0)}</td><td>${m.combatKOs||0}</td></tr>`}).join(''))}<h3>Knockdowns</h3>${tbl(['Knockdowns','Knocked down','Stomps landed','Got up in place','Rolled away','Get-up kicks'],
   list.map(p=>{let m=T[p.name]||{};return `<tr>${name(p)}<td>${m.knockdowns||0}</td><td>${m.knockedDown||0}</td><td>${m.stompsLanded||0}</td><td>${m.getupPlace||0}</td>
-   <td>${m.getupRoll||0}</td><td>${m.getupKick||0}</td></tr>`}).join(''))}<h3>Rounds</h3><table class="results-table"><thead><tr><th>Round</th><th>Winner</th>
+   <td>${m.getupRoll||0}</td><td>${m.getupKick||0}</td></tr>`}).join(''))}<h3>Defence</h3>${tbl(['Reversals','Reversed','Windows','Whiffed windows','Blocks','Chip taken','Guard breaks','Guard broken','Time blocking'],
+  list.map(p=>{let m=T[p.name]||{};return `<tr>${name(p)}<td>${m.counters||0}</td><td>${m.timesCountered||0}</td><td>${m.parryAttempts||0}</td><td>${m.parryWhiffs||0}</td>
+   <td>${m.strikesBlocked||0}</td><td>${Math.round(m.chipDamage||0)}</td><td>${m.blocksBroken||0}</td><td>${m.guardBroken||0}</td><td>${(m.timeBlocking||0).toFixed(1)}s</td></tr>`}).join(''))}<h3>Rounds</h3><table class="results-table"><thead><tr><th>Round</th><th>Winner</th>
    <th>Ended</th><th>Duration</th></tr></thead><tbody>${roundData.map(d=>`<tr><td>${d.round}</td><td>${d.winner??'—'}</td><td>${d.endReason==='ko'?'K.O.':'Double K.O.'}</td>
    <td>${d.duration.toFixed(1)}s</td></tr>`).join('')}</tbody></table>`}

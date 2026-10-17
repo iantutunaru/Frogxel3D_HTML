@@ -70,11 +70,7 @@ function cancelTaunt(p){p.taunt=null;p.stats.tauntsCancelled++}
 // nothing and says so. Pumped doesn't stack: a new one restarts the timer.
 function tauntFinished(p){if(!tauntRewardsOn()||phase!=='play'||!p.alive)return;if(simTime<p.tauntReadyT){gameScene.fx.push({kind:'stamp',x:p.x,y:p.y,text:'…',color:'#b9ab93',t:0,life:.6});beep(260,.06,'triangle',.025);return}
  p.tauntReadyT=simTime+settings.tauntRewardCooldown;p.tauntRefreshed=false;p.stats.tauntRewards++;
- if(settings.tauntStamina>0){let gain,g=guardState(p),key=p.ability==='phase'?'meter':'stamina';
-  // Cooldown: the refill cuts the remaining cooldown by tauntStamina × guardCooldown instead (gain counts it as a share
-  // of the cooldown).
-  if(guardCooling(g)){let cut=Math.min(g.cool,settings.tauntStamina*settings.guardCooldown);g.cool-=cut;gain=settings.guardCooldown>0?cut/settings.guardCooldown:0;if(g.cool<=1e-9){g.cool=0;g[key]=1;guardReadyChime(p)}}
-  else{gain=Math.min(1-g[key],settings.tauntStamina);g[key]+=gain}p.stats.tauntStaminaGained+=gain}
+
  p.pumpT=settings.tauntBuffTime;pumpFeedback(p)}
 function pumpFeedback(p){gameScene.fx.push({kind:'stamp',x:p.x,y:p.y,text:'PUMPED!',color:'#ff7a00',t:0,life:.9});beep(523,.07,'square',.03);beep(784,.07,'square',.03,.07);beep(1047,.14,'square',.03,.14);voiceBlip(p,'taunt');padRumble(p,140,.4,.3)}
 // In the countdown everyone is frozen: a taunt only plays its pose and line.
