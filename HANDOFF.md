@@ -7,16 +7,15 @@ Keep this file under 3 KB: status, next step, commands, gotchas. Everything else
 
 - [Spec](Game%20Brief/Specs/kungfu-combat.md): overrides LOCKED GDD v0.3 and AGENTS.md rules on this branch only
   (its Deviations table).
-- S0–S2 done, tests passed (K01–K04): the bake, the 1v1 duel (`DUEL` in core.js, `src/js/duel*.js`) replacing King
-  of the Hill, the Attack string, hit zones, KO, rounds. guard, phase, push, grapple, mash: dead code until S4–S5.
-- **S3 built: `K05-duel-knockdown.html`**: ragdoll knockdowns and KOs (`ragdoll.js`), get-ups, the stomp
-  (`duel-down.js`), the Lab's Ragdoll button ([S3 note](Game%20Brief/Specs/kungfu-combat.md#s3-build-note-k05-2026-10-17)).
+- S0–S3 done, tests passed (K01–K05): the bake, the 1v1 duel (`DUEL` in core.js, `src/js/duel*.js`) replacing King
+  of the Hill, the Attack string, hit zones, KO, rounds, ragdoll knockdowns (`ragdoll.js`), get-ups and the stomp
+  (`duel-down.js`). guard, phase, push, grapple, mash: dead code until S4–S5.
 - `main` holds I42 and X42.01–06; the `lobby` branch is parked.
 
 ## Next
 
-**S3 testing chat** on K05 (the S3 note's "Open for the S3 test"); then the S4 build chat (reversal and block, the
-gate).
+**S4 build chat** (defence, the gate) as K06: Reverse/Block, the arm-catch counter-throw, block, guard break, chip,
+anti-mash, a dummy that reverses and blocks; guard.js leaves the build. Then the S4 test runs the success test.
 
 ## Commands (repo root; usage in each script's header)
 

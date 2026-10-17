@@ -1,6 +1,7 @@
 Status: agreed 2026-10-16 (grilled in 34 questions); S0 built as K01 and fixed as K02, and its test passed on K02
 (2026-10-16): **go** on the bake. S1 built as K03 and its test passed (2026-10-16). S2 built as K04 and its test passed
-(2026-10-16). S3 built as K05 (2026-10-17); its test is next, on the `kungfu-combat` branch.
+(2026-10-16). S3 built as K05 and its test passed
+(2026-10-17). S4 (the gate) is next, on the `kungfu-combat` branch.
 
 # Kung fu combat (Lugaru-style experiment)
 
@@ -456,6 +457,14 @@ down and Auto get-up; each get-up's time, look and invulnerability; roll distanc
 reach and lunge; the stomp's range, step, timing and damage; the down cue; the dummy's get-up; the watch items above
 (the hook's back turn, the roundhouse's head tilt).
 
+**S3 test (K05, 2026-10-17): passed.** The designer played K05's manual test cases (knockdowns, the ragdoll, each
+get-up, the stomp, KO and rounds, the dummy's get-up and stomp, the Lab's Ragdoll button, settings, keyboard and pad,
+layout) and found everything working, with no notes. K05's defaults stand (Settings › Duel › Knockdown: roundhouse
+knocks down, jab and hook don't; Launch × 1, pop 0.8 R, Spin 3 rad/s, Bounce 0.35, Limb looseness 0.7, Settle time
+0.8 s; Min down 0.5 s, Auto get-up 1.5 s; get-up times 0.8 and 1.0 s, roll away 4 R in 0.55 s, get-up kick 0.7 s with
+a 0.8 R lunge; stomp range 1.6 R, damage 20; KO launch 1.5; the dummy's get-up Random, stomps on). The known gaps above
+stay open.
+
 ## Tickets
 
 - [x] Design grilling (2026-10-16): this spec
@@ -468,7 +477,7 @@ reach and lunge; the stomp's range, step, timing and damage; the down cue; the d
 - [x] S2 build: striking, hit zones, KO and rounds, rhythm dummy (K04, 2026-10-16; see the S2 build note)
 - [x] S2 test (2026-10-16): passed on K04, no notes; K04's defaults stand
 - [x] S3 build: knockdown ragdoll, get-ups, stomp (K05, 2026-10-17; see the S3 build note)
-- [ ] S3 test
+- [x] S3 test (2026-10-17): passed on K05, no notes; K05's defaults stand
 - [ ] S4 build: reversal and block
 - [ ] S4 test: **gate**, run the success test
 - [ ] S5 build: context moves, grab, extra counters, wall-splat
