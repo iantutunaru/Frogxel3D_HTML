@@ -15,7 +15,7 @@ Keep this file under 3 KB: status, next step, commands, gotchas. Everything else
 
 ## Next
 
-**S5 testing chat** on K07; the S5 build note's "Found in the build" items are candidates. Then S6, tuning.
+**S5 refinement design session**: K07's test found visual bugs and refinements; grill them, plan K08. Then S6.
 
 ## Commands (repo root; usage in each script's header)
 

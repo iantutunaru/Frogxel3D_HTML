@@ -2,7 +2,8 @@ Status: agreed 2026-10-16 (grilled in 34 questions); S0 built as K01 and fixed a
 (2026-10-16): **go** on the bake. S1 built as K03 and its test passed (2026-10-16). S2 built as K04 and its test passed
 (2026-10-16). S3 built as K05 and its test passed
 (2026-10-17). S4 built as K06 and its test passed the
-keep-or-bin gate (2026-10-17): **keep**. S5 built as K07 (2026-10-17); its test is next, on the `kungfu-combat` branch.
+keep-or-bin gate (2026-10-17): **keep**. S5 built as K07 (2026-10-17); its test (2026-10-17) found visual bugs and refinements, so an S5
+refinement design session is next, on the `kungfu-combat` branch.
 
 # Kung fu combat (Lugaru-style experiment)
 
@@ -637,6 +638,10 @@ the sweep's hold and the jump window; the flying kick's window and arc; the grab
 the leg-catch and the redirect against S4's arm-catch; the splat speed and motion; the grab ring; the dummy's moves;
 the watch items (the hook's back turn, the roundhouse's head tilt).
 
+**S5 test, round 1 (K07, 2026-10-17): not passed yet.** The designer tested K07 and found visual bugs and refinements
+the context moves need. A refinement design session records each note as a candidate, grills the fixes and plans the
+fix build (K08); K07's defaults stand until then.
+
 ## Tickets
 
 - [x] Design grilling (2026-10-16): this spec
@@ -654,5 +659,7 @@ the watch items (the hook's back turn, the roundhouse's head tilt).
 - [x] S4 test (2026-10-17): passed on K06, the gate is a **keep**; K06's defaults stand, tuning in S6
 - [x] S5 build: context moves, grab, extra counters, wall-splat; push, grapple and mash out of the build (K07,
   2026-10-17; see the S5 build note)
-- [ ] S5 test
+- [x] S5 test, round 1 (K07, 2026-10-17): visual bugs and refinements found; not passed
+- [ ] S5 refinement design session: record the notes, grill the fixes, plan K08
+- [ ] S5 fix build (K08), then S5 test, round 2
 - [ ] S6: two-player tuning pass
