@@ -638,9 +638,48 @@ the sweep's hold and the jump window; the flying kick's window and arc; the grab
 the leg-catch and the redirect against S4's arm-catch; the splat speed and motion; the grab ring; the dummy's moves;
 the watch items (the hook's back turn, the roundhouse's head tilt).
 
-**S5 test, round 1 (K07, 2026-10-17): not passed yet.** The designer tested K07 and found visual bugs and refinements
-the context moves need. A refinement design session records each note as a candidate, grills the fixes and plans the
-fix build (K08); K07's defaults stand until then.
+## S5 test, round 1 (K07 → K08, K09, 2026-10-17)
+
+The designer played K07 against the dummy (two captures, 1:43 on keyboard and mouse, 2:19 on a pad, and a 4 min voice
+note) and gave 14 notes; three more were spotted in the captures. Each is a candidate: the fixes are split in two
+chunks, **K08 (play)** and **K09 (look)**, each with its own test round. Grilled on 2026-10-18 in two rounds (19
+questions, every recommendation taken). Measured on a `--dev` build with every flag on; R is the body radius.
+
+| Note | Cause (measured) | Candidate |
+| --- | --- | --- |
+| N1 The game froze after the match | Continue on the last tally opens the player ratings; `rateHint` treats every non-pad input as a keyboard, and the dummy's (`type:'dummy'`) has no keyset, so `keysets[undefined].move` throws on every render: no ratings card, `flow` stuck at `ratings`. The smoke's match end plays two pads, no dummy | **K08:** the dummy gets no ratings card (ratings close when every human is done); the smoke plays a dummy match to the awards |
+| N2 The flying knee comes out every time you attack while running; N13 they are fast even walking, "you're running even if you don't want to" | A pad tilt ≥ 0.9 runs at once and the run latches until the stick re-centres; no full-stick walk. The keyboard runs after 0.4 s held (and `holdT` survives a strike). Walk 6, run 14 R/s, 70 R/s² acceleration: knee speed (10 R/s) in 0.15 s on the pad, 0.45 s on keys | **K08:** a held **Run** button (pad LT); without it the stick walks, its tilt setting the speed. Walk 4.5, run 10 R/s; the knee fires at ≥ 80% of run speed (first guesses, S6 tunes). **Run input** (Button / Auto, K07's) to compare, default Button |
+| N12 You can't hold B (crouch) and press Attack together for the sweep | B and X share the right thumb; B pressed while moving rolls; an Attack in the first 0.15 s of a crouch (`duelSweepHold`) is silently eaten (`duelGroundAttack` returns false) | **K08:** crouch on **RT** (held); crouch pressed while moving still rolls. An Attack inside the crouch's first 0.15 s is buffered: the sweep fires once the hold is reached |
+| N5 Put the jab and the hook on separate buttons | One Attack button throws the jab → hook → roundhouse string | **K08:** **Strike buttons** (Split / One, K07's): Split is X jab, Y hook, B kick (the roundhouse), chained in any order up to 3 hits inside the string window; any strike button throws the context move (knee running, sweep crouched, flying kick in the air, stomp by a downed foe). Grab moves to LB; Reverse/Block stays on RB (its RT option goes). Pad: A jump, RT crouch, LT run. Each new action gets a Key Bindings slot; the build picks keyboard defaults beside the current keys |
+| N4 The jab is a bit short, the combo hard to start | A walk-up or run-up parks bodies at contact, 1.67 R; the jab (sphere 0.32 R, lunge 0.3 R) connects from 2.5 R between centres at most, 0.83 R past contact (hook 2.7, roundhouse 3.7) | **K08:** jab lunge 0.7 R (connects from about 2.9 R; a first guess) |
+| N6 Camera: no zoom; fixed as before, a bit closer | `duelCam` frames both fighters (3 R margins, 0.3 s ease, 38°): a fighter is 21–30% of the screen height up to 5–8 R apart and 9–13% at 26 R. King of the Hill's fixed camera showed one at 4.6% | **K08:** a fixed camera on the whole arena (a fighter about 10% of the height at 1280×720, twice King of the Hill's); **Duel camera** (Fixed / Framing, K07's). Arena size goes to S6 (28×21 R would give about 13%) |
+| N9 The bot should be more active | The dummy plants and strikes only when you are in its range; defaults: strings only (`duelDummyMoves` string), every 1.5 s, no reversals, blocks or techs | **K08:** Dummy moves **Spar** (the new default): steps in and out, keeping 2–4 R and stepping in to strike; strings of random length and context moves on a random 0.6–1.6 s rhythm; reverses and blocks 25% each, techs 50%. The other options stay |
+| N7 Arms go inside the body | Nothing keeps the arms out: the shoulders sit on the torso's surface (z ±0.42) and the torso is wider than them, so the arm's chord runs through it. Rat: elbow inside the torso on 100% of walk and run frames (up to 0.22 R), guard hands inside the head on 91% of idle frames (0.20 R), the roundhouse's hands 0.65 R deep; the cat about half that; the penguin worst | **K09:** a push-out at the end of `animRetarget` (the hand out of the torso inflated 0.19 R and the head 0.17 R, the elbow re-solved by IK, then out of the torso inflated 0.14 R): every clip on rat and cat measured 0 overlap in a DBG prototype. The hit sphere follows the pushed hand |
+| N8 Smooth the arms and legs: one noodle-like piece | Each limb is two ellipsoids (arm r 0.12, thigh 0.11, shin 0.10) and a mitten or foot: a pinch at every joint | **K09:** arms and legs as one tapered tube along a curve through shoulder, elbow and hand (hip, knee, foot), as the tails are drawn (`tube`); **Limbs** (Noodle / Segments), default Noodle |
+| N3 The knee's punch and hammer swing at nothing | By design in K07: frames 29–57 (the fall) play the clip's punch and hammer as pose only | **K09:** from the knee on, the arms tuck to the guard while the legs keep the fall and the kneeling landing |
+| N10 In throws the head doesn't spin with the body; the throw looks unnatural | S4's counter-throw (the grab slam and the leg-catch stay under 7° a frame). Entry (`duel-guard.js` 68, 80): the catch snaps the thrower's facing 82° in one step, the throw starts mid-spin at frame 58, and the 0.05 s joint-position fade between poses about 200° apart swings the body 132° in 2 frames; the neck cap clamps one frame (the head lags, then snaps 122°). Exit (84): cut at frame 115 still turned away, a 0.25 s fade to the idle spins the body 131° (25° a frame), facing left 101° off the thrown body. Eyes (`duel-strike.js` 132–133): `q=on&&duelFoe(p)` is `false`, so `q??=` skips the ease-out and the head pops back up to 25° in a step when a strike ends (the grab's connect); `duelRagOf` drops the eyes offset too | **K09:** the counter-throw starts before its spin (frame about 45–50, the catch offset recomputed); the catch turns the facing over the 0.15 s hit-stop; a yaw-aware fade (the old pose turned to the new hips, the joints blended, the yaw blended as an angle, ≥ 0.15 s). Exit keeps K07's timing: the clip's last body yaw carries into the facing, then a 0.25 s yaw-aware turn to the foe. `q=q\|\|duelFoe(p)`; a body going ragdoll starts from its head pose, eyes included |
+| S1 (spotted) The KO'd body lay partly inside the winner, its head through the rat's face (capture 1, 1:33) | Ragdolls never meet standing fighters: `ragStep` knows only the floor and the fence; `duelCollide` skips the down and the dead. The running knee flies over its victim, so the KO body spawns inside the attacker (0.94 R deep for 0.37 s; the capture); a grab into the fence drops it back 0.95 R inside the grabber for 3 s; KOs near a fence 0.2–0.3 R; walking into a downed body 0.5 R | **K09:** a one-way, damped push in `ragStep` out of each standing fighter's column (r + particle radius, up to the head) and head sphere, skipping the fighter that pins the body; a deep spawn separates over a few frames. The standing fighter is never pushed (bodies can't shove the winner, walking over the downed stays) |
+| S2 (spotted) The KO blood pool is a hard-edged red polygon | `addPool` (remains.js) fills a 14-point random-radius polygon flat, with straight edges | **K09:** a smooth blob curved through more points with a darker soft rim, a puddle |
+| S3 (spotted) The match-winning KO flew the body against or past the fence | The known gap (a splatted body can draw past the fence) | Stays a known gap |
+| N11 Think about four players hitting each other | The branch is 1v1 (Deviations) | **Deferred** past S6: an open question for after its gate (would a 2–4 brawl work on the fixed camera?) |
+| N14 The crouch position is fine | — | Kept |
+
+**K08 build plan (play):** the ratings fix and its smoke step; Run button, Run input, the walk and run speeds and the
+relative knee trigger; the Split layout (Strike buttons; jab, hook and kick buttons; crouch on RT, run on LT, grab on
+LB; the Controls card, Key Bindings slots and keyboard defaults); the sweep buffer; the jab lunge; the fixed camera and
+Duel camera; the Spar dummy (driving the fighter's own controls). Every new value in Settings › Duel; the smoke covers
+the Split strings, run and knee, the sweep buffer, the camera and Spar.
+
+Grab moves to LB in both Strike-button modes, so they differ only in the strike buttons.
+
+**K09 build plan (look):** the arm push-out; noodle arms and legs and Limbs; the knee's arm tuck; the counter-throw's
+entry, exit and yaw-aware fades, the eyes fix and the ragdoll's head start; the ragdoll's push out of standing
+fighters; the smooth blood pool. The Anim Lab shows each (its Reversal for the throw, Ragdoll for the push).
+
+**No note, so K07 stands:** the build note's candidates (Knee height lift 1.3, Grab reach 2.2 R, Wall-splat speed 5
+R/s with the roundhouse splatting, the throw-into-the-fence rule, the leg-catch's landing) and the watch items (the
+hook's back turn, the roundhouse's head tilt) drew no note: S6 tunes them. The known gaps stand (the Lab's knee leap
+and lift, its sideways grab landing face-down, the splat past the fence, the running flying kick's carry; S3's and S4's).
 
 ## Tickets
 
@@ -660,6 +699,11 @@ fix build (K08); K07's defaults stand until then.
 - [x] S5 build: context moves, grab, extra counters, wall-splat; push, grapple and mash out of the build (K07,
   2026-10-17; see the S5 build note)
 - [x] S5 test, round 1 (K07, 2026-10-17): visual bugs and refinements found; not passed
-- [ ] S5 refinement design session: record the notes, grill the fixes, plan K08
-- [ ] S5 fix build (K08), then S5 test, round 2
+- [x] S5 refinement design session (2026-10-18): 17 notes grilled in 19 questions → K08 (play), K09 (look); see S5
+  test, round 1
+- [ ] K08 build (play): the ratings fix, Run button and speeds, the Split layout with crouch on RT, the sweep buffer,
+  the jab lunge, the fixed camera, the Spar dummy; then its test
+- [ ] K09 build (look): arm push-out, noodle limbs, the knee's arm tuck, the counter-throw's turn and the eyes fix, the
+  ragdoll's push out of standing fighters, the blood pool; then its test (S5 passes when both have)
+- [ ] Open after S6's gate: a 2–4 player brawl on the fixed camera (N11)
 - [ ] S6: two-player tuning pass

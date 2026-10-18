@@ -3,19 +3,18 @@
 **Branch `kungfu-combat`**: a Lugaru-style 1v1 kung fu combat experiment, cut from `main` at X42.06 (I42 v0.31.0).
 Keep this file under 3 KB: status, next step, commands, gotchas. Everything else: `docs/INDEX.md`.
 
-## Status (2026-10-17)
+## Status (2026-10-18)
 
 - [Spec](Game%20Brief/Specs/kungfu-combat.md): overrides LOCKED GDD v0.3 and AGENTS.md rules on this branch only
   (its Deviations table).
 - S0–S4 done, tests passed (K01–K06); the S4 gate is a **keep**: the 1v1 duel (`DUEL` in core.js, `src/js/duel*.js`).
-- S5 built as **K07** (`K07-duel-context`): flying knee, slide sweep, flying kick (`duel-moves.js`), grab, tech,
-  leg-catch, air redirect (`duel-grab.js`), wall-splat; push, grapple, mash, movement, rules left the build. phase.js
-  stays dead until Phase returns.
+- S5 built as **K07** (`K07-duel-context`): context moves, grab, counters, wall-splat. Its test found 17 notes,
+  grilled into two fix builds: **K08 (play)**, then **K09 (look)** (spec: S5 test, round 1).
 - `main` holds I42 and X42.01–06; the `lobby` branch is parked.
 
 ## Next
 
-**S5 refinement design session**: K07's test found visual bugs and refinements; grill them, plan K08. Then S6.
+**K08 build chat** (play): build the spec's K08 plan, then its test; then K09 (look), then S6.
 
 ## Commands (repo root; usage in each script's header)
 
