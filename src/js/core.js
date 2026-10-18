@@ -8,10 +8,11 @@ const names=['P1 Azure','P2 Ember','P3 Moss','P4 Violet'];
 // Key bindings: two keyboard schemes, every action rebindable on the Key Bindings page. keyBinds holds the codes;
 // applyBinds rebuilds keysets (the shape every reader uses: move, push, ability, light, heavy, grab, keys, glyphs, label)
 // from it. Bindings travel in the settings JSON as keyBindings and reset with the defaults and on every reload.
-const KEY_ACTIONS=['up','down','left','right','push','ability','light','heavy','grab','taunt'];
+// kungfu-combat K08: hook, kick (Split strike buttons) and run (the Run button).
+const KEY_ACTIONS=['up','down','left','right','push','ability','light','heavy','grab','taunt','hook','kick','run'];
 const DEFAULT_BINDS=Object.freeze([Object.freeze({up:'KeyW',down:'KeyS',left:'KeyA',right:'KeyD',push:'KeyF',ability:'KeyH',light:'KeyG',heavy:'KeyT',
- grab:'KeyR',taunt:'KeyY'}),Object.freeze({up:'ArrowUp',down:'ArrowDown',left:'ArrowLeft',right:'ArrowRight',push:'Slash',ability:'Comma',light:'Period',
- heavy:'Semicolon',grab:'KeyL',taunt:'KeyK'})]);
+ grab:'KeyR',taunt:'KeyY',hook:'KeyV',kick:'KeyB',run:'ShiftLeft'}),Object.freeze({up:'ArrowUp',down:'ArrowDown',left:'ArrowLeft',right:'ArrowRight',push:'Slash',ability:'Comma',light:'Period',
+ heavy:'Semicolon',grab:'KeyL',taunt:'KeyK',hook:'KeyM',kick:'KeyN',run:'ShiftRight'})]);
 // Menu and system keys never bind: Esc, Enter, Tab, F2, F3, the F7–F9 log markers, the music volume keys and the OS
 // keys.
 const RESERVED_KEYS=new Set(['Escape','Enter','NumpadEnter','Tab','F2','F3','F7','F8','F9','Minus','Equal','NumpadSubtract','NumpadAdd','MetaLeft','MetaRight','ContextMenu']);
@@ -25,8 +26,9 @@ const keysets=[{},{}];
 function moveName(b){let g=[b.up,b.left,b.down,b.right];if(g.join()==='KeyW,KeyA,KeyS,KeyD')return 'WASD';if(g.join()==='ArrowUp,ArrowLeft,ArrowDown,ArrowRight')return 'Arrows';return g.map(keyGlyph).join('')}
 function applyBinds(){keysets.forEach((k,i)=>{let b=keyBinds[i],G=c=>keyGlyph(c);Object.assign(k,{label:`Keyboard ${i+1} · ${moveName(b)}`,
  short:`Keyboard ${i+1}`,keys:[b.up,b.down,b.left,b.right],move:{up:b.up,down:b.down,left:b.left,right:b.right},push:b.push,ability:b.ability,light:b.light,
- heavy:b.heavy,grab:b.grab,taunt:b.taunt,glyphs:{move:[G(b.up),G(b.left),G(b.down),G(b.right)],push:[G(b.push)],ability:[G(b.ability)],fight:[G(b.light),
- G(b.heavy),G(b.grab)],light:[G(b.light)],grab:[G(b.grab)],taunt:[G(b.taunt)]}})})}
+ heavy:b.heavy,grab:b.grab,taunt:b.taunt,hook:b.hook,kick:b.kick,run:b.run,glyphs:{move:[G(b.up),G(b.left),G(b.down),G(b.right)],push:[G(b.push)],ability:[G(b.ability)],fight:[G(b.light),
+ G(b.heavy),G(b.grab)],light:[G(b.light)],grab:[G(b.grab)],taunt:[G(b.taunt)],hook:[G(b.hook)],
+ kick:[G(b.kick)],run:[G(b.run)],heavy:[G(b.heavy)]}})})}
 applyBinds();
 // Which scheme and action a key is bound to, or null.
 function boundTo(code){for(let i=0;i<2;i++)for(let a of KEY_ACTIONS)if(keyBinds[i][a]===code)return{set:i,action:a};return null}
@@ -42,8 +44,9 @@ function validateBinds(o){if(!o||typeof o!=='object'||Array.isArray(o))return{ok
 // D-pad's left and right are 14 and 15. Each player's ability is held on RB or RT (blockPadButton / phasePadButton: 0 RB,
 // 1 RT). On RT it counts as held from PAD_TRIGGER_ON of its travel until it drops below PAD_TRIGGER_OFF, so a trigger
 // resting near the threshold never chatters.
-// In play: X is Light (2), Y is Heavy (3), and B (1) or LB (4) is Grab (the duel's Grab waits for S5).
-const PAD_X=2,PAD_Y=3,PAD_B=1,PAD_L1=4;
+// In play: X is Light (2), Y is Heavy (3), and B (1) or LB (4) is Grab. kungfu-combat K08: LT (6, analogue) runs and
+// RT crouches (src/js/duel.js).
+const PAD_X=2,PAD_Y=3,PAD_B=1,PAD_L1=4,PAD_L2=6;
 const PAD_GLYPHS={move:['L-Stick'],push:['A'],fight:['X','Y','B']},PAD_R1=5,PAD_R2=7,PAD_UP=12,PAD_DOWN=13,PAD_LEFT=14,PAD_RIGHT=15,PAD_TRIGGER_ON=.5,PAD_TRIGGER_OFF=.4;
 // Ability loadouts: each player holds one, picked on the join card. Block is Block & Parry, Phase is Hold Phase.
 const ABILITIES={block:{label:'Block',setting:'blockPadButton'},phase:{label:'Phase',setting:'phasePadButton'}};
@@ -108,13 +111,16 @@ const WAVE_PATTERNS=freezeDeep([
  // drawn body radius at Critter size 1 (duelU), so they follow the world zoom and player size. Cadence × steps faster
  // with shorter strides; the arena is a square duelArenaSize R across; duelDummy lets one player start against the
  // dev-only sparring dummy.
- const DUEL_DEFAULTS={duelWalkSpeed:6,duelRunSpeed:14,duelCrouchSpeed:3,duelAccelTime:.2,duelStopTime:.1,duelRunDelay:.4,duelRunTilt:.9,
+ const DUEL_DEFAULTS={duelWalkSpeed:4.5,duelRunSpeed:10,duelCrouchSpeed:3,duelAccelTime:.2,duelStopTime:.1,duelRunDelay:.4,duelRunTilt:.9,
   duelJumpHeight:1.2,duelJumpTime:.6,duelAirSteer:.25,duelLandTime:.1,duelCrouchDown:.15,duelCrouchUp:.2,duelSneakSink:1,duelRollTime:.55,duelRollDist:6,
   duelCadence:1,duelStepLift:3,duelCamPitch:38,duelCamMargin:3,duelCamClose:.25,duelCamEase:.3,duelArenaSize:32,duelDummy:true,
+  // K08: the Run input (button: held Run; auto: K07's), the Strike buttons (split: jab, hook, kick; one: K07's Attack),
+  // the Duel camera (fixed on the arena with its margin, R; framing: K07's) and Spar's beat (s).
+  duelRunInput:'button',duelStrikeButtons:'split',duelCamMode:'fixed',duelCamFixMargin:1,duelSparMin:.6,duelSparMax:1.6,
   // S2 striking (src/js/duel-strike.js): per move (Jab, Hook, Kick) its damage, startup speed, lunge (R) and knockback (R);
   // per zone (Head, Torso, Legs) a damage ×, hit-stun (s) and hit-stop (ms); the string's chain point (frames after the
   // active frames); the KO's hit-stop, slow motion and the round's hold; the dummy's rhythm.
-  duelHp:100,duelDmgJab:14,duelDmgHook:20,duelDmgKick:30,duelSsJab:2,duelSsHook:1.5,duelSsKick:2.5,duelLungeJab:.3,duelLungeHook:.4,duelLungeKick:.6,
+  duelHp:100,duelDmgJab:14,duelDmgHook:20,duelDmgKick:30,duelSsJab:2,duelSsHook:1.5,duelSsKick:2.5,duelLungeJab:.7,duelLungeHook:.4,duelLungeKick:.6,
   duelKnockJab:.4,duelKnockHook:.6,duelKnockKick:2.5,duelXHead:1.3,duelXTorso:1,duelXLegs:.8,duelStunHead:.5,duelStunTorso:.55,duelStunLegs:.35,
   duelStopHead:90,duelStopTorso:70,duelStopLegs:50,duelReact:1,duelChain:3,duelSnapRange:6,duelEyesOn:true,duelKoStop:250,duelKoSlow:.5,duelKoSlowX:.3,
   duelLiftJab:1,duelLiftHook:0,duelHeadTuck:.6,duelRoundHold:2.5,duelIntro:1.5,duelDummyAttack:'steady',duelDummyEvery:1.5,duelDummyMin:.8,duelDummyMax:2.5,duelDummyString:1,
@@ -130,12 +136,12 @@ const WAVE_PATTERNS=freezeDeep([
   // pose; the dummy's reversals and blocks.
   duelRevWindow:.15,duelRevLock:.35,duelRevToRel:.35,duelRevFollow:.3,duelRevDmg:25,duelRevDist:1.75,duelRevUp:1.6,duelRevSpin:1,duelRevLift:1.4,duelRevStop:150,
   duelRevSlow:.3,duelRevSlowX:.4,duelRevHand:'lift',duelGuard:100,duelGuardRegen:25,duelGuardWait:1,duelChip:.25,duelBlockPush:.5,duelBreakStun:.8,
-  duelBreakRefill:.5,duelBlockPose:'body_block',duelDummyReverse:'off',duelDummyBlock:'off',
-  // S5 context moves (src/js/duel-moves.js): the knee's run speed (R/s), startup speed, travel and leap (R), its fall's
+  duelBreakRefill:.5,duelBlockPose:'body_block',duelDummyReverse:'quarter',duelDummyBlock:'quarter',
+  // S5 context moves (src/js/duel-moves.js): the knee's run speed (K08: × Run speed), startup speed, travel and leap (R), its fall's
   // time (s), height lift (R), damage, knockback (R), hit-stop (ms) and knockdown; the sweep's crouch hold (s), startup,
   // slide (R), damage, knockback and hit-stop; the flying kick's air window (s), startup, drive and rise (R), landing
   // recovery (s), damage, knockback, hit-stop and knockdown.
-  duelKneeSpeed:10,duelSsKnee:1.5,duelKneeDist:4,duelKneeLeap:.8,duelKneeFall:.67,duelLiftKnee:1.3,duelDmgKnee:25,duelKnockKnee:2.5,duelStopKnee:110,duelKdKnee:true,
+  duelKneeRun:.8,duelSsKnee:1.5,duelKneeDist:4,duelKneeLeap:.8,duelKneeFall:.67,duelLiftKnee:1.3,duelDmgKnee:25,duelKnockKnee:2.5,duelStopKnee:110,duelKdKnee:true,
   duelSweepHold:.15,duelSsSweep:1,duelSweepDist:3.5,duelDmgSweep:15,duelKnockSweep:1,duelStopSweep:70,
   duelFlyFrom:.1,duelFlyLate:.15,duelSsFlyKick:1,duelFlyKickDist:3,duelFlyKickRise:.3,duelFlyKickLand:.35,duelDmgFlyKick:30,duelKnockFlyKick:3,duelStopFlyKick:120,duelKdFlyKick:true,
   // S5 grab and counters (src/js/duel-grab.js): the grab's reach and lunge (R), startup speed, hold, tech window and aim
@@ -144,7 +150,7 @@ const WAVE_PATTERNS=freezeDeep([
   // (R/s), stick and slide (s), damage and hit-stop (ms); the dummy's moves and techs.
   duelGrabReach:2.2,duelGrabLunge:.8,duelSsGrab:1.33,duelGrabHold:.35,duelGrabTech:.2,duelGrabTurn:.15,duelDmgGrab:20,duelGrabDist:1.5,duelGrabSpeed:8,duelStopGrab:60,
   duelLegDrive:.35,duelLegDmg:25,duelRedirAngle:60,duelRedirKeep:.7,duelRedirUp:.5,duelRedirDmg:15,duelRedirStop:100,duelRedirRecover:.3,
-  duelSplatSpeed:5,duelSplatStick:.25,duelSplatSlide:.35,duelSplatDmg:10,duelSplatStop:90,duelDummyMoves:'string',duelDummyTech:'off'};
+  duelSplatSpeed:5,duelSplatStick:.25,duelSplatSlide:.35,duelSplatDmg:10,duelSplatStop:90,duelDummyMoves:'spar',duelDummyTech:'half'};
  const DEFAULTS=Object.freeze({
   startHoldTime:3,...DUEL_DEFAULTS,...EXP.csRework&&{tutorialBubbles:false},resumeDelay:0,debugOverlay:false,screenShake:true,roundWins:DUEL?3:2,
   roundTimeLimit:0,respawnDelay:2,zoneRadius:90,zoneFillTime:20,zoneDrainRate:0,moveSpeed:255,acceleration:1040,iceFriction:1.5,pushForce:2000,

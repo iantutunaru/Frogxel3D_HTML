@@ -35,10 +35,10 @@ HUD, UI overlays, the 3D floor's decal texture and settings previews; the world 
 | `arena.js` | spawns, `applyZoom`, road geometry, obstacles, fences, `placeLayout`, collisions |
 | `players.js` | `freshStats`, `makePlayer`, camp slogans, intro card, `startRound` (the duel's), input, tutorials, walls and bodies (`moveBodyAgainstWalls`, `moveWalkingPlayer`) |
 | `feedback.js` | car damage (`VEHICLE_MASS`), strike and block feedback, taunts |
-| `duel.js` | kungfu-combat: the 1v1 duel that replaces King of the Hill's sim (`DUEL` in core.js): input, walk, run, jump, crouch, roll, height (`p.z`), the dummy, collisions, `duelArena`, the duel's flow (`duelPlayers`, `duelStartRound`) |
+| `duel.js` | kungfu-combat: the 1v1 duel that replaces King of the Hill's sim (`DUEL` in core.js): input (K08's Strike buttons and Run input), walk, run, jump, crouch, roll, height (`p.z`), the dummy, collisions, `duelArena`, the duel's flow (`duelPlayers`, `duelStartRound`) |
 | `csx.js` | X42.02 (`EXP.csRework`): three-row character select, Match options with Save, How to Play, the scaled stage; X42.03 (`EXP.menuStage`) puts the main menu and Key Bindings on it; X42.05 (`EXP.uiStage`) puts the audio menu, tally, awards, ratings, Stats panel and pause menu on a 1280×720 stage (`uiStageInit`) |
 | `setrows.js`, `setrows2.js` | X42.06 (`EXP.settingsRework`): the Settings row table, tabs and sections (fields in setrows.js's header) |
-| `duel-set.js` | kungfu-combat: Settings › Duel (`DUEL_TAB`), the King of the Hill tabs hidden on the branch, the duel's Controls card rows |
+| `duel-set.js` | kungfu-combat: Settings › Duel (`DUEL_TAB`), the King of the Hill tabs hidden on the branch, the duel's Controls card rows and Key Bindings rows (`duelKbRows`) |
 | `setx.js` | X42.06: the Settings screen from the row table: Basic/Advanced, nav, rows, help strip, previews, search, Changed only, JSON modal, pad and keyboard |
 | `padicons.js` | X42.04 (`EXP.padIcons`): pad prompts as X42.02's round Xbox icons (`padIco`), their canvas twin for the tutorial bubble (`padIconCanvas`), the page's fixed pad keycaps swapped at load |
 | `traffic.js` | routes, vehicle types and lanes, waves, out of bounds, threats |
@@ -65,7 +65,7 @@ HUD, UI overlays, the 3D floor's decal texture and settings previews; the world 
 | `duel-strike.js` | kungfu-combat S2: the Attack string, hit spheres against hurt zones (`duelShape`, `duelHits`), damage, hit-stun, knockback, KO, procedural hit reactions, eyes on the opponent, the dummy's rhythm |
 | `duel-down.js` | kungfu-combat S3: knockdown into the ragdoll (`duelRagOf`, `duelFall`), the down clock, the get-ups (in place, roll away, the get-up kick), the stomp, who may be hit, the KO's gore on the ragdoll, the floor cue, the dummy's get-up; S5's wall-splat |
 | `duel-guard.js` | kungfu-combat S4: Reverse/Block (the window, anti-mash lockout, block, guard meter, guard break), the catch, the pin and the counter-throw (`duelPinAim`, `duelThrowLaunch`, shared with the Lab), the dummy's reversals and blocks |
-| `duel-moves.js` | kungfu-combat S5: the context moves (`DUEL_CTX`: the flying knee, the slide sweep, the flying kick, the grab's timing), which Attack throws (`duelGroundAttack`, `duelAirAttack`), their travel and height, the dummy's context-move plans |
+| `duel-moves.js` | kungfu-combat S5: the context moves (`DUEL_CTX`: the flying knee, the slide sweep, the flying kick, the grab's timing), which Attack throws (`duelGroundAttack`, `duelAirAttack`; K08's sweep buffer), their travel and height, the dummy's context-move plans; K08's Spar dummy (`duelSparInput`) |
 | `duel-grab.js` | kungfu-combat S5: the grab (reach, hold, tech, aim, slam, a throw into the fence), the leg-catch and the air redirect, shared with the Lab |
 | `duel-match.js` | kungfu-combat S2: rounds (intro, KO hold, double KO, match end), the health-bar HUD (S4's guard bar), the duel's awards and stats panel; S5's stats (`duelStats0`) |
 | `duel-world.js` | kungfu-combat: the dojo yard floor, fences, the contact disc (`duelGround`) and the framing camera (`duelCam`) |

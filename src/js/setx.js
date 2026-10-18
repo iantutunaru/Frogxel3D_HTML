@@ -5,7 +5,8 @@
 // a modal (the smoke check drives them by their ids). updateSettingsUI ends in sxAfterUI, which refreshes this screen.
 const SX_ON=EXP.settingsRework,SX_EXP_ID={mashMelee:'X42.01',csRework:'X42.02'};
 // Why a dimmed row does nothing yet: data-needs groups by name; a plain setting key reads "<its label> on".
-const SX_NEED_TEXT={charges:'Push/Dash limit: Charges',animation:'Push/Dash limit: Animation',chargeSteps:'Charge steps on',chargeSmooth:'Hold to charge on, Charge steps off',
+const SX_NEED_TEXT={duelRunAuto:'Run input: Auto',duelCamFixed:'Duel camera: Fixed',duelCamFraming:'Duel camera: Framing',duelSpar:'Dummy moves: Spar',
+ duelNotSpar:'Dummy moves other than Spar',charges:'Push/Dash limit: Charges',animation:'Push/Dash limit: Animation',chargeSteps:'Charge steps on',chargeSmooth:'Hold to charge on, Charge steps off',
  maxHold:'Max hold past full above 0',critterHud:'HUD style: On-critter',cardsHud:'HUD style: Cards',guard14:'Guard cue: X39.14 (On-critter HUD)',
  guardCool:'Guard recharge: Cooldown',guardNotCool:'Guard recharge: Continuous or X39.08',breakRefill:'Guard recharge: Continuous',guardLegacy:'Guard recharge: X39.08',
  whiffCost:'Missed-tap cost in All modes, and Mash-friendly parry on',attackCosts:'Guard recharge X39.08 and Attacks spend the guard',c3:'Damage tune: C3',

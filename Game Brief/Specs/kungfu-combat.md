@@ -3,7 +3,8 @@ Status: agreed 2026-10-16 (grilled in 34 questions); S0 built as K01 and fixed a
 (2026-10-16). S3 built as K05 and its test passed
 (2026-10-17). S4 built as K06 and its test passed the
 keep-or-bin gate (2026-10-17): **keep**. S5 built as K07 (2026-10-17); its test (2026-10-17) found visual bugs and refinements, so an S5
-refinement design session is next, on the `kungfu-combat` branch.
+refinement design session (2026-10-18) split its notes into two fix builds: K08 (play), built 2026-10-18 and
+under test, then K09 (look), on the `kungfu-combat` branch.
 
 # Kung fu combat (Lugaru-style experiment)
 
@@ -148,6 +149,10 @@ Tap Light and hold Heavy go: the hold check adds lag to every attack. Heavy hits
 | Taunt | Taunt | Y | — | D-pad |
 
 **Running is automatic:** full stick, or a direction held for about 0.4 s. Walk before that.
+
+**K08 changed this layout** (S5 test, round 1): Split strike buttons (X jab, Y hook, B kick), A jump, RT crouch, LT
+run (held), RB Reverse/Block, LB grab; K07's layout stays as Strike buttons One and Run input Auto. See the S5 fix
+build note (K08).
 
 ### Sparring dummy (dev-only)
 
@@ -681,6 +686,71 @@ R/s with the roundhouse splatting, the throw-into-the-fence rule, the leg-catch'
 hook's back turn, the roundhouse's head tilt) drew no note: S6 tunes them. The known gaps stand (the Lab's knee leap
 and lift, its sideways grab landing face-down, the splat past the fence, the running flying kick's carry; S3's and S4's).
 
+## S5 fix build note (K08, 2026-10-18)
+
+`prototypes/K08-duel-play.html` (`0.31.0+K08`, every X42 flag on): the K08 rows of S5 test, round 1, built as planned. A
+pre-build grilling (9 questions, every recommendation taken) settled what the plan left open. Every new value is in
+**Settings › Duel**:
+
+- **N1, ratings:** only humans get a ratings card (`rateFolk`, `log.js`), so a dummy match closes the ratings once the
+  human is done and reaches the awards.
+- **N2/N13, Run:**
+  - **Run input** is Button (default) or Auto (K07's trigger).
+  - Button: Run held (pad LT, from half its travel until it drops under 40%; L-Shift, R-Shift) with a direction runs at
+    full run speed. Without it the stick walks at Walk speed × the tilt (at least 30%), and keys walk at full walk speed.
+    Crouch beats Run.
+  - Walk 4.5, run 10 R/s in both modes. Auto keeps K07's tilt and key delay, and its rows grey out under Button.
+  - **Knee run speed ×** (0.8 of Run speed) replaces K07's absolute 10 R/s. From standing, LT and a full tilt reach it in
+    about 0.16 s.
+- **N5/N12, Strike buttons:** Split (default) or One (K07's).
+  - Split: X jab, Y hook, B kick (the roundhouse), on the keyboard Light, Hook and Kick (G/V/B, ./M/N).
+  - A string chains in any order, repeats too, up to 3 moves. Each keeps its own frames, damage, knockback and counter;
+    the latest press in a move is the one queued.
+  - Any strike button throws the context move and the get-up kick.
+  - One: X throws K07's string, and Y and B do nothing.
+  - Both modes: A jump, RT crouch (pressed while moving it rolls), LT run, RB Reverse/Block (Block on gamepad's RT
+    option no longer applies in the duel), LB grab.
+  - Key Bindings gains Run, Hook and Kick slots (JSON keys `run`, `hook`, `kick`; the old slots keep their keys, so
+    older files import). Its duel rows follow the settings (One hides Hook and Kick, Auto hides Run), and 13 rows fit
+    1280×720 in a denser layout.
+- **N12, sweep buffer:** a strike pressed before Sweep crouch hold is kept and sweeps the moment the hold is reached
+  (measured: the sweep starts 0.15 s after the crouch press). Letting go of crouch first drops it, and a strike pressed
+  before the crouch still jabs.
+- **N4:** Jab lunge 0.7 R.
+- **N6, Duel camera:** Fixed (default) or Framing (K07's).
+  - Fixed frames the whole fenced square plus **Fixed camera margin** (1 R), and the north side a critter's height, at
+    Camera pitch. It never moves in the duel.
+  - **Measured: a fighter stands 7.6% of the view's height at 1280×720**, not the planned ~10%. The 32 R square fills
+    the height, so the arena size (S6) or a smaller margin closes the gap.
+- **N9, Spar** (the new default Dummy moves): it drives the fighter's own controls (`duelSparInput`, `duel-moves.js`),
+  never planted.
+  - It walks toward a distance re-rolled in 2–4 R every 0.5–1 s and turns to face you when it stands.
+  - On a beat of **Spar beat from–to** (0.6–1.6 s; none while Dummy attacks is Off) it throws a string of 1–3 hits (55%;
+    under Split each a random button) after stepping in to 2.6 R. Otherwise it throws the knee (15%, through K07's plan
+    with Run held), the sweep, the flying kick or the grab (10% each), or walks to your hips and stomps when you are down.
+  - **Dummy reverses** and **Dummy blocks** gain 25% per strike and default to it: the block's roll covers what the
+    reversal left, giving 25% reverse, 25% block and 50% neither (measured 1000 / 975 / 2025 of 4000). **Dummy techs**
+    defaults to 50%.
+  - Measured over 60 s against an idle fighter: 75–96 R walked, a median 2.8–3.4 R apart, every strike and context move
+    thrown. An idle fighter spends about a third of the time down, so many beats are stomps.
+- **The Controls card** follows the settings: a Run row and a Strikes row (X, Y, B), or Attack under One.
+
+**Found in the build** (measured; candidates for the K08 test):
+- **The flying kick flies over a close target:** pressed about 1.8–2.3 R from it, the kick overruns before its active
+  frames. It lands from about 2.4–5.3 R. The slower walk carries a walking jump less (4.5 R/s, from 6). The smoke now
+  jumps from 5 R.
+- **The Controls card can't be reached in K builds:** its overlay sits in the old character select, which X42.02 hides
+  (since X42.02, not K08). Key Bindings (main menu, Settings › Controls) shows the new layout.
+- **Shift as Run:** five quick Shift presses open Windows' Sticky Keys prompt. Testing is on pads; rebind if it bites.
+
+**Known gaps:** Spar backs off by turning and walking away (no backstep clip) and turns to face you outside its
+controls. The Key Bindings page off the X42.03 stage keeps its old spacing. `tools/smoke.mjs` is 43.6 KB. S5's gaps
+stand.
+
+**Open for the K08 test:** the walk and run speeds and the tilt walk; LT as Run and the knee's 80%; the Split strings
+against One; crouch on RT and the sweep buffer; the jab's reach; the fixed camera's size; Spar's spacing, beat, mix and
+defence.
+
 ## Tickets
 
 - [x] Design grilling (2026-10-16): this spec
@@ -701,8 +771,9 @@ and lift, its sideways grab landing face-down, the splat past the fence, the run
 - [x] S5 test, round 1 (K07, 2026-10-17): visual bugs and refinements found; not passed
 - [x] S5 refinement design session (2026-10-18): 17 notes grilled in 19 questions → K08 (play), K09 (look); see S5
   test, round 1
-- [ ] K08 build (play): the ratings fix, Run button and speeds, the Split layout with crouch on RT, the sweep buffer,
-  the jab lunge, the fixed camera, the Spar dummy; then its test
+- [x] K08 build (play): the ratings fix, Run button and speeds, the Split layout with crouch on RT, the sweep buffer,
+  the jab lunge, the fixed camera, the Spar dummy (K08, 2026-10-18; see the S5 fix build note)
+- [ ] K08 test (play)
 - [ ] K09 build (look): arm push-out, noodle limbs, the knee's arm tuck, the counter-throw's turn and the eyes fix, the
   ragdoll's push out of standing fighters, the blood pool; then its test (S5 passes when both have)
 - [ ] Open after S6's gate: a 2–4 player brawl on the fixed camera (N11)

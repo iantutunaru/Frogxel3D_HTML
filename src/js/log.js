@@ -58,15 +58,17 @@ function updateLogStatus(){let n=session.matches.length+(logLive()?1:0),
  for(let id of ['#mmLogText','#pauseLog','#logStatus']){let el=$(id);if(el)el.textContent=s}}
 // Player ratings after the last tally, before the awards. Each player answers four questions on their own controls:
 // left/right choose 1–5, Push (A) rates and moves on, Grab or Ability (B) skips, up goes back. It closes when everyone is
-// done or after RATE_TIME seconds; anything unanswered is null. The scores are never shown in the game.
+// done or after RATE_TIME seconds; anything unanswered is null. The scores are never shown in the game. The sparring
+// dummy (kungfu-combat) gets no card: only humans rate (rateFolk).
 const RATE_QS=[{k:'fun',q:'Fun?'},{k:'readability',q:'Could you tell what was happening?'},{k:'skill',q:'Did skill decide it?'},{k:'again',q:'Another round?'}];
 let rateUI=null;
+function rateFolk(){return players.filter(p=>!p.dummy)}
 function ratingsWanted(){return settings.logRatings&&logLive()}
-function showRatings(){flow='ratings';flowAt=performance.now();rateUI={t0:performance.now(),by:Object.fromEntries(players.map(p=>[p.id,{row:0,cur:3,vals:{},
+function showRatings(){flow='ratings';flowAt=performance.now();rateUI={t0:performance.now(),by:Object.fromEntries(rateFolk().map(p=>[p.id,{row:0,cur:3,vals:{},
  done:false}]))};renderRatings(true);$('#rtBar').style.transform='scaleX(1)';$('#ratings').classList.add('show');beep(660,.08,'triangle',.04);beep(880,.1,
  'triangle',.04,.1)}
 function rateHint(p){let j=p.input;if(j.type==='pad')return EXP.padIcons?`◀ ▶ choose · ${padIco('A')} rate · ${padIco('B')} skip`:'◀ ▶ choose · Ⓐ rate · Ⓑ skip';let k=keysets[j.keyset],G=keyGlyph;return `${G(k.move.left)} ${G(k.move.right)} choose · ${G(k.push)} rate · ${G(k.grab)} skip`}
-function renderRatings(intro=false){if(!rateUI)return;$('#rtCards').classList.toggle('intro',intro);$('#rtCards').innerHTML=players.slice().sort((a,b)=>a.slot-b.slot).map((p,i)=>{let s=rateUI.by[p.id],
+function renderRatings(intro=false){if(!rateUI)return;$('#rtCards').classList.toggle('intro',intro);$('#rtCards').innerHTML=rateFolk().sort((a,b)=>a.slot-b.slot).map((p,i)=>{let s=rateUI.by[p.id],
   rows=RATE_QS.map((q,r)=>{let v=s.vals[q.k],cur=!s.done&&r===s.row,dots=[1,2,3,4,
    5].map(n=>`<i data-p="${p.id}" data-r="${r}" data-v="${n}" class="${v===n?'on':''}${cur&&s.cur===n?' cursor':''}">${n}</i>`).join('');
    return `<div class="rt-row${cur?' cur':''}">${q.q}${v===null?' <span class="rt-skip">skipped</span>':''}<div class="rt-dots">${dots}</div></div>`}).join('');
@@ -75,14 +77,14 @@ function rateStep(p,m){let s=rateUI?.by[p.id];if(!s||s.done||!flowReady())return
  if(m.left)s.cur=Math.max(1,s.cur-1);if(m.right)s.cur=Math.min(5,s.cur+1);if(m.up&&s.row>0){s.row--;s.cur=s.vals[RATE_QS[s.row].k]||3}
  if(m.act||m.skip){let q=RATE_QS[s.row];s.vals[q.k]=m.act?s.cur:null;beep(m.act?440+s.cur*90:260,.05,'triangle',.03);s.row++;s.cur=s.vals[RATE_QS[s.row]?.k]||3;if(s.row>=RATE_QS.length)s.done=true}else if(m.left||m.right)beep(520,.03,'triangle',.02);
  renderRatings();if(Object.values(rateUI.by).every(x=>x.done))setTimeout(()=>finishRatings(false),400)}
-function rateKey(code){for(let p of players){let j=p.input;if(j.type!=='keyboard')continue;let k=keysets[j.keyset],m={left:code===k.move.left,
+function rateKey(code){for(let p of rateFolk()){let j=p.input;if(j.type!=='keyboard')continue;let k=keysets[j.keyset],m={left:code===k.move.left,
  right:code===k.move.right,up:code===k.move.up,act:code===k.push,skip:code===k.grab||code===k.ability};if(Object.values(m).some(Boolean)){rateStep(p,m);return}}}
 function ratePad(idx,m){let p=players.find(q=>q.input.type==='pad'&&q.input.pad===idx);if(p)rateStep(p,{left:m.left,right:m.right,up:m.up,act:m.act,skip:m.back})}
 function rateClick(id,r,v){let p=players.find(q=>q.id===id),s=rateUI?.by[id];if(!p||!s||s.done)return;s.row=r;s.cur=v;rateStep(p,{act:true})}
 function ratingsTick(){if(flow!=='ratings'||!rateUI)return;let k=1-(performance.now()-rateUI.t0)/(RATE_TIME*1000);$('#rtBar').style.transform=`scaleX(${Math.max(0,k)})`;if(k<=0)finishRatings(true)}
 function finishRatings(timedOut){if(flow!=='ratings'||!rateUI)return;let by=rateUI.by;
  if(logLive())mlog.ratings={questions:Object.fromEntries(RATE_QS.map(q=>[q.k,q.q])),timedOut:timedOut&&!Object.values(by).every(s=>s.done),
-  seconds:dp1((performance.now()-rateUI.t0)/1000),byPlayer:Object.fromEntries(players.map(p=>[p.id,Object.fromEntries(RATE_QS.map(q=>[q.k,
+  seconds:dp1((performance.now()-rateUI.t0)/1000),byPlayer:Object.fromEntries(rateFolk().map(p=>[p.id,Object.fromEntries(RATE_QS.map(q=>[q.k,
   by[p.id].vals[q.k]??null]))]))};
  rateUI=null;$('#ratings').classList.remove('show');showAwards()}
 

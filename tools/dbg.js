@@ -10,6 +10,7 @@
 //   DBG.play(), DBG.face(i, j, d), DBG.attack(pad), DBG.ko(i, j)   the duel's rounds and strikes (kungfu-combat, below)
 //   DBG.down(j, i), DBG.settle(j), DBG.stand(i)   S3's knockdown (kungfu-combat, below)
 //   DBG.reset(d), DBG.run(to), DBG.grab(pad)   S5's context moves and grab (kungfu-combat, below)
+//   DBG.strike(pad, k)  K08: taps a fake pad's jab (0, X), hook (1, Y) or kick (2, B) for one step
 //   DBG.pads(n)       fakes n connected standard pads; DBG.press(pad, button, down) holds or releases a button
 //   DBG.teleport(i, x, y), DBG.car(lane, type, progress)
 //   DBG.lab(clip, f, o) opens the Anim Lab paused on a clip's frame (camera, focus, retarget mode)
@@ -77,12 +78,14 @@ Object.assign(DBG,{
   settle(j=1){let m=players[j].mv;for(let g=0;g<600&&m.down&&!m.down.set;g++)stepOnce();let d=m.down;return d&&{set:d.set,landed:ragLanded(d.rg),setT:d.setT,t:+d.t.toFixed(2)}},
   stand(i){let p=players[i],m=p.mv;if(!m||!p.alive||m.st!=='down'&&m.st!=='getup')return;Object.assign(m,{st:'ground',down:null,getup:null,atk:null,topDy:0});p.z=0},
   // S5: reset(d) puts both fighters on their feet at full health with a fresh movement state, P1 d R west of P2 at the
-  // arena's centre, facing each other; run(to, atk) runs P1 (pad 0) east until within to R of P2 (and taps Attack still running); grab(pad) taps a fake
-  // pad's Y for one step.
+  // arena's centre, facing each other; run(to, atk) runs P1 (pad 0, LT held: K08's Run) east until within to R of P2 (and taps
+  // Attack still running); grab(pad) taps a fake pad's LB (K08) for one step.
   reset(d=2.2){for(let p of players)Object.assign(p,{hp:p.hpMax||settings.duelHp,alive:true,z:0,vz:0,vx:0,vy:0,mv:duelFresh()});let a=players[0],b=players[1],U=duelU();
     Object.assign(b,{x:W/2,y:H/2,fx:-1,fy:0});Object.assign(a,{x:b.x-d*U,y:b.y,fx:1,fy:0});snapPrev();return DBG.state()},
-  run(to=3,atk=false){let a=players[0],b=players[1],g=navigator.getGamepads()[0];g.axes[0]=1;for(let n=0;n<600&&len(a.x-b.x,a.y-b.y)>to*duelU();n++)stepOnce();if(atk)DBG.attack(0);g.axes[0]=0},
-  grab(pad=0){DBG.press(pad,3,true);stepOnce();DBG.press(pad,3,false)},
+  run(to=3,atk=false){let a=players[0],b=players[1],g=navigator.getGamepads()[0];g.axes[0]=1;DBG.press(0,6,true);for(let n=0;n<600&&len(a.x-b.x,a.y-b.y)>to*duelU();n++)stepOnce();
+    if(atk)DBG.attack(0);g.axes[0]=0;DBG.press(0,6,false)},
+  grab(pad=0){DBG.press(pad,4,true);stepOnce();DBG.press(pad,4,false)},
+  strike(pad=0,k=0){let b=[2,3,1][k];DBG.press(pad,b,true);stepOnce();DBG.press(pad,b,false)},
   teleport(i,x,y){Object.assign(players[i],{x,y});snapPrev();return DBG.state().players[i]},
   car(lane=0,type='car',progress=0){let c=makeCar(trafficLanes[lane],progress,type);cars.push(c);return c},
   freeze(){cancelAnimationFrame(portraitRaf);portraitRaf=0},

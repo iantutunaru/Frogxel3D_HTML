@@ -8,13 +8,13 @@ Keep this file under 3 KB: status, next step, commands, gotchas. Everything else
 - [Spec](Game%20Brief/Specs/kungfu-combat.md): overrides LOCKED GDD v0.3 and AGENTS.md rules on this branch only
   (its Deviations table).
 - S0–S4 done, tests passed (K01–K06); the S4 gate is a **keep**: the 1v1 duel (`DUEL` in core.js, `src/js/duel*.js`).
-- S5 built as **K07** (`K07-duel-context`): context moves, grab, counters, wall-splat. Its test found 17 notes,
-  grilled into two fix builds: **K08 (play)**, then **K09 (look)** (spec: S5 test, round 1).
+- S5 built as **K07**; its test's 17 notes became fix builds K08 (play) and K09 (look) (spec: S5 test, round 1).
+- **K08** (`K08-duel-play`, 2026-10-18) is built (spec: S5 fix build note (K08)).
 - `main` holds I42 and X42.01–06; the `lobby` branch is parked.
 
 ## Next
 
-**K08 build chat** (play): build the spec's K08 plan, then its test; then K09 (look), then S6.
+**K08 test chat**: the designer plays K08 (pads) against Spar; notes go in the spec. Then K09 (look), then S6.
 
 ## Commands (repo root; usage in each script's header)
 
@@ -26,8 +26,8 @@ node tools/lab-shots.mjs [clips] [--mode limb]   # Anim Lab screenshots → prot
 node tools/same-code.mjs | coverage.mjs | reflow.mjs | usage.mjs | lint.mjs | smoke.mjs
 ```
 
-Manual looks: the `prototypes` launch config serves port 8130; open `_dev/build.html` from a `--dev` build, set state
-with `DBG(...)` (API in `tools/dbg.js`; `DBG.lab(clip, frame, o)` for the Lab), then screenshot.
+Manual looks: the `prototypes` launch config serves port 8130; open a `--dev` build from `_dev/`, set state with
+`DBG(...)` (API in `tools/dbg.js`; `DBG.lab(clip, frame, o)` for the Lab), then screenshot.
 
 ## Gotchas
 
@@ -38,7 +38,8 @@ with `DBG(...)` (API in `tools/dbg.js`; `DBG.lab(clip, frame, o)` for the Lab), 
 4. `--dev` builds auto-pause only on Esc. `npm run check`'s smoke turns every flag on (as K builds); a `--dev` build
    needs `--exp 42.01,…,42.06` for that. `DBG.start(1)` starts against the dummy; rounds open with an intro, so
    `DBG.play()` steps to play; `DBG.face`, `DBG.attack`, `DBG.ko` drive strikes; `DBG.down`, `DBG.settle`,
-   `DBG.stand` knockdowns; `DBG.reset`, `DBG.run(to, atk)`, `DBG.grab` S5.
+   `DBG.stand` knockdowns; `DBG.reset`, `DBG.run`, `DBG.grab` S5; `DBG.strike(pad, k)` K08.
+   K08's pad: X/Y/B strike, A jump, LB (4) grab, RB (5) reverse, LT (6) run, RT (7) crouch.
 5. `new-experiment.mjs` skips every `X<build>.NN` the register mentions: don't name future IDs there.
 6. The browser pane draws small and caches pages (reload with `?v=N`); `tools/lab-shots.mjs` gives full-size Lab shots.
 7. Search, don't read: `docs/code-history.md` (120 KB) and `Game Brief/Build_Register_Archive.md` (60 KB).

@@ -35,6 +35,9 @@ function duelFences(list){let A=duelArena(),U=duelU(),H=U*1.05,post=U*.22,rail=U
  for(let i=0;i<=n;i++){let a=A.x0+w*i/n,c=A.y0+w*i/n;for(let [px,pz] of [[a,A.y0],[a,A.y1],[A.x0,c],[A.x1,c]])P(list,SHAPE.box,M4.t(px,H/2,pz),[post,H,post],dark)}
  for(let y of [H*.45,H*.85])for(let [cx,cz,sx,sz] of [[A.cx,A.y0,w,rail],[A.cx,A.y1,w,rail],[A.x0,A.cy,rail,w],[A.x1,A.cy,rail,w]])P(list,SHAPE.box,M4.t(cx,y,cz),[sx,rail*1.6,sz],wood)}
 
+// Duel camera (K08): Fixed (the default) holds one shot of the whole arena, the fences and Fixed camera margin R round
+// them (the north side also a critter's or a fence's height, so a fighter at the north fence keeps its head), at Camera
+// pitch, for the whole duel; Framing is K07's below.
 // The framing camera: shared, never rotating, looking north at duelCamPitch. It frames both fighters with
 // duelCamMargin R round each (their heights included: a point h up shows like ground h ÷ tan(pitch) further north),
 // eased over duelCamEase s; never closer than a critter duelCamClose of the view's height, never wider than the
@@ -42,7 +45,10 @@ function duelFences(list){let A=duelArena(),U=duelU(),H=U*1.05,post=U*.22,rail=U
 let duelCamBox=null;
 function duelCamReset(){duelCamBox=null}
 function duelCamFit(r,pitch){return fitCamera(cam.cw,cam.ch,cam.cw*.94,cam.ch*.84,{rect:r,pitch,margin:0})}
+function duelCamFixed(){let S=settings,U=duelU(),A=duelArena(),m=S.duelCamFixMargin*U,tn=Math.tan(S.duelCamPitch*Math.PI/180),top=Math.max(U*1.05,...players.map(p=>crTop(p)));
+ return duelCamFit([A.x0-m,A.y0-m-top/tn,A.x1+m,A.y1+m],S.duelCamPitch)}
 function duelCam(dt){let S=settings,U=duelU(),A=duelArena(),m=S.duelCamMargin*U,pitch=S.duelCamPitch,tn=Math.tan(pitch*Math.PI/180),r=[1e9,1e9,-1e9,-1e9];
+ if(S.duelCamMode==='fixed'){duelCamBox=null;let q=duelCamFixed();return{eye:q.eye,T:q.T,proj:q.proj,cw:cam.cw,ch:cam.ch}}
  for(let p of players){let top=(p.z||0)+crTop(p);r=[Math.min(r[0],p.x-m),Math.min(r[1],p.y-m-top/tn),Math.max(r[2],p.x+m),Math.max(r[3],p.y+m)]}
  let k=duelCamBox?1-Math.exp(-dt*3/Math.max(.01,S.duelCamEase)):1;duelCamBox=duelCamBox?duelCamBox.map((v,i)=>v+(r[i]-v)*k):r;r=[...duelCamBox];
  // Closest: grow the box about its centre until a critter stands duelCamClose of the view tall.

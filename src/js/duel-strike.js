@@ -5,7 +5,9 @@
 // key), next a queued Attack, hit the fighters it struck, over once its active frames have passed, str the string's
 // landed-hit count. Attack pressed any time during a move queues the next; it starts duelChain frames after the
 // active frames, cutting the recovery. Without one the recovery plays out and the string resets; the roundhouse always
-// recovers fully. Nothing cancels a move. Running fast, crouched or airborne, Attack throws S5's context moves
+// recovers fully. K08's Strike buttons Split: the jab, hook and kick (the roundhouse) each have a button and chain in any
+// order, repeats too, up to 3 (str.k counts the string's moves; next is the queued move, the latest press winning); a
+// move keeps its own frames, damage and counter wherever it falls. Nothing cancels a move. Running fast, crouched or airborne, Attack throws S5's context moves
 // (src/js/duel-moves.js); rolling it does nothing. Every hit snaps to face the opponent within duelSnapRange and lunges forward during
 // its wind-up (the dummy's too, or its jab would fall short).
 // Hits: during the active frames a sphere (ANIM_MOVES rad, in R) rides the move's hand or foot on the retargeted pose
@@ -47,18 +49,20 @@ function duelLift(p,a,sp){let at=p.mv.atk;if(!at)return;let c=duelMoveCfg(at.i),
 // The nearest other living fighter.
 function duelFoe(p){let best=null,bd=Infinity;for(let q of players){if(q===p||!q.alive)continue;let d=len(q.x-p.x,q.y-p.y);if(d<bd){bd=d;best=q}}return best}
 function duelSnap(p){let q=duelFoe(p);if(!q)return;let dx=q.x-p.x,dy=q.y-p.y,d=len(dx,dy);if(d>1e-3&&d<=settings.duelSnapRange*duelU()){p.fx=dx/d;p.fy=dy/d}}
-// want caps the string's length (the dummy's setting; 3 for a player).
+// want caps the string's length (the dummy's setting; 3 for a player; Spar presses its own buttons); seq the moves a
+// Split dummy string throws.
 // S5's context moves set up their travel and height (duelCtxInit, src/js/duel-moves.js); the grab is not a strike.
 function duelStartStrike(p,i,prev){let m=p.mv;if(p.taunt)cancelTaunt(p);duelSnap(p);
- m.atk={i,n:++duelAtkSerial,next:false,hit:new Set(),over:false,landed:false,want:prev?prev.want:3,str:prev?prev.str:{hits:0}};if(DUEL_CTX[i])duelCtxInit(p,m.atk);
+ m.atk={i,n:++duelAtkSerial,next:null,hit:new Set(),over:false,landed:false,want:prev?prev.want:3,str:prev?prev.str:{hits:0,k:0}};if(i<3)m.atk.str.k++;
+ if(DUEL_CTX[i])duelCtxInit(p,m.atk);
  m.run=false;m.spd=0;p.vx=p.vy=0;m.crouch=false;if(i!==9)p.stats.strikes++;logEv('strike',p,{move:DUEL_MOVES[i]})}
 // The clip frame the move has reached (0 until the clip player has switched to it).
 function duelAtkFrame(p){let m=p.mv,a=m.atk;return a&&m.key==='atk'+a.n?m.pl.t*ANIM_FPS:0}
 function duelStrikeStep(p,i,dt){let m=p.mv,a=m.atk;if(DUEL_CTX[a.i]){duelCtxStep(p,i,dt);return}let c=duelMoveCfg(a.i),md=c.md,f=duelAtkFrame(p),U=duelU();
- if(i.attack&&a.i<2)a.next=true;if(p.dummy&&a.i+1<a.want)a.next=true;
+ if(i.attack&&a.i<3&&a.str.k<3)a.next=duelSplit()?i.strike:a.i+1;if(p.dummy&&!duelSparOn()&&a.i<3&&a.str.k<a.want)a.next=a.str.seq?.[a.str.k]??a.i+1;
  let lg=a.lunge??c.lunge;if(f<md.s&&lg){let T=md.s/ANIM_FPS/Math.max(.1,c.ss),v=lg*U/Math.max(.02,T);p.vx=p.fx*v;p.vy=p.fy*v;p.x+=p.vx*dt;p.y+=p.vy*dt}else p.vx=p.vy=0;
  if(!a.over&&f>=md.s+md.a){a.over=true;if(!a.landed&&!a.blocked)p.stats.whiffs++}
- if(a.next&&a.i<2&&a.over&&f>=md.s+md.a+settings.duelChain){duelStartStrike(p,a.i+1,a);return}
+ if(a.next!=null&&a.over&&f>=md.s+md.a+settings.duelChain){duelStartStrike(p,a.next,a);return}
  let clip=animLib()[c.clip],end=Math.min(md.s+md.a+md.r,clip?clip.frames-1:0);if(f>=end-1e-6&&m.key==='atk'+a.n)m.atk=null}
 // Hit-stun and knockback: no input while stunned; the knockback slides the body back, easing out over DUEL_KB_TIME.
 function duelKnockStep(p,dt){let k=p.mv.kb;if(!k)return;let u=1-k.t/k.T;if(u<=0){p.mv.kb=null;return}p.x+=k.vx*u*dt;p.y+=k.vy*u*dt;k.t+=dt}

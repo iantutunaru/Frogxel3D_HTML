@@ -124,8 +124,8 @@ function drawStartCircle(t){let c=$('#startCanvas'),{x,w,h}=fitCanvas(c),on=!$('
 // either keyboard's moves, the D-pad or a click select; Enter, Space, Push or A rebinds (then the next key binds; Esc
 // cancels). A key already used anywhere swaps with the edited one; reserved keys are refused. Holding Backspace (or
 // the button) for KB_HOLD restores the defaults. Esc, Ability or B goes back.
-// kungfu-combat: the duel's names for the same slots (Push jumps, Heavy crouches, Light attacks, the ability reverses
-// and blocks), and its pad: B crouches, Y grabs, Reverse / Block on RB or RT (one cell; Phase's is gone).
+// kungfu-combat: the duel's rows are duelKbRows (src/js/duel-set.js; K08's Run, Hook and Kick slots, the pad fixed,
+// Reverse / Block on RB only).
 const KB_ROWS=[['up','Move up'],['down','Move down'],['left','Move left'],['right','Move right'],['push',DUEL?'Jump':'Push/Dash'],['ability',DUEL?'Reverse / Block':'Block / Phase'],['light',
  DUEL?'Attack':'Light'],['heavy',DUEL?'Crouch':'Heavy'],['grab','Grab'],['taunt','Taunt']],KB_PAD={up:'L-Stick',down:'L-Stick',left:'L-Stick',right:'L-Stick',push:'A',light:'X',heavy:DUEL?'B':'Y',
  grab:DUEL?'Y':'B · LB',taunt:'D-pad'},KB_HOLD=1;
@@ -133,23 +133,24 @@ const KB_ROWS=[['up','Move up'],['down','Move down'],['left','Move left'],['righ
 const KB_PAD_ICO={up:'ls:up',down:'ls:down',left:'ls:left',right:'ls:right',push:'a',light:'x',heavy:DUEL?'b':'y',grab:DUEL?'y':'b lb',taunt:'dpad'};
 function kbPadKey(name){return EXP.menuStage?csBtn(name.toLowerCase()):`<i class="key">${name}</i>`}
 let kbSel={r:0,c:0},kbListen=null,kbFrom='menu',kbHold={on:false,t0:0,done:false},kbMouseHold=false;
-function kbCols(r){return KB_ROWS[r][0]==='ability'?DUEL?3:4:2}
+function kbRows(){return DUEL?duelKbRows():KB_ROWS}
+function kbCols(r){return!DUEL&&KB_ROWS[r][0]==='ability'?4:2}
 function openKeybinds(from){kbFrom=from;kbSel={r:0,c:0};kbListen=null;toggleControls(false);toggleTips(false);show('keybinds');renderKeybinds()}
 function closeKeybinds(){kbListen=null;if(kbFrom==='join'){show('join');renderJoin();toggleControls(true)}else if(kbFrom==='settings'){show('settings');sxOpen()}else goMainMenu();beep(500,.05,'triangle',.03)}
-function renderKeybinds(){let cell=(r,c,inner,cls='')=>`<button type="button" class="kb-cell${cls}${kbSel.r===r&&kbSel.c===c?' sel':''}" data-r="${r}" data-c="${c}">${inner}</button>`;
- $('#kbTable').innerHTML=`<span></span><span class="kb-colh">${keysets[0].short}</span><span class="kb-colh">${keysets[1].short}</span><span class="kb-colh">Gamepad</span>`+KB_ROWS.map(([a,
-  label],r)=>{let kb=c=>kbListen&&kbListen.set===c&&kbListen.action===a?cell(r,c,'<i class="key wide">Press a key…</i>',' listen'):cell(r,c,
+function renderKeybinds(){$('#kbTable').classList.toggle('dense',kbRows().length>10);let cell=(r,c,inner,cls='')=>`<button type="button" class="kb-cell${cls}${kbSel.r===r&&kbSel.c===c?' sel':''}" data-r="${r}" data-c="${c}">${inner}</button>`;
+ $('#kbTable').innerHTML=`<span></span><span class="kb-colh">${keysets[0].short}</span><span class="kb-colh">${keysets[1].short}</span><span class="kb-colh">Gamepad</span>`+kbRows().map(([a,
+  label,pk],r)=>{let kb=c=>kbListen&&kbListen.set===c&&kbListen.action===a?cell(r,c,'<i class="key wide">Press a key…</i>',' listen'):cell(r,c,
   `<i class="key${keyGlyph(keyBinds[c][a]).length>1?' wide':''}">${keyGlyph(keyBinds[c][a])}</i>`);
-  let pad=a==='ability'?`<span class="kb-pad">${cell(r,2,`${DUEL?'':'Block '}${kbPadKey(settings.blockPadButton?'RT':'RB')}`,' seg')}${DUEL?'':cell(r,3,`Phase ${kbPadKey(settings.phasePadButton?'RT':'RB')}`,' seg')}</span>`:`<span class="kb-pad fixed">${EXP.menuStage?KB_PAD_ICO[a].split(' ').map(k=>csBtn(...k.split(':'))).join(''):keycaps(KB_PAD[a].split(' · '),true)}</span>`;
-  if(a==='heavy'&&settings.attackMode!=='split')return `<span class="kb-label off">${label} <small>(Split only)</small></span>${kb(0).replace('kb-cell','kb-cell off')}${kb(1).replace('kb-cell','kb-cell off')}${pad.replace('kb-pad','kb-pad off')}`;
-  if(a==='light'&&settings.attackMode!=='split')label=settings.attackMode==='tap'?'Attack (tap/hold)':'Attack (Heavy)';
+  let pad=DUEL?duelKbPad(pk):a==='ability'?`<span class="kb-pad">${cell(r,2,`${DUEL?'':'Block '}${kbPadKey(settings.blockPadButton?'RT':'RB')}`,' seg')}${DUEL?'':cell(r,3,`Phase ${kbPadKey(settings.phasePadButton?'RT':'RB')}`,' seg')}</span>`:`<span class="kb-pad fixed">${EXP.menuStage?KB_PAD_ICO[a].split(' ').map(k=>csBtn(...k.split(':'))).join(''):keycaps(KB_PAD[a].split(' · '),true)}</span>`;
+  if(!DUEL&&a==='heavy'&&settings.attackMode!=='split')return `<span class="kb-label off">${label} <small>(Split only)</small></span>${kb(0).replace('kb-cell','kb-cell off')}${kb(1).replace('kb-cell','kb-cell off')}${pad.replace('kb-pad','kb-pad off')}`;
+  if(!DUEL&&a==='light'&&settings.attackMode!=='split')label=settings.attackMode==='tap'?'Attack (tap/hold)':'Attack (Heavy)';
   return `<span class="kb-label">${label}</span>${kb(0)}${kb(1)}${pad}`}).join('')}
-function kbNav(m){if(m==='act'){kbActivate();return}if(m==='up'||m==='down'){kbSel.r=(kbSel.r+(m==='down'?1:-1)+KB_ROWS.length)%KB_ROWS.length;
+function kbNav(m){if(m==='act'){kbActivate();return}if(m==='up'||m==='down'){let n=kbRows().length;kbSel.r=(kbSel.r+(m==='down'?1:-1)+n)%n;
  kbSel.c=Math.min(kbSel.c,kbCols(kbSel.r)-1)}else if(m==='left'||m==='right')kbSel.c=clamp(kbSel.c+(m==='right'?1:-1),0,kbCols(kbSel.r)-1);else return;beep(520,
  .035,'triangle',.025);renderKeybinds()}
-function kbActivate(){let {r,c}=kbSel;if(c<2){kbListen={set:c,action:KB_ROWS[r][0]};beep(700,.06,'triangle',.04)}else{let k=c===2?'blockPadButton':'phasePadButton';settings[k]=settings[k]?0:1;beep(settings[k]?760:600,.06,'triangle',.04)}renderKeybinds()}
+function kbActivate(){let {r,c}=kbSel;if(c<2){kbListen={set:c,action:kbRows()[r][0]};beep(700,.06,'triangle',.04)}else{let k=c===2?'blockPadButton':'phasePadButton';settings[k]=settings[k]?0:1;beep(settings[k]?760:600,.06,'triangle',.04)}renderKeybinds()}
 function kbCapture(code){if(code==='Escape'){kbListen=null;renderKeybinds();beep(400,.06,'triangle',.03);return}if(RESERVED_KEYS.has(code)){toast(`${keyGlyph(code)} is reserved for menus`);lockedBeep();return}
- let {set,action}=kbListen,prev=keyBinds[set][action],other=boundTo(code);if(other&&!(other.set===set&&other.action===action)){keyBinds[other.set][other.action]=prev;toast(`Swapped with ${keysets[other.set].short} · ${KB_ROWS.find(r=>r[0]===other.action)[1]}`,2200)}
+ let {set,action}=kbListen,prev=keyBinds[set][action],other=boundTo(code);if(other&&!(other.set===set&&other.action===action)){keyBinds[other.set][other.action]=prev;toast(`Swapped with ${keysets[other.set].short} · ${(DUEL?duelKbRows(true):KB_ROWS).find(r=>r[0]===other.action)[1]}`,2200)}
  keyBinds[set][action]=code;applyBinds();kbListen=null;renderKeybinds();beep(880,.06,'triangle',.045);beep(1175,.08,'triangle',.04,.05)}
 function restoreBindings(){keyBinds=DEFAULT_BINDS.map(b=>({...b}));applyBinds();settings.blockPadButton=DEFAULTS.blockPadButton;settings.phasePadButton=DEFAULTS.phasePadButton}
 function kbTick(now){let held=(keys.has('Backspace')||kbMouseHold)&&!kbListen,el=$('#kbRestore');if(!held){kbHold.on=false;kbHold.done=false;

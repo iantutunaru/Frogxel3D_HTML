@@ -1,8 +1,9 @@
 // ---------- Duel context moves (kungfu-combat, S5) ----------
 // One Attack button; the fighter's state picks the move (duelGroundAttack, duelAirAttack): next to a downed foe the
-// stomp (S3); crouched, once crouch has been held Sweep crouch hold s, the slide sweep (Soccer Tackle, a crouch held
-// less does nothing); running at Knee run speed or more, the flying knee (Flying Knee Punch Combo); otherwise the jab
-// (S2's string). In the air, once per jump, from Flying kick from s after takeoff until Flying kick until s before the
+// stomp (S3); crouched, once crouch has been held Sweep crouch hold s, the slide sweep (Soccer Tackle; K08: a press
+// before the hold is buffered and sweeps once it is reached, unless crouch is let go first); running at Knee run speed
+// (× Run speed) or more, the flying knee (Flying Knee Punch Combo); otherwise the jab (S2's string; K08's Split: the
+// button's strike). Under Split any strike button throws the context move. In the air, once per jump, from Flying kick from s after takeoff until Flying kick until s before the
 // landing, the flying kick (Flying Kick). Grab (R, L, pad Y) throws the grab (src/js/duel-grab.js). Each is one move
 // (p.mv.atk, with the string's hit spheres, catches and blocks): no chaining, the full recovery, a whiff punishable.
 // DUEL_CTX, per move: the clip frame it starts on (t0); the zones its sphere may hit; the frames it flies (the knee:
@@ -50,9 +51,10 @@ function duelCtxStep(p,i,dt){let m=p.mv,a=m.atk,X=DUEL_CTX[a.i],c=duelMoveCfg(a.
  let clip=animLib()[c.clip],end=Math.min(X.end??md.s+md.a+md.r,clip?clip.frames-1:0);if(on&&f>=end-1e-6){m.atk=null;if(!(p.z>0))m.st='ground'}}
 // Attack on the ground. Returns false when the press does nothing (a crouch held too briefly).
 function duelGroundAttack(p,i){let m=p.mv,S=settings,st=duelStompFoe(p);
- if(m.crouch||i.crouch){if(m.crouchT<S.duelSweepHold)return false;duelStartStrike(p,7)}
+ if(m.crouch||i.crouch){if(m.crouchT<S.duelSweepHold){m.sweepBuf=true;return false}m.sweepBuf=false;duelStartStrike(p,7)}
  else if(st){duelStartStrike(p,3);duelStompAim(p,st)}
- else duelStartStrike(p,m.run&&m.spd>=S.duelKneeSpeed*duelU()?6:0);return true}
+ else duelStartStrike(p,duelKneeFast(p)?6:duelSplit()?Math.max(0,i.strike):0);return true}
+function duelKneeFast(p){let m=p.mv;return m.run&&m.spd>=settings.duelKneeRun*settings.duelRunSpeed*duelU()}
 // Attack in the air: the flying kick, once per jump, inside its window.
 function duelAirAttack(p){let m=p.mv,S=settings,J=duelJump(),z=p.z||0,vz=p.vz||0,land=(vz+Math.sqrt(vz*vz+2*J.g*z))/J.g;
  if(m.flew||m.airT<S.duelFlyFrom||land<S.duelFlyLate)return false;m.flew=true;duelStartStrike(p,8);return true}
@@ -61,15 +63,40 @@ function duelAirAttack(p){let m=p.mv,S=settings,J=duelJump(),z=p.z||0,vz=p.vz||0
 // Dummy moves: String (S2's rhythm), Knee, Sweep, Flying kick, Grab or Mix (a random one each time). When its rhythm
 // fires it walks (or backs off) to the move's range (DUMMY_RANGE, R between centres), then throws it through the
 // fighter's own controls: the knee runs in and knees inside 3.2 R, the sweep crouches and sweeps, the flying kick jumps
-// toward you and kicks at the top, the grab grabs. Then it plants again. A plan gives up after 4 s.
+// toward you and kicks at the top, the grab grabs. Then it plants again (Spar's moves on). A plan gives up after 4 s.
 const DUMMY_RANGE={knee:6,sweep:3,flykick:4,grab:1.4};
-function duelDummyPick(){let v=settings.duelDummyMoves;return v==='mix'?['string','knee','sweep','flykick','grab'][Math.floor(Math.random()*5)]:v}
+function duelDummyPick(){let v=settings.duelDummyMoves;if(v==='spar')return'string';return v==='mix'?['string','knee','sweep','flykick','grab'][Math.floor(Math.random()*5)]:v}
 function duelDummyPlan(p,dt){let m=p.mv,P=m.plan,q=duelFoe(p),U=duelU(),S=settings,o={...DUEL_IDLE,def:false,pad:true};P.t+=dt;
  if(!q||P.t>4||m.st==='down'||m.st==='getup'||P.fired&&!m.atk&&m.st==='ground'){m.plan=null;return o}if(m.atk){P.fired=true;return o}
  let dx=q.x-p.x,dy=q.y-p.y,d=len(dx,dy)||1,ux=dx/d,uy=dy/d,R=DUMMY_RANGE[P.move]*U;
  if(P.ph==='range'){if(Math.abs(d-R)<.4*U){P.ph='go';P.t2=0}else{let s=d>R?.6:-.6;Object.assign(o,{x:ux*s,y:uy*s,mag:.6})}return o}
  P.t2+=dt;
- if(P.move==='knee'){Object.assign(o,{x:ux,y:uy,mag:1});if(m.spd>=S.duelKneeSpeed*U&&d<3.2*U)o.attack=true}
- else if(P.move==='sweep'){o.crouch=true;if(P.t2>S.duelSweepHold+.05)o.attack=true}
- else if(P.move==='flykick'){Object.assign(o,{x:ux*.6,y:uy*.6,mag:.6});if(!P.jumped){o.jump=true;P.jumped=true}else if(m.st==='air'&&(p.vz||0)<=0)o.attack=true}
+ if(P.move==='knee'){Object.assign(o,{x:ux,y:uy,mag:1,run:true});if(duelKneeFast(p)&&d<3.2*U){o.attack=true;o.strike=0}}
+ else if(P.move==='sweep'){o.crouch=true;if(P.t2>S.duelSweepHold+.05){o.attack=true;o.strike=0}}
+ else if(P.move==='flykick'){Object.assign(o,{x:ux*.6,y:uy*.6,mag:.6});if(!P.jumped){o.jump=true;P.jumped=true}else if(m.st==='air'&&(p.vz||0)<=0){o.attack=true;o.strike=0}}
  else if(P.move==='grab')o.grab=true;return o}
+
+// ----- Spar (K08, the default Dummy moves) -----
+// Spar moves only through the fighter's own controls (duelSparInput, fed to duelMove as a player's input; Run too).
+// Between beats it walks toward a distance (R between centres) re-rolled in SPAR_BAND every 0.5–1 s, backing off
+// inside it and closing outside, and turns to face you when it stands. On each beat (a random Spar beat from–to s;
+// none while Dummy attacks is Off) it throws, by SPAR_MIX, a string of 1–3 hits (Split: each a random button) after
+// stepping in to SPAR_STRIKE R, or a context move through its plan (duelDummyPlan); with Dummy stomps on it walks to
+// your hips and stomps you when you are down (once per knockdown). Reversals, blocks, techs and get-ups follow the Dummy settings. It is never planted.
+const SPAR_BAND=[2,4],SPAR_STRIKE=2.6,SPAR_MIX=[['string',.55],['knee',.15],['sweep',.1],['flykick',.1],['grab',.1]];
+function duelSparOn(){return settings.duelDummyMoves==='spar'}
+function duelSparPick(){let r=Math.random();for(let [k,w] of SPAR_MIX)if((r-=w)<0)return k;return'string'}
+function duelSparInput(p,dt){let m=p.mv,S=settings,U=duelU(),q=duelFoe(p),o={...DUEL_IDLE,pad:true,def:duelDummyDef(p)},sp=m.spar??={tgt:3,reT:0,beat:null,go:null};
+ if(m.st==='down')return duelDummyDown(p);if(m.st==='getup'||!q)return o;if(m.plan)return{...duelDummyPlan(p,dt),def:o.def};
+ let dx=q.x-p.x,dy=q.y-p.y,d=len(dx,dy)||1,step=k=>Object.assign(o,{x:dx/d*k,y:dy/d*k,mag:Math.abs(k)}),press=k=>{o.attack=true;o.strike=k},g=sp.go,down=q.mv?.st==='down';
+ // A beat's string or stomp: step in, press, then press each next hit while the move plays (it queues).
+ if(g){g.t+=dt;if(g.t>3){sp.go=null;return o}
+  if(m.atk){let a=m.atk;g.sent=true;if(g.kind==='string'&&a.i<3&&a.next==null&&a.str.k<g.seq.length)press(g.seq[a.str.k]);return o}
+  if(g.sent||g.kind==='stomp'&&(!down||q.mv.down?.stomped)){sp.go=null;return o}
+  if(g.kind==='stomp'){if(duelStompFoe(p))press(0);else{let h=ragShape(q.mv.down.rg).hip,hx=h[0]-p.x,hy=h[1]-p.y,hd=len(hx,hy)||1;Object.assign(o,{x:hx/hd*.7,y:hy/hd*.7,mag:.7})}return o}
+  if(d<=SPAR_STRIKE*U)press(g.seq[0]);else step(.7);return o}
+ if(m.atk||m.stun>0)return o;
+ if(S.duelDummyAttack!=='off'&&(sp.beat??=rand(Math.min(S.duelSparMin,S.duelSparMax),Math.max(S.duelSparMin,S.duelSparMax)),(sp.beat-=dt)<=0)){sp.beat=null;
+  if(down){if(S.duelDummyStomps)sp.go={kind:'stomp',t:0}}else{let mv=duelSparPick(),n=1+Math.floor(Math.random()*3);
+   if(mv==='string')sp.go={kind:'string',t:0,seq:Array.from({length:n},(_,k)=>duelSplit()?Math.floor(Math.random()*3):k)};else m.plan={move:mv,ph:'range',t:0}}return o}
+ if((sp.reT-=dt)<=0){sp.tgt=rand(...SPAR_BAND);sp.reT=rand(.5,1)}let e=d/U-sp.tgt;if(Math.abs(e)>.3)step(e>0?.6:-.6);return o}

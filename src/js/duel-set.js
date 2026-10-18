@@ -5,13 +5,14 @@
 const DUEL_HIDDEN=new Set(['round','move','block','phase','combat','traffic','streets','bounds','death','slapstick','indicators','camera']);
 const DUEL_TAB={id:'duel',g:'fighting',name:'Duel',pv:[],secs:[
  {s:'Movement',rows:[
-  {k:'duelWalkSpeed',l:'Walk speed',r:[2,12,0.5],b:1,h:'R per second. R is a critter\'s body radius'},
+  {k:'duelRunInput',l:'Run input',o:[['button','Button'],['auto','Auto (K07)']],b:1,h:'Button: hold Run (pad LT) with a direction to run; without it the stick walks, its tilt setting the speed. Auto: K07\'s, a full stick (or a key held) runs'},
+  {k:'duelWalkSpeed',l:'Walk speed',r:[2,12,0.5],b:1,h:'R per second at full tilt. R is a critter\'s body radius'},
   {k:'duelRunSpeed',l:'Run speed',r:[6,24,0.5],b:1,h:'R per second, once the run starts'},
   {k:'duelCrouchSpeed',l:'Crouch-walk speed',r:[1,8,0.5],b:1,h:'R per second while crouched'},
   {k:'duelAccelTime',l:'Time to run speed',r:[0,0.6,0.05],h:'Seconds from standing to full run speed'},
   {k:'duelStopTime',l:'Time to stop',r:[0,0.4,0.05],h:'Seconds from full run speed to standing'},
-  {k:'duelRunDelay',l:'Keyboard walk before running',r:[0,1,0.05],b:1,h:'Seconds a direction key is held before the run starts'},
-  {k:'duelRunTilt',l:'Stick tilt that runs',r:[0.5,1,0.05],h:'A tilt this far runs at once; less walks, scaled by the tilt'}]},
+  {k:'duelRunDelay',l:'Keyboard walk before running',r:[0,1,0.05],b:1,n:'duelRunAuto',h:'Seconds a direction key is held before the run starts'},
+  {k:'duelRunTilt',l:'Stick tilt that runs',r:[0.5,1,0.05],n:'duelRunAuto',h:'A tilt this far runs at once; less walks, scaled by the tilt'}]},
  {s:'Jump',rows:[
   {k:'duelJumpHeight',l:'Jump height',r:[0.4,3,0.1],b:1,h:'R from the floor to the feet at the top'},
   {k:'duelJumpTime',l:'Air time',r:[0.3,1.2,0.05],b:1,h:'Seconds from takeoff to landing'},
@@ -27,23 +28,26 @@ const DUEL_TAB={id:'duel',g:'fighting',name:'Duel',pv:[],secs:[
   {k:'duelCadence',l:'Cadence ×',r:[0.5,3,0.1],b:1,h:'Higher: quicker, shorter steps. Lower: longer, rubbery strides. Planted feet never slide either way'},
   {k:'duelStepLift',l:'Step lift ×',r:[1,5,0.25],h:'How much higher than a human\'s each walking and running step lifts; the chibi\'s short legs need more to read as steps'}]},
  {s:'Camera',rows:[
+  {k:'duelCamMode',l:'Duel camera',o:[['fixed','Fixed'],['framing','Framing (K07)']],b:1,h:'Fixed: one shot of the whole arena for the whole duel. Framing: K07\'s, following both fighters'},
   {k:'duelCamPitch',l:'Camera pitch',r:[20,70,1],b:1,h:'Degrees below the horizon. The camera never turns'},
-  {k:'duelCamMargin',l:'Framing margin',r:[1,6,0.25],h:'R of room kept round each fighter'},
-  {k:'duelCamClose',l:'Closest zoom',r:[0.1,0.5,0.01],h:'The most of the view\'s height one critter may fill'},
-  {k:'duelCamEase',l:'Camera easing',r:[0,1,0.05],h:'Seconds the camera takes to catch up'}]},
+  {k:'duelCamFixMargin',l:'Fixed camera margin',r:[0,6,0.25],b:1,n:'duelCamFixed',h:'R of room kept round the fences'},
+  {k:'duelCamMargin',l:'Framing margin',r:[1,6,0.25],n:'duelCamFraming',h:'R of room kept round each fighter'},
+  {k:'duelCamClose',l:'Closest zoom',r:[0.1,0.5,0.01],n:'duelCamFraming',h:'The most of the view\'s height one critter may fill'},
+  {k:'duelCamEase',l:'Camera easing',r:[0,1,0.05],n:'duelCamFraming',h:'Seconds the camera takes to catch up'}]},
  {s:'Arena',rows:[
   {k:'duelArenaSize',l:'Arena size',r:[16,34,1],b:1,h:'R across the fenced square'},
   {k:'duelDummy',l:'Sparring dummy (dev)',c:1,b:1,h:'One player can start alone against a standing dummy. Also under Match options'},
-  {k:'duelDummyAttack',l:'Dummy attacks',o:[['off','Off'],['steady','Steady'],['random','Random']],b:1,h:'Steady strikes every interval while you are in its range; Random waits a random time between the two limits'},
-  {k:'duelDummyEvery',l:'Dummy interval',r:[.5,4,.1],b:1,h:'Seconds between the dummy\'s strings (Steady), counted while you are in range'},
-  {k:'duelDummyMin',l:'Dummy random from',r:[.3,4,.1],h:'Shortest wait (Random)'},
-  {k:'duelDummyMax',l:'Dummy random to',r:[.5,6,.1],h:'Longest wait (Random)'},
-  {k:'duelDummyString',l:'Dummy string length',o:[[1,'1: jab'],[2,'2: jab, hook'],[3,'3: full string'],[0,'Random']],b:1,h:'How many hits of the jab, hook, roundhouse string each attack throws'}]},
+  {k:'duelDummyAttack',l:'Dummy attacks',o:[['off','Off'],['steady','Steady'],['random','Random']],b:1,h:'Steady strikes every interval while you are in its range; Random waits a random time between the two limits. Spar (Dummy moves) keeps its own beat; Off still stops it'},
+  {k:'duelDummyEvery',l:'Dummy interval',r:[.5,4,.1],b:1,n:'duelNotSpar',h:'Seconds between the dummy\'s strings (Steady), counted while you are in range'},
+  {k:'duelDummyMin',l:'Dummy random from',r:[.3,4,.1],n:'duelNotSpar',h:'Shortest wait (Random)'},
+  {k:'duelDummyMax',l:'Dummy random to',r:[.5,6,.1],n:'duelNotSpar',h:'Longest wait (Random)'},
+  {k:'duelDummyString',l:'Dummy string length',o:[[1,'1: jab'],[2,'2: jab, hook'],[3,'3: full string'],[0,'Random']],b:1,n:'duelNotSpar',h:'How many hits of the jab, hook, roundhouse string each attack throws'}]},
  {s:'Strikes',rows:[
+  {k:'duelStrikeButtons',l:'Strike buttons',o:[['split','Split'],['one','One (K07)']],b:1,h:'Split: X jab, Y hook, B kick (the roundhouse), chained in any order up to 3 hits; any of them throws the context move. One: K07\'s Attack (X) string, jab → hook → roundhouse'},
   {k:'duelSsJab',l:'Jab startup speed',r:[.5,4,.1],b:1,h:'How fast the jab\'s wind-up plays (× the clip). The rest of the move plays at 1×'},
   {k:'duelSsHook',l:'Hook startup speed',r:[.5,4,.1],b:1,h:'How fast the hook\'s wind-up plays (× the clip)'},
   {k:'duelSsKick',l:'Roundhouse startup speed',r:[.5,4,.1],b:1,h:'How fast the roundhouse\'s wind-up plays (× the clip)'},
-  {k:'duelChain',l:'String chain point',r:[0,12,1],b:1,h:'Frames after a hit\'s active frames where a queued Attack starts the next hit, cutting the recovery. Attack pressed any time during a hit queues the next'},
+  {k:'duelChain',l:'String chain point',r:[0,12,1],b:1,h:'Frames after a hit\'s active frames where a queued strike starts the next hit, cutting the recovery. A strike pressed any time during a hit queues the next (Split: the latest press)'},
   {k:'duelSnapRange',l:'Snap range',r:[2,12,.5],h:'R between body centres within which each hit turns to face the opponent'},
   {k:'duelLungeJab',l:'Jab lunge',r:[0,1.5,.05],h:'R the jab steps forward during its wind-up'},
   {k:'duelLungeHook',l:'Hook lunge',r:[0,1.5,.05],h:'R the hook steps forward'},
@@ -118,10 +122,10 @@ const DUEL_TAB={id:'duel',g:'fighting',name:'Duel',pv:[],secs:[
   {k:'duelBreakStun',l:'Guard break stagger',r:[.2,2,.05],b:1,h:'Seconds a broken guard leaves the fighter dizzy, with no input and hittable'},
   {k:'duelBreakRefill',l:'Guard after break',r:[0,1,.05],h:'Share of the guard back when the stagger ends'},
   {k:'duelBlockPose',l:'Block pose',o:[['body_block','Body Block (hands at the face)'],['block','Block (chest guard)'],['outward_block','Outward Block (forearm up)']],b:1,h:'The pose held while blocking'},
-  {k:'duelDummyReverse',l:'Dummy reverses',o:[['off','Off'],['always','Always'],['half','50% per strike']],b:1,h:'The dummy presses just as your strike\'s active frames come'},
-  {k:'duelDummyBlock',l:'Dummy blocks',o:[['off','Off'],['always','Always'],['half','50% per strike']],b:1,h:'Rolled after the reversal: the dummy holds block from your wind-up to 0.3 s after your string'}]},
+  {k:'duelDummyReverse',l:'Dummy reverses',o:[['off','Off'],['always','Always'],['half','50% per strike'],['quarter','25% per strike']],b:1,h:'The dummy presses just as your strike\'s active frames come'},
+  {k:'duelDummyBlock',l:'Dummy blocks',o:[['off','Off'],['always','Always'],['half','50% per strike'],['quarter','25% per strike']],b:1,h:'Rolled after the reversal (25%: of all strikes, so with both on 25% it reverses a quarter and blocks a quarter): the dummy holds block from your wind-up to 0.3 s after your string'}]},
  {s:'Context moves',rows:[
-  {k:'duelKneeSpeed',l:'Knee run speed',r:[6,24,.5],b:1,h:'R per second a run must reach for Attack to throw the flying knee; slower, it jabs'},
+  {k:'duelKneeRun',l:'Knee run speed ×',r:[.3,1,.05],b:1,h:'× Run speed a run must reach for a strike to throw the flying knee; slower, it strikes'},
   {k:'duelSsKnee',l:'Knee startup speed',r:[.5,4,.1],b:1,h:'How fast the knee\'s takeoff plays (× the clip, frames 12–24)'},
   {k:'duelKneeDist',l:'Knee travel',r:[0,8,.25],b:1,h:'R the knee carries on, easing out by its landing'},
   {k:'duelKneeLeap',l:'Knee leap',r:[0,2,.05],h:'R the body rises at the top of the leap. Bodies pass under it'},
@@ -131,7 +135,7 @@ const DUEL_TAB={id:'duel',g:'fighting',name:'Duel',pv:[],secs:[
   {k:'duelKnockKnee',l:'Knee knockback',r:[0,6,.1],h:'R the knockdown launches the body'},
   {k:'duelStopKnee',l:'Knee hit-stop',r:[0,250,5],h:'Milliseconds'},
   {k:'duelKdKnee',l:'Knee knocks down',c:1,h:'Off: hit-stun and knockback instead'},
-  {k:'duelSweepHold',l:'Sweep crouch hold',r:[0,.6,.05],b:1,h:'Seconds crouch must be held before Attack sweeps; a quicker press does nothing'},
+  {k:'duelSweepHold',l:'Sweep crouch hold',r:[0,.6,.05],b:1,h:'Seconds crouch must be held before a strike sweeps; a quicker press is held and sweeps once the hold is reached (let go of crouch first and nothing comes)'},
   {k:'duelSsSweep',l:'Sweep startup speed',r:[.5,4,.1],b:1,h:'How fast the drop into the slide plays (frames 6–13)'},
   {k:'duelSweepDist',l:'Sweep slide',r:[0,8,.25],b:1,h:'R the slide travels, along the clip\'s own burst'},
   {k:'duelDmgSweep',l:'Sweep damage',r:[0,60,1],b:1,h:'Before the zone ×. Hits the legs only, always knocks down, goes under a block, never caught'},
@@ -147,7 +151,9 @@ const DUEL_TAB={id:'duel',g:'fighting',name:'Duel',pv:[],secs:[
   {k:'duelKnockFlyKick',l:'Flying kick knockback',r:[0,6,.1],h:'R the knockdown launches the body'},
   {k:'duelStopFlyKick',l:'Flying kick hit-stop',r:[0,250,5],h:'Milliseconds'},
   {k:'duelKdFlyKick',l:'Flying kick knocks down',c:1,h:'Off: hit-stun and knockback instead'},
-  {k:'duelDummyMoves',l:'Dummy moves',o:[['string','String'],['knee','Knee'],['sweep','Sweep'],['flykick','Flying kick'],['grab','Grab'],['mix','Mix']],b:1,h:'What the dummy\'s rhythm throws. Context moves walk it to their range first'}]},
+  {k:'duelDummyMoves',l:'Dummy moves',o:[['spar','Spar'],['string','String'],['knee','Knee'],['sweep','Sweep'],['flykick','Flying kick'],['grab','Grab'],['mix','Mix']],b:1,h:'Spar: steps in and out (2–4 R) and on its beat throws strings of 1–3 hits (55%) or a knee, sweep, flying kick or grab, through the fighter\'s own controls. The others: what the planted dummy\'s rhythm throws; context moves walk it to their range first'},
+  {k:'duelSparMin',l:'Spar beat from',r:[.2,4,.1],n:'duelSpar',h:'Shortest seconds between Spar\'s attacks'},
+  {k:'duelSparMax',l:'Spar beat to',r:[.3,6,.1],n:'duelSpar',h:'Longest seconds between Spar\'s attacks'}]},
  {s:'Grab and counters',rows:[
   {k:'duelGrabReach',l:'Grab reach',r:[.8,3,.05],b:1,h:'R between body centres within which the grab takes the opponent (inside 70° of its facing). Beats block and the reversal window'},
   {k:'duelGrabLunge',l:'Grab lunge',r:[0,2,.05],h:'R the grab shoots forward during its wind-up'},
@@ -181,15 +187,28 @@ const DUEL_TAB={id:'duel',g:'fighting',name:'Duel',pv:[],secs:[
   {k:'duelKoSlowX',l:'KO slow motion speed',r:[.1,1,.05],h:'Game speed during the KO slow motion'},
   {k:'duelRoundHold',l:'Round end hold',r:[1,5,.1],h:'Seconds from the KO to the next round. The winner cheers after 0.6 s'}]}]};
 // ----- The duel's Controls card (menus.js shows it in place of King of the Hill's rows) -----
+// K08: the Run row with Run input Button; Strikes (jab, hook, kick) under Strike buttons Split, Attack under One.
+const CTL_CTX='running: flying knee · crouched: slide sweep · in the air: flying kick · next to a downed foe: stomp · down: get-up kick';
 const CTL_ROWS_DUEL=[
- {ico:'move',name:'Move',desc:()=>'Walk · full stick, or keep a key held, to run',kb:i=>keysets[i].glyphs.move,pad:['L-Stick']},
+ {ico:'move',name:'Move',desc:()=>duelRunButton()?'Walk · the tilt sets the speed':'Walk · full stick, or keep a key held, to run',kb:i=>keysets[i].glyphs.move,pad:['L-Stick']},
+ {ico:'move',name:'Run',show:()=>duelRunButton(),desc:()=>'Hold with a direction · near full run a strike throws the flying knee',kb:i=>keysets[i].glyphs.run,pad:['LT']},
  {ico:'push',name:'Jump',desc:()=>'Keeps your speed · steer a little in the air',kb:i=>keysets[i].glyphs.push,pad:['A']},
- {ico:'heavy',name:'Crouch',desc:()=>'Hold · move while crouched to sneak · press while moving to roll · down: a direction rolls away',kb:i=>[keyGlyph(keysets[i].heavy)],pad:['B']},
- {ico:'light',name:'Attack',desc:()=>'Jab → hook → roundhouse · running: flying knee · crouched: slide sweep · in the air: flying kick · next to a downed foe: stomp · down: get-up kick',kb:i=>[keyGlyph(keysets[i].light)],pad:['X']},
- {ico:'block',name:'Reverse / Block',desc:()=>'Tap as a strike lands: punches are thrown, kicks caught by the leg, flying moves turned aside · hold to block (drains your guard; sweeps and grabs get through) · no mashing',kb:i=>keysets[i].glyphs.ability,pad:()=>[settings.blockPadButton?'RT':'RB']},
- {ico:'grab',name:'Grab',desc:()=>'Grab and take down · hold a direction to aim the throw · grabbed: press Grab to tech',kb:i=>[keyGlyph(keysets[i].grab)],pad:['Y']},
+ {ico:'heavy',name:'Crouch',desc:()=>'Hold · move while crouched to sneak · press while moving to roll · down: a direction rolls away',kb:i=>keysets[i].glyphs.heavy,pad:['RT']},
+ {ico:'light',name:()=>duelSplit()?'Strikes':'Attack',desc:()=>(duelSplit()?'Jab, hook, kick: chain up to 3 in any order · ':'Jab → hook → roundhouse · ')+CTL_CTX,
+  kb:i=>duelSplit()?[keysets[i].light,keysets[i].hook,keysets[i].kick].map(keyGlyph):keysets[i].glyphs.light,pad:()=>duelSplit()?['X','Y','B']:['X']},
+ {ico:'block',name:'Reverse / Block',desc:()=>'Tap as a strike lands: punches are thrown, kicks caught by the leg, flying moves turned aside · hold to block (drains your guard; sweeps and grabs get through) · no mashing',kb:i=>keysets[i].glyphs.ability,pad:['RB']},
+ {ico:'grab',name:'Grab',desc:()=>'Grab and take down · hold a direction to aim the throw · grabbed: press Grab to tech',kb:i=>keysets[i].glyphs.grab,pad:['LB']},
  {ico:'taunt',name:'Taunt',desc:()=>settings.tauntLevel<=0?'Off in Settings':'Pull a cheeky face',kb:i=>keysets[i].glyphs.taunt,pad:['D-pad']},
  {ico:'pause',name:'Pause',desc:()=>'',kb:()=>['Esc'],pad:['Start']}];
+// K08: the Key Bindings rows (menus.js): [slot, label, pad icon]. Hook and Kick only under Split, Run only under Run
+// input Button (all: every slot, for the swap toast). The pad column is fixed; Reverse / Block is RB only.
+function duelKbRows(all){let sp=all||duelSplit(),rb=all||duelRunButton();return[['up','Move up','ls:up'],['down','Move down','ls:down'],['left','Move left','ls:left'],
+ ['right','Move right','ls:right'],...rb?[['run','Run','lt']]:[],['push','Jump','a'],['heavy','Crouch','rt'],['light',sp?'Jab':'Attack','x'],
+ ...sp?[['hook','Hook','y'],['kick','Kick','b']]:[],['ability','Reverse / Block','rb'],['grab','Grab','lb'],['taunt','Taunt','dpad']]}
+function duelKbPad(k){return`<span class="kb-pad fixed">${EXP.menuStage?csBtn(...k.split(':')):keycaps([k==='dpad'?'D-pad':k.startsWith('ls')?'L-Stick':k.toUpperCase()],true)}</span>`}
+// K08's settings that grey out rows (sxOff; their text in setx.js's SX_NEED_TEXT).
+Object.assign(TRAFFIC_NEEDS,{duelRunAuto:()=>!duelRunButton(),duelCamFixed:()=>settings.duelCamMode==='fixed',duelCamFraming:()=>settings.duelCamMode!=='fixed',
+ duelSpar:()=>duelSparOn(),duelNotSpar:()=>!duelSparOn()});
 {let keep=SX_TABS.filter(t=>!DUEL_HIDDEN.has(t.id));SX_TABS.length=0;SX_TABS.push(...keep);
  let rules=SX_TABS.find(t=>t.id==='rules');if(rules)rules.secs=rules.secs.filter(s=>s.s==='Lobby');
  let ctl=SX_TABS.find(t=>t.id==='controls');if(ctl)for(let s of ctl.secs)s.rows=s.rows.filter(r=>r.btn);

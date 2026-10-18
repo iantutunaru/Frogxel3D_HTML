@@ -20,10 +20,9 @@
 const DUEL_CTR={clip:'shoulder_throw_aggressor',a:58,rel:98,b:115},DUEL_CATCH_PART={haL:4,haR:5,ftL:6,ftR:7},DUEL_PIN_EASE=.15,DUEL_PIN_DAMP=.88,
  DUEL_BLOCK_POSE={block:['block',20],body_block:['body_block',36],outward_block:['outward_block',26]},DUEL_SWEEP=[8,20];
 function duelDefFresh(){return{held:false,prev:false,win:0,blk:false,lock:0,caught:false,guard:settings.duelGuard,wait:0,stag:0,flashT:-9}}
-// The button: the Ability key, or RB (RT past half its travel, until it drops under 40%).
+// The button: the Ability key, or RB (K08: RT crouches, so its option went).
 function duelDefHeld(p){let j=p.input;if(j.type==='keyboard'){let k=keysets[j.keyset];return keys.has(k.ability)||pressed.has(k.ability)}
- if(j.type!=='pad')return false;let g=navigator.getGamepads?.()[j.pad];if(!g)return false;if(!settings.blockPadButton)return!!g.buttons[PAD_R1]?.pressed;
- let v=g.buttons[PAD_R2]?.value??0;return p.padTriggerHeld=v>=(p.padTriggerHeld?PAD_TRIGGER_OFF:PAD_TRIGGER_ON)}
+ if(j.type!=='pad')return false;let g=navigator.getGamepads?.()[j.pad];return!!g?.buttons[PAD_R1]?.pressed}
 function duelCanDefend(p,i){let m=p.mv;return m.st==='ground'&&!m.crouch&&!i.crouch&&!m.atk&&!m.ctr&&m.stun<=0&&m.def.stag<=0}
 function duelDefending(p){let d=p.mv?.def;return!!d&&(d.win>0||d.blk)}
 // Every step for a living fighter on its feet: the press, window, block, lockout and guard. Returns true while it
@@ -121,12 +120,15 @@ function duelThrowLaunch(rg,v,cx,cz,U,g,o){let S=settings,pv=rg.P[0],hx=v[0],hz=
  ragLaunch(rg,[(tx-pv[0])/T*DUEL_THROW_CARRY,vu,(tz-pv[2])/T*DUEL_THROW_CARRY],al>.05?turn/T*S.duelRevSpin:0,STEP,al>.05?ax.map(x=>x/al):null);return{x:hx,y:hz}}
 
 // ----- The sparring dummy's defence -----
-// Dummy reverses and Dummy blocks: Off, Always or Half (a 50% roll per strike; the reversal rolled first). Reversing,
-// it presses just as your strike's active frames come (and holds nothing); blocking, it holds from your wind-up to
-// 0.3 s after your string ends. It keeps the lockout and guard rules.
-function duelDummyDef(p){let S=settings,m=p.mv,d=m.def??=duelDefFresh(),q=duelFoe(p),a=q?.mv?.atk,roll=v=>v==='always'||v==='half'&&Math.random()<.5;
+// Dummy reverses and Dummy blocks: Off, Always, Half (a 50% roll per strike; the reversal rolled first) or K08's Quarter
+// (25% of all strikes: the block's roll covers the strikes the reversal left, so with both on Quarter it is 25% reverse,
+// 25% block, 50% neither). Reversing, it presses just as your strike's active frames come (and holds nothing);
+// blocking, it holds from your wind-up to 0.3 s after your string ends. It keeps the lockout and guard rules.
+const DUMMY_DEF_P={off:0,always:1,half:.5,quarter:.25};
+function duelDummyDef(p){let S=settings,m=p.mv,d=m.def??=duelDefFresh(),q=duelFoe(p),a=q?.mv?.atk,pr=DUMMY_DEF_P[S.duelDummyReverse]??0,
+  roll=(v,k=1)=>v==='quarter'?Math.random()<.25*k:v==='always'||v==='half'&&Math.random()<.5;
  if(m.stun>0||d.stag>0||m.st!=='ground'){d.plan=null;return false}
- if(a&&a.i!==3&&a.n!==d.seen){d.seen=a.n;d.plan=roll(S.duelDummyReverse)?'rev':roll(S.duelDummyBlock)?'blk':null}
+ if(a&&a.i!==3&&a.n!==d.seen){d.seen=a.n;d.plan=roll(S.duelDummyReverse)?'rev':roll(S.duelDummyBlock,pr<1?1/(1-pr):0)?'blk':null}
  if(a&&a.n===d.seen)d.idleT=0;else d.idleT=(d.idleT||0)+STEP;
  if(d.plan==='blk'){if(d.idleT>.3)d.plan=null;return true}
  if(d.plan==='rev'&&a&&a.n===d.seen){let c=duelMoveCfg(a.i),f=duelAtkFrame(q),pl=q.mv.pl,tta=(c.md.s-f)/ANIM_FPS/Math.max(.1,(pl.speed||1)*(pl.ss??c.ss));
