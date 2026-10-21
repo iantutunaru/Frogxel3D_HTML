@@ -1,5 +1,9 @@
 # Frogxel Build Register
 
+> **Register closed on 2026-10-21 at I42.** Experiments X42.01–X42.06 stay unsettled. Frogxel restarted from GDD
+> v1.0 in the new repo Frogxel Town Mayhem, whose playtest builds are listed in its `docs/builds.md`. No new rows
+> go here.
+
 Every integration build and experiment, with its version, status, and owner. Read this before creating a build. Update it in the same change that creates a build or settles an experiment.
 
 - Design authority: `Frogxel_GDD_v0.3.md`

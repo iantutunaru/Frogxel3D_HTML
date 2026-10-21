@@ -2,6 +2,9 @@
 
 One line per doc. Start from `HANDOFF.md` at the repo root.
 
+**This repo is frozen (2026-10-21).** The live project is `..\FrogxelTownMayhem`; its design authority is GDD v1.0
+(`Game Brief/Frogxel_GDD_v1.0.md` here is the record copy). Every doc below is history.
+
 | Doc | What it is | Read when |
 |---|---|---|
 | `HANDOFF.md` | current build, next step, commands, gotchas | every chat, first |

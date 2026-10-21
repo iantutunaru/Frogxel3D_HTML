@@ -1,5 +1,8 @@
 # Frogxel Prototype Roadmap
 
+> **Closed on 2026-10-21.** Superseded by GDD v1.0 (`Frogxel_GDD_v1.0.md`) and the roadmap of the new repo Frogxel
+> Town Mayhem (`..\..\FrogxelTownMayhem\docs\roadmap.md`). M1 never closed; this document is kept as history.
+
 Where the HTML prototype stands on the way to **Prototype 1.0**, the build handed to Unity as the game's working specification.
 
 - **Design authority:** `Frogxel_GDD_v0.3.md` says what the game is.
