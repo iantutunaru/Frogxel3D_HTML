@@ -18,6 +18,8 @@ One line per doc. Start from `HANDOFF.md` at the repo root.
 | `Game Brief/Playtests/` | session logs (`_template.md`), the 2026-10-04 tuning baseline | running or reading a playtest |
 | `Game Brief/Research/` | party-game research behind X39.14 to X39.17 and the lobby rebuild (`refs/` holds designer screenshots) | revisiting those mechanics; the lobby rebuild |
 | `Game Brief/Frogxel_GDD_v0.2.md`, `Multiplayer_Prize_Runner_GDD_v0.1.md` | frozen earlier GDDs | a parked design or rule v0.3 points to |
+| `docs/decisions/process.md` | setup and workflow decisions, `FH-Qnn` (from the 2026-11-29 agent-setup sync) | changing the setup or workflow |
+| `docs/sessions.md` | notes for a guided round in Chrome (tools, before a round) | the user tests a build by hand |
 | `docs/agents/issue-tracker.md` | how specs and tickets map onto the register | a skill asks for the issue tracker |
 | `docs/agents/domain.md` | where the domain language lives | a skill asks for domain docs |
 | `docs/workflow-overhaul.md` | the 2026-10-13 workflow overhaul: decisions and stage notes | changing the tooling or workflow |
