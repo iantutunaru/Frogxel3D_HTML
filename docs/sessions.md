@@ -15,7 +15,8 @@ from the browser pane: state, start a match, step, end rounds, fake pads, freeze
 
 ## Checklists and results
 
-none yet
+One file per round in `docs/sessions/`, named `<topic>-r<N>.md` (no tickets here), results under its
+`## Results`. Raw recordings and photos stay on the user's PC; only cut media (`docs/media/`) is committed.
 
 ## Writes and undo
 

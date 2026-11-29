@@ -1,0 +1,46 @@
+# Publishes the landing page and its builds to GitHub Pages on every push to main.
+# The site is site/index.html plus copies of the builds it links to; K08 comes from the kungfu-combat branch.
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble the site
+        run: |
+          mkdir -p _site/builds
+          cp site/index.html _site/
+          cp site/*.png _site/ 2>/dev/null || true
+          for n in 03 15 34 39 40 42; do cp "prototypes/$n-integration.html" _site/builds/; done
+          git fetch --depth=1 origin kungfu-combat
+          git show FETCH_HEAD:prototypes/K08-duel-play.html > _site/builds/K08-duel-play.html
+          touch _site/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

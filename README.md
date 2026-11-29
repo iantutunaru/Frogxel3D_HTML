@@ -1,0 +1,107 @@
+# Frogxel: a couch party brawler, prototyped with AI
+
+Brawl for the zone in the middle of a busy storybook avenue. Shove rivals into traffic, trade strikes and throws,
+block or slip through their attacks, and hold the zone alone long enough to win the round. 2 to 4 players on one
+screen, keyboard or gamepads.
+
+**[Play it in your browser](https://iantutunaru.github.io/Frogxel3D_HTML/)** (desktop Chrome or Edge; two players
+can share one keyboard)
+
+<!-- VIDEO: a 60 to 90 second gameplay clip and a GIF go here (see docs/sessions.md, "Gameplay video"). -->
+
+## How to play
+
+Click Play. Each player presses Push (F, / or A) to join, picks a critter, and presses Push again to ready up;
+then hold Enter or Start to begin. A round is won by holding the zone alone for 20
+seconds; the first player to win 2 rounds wins the match. Traffic and the map's edges are the biggest threats.
+
+| Action | Keyboard 1 | Keyboard 2 | Gamepad |
+| --- | --- | --- | --- |
+| Move | W A S D | Arrow keys | Left stick |
+| Push (no damage, knocks back) | F | / | A |
+| Light strike | G | . | X |
+| Heavy strike | T | ; | Y |
+| Grab and throw | R | L | B or LB |
+| Block or Phase (your loadout) | H | , | RB or RT |
+| Taunt | Y | K | D-pad |
+
+Keys can be rebound in the Controls menu. Esc pauses.
+
+## What this repo shows
+
+A prototype built in five weeks by two designers, with an AI coding agent writing the code, one playable build at a
+time:
+
+- **42 integration builds and 60 experiment builds** on `main`, from 13 Sep to 16 Oct 2026, every one still
+  playable from `prototypes/`. The design went from a dungeon prize race to a city traffic race to King of the
+  Hill, then from 2D to 3D.
+- **8 more builds** of a separate physical 1v1 duel experiment on the `kungfu-combat` branch (16 to 18 Oct).
+- **Every decision written down:** the design documents with each rule labelled LOCKED, PROTOTYPE DEFAULT or
+  PLAYTEST, a register of every build and experiment with its result, playtest reports with logged match data,
+  and decision logs.
+
+The landing page links six milestone builds, so you can see the game change from day one to the last build.
+
+## Built with AI
+
+Ian directed and designed; Claude Code (Opus 5.5) wrote the code in chats, one build or experiment per chat.
+
+**The numbers.** From 24 Sep to 21 Oct, measured from the chat logs with `tools/usage.mjs`:
+
+| | |
+| --- | --- |
+| Claude Code chats | 119 (968 prompts) |
+| Cost, API prices (ccusage) | $1,094 in total; median $6.62 a chat |
+| Build files added in that time | 82, about $13 each |
+| Median cost a chat, 3D era before the overhaul (5 to 12 Oct) | $11.77 |
+| Median cost a chat after the overhaul (13 to 21 Oct) | $4.14 |
+
+<!-- TODO(user): what built the 13 to 23 Sep builds (no Claude Code chat logs exist before 24 Sep). -->
+
+**How a build was made.**
+
+1. **Grilling round.** Before a build, the agent asks every open design question in one round, each with a
+   recommendation; the answers go into the design document or a decision log.
+2. **Spec, then build.** Bigger changes got a spec in `Game Brief/Specs/`; the agent built it as a new experiment
+   file beside the current build, so two versions could be played side by side.
+3. **Playtest.** The designers played it, often two players on gamepads. An in-game logger saved each match as
+   JSON (timings, deaths, ratings), and the agent turned the notes into a playtest report.
+4. **Settle.** Each experiment was adopted into the next integration build or binned, and the Build Register says
+   which and why.
+
+**Fixing the workflow when it got expensive.** By the 3D builds a chat cost twice as much as in 2D: one 1 MB HTML
+file, long chats, every check done by eye. On 13 Oct the cost was measured chat by chat
+([docs/token-baseline.md](docs/token-baseline.md)) and rebuilt the workflow
+([docs/workflow-overhaul.md](docs/workflow-overhaul.md)): the single file split into modules in `src/` with a build
+script, a lint, a smoke test in headless Chrome, and a debug hook (`window.DBG`) so the agent could check its own
+work. The median chat cost fell from $11.77 to $4.14.
+
+**Reused across projects.** The agents' shared rules and skills live in
+[ai-agent-setup](https://github.com/iantutunaru/ai-agent-setup); `AGENTS.md` here is this project's part.
+
+## Why it stopped
+
+On 21 Oct Frogxel was redesigned from scratch as a different game (a slapstick saboteur errands race), now built
+in a separate private repo. This prototype is frozen as it was; the X42 experiments on `main` were built and never
+settled.
+
+## Where things are
+
+| Path | What it holds |
+| --- | --- |
+| `prototypes/` | every build, one self-contained HTML file each; open one in Chrome to play it |
+| `src/` | the source of the builds from I40 on ([src/README.md](src/README.md) maps it) |
+| `Game Brief/` | design documents (GDD v0.1 to v0.3), roadmap, Build Register, specs, playtests |
+| `docs/` | decision logs, workflow and cost notes, [docs/INDEX.md](docs/INDEX.md) lists every doc |
+| `tools/` | build, lint, smoke test, debug hook, usage report |
+| branches | `main` (the game), `kungfu-combat` (the 1v1 duel), `lobby` (a parked lobby rebuild) |
+
+**Run it locally:** open `prototypes/42-integration.html` in Chrome. To rebuild from `src/`: Node 24, then
+`npm install` and `npm run check` (build, lint, smoke test).
+
+## Credits
+
+- **Ian Tutunaru:** design, direction, playtesting; built the prototype with Claude Code.
+- **Ivan Tutunaru:** co-designer, playtester, and builder of 9 of the 42 integration builds.
+
+All rights reserved, Ian and Ivan Tutunaru. The code and builds are here to read and play, not to reuse.

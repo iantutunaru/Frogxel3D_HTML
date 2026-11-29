@@ -14,7 +14,7 @@ Since the game went 3D (X39.04, 2026-10-05), chats cost $13.3 on average, agains
 - Long chats with many fix rounds: 31 of 44 3D-era chats went past 250k context.
 - No tooling: no build, lint, smoke check or debug hook; every pass waited on a manual look.
 
-This follows the Sparta STALKER overhaul (`E:\Documents\Claude\Sparta\stalker\docs\workflow-overhaul.md`), which
+This follows the same overhaul in another of the author's projects (an RTS prototype), which
 found the same thing: the cost was the workflow, not the platform.
 
 ## Decisions
@@ -79,7 +79,7 @@ The user decided each of these in the grilling session of 2026-10-13.
     - `Build_Register.md`: keeps the version rules, Planned, open experiments and the last few integrations. The
       I01-I38 and X11-X38 history moves to `Build_Register_Archive.md`.
     - `docs/agents/domain.md`: points at the GDD instead of a missing `CONTEXT.md`.
-13. **Chat habits** (as in Sparta STALKER, HANDOFF gotchas):
+13. **Chat habits** (as in the RTS project, HANDOFF gotchas):
     - Start a fresh chat for each playtest round and each stage; don't resume a long chat after a pause.
     - Past about 250k context, write the handoff and continue in a new chat.
     - Give subagents a narrow brief and a short return format, and prefer one subagent over many.
@@ -105,7 +105,7 @@ Scratch builds go to the git-ignored `prototypes/_dev/`; numbered builds are wri
 
 ## Stage notes
 
-- **Stage 0.** `usage.mjs` is a Node port of Sparta's `usage.py`, adding the `proto ~k` and `html w` columns.
+- **Stage 0.** `usage.mjs` is a Node port of the RTS project's `usage.py`, adding the `proto ~k` and `html w` columns.
 - **Stage 1.** `src/` holds `page.html`, `style.css`, `settings.html` and 41 files in `src/js/`. `src/README.md` maps
   what each holds, and `JS_ORDER` in `tools/build.mjs` is the run order. The build checks that each JS file parses on
   its own (so every file ends on a statement boundary) and that the joined script parses. `--check FILE` compares the

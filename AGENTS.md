@@ -4,10 +4,15 @@ Profile: code
 
 ## Status
 
-Reopened 2026-11-29 to prepare the repo for CV display: the latest prototype (`prototypes/42-integration.html`,
-I42 v0.31.0) presented and playable. No new gameplay is designed here; **Frogxel Town Mayhem** at
-`..\FrogxelTownMayhem` stays the live project (its `docs/GDD.md` is GDD v1.0, recorded here as
-`Game Brief/Frogxel_GDD_v1.0.md`).
+This is the project file the AI agents (Claude Code, Codex) read at the start of every chat; `CLAUDE.md` loads it
+together with the author's shared rules, which live in a separate repo
+([ai-agent-setup](https://github.com/iantutunaru/ai-agent-setup)).
+
+The prototype was built from 13 Sep to 21 Oct 2026, then frozen when Frogxel was redesigned from scratch (GDD
+v1.0, a private project, Frogxel Town Mayhem). Since 2026-11-29 the repo is a public portfolio piece: the latest
+build (`prototypes/42-integration.html`, I42 v0.31.0) is playable on GitHub Pages (`site/`, deployed by
+`.github/workflows/pages.yml`). No new gameplay is designed here; work here keeps the README, the landing page and
+the docs correct.
 
 ## Reading old material
 

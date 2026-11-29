@@ -68,3 +68,5 @@ Source: portfolio rounds 1 and 2 (the application itself is tracked outside this
 - **FH-Q26 Built in this chat.** README, Pages workflow and landing page, AGENTS.md and HANDOFF rewrites, measured
   AI numbers and the video checklist are made here; the user does the outward steps (force-push, push `lobby`,
   make the repo public, switch Pages on, record the video) from a short list.
+- **FH-Q27 Ivan's credit corrected.** The Build Register shows Ivan built I06 to I09, I12 to I15 and I23, so the
+  credit is "co-designer, playtester, and builder of 9 of the 42 integration builds" (replaces FH-Q21's wording).

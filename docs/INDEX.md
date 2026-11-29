@@ -2,12 +2,15 @@
 
 One line per doc. Start from `HANDOFF.md` at the repo root.
 
-**This repo is frozen (2026-10-21).** The live project is `..\FrogxelTownMayhem`; its design authority is GDD v1.0
-(`Game Brief/Frogxel_GDD_v1.0.md` here is the record copy). Every doc below is history.
+**Frozen since 2026-10-21; a public portfolio piece since 2026-11-29.** The live project is a separate private
+repo (Frogxel Town Mayhem, GDD v1.0). Every doc below is the prototype's history; `README.md` is the reader's
+entry point.
 
 | Doc | What it is | Read when |
 |---|---|---|
-| `HANDOFF.md` | current build, next step, commands, gotchas | every chat, first |
+| `README.md` | what the prototype is, how to play it, how it was built with AI | a reader's first stop |
+| `HANDOFF.md` | current build, branches, Pages, commands | every chat, first |
+| `site/index.html` | the GitHub Pages landing page (I42, milestone builds, K08) | changing what the site shows |
 | `AGENTS.md` | project rules (loaded through `CLAUDE.md`) | always loaded |
 | `src/README.md` | what each source file holds, in run order | finding where code lives |
 | `Game Brief/Frogxel_GDD_v0.3.md` | design authority, with LOCKED / PROTOTYPE DEFAULT / PLAYTEST labels | designing or changing gameplay |
