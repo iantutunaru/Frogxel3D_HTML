@@ -59,3 +59,12 @@ Source: portfolio rounds 1 and 2 (the application itself is tracked outside this
 - **FH-Q21 Ivan credited as co-designer and playtester.**
 - **FH-Q22 Video this week, screenshots as fallback.** A 20-minute recording session with a second player before
   applying; if none is free, publish with screenshots and add the video later.
+- **FH-Q23 The GDD v1.0 record copy never goes public.** `Game Brief/Frogxel_GDD_v1.0.md` (Frogxel Town Mayhem's
+  design, a private project) is removed from the three newest commits (`6963999` onward); older commits stay as
+  they are, and the user force-pushes `main` once before the repo goes public.
+- **FH-Q24 Pages: a landing page.** A big "Play I42" button, a strip of 4 to 6 milestone builds picked from the
+  Build Register and approved by the user, and the K08 duel from its branch.
+- **FH-Q25 The repo keeps its name** `Frogxel3D_HTML`.
+- **FH-Q26 Built in this chat.** README, Pages workflow and landing page, AGENTS.md and HANDOFF rewrites, measured
+  AI numbers and the video checklist are made here; the user does the outward steps (force-push, push `lobby`,
+  make the repo public, switch Pages on, record the video) from a short list.
