@@ -25,3 +25,37 @@ settled decision stands unless the user reopens it. Design decisions before 2026
 - **FH-Q07 Duplicate skills removed.** The 37 copies in `.agents/skills/` (36 identical to the global
   `mattpocock-skills` plugin 1.2.3, `retro` older than it) are deleted; the plugin serves them.
 - **FH-Q08 `skills-lock.json` removed** with them. `docs/agents/` stays: the plugin's skills read it.
+
+## Portfolio display (2026-11-29)
+
+Source: portfolio rounds 1 and 2 (the application itself is tracked outside this repo).
+
+- **FH-Q09 This repo is the process exhibit.** It shows how games are built with AI (builds, playtests, decision
+  logs, tests), one item in a portfolio, not the headline game: it is a PC couch party game for 2 to 4 local
+  players, with no bot and no touch controls.
+- **FH-Q10 Mobile-style games go elsewhere.** Small AI-built mobile-style games are a separate project and repo;
+  this repo works only on Frogxel.
+- **FH-Q11 Public with full history.** The repo goes public with its full history after a sweep for secrets,
+  local paths and private notes. Ivan Tutunaru, co-author, has agreed.
+- **FH-Q12 Playable on GitHub Pages.** The I42 build is served from this repo on GitHub Pages; itch.io may come
+  later.
+- **FH-Q13 Video for solo viewers, no bot.** A 60 to 90 second gameplay video and a GIF at the top of the README,
+  plus a controls card for two players on one keyboard, recorded by the user with a second player from a session
+  checklist.
+- **FH-Q14 README: game first, process as the body.** First screen: one-line pitch, video, play link. Then "Built
+  with AI" with measured numbers, how the loop works, why it stopped (the pivot to Frogxel Town Mayhem), and how
+  to run it locally. No em or en dashes.
+- **FH-Q15 No portfolio-target notes in this repo.** Notes about where the portfolio is sent stay outside it; this
+  log words its lines without them.
+- **FH-Q16 Process files stay on show.** AGENTS.md, CLAUDE.md, `.claude/`, `docs/agents/`, the decision logs, the
+  token baseline and `code-history.md` stay. AGENTS.md's Status is rewritten for a reader; the local path in
+  `docs/workflow-overhaul.md` becomes a plain description.
+- **FH-Q17 All three branches public.** `kungfu-combat` stays on GitHub, the user pushes `lobby`, and the README
+  lists all three directions.
+- **FH-Q18 No open licence.** An "All rights reserved, Ian and Ivan Tutunaru" notice.
+- **FH-Q19 AI cost and time numbers on show.** "Built with AI" gives chats, dollars and builds per week, re-measured
+  across the whole repo with `tools/usage.mjs`.
+- **FH-Q20 Link `iantutunaru/ai-agent-setup`** in "Built with AI".
+- **FH-Q21 Ivan credited as co-designer and playtester.**
+- **FH-Q22 Video this week, screenshots as fallback.** A 20-minute recording session with a second player before
+  applying; if none is free, publish with screenshots and add the video later.
