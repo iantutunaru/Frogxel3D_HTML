@@ -163,5 +163,5 @@ and the size hook stopped new questions at 250k just as the round was ready.
 - **Keys in a build:** `computer key` presses reach the game (Play, join, ready worked); a held Enter sent by
   script did not start the match. The builds' `logLive` and `session` are not globals.
 - **`measure.js` before `2026-12-01a`** misread a picture with `srcset`, recorded no scrollbar width and skipped
-  two-line blocks. Fixed in agent-setup on `ianis/web-check-measure-fixes` (FH-Q61 to FH-Q65); until that pull
-  request is merged, a chat on another PC or on `main` runs the old script: check `page.script`.
+  two-line blocks. Fixed in agent-setup (FH-Q61 to FH-Q65; pull request #17, merged 2026-12-01). A PC whose
+  setup has not pulled since runs the old script: check `page.script`.
