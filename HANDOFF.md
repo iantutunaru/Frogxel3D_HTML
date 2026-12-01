@@ -26,10 +26,7 @@ Prepared on 2026-12-01; `main` and `kungfu-combat` were rewritten (FH-Q23, FH-Q2
 The landing page audit's fixes are in (FH-Q40), so the steps can start. Ivan reads the fixed page: the local
 copy (`node tools/site.mjs`, then the `site` preview) or screenshots of it.
 
-1. Ivan reads and approves his credit lines (FH-Q36; on 2026-12-01 he asked to be taken off, then to be put
-   back, FH-Q72 to FH-Q74, so the lines stand as written; whether he approved their wording is not known): the README's Credits and line 32, the landing page's pitch
-   (now two paragraphs, his sentence word for word), its footer (a dated line was added) and the page's
-   structured data, which names him as contributor (name only). Change them first if he asks.
+1. Done: Ivan approved his credit lines as written (FH-Q75, 2026-12-01).
 2. `git push --force-with-lease origin main kungfu-combat`
 3. `git push -u origin lobby` and `git push origin kungfu-K08-reference`
 4. GitHub, repo Settings, General: change visibility to **Public**.
@@ -78,7 +75,7 @@ Thumbnails: `node tools/thumbs.mjs [ids]` rewrites `site/thumbs/` (each build's 
 
 **Left, in order**
 
-1. **The user's steps** under "Going public", from Ivan's read on.
+1. **The user's steps** under "Going public", from the push on (Ivan approved, FH-Q75).
 2. **Still open in the browser:** the other four builds' first screens with the link (the agent looked at
    screenshots of all seven; this chat looked at I42, K08 and I34); Back after a match on I40 (its handler is
    gone by text, never seen to fire); print preview; the favicon at a true 16 px; a real screen at 100%.

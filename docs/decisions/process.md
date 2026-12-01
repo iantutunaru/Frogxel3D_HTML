@@ -246,3 +246,11 @@ Source: the user's messages, passing on what Ivan asked.
   follow), then asked to be put back. All three removal commits are reverted, so the page, the README and the
   docs read as they did after the second round (FH-Q66 to FH-Q71). No history was rewritten. Not known: whether
   he has also approved the wording of his credit lines; that step stays in HANDOFF.
+
+## Ivan's approval (2026-12-01)
+
+Source: the user's message ("Ivan approved his contributions, so we can publish").
+
+- **FH-Q75 Ivan approves his credit lines as written.** The README's Credits and line 32, the landing page's
+  pitch and footer, and the structured data that names him as contributor stay unchanged. Closes the open point
+  of FH-Q72 to FH-Q74; the going-public steps (HANDOFF) can start at the push.
