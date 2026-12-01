@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Frogxel: a couch party brawler, prototyped with AI</title>
+<title>Frogxel: couch party brawler prototype</title>
 <meta name="description" content="Play Frogxel, a 2 to 4 player couch party brawler built in five weeks with an AI coding agent, and six builds that show how it changed.">
 <style>
   :root {
@@ -11,53 +11,58 @@
     --teal: #127a86; --teal-dark: #0d5f69; --accent: #e8743b;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.5 system-ui, "Segoe UI", Roboto, sans-serif; }
   a { color: var(--teal-dark); }
-  a:focus-visible, .btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  a:focus-visible, .btn:focus-visible { outline: 3px solid #b4501f; outline-offset: 3px; }
+  .build a:visited, footer a:visited { color: #6b4f8a; }
   .wrap { max-width: 1200px; margin: 0 auto; padding: 24px 24px 40px; }
 
   header.top { display: grid; grid-template-columns: 1fr 360px; gap: 32px; align-items: center; }
-  h1 { font-size: 40px; line-height: 1.1; margin: 0 0 8px; letter-spacing: -0.5px; }
-  h1 span { color: var(--teal); }
-  .pitch { font-size: 18px; max-width: 60ch; margin: 0 0 16px; color: var(--muted); }
-  .facts { margin: 0 0 20px; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 15px; }
+  h1 { font-size: 2.5rem; line-height: 1.1; margin: 0 0 8px; letter-spacing: -0.5px; }
+  h1 span { color: var(--muted); }
+  .pitch { font-size: 1.125rem; max-width: 54ch; margin: 0 0 16px; color: var(--muted); }
+  .facts { margin: 0 0 20px; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 0.9375rem; }
   .facts b { color: var(--ink); }
   .actions { display: flex; flex-wrap: wrap; gap: 12px; }
-  .btn { display: inline-block; padding: 12px 22px; border-radius: 10px; font-weight: 700; text-decoration: none; font-size: 17px; }
+  .btn { display: inline-block; padding: 12px 22px; border-radius: 10px; font-weight: 700; text-decoration: none; font-size: 1.0625rem; }
   .btn.primary { background: var(--teal); color: #fff; }
   .btn.primary:hover { background: var(--teal-dark); }
   .btn.secondary { border: 2px solid var(--teal); color: var(--teal-dark); background: transparent; }
   .btn.secondary:hover { background: #e6f2f3; }
   .hero { width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); display: block; }
-  .note { font-size: 14px; color: var(--muted); margin: 10px 0 0; }
+  .note { font-size: 0.875rem; color: var(--muted); margin: 10px 0 0; }
 
   main { display: grid; grid-template-columns: 310px 1fr; gap: 24px; margin-top: 28px; align-items: start; }
-  h2 { font-size: 22px; margin: 0 0 12px; }
+  h2 { font-size: 1.375rem; margin: 0 0 12px; }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; }
-  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.875rem; }
   th, td { text-align: left; padding: 5px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
   th { font-weight: 600; color: var(--muted); }
-  kbd { font: 600 13px/1 ui-monospace, Consolas, monospace; background: #efe8da; border: 1px solid #d8cfbd; border-radius: 4px; padding: 2px 5px; }
-  .card p { font-size: 14px; margin: 10px 0 0; color: var(--muted); }
+  kbd { font: 600 0.8125rem/1 ui-monospace, Consolas, monospace; background: #efe8da; border: 1px solid #d8cfbd; border-radius: 4px; padding: 2px 5px; }
+  .card p { font-size: 0.875rem; margin: 10px 0 0; color: var(--muted); }
 
   .builds { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; list-style: none; margin: 0; padding: 0; }
-  .build { background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; display: grid; grid-template-columns: 176px 1fr; }
+  .build { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; display: grid; grid-template-columns: 176px 1fr; }
   .build img { width: 176px; height: 99px; object-fit: cover; display: block; border-right: 1px solid var(--line); align-self: center; }
   .build div { padding: 8px 12px; display: flex; flex-direction: column; }
-  .build h3 { font-size: 15px; margin: 0; display: flex; justify-content: space-between; gap: 8px; }
+  .build h3 { font-size: 0.9375rem; margin: 0; display: flex; justify-content: space-between; gap: 8px; }
   .build h3 time { font-weight: 400; white-space: nowrap; }
-  .build time { font-size: 13px; color: var(--muted); }
-  .build p { font-size: 14px; line-height: 1.35; margin: 2px 0 4px; flex: 1; }
-  .build a { font-weight: 600; font-size: 14px; display: inline-block; padding: 4px 0; min-height: 24px; }
-  .lead { font-size: 15px; color: var(--muted); margin: -4px 0 14px; max-width: 75ch; }
+  .build time { font-size: 0.8125rem; color: var(--muted); }
+  .build p { font-size: 0.875rem; line-height: 1.35; margin: 2px 0 4px; flex: 1; }
+  .build a { font-weight: 600; font-size: 0.875rem; display: inline-block; padding: 4px 0; min-height: 24px; }
+  .build a::after { content: ""; position: absolute; inset: 0; }
+  .build h3 small { font-weight: 400; color: var(--muted); font-size: 0.8125rem; }
+  .lead { font-size: 0.9375rem; color: var(--muted); margin: -4px 0 14px; max-width: 75ch; }
 
-  footer { margin-top: 32px; font-size: 14px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; }
+  footer { margin-top: 32px; font-size: 0.875rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; }
 
-  @media (max-width: 960px) {
+  @media (max-width: 60em) {
     header.top, main { grid-template-columns: 1fr; }
   }
-  @media (max-width: 560px) {
-    h1 { font-size: 30px; }
+  @media (max-width: 35em) {
+    h1 { font-size: 1.875rem; }
+    .build a { padding: 10px 0; }
+    .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; }
     .builds { grid-template-columns: 1fr; }
     .build { grid-template-columns: 128px 1fr; }
     .build img { width: 128px; height: 72px; }
@@ -73,23 +78,24 @@
         alone to win the round. Built in five weeks by two designers with an AI coding agent writing the code.</p>
       <ul class="facts">
         <li><b>2 to 4 players</b>, one screen</li>
-        <li><b>42</b> integration builds</li>
+        <li><b>42</b> main builds</li>
         <li><b>60</b> experiments</li>
-        <li><b>13 Sep to 16 Oct 2026</b></li>
+        <li><b>13 Sep to 18 Oct 2026</b></li>
       </ul>
       <div class="actions">
         <a class="btn primary" href="builds/42-integration.html">Play the final build</a>
-        <a class="btn secondary" href="https://github.com/iantutunaru/Frogxel3D_HTML#built-with-ai">How it was built</a>
+        <a class="btn secondary" href="https://github.com/iantutunaru/Frogxel3D_HTML#built-with-ai">How it was built (GitHub)</a>
       </div>
-      <p class="note">Desktop Chrome or Edge, with a keyboard or gamepads. Two players can share one keyboard.</p>
+      <p class="note">Plays in a desktop browser with a keyboard or gamepads (tested in Chrome and Edge). Two players can share one keyboard.</p>
     </div>
     <img class="hero" src="thumbs/I42.jpg" width="640" height="360"
-         alt="Frogxel title screen: a mouse and a frog in front of a storybook town square, with the Play menu.">
+         alt="Frogxel title screen: a mouse and a frog in a storybook town">
   </header>
 
   <main>
-    <section class="card" aria-labelledby="controls">
+    <section aria-labelledby="controls">
       <h2 id="controls">How to play</h2>
+      <div class="card">
       <table>
         <thead><tr><th scope="col">Action</th><th scope="col">Player 1</th><th scope="col">Player 2</th><th scope="col">Pad</th></tr></thead>
         <tbody>
@@ -103,6 +109,7 @@
       </table>
       <p>Click Play. Press Push to join, pick a critter, press Push again to ready, then hold Enter or Start. Hold the
         zone alone for 20 seconds to win a round; two rounds win the match.</p>
+      </div>
     </section>
 
     <section aria-labelledby="builds">
@@ -111,37 +118,37 @@
       <ol class="builds">
         <li class="build">
           <img src="thumbs/I03.jpg" width="640" height="360" loading="lazy" alt="I03: a top-down dungeon with rivers, bridges and four coloured bases.">
-          <div><h3>I03 Dungeon race <time datetime="2026-09-13">13 Sep</time></h3>
+          <div><h3><span>Dungeon race <small>I03</small></span> <time datetime="2026-09-13">13 Sep</time></h3>
             <p>Grab treasure, cross rivers, carry it home.</p>
             <a href="builds/03-integration.html">Play I03</a></div>
         </li>
         <li class="build">
           <img src="thumbs/I15.jpg" width="640" height="360" loading="lazy" alt="I15: a city junction with traffic on two crossing roads.">
-          <div><h3>I15 City traffic <time datetime="2026-09-21">21 Sep</time></h3>
+          <div><h3><span>City traffic <small>I15</small></span> <time datetime="2026-09-21">21 Sep</time></h3>
             <p>Pivot to a city junction: cars are the hazard.</p>
             <a href="builds/15-integration.html">Play I15</a></div>
         </li>
         <li class="build">
           <img src="thumbs/I34.jpg" width="640" height="360" loading="lazy" alt="I34: a diagonal six-lane avenue with a capture zone in the middle.">
-          <div><h3>I34 King of the Hill <time datetime="2026-09-29">29 Sep</time></h3>
+          <div><h3><span>King of the Hill <small>I34</small></span> <time datetime="2026-09-29">29 Sep</time></h3>
             <p>Pivot to holding one zone on a busy avenue.</p>
             <a href="builds/34-integration.html">Play I34</a></div>
         </li>
         <li class="build">
           <img src="thumbs/I39.jpg" width="640" height="360" loading="lazy" alt="I39: a storybook street with critter players, health bars and the zone.">
-          <div><h3>I39 Storybook town <time datetime="2026-10-06">6 Oct</time></h3>
+          <div><h3><span>Storybook town <small>I39</small></span> <time datetime="2026-10-06">6 Oct</time></h3>
             <p>Strikes, throws, health, a storybook town.</p>
             <a href="builds/39-integration.html">Play I39</a></div>
         </li>
         <li class="build">
           <img src="thumbs/I40.jpg" width="640" height="360" loading="lazy" alt="I40: the 3D town with a parade ground lobby seen from above.">
-          <div><h3>I40 First 3D build <time datetime="2026-10-13">13 Oct</time></h3>
-            <p>The move to 3D, after the workflow overhaul.</p>
+          <div><h3><span>First 3D build <small>I40</small></span> <time datetime="2026-10-13">13 Oct</time></h3>
+            <p>The move to 3D, rebuilt in modules with tests.</p>
             <a href="builds/40-integration.html">Play I40</a></div>
         </li>
         <li class="build">
           <img src="thumbs/K08.jpg" width="640" height="360" loading="lazy" alt="K08: two critters facing off in a sand arena.">
-          <div><h3>K08 Kung fu duel <time datetime="2026-10-18">18 Oct</time></h3>
+          <div><h3><span>Kung fu duel <small>K08</small></span> <time datetime="2026-10-18">18 Oct</time></h3>
             <p>A side 1v1 experiment in physical fighting.</p>
             <a href="builds/K08-duel-play.html">Play K08</a></div>
         </li>
