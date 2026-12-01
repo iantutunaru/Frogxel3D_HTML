@@ -33,14 +33,18 @@ link goes on the CV and LinkedIn (FH-Q57). Only there does the GitHub link of T4
         Message or Follow.
       - At a stop line say: "That's far enough, thanks, let's go on." Say it only when they reach it.
       - Not stop lines: nothing on the landing page or in the games sends anything. A game's "Export Session"
-        saves a file to Downloads; let it happen and delete the file afterwards. A "Leave site?" dialog can
-        appear when leaving a game; it is part of what is tested, so let them choose.
-- [ ] Do not tell the participant about any known fault (for example that a game has no link back to the page,
-      or that the picture is not a button). Do not name any part of the page while they work.
+        saves a file to Downloads; let it happen and delete the file afterwards.
+- [ ] In the guest window, open the page's LinkedIn link once yourself and close that tab: it answers scripts
+      with an error code, so only a person can confirm it opens.
+- [ ] Do not tell the participant about anything you know of the page or the games (for example the small
+      "Frogxel: all builds" link in each game). Do not name any part of the page while they work.
 
-Automatic (done): [before the session: the assistant writes here the commit, the address, and that every link on
-the page answered there. The page and the games store and send nothing, so no traces need checking afterwards;
-the only thing a session can leave is a downloaded session file.]
+Automatic (done): checked 2026-12-01 on the live site, `https://iantutunaru.github.io/Frogxel3D_HTML/`, built
+by the Pages workflow from commit `7df6b96` (run succeeded). Of the page's 9 links, the seven builds and GitHub
+answered 200; LinkedIn answered 999, its reply to scripts (see Before). No build asks "Leave site?" any more (the
+site's copies have the handler taken out), and each build has a "Frogxel: all builds" link back. The page and the
+games store and send nothing, so no traces need checking afterwards; the only thing a session can leave is a
+downloaded session file.
 
 ## Welcome (3 min)
 
@@ -95,9 +99,9 @@ the round's start. If T1 never reached a Play click, note this task's first clic
 > has started.
 
 **T3 An earlier version.** Start: inside the game, where T2 ended. Ends when: an earlier version's first screen
-is showing, or 4 minutes. Note how they got back to the page (Back, a typed address, a closed tab, other),
-whether a "Leave site?" dialog appeared and what they chose, which version they picked and why, and whether they
-clicked the card's title, the picture or elsewhere on the card.
+is showing, or 4 minutes. Note how they got back to the page (Back, the game's "Frogxel: all builds" link, a
+typed address, a closed tab, other), which version they picked and why, and whether they clicked the card's
+title, the picture or elsewhere on the card.
 > This game went through several versions. Open an earlier one that looks interesting to you, as far as its
 > first screen.
 
@@ -142,7 +146,7 @@ Fill in as you watch. "What they did" is the evidence; "what they said" explains
 | First screen, look | | | | | | |
 | T1 Your usual minute | button / picture / other: | | | | first click __ s, chose at __ s | |
 | T2 Play it | | read the table first? met "two players"? joined side 2? | | | round started at __ | |
-| T3 An earlier version | way back: | "Leave site?" shown? chose: ; version: ; clicked title / picture / card: | | | | |
+| T3 An earlier version | way back: | version: ; clicked title / picture / card: | | | | |
 | T4 How it was made | | | | | | |
 | T5 Reach the author | | | | | | |
 | Closing 1 (describe it) | | | | | | |
