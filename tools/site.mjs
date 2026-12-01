@@ -3,6 +3,8 @@
 // prototypes/ and on the kungfu-combat branch are never changed; only the copies are:
 //   - each copy's <title> becomes the card's words with the build code ("Frogxel I03: Dungeon race");
 //   - a small fixed link "Frogxel: all builds" back to the landing page is added before </body>;
+//   - the site's tab icons are linked in <head> (without them the browser asks for /favicon.ico at the domain
+//     root, outside the project site, and gets a 404);
 //   - the "Leave site?" (beforeunload) handler is taken out of I40, I42 and K08;
 //   - K08 is published under a lower-case name, builds/k08-duel-play.html.
 // It stops with an error when anything it expects to change is not found, so a silent no-op is never published.
@@ -34,6 +36,10 @@ export const HOME_LINK = '<a href="../" id="frogxel-all-builds" style="position:
   + 'font:600 14px/1.2 system-ui,\'Segoe UI\',Roboto,sans-serif;color:#0d5f69;background:rgba(255,253,248,.92);'
   + 'border:1px solid #e4dccd;border-radius:8px;padding:4px 8px;text-decoration:none">Frogxel: all builds</a>';
 
+// The landing page's icon links, for pages one folder down (builds/) or at any depth (an absolute base).
+const icons = base => `<link rel="icon" href="${base}favicon.ico" sizes="16x16 32x32">\n`
+  + `<link rel="icon" href="${base}favicon.svg" type="image/svg+xml">\n`;
+
 class SiteError extends Error {}
 const fail = msg => { throw new SiteError(msg); };
 
@@ -63,18 +69,22 @@ export function patchBuild(html, b) {
     html = html.replace(UNLOAD, '/* leave-page handler removed in the published copy (tools/site.mjs) */');
   }
   if (html.includes('beforeunload')) fail(`${b.out}: a beforeunload handler is left that this script does not know`);
+  if (/rel=["']?icon/.test(html)) fail(`${b.out}: already links an icon; check before adding the site's`);
+  const heads = html.split('</head>').length - 1;
+  if (heads !== 1) fail(`${b.out}: expected one </head> for the icon links, found ${heads}`);
+  html = html.replace('</head>', icons('../') + '</head>');
   const end = html.lastIndexOf('</body>');
   if (end < 0) fail(`${b.out}: no </body> to put the link before`);
   return html.slice(0, end) + HOME_LINK + '\n' + html.slice(end);
 }
 
-const page = (title, body) => `<!doctype html>
+const page = (title, body, iconBase) => `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title}</title>
-<style>
+${icons(iconBase)}<style>
   body { margin: 0; background: #f7f1e6; color: #2b2a33; font: 1rem/1.5 system-ui, "Segoe UI", Roboto, sans-serif; }
   .wrap { max-width: 40rem; margin: 0 auto; padding: 2rem 1.5rem; }
   h1 { font-size: 2rem; line-height: 1.1; margin: 0 0 1rem; letter-spacing: -0.5px; }
@@ -112,9 +122,9 @@ function main() {
   }
 
   fs.writeFileSync(path.join(OUT, 'builds', 'index.html'), page('Frogxel builds',
-    '<h1>Frogxel builds</h1>\n<p><a href="../#builds">See all builds</a></p>'));
+    '<h1>Frogxel builds</h1>\n<p><a href="../#builds">See all builds</a></p>', '../'));
   fs.writeFileSync(path.join(OUT, '404.html'), page('Frogxel: page not found',
-    '<h1>Page not found</h1>\n<p><a href="/Frogxel3D_HTML/">Go to the Frogxel home page</a></p>'));
+    '<h1>Page not found</h1>\n<p><a href="/Frogxel3D_HTML/">Go to the Frogxel home page</a></p>', '/Frogxel3D_HTML/'));
   fs.writeFileSync(path.join(OUT, '.nojekyll'), '');
 
   // Every local address the landing page links to or loads must exist in _site.
