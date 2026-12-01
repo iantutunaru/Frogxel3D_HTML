@@ -1,5 +1,6 @@
 # Publishes the landing page and its builds to GitHub Pages on every push to main.
-# The site is site/ (index.html, thumbs/) plus copies of the builds it links to; K08 comes from the kungfu-combat branch.
+# tools/site.mjs assembles _site/ from site/ (the page, pictures, icons) and copies of the builds it links to, with
+# each copy's title, a link back to the page and no "Leave site?" handler; K08 comes from the kungfu-combat branch.
 name: Pages
 
 on:
@@ -23,12 +24,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: Assemble the site
         run: |
-          mkdir -p _site/builds
-          cp -r site/. _site/
-          for n in 03 15 34 39 40 42; do cp "prototypes/$n-integration.html" _site/builds/; done
           git fetch --depth=1 origin kungfu-combat
-          git show FETCH_HEAD:prototypes/K08-duel-play.html > _site/builds/K08-duel-play.html
-          touch _site/.nojekyll
+          git show FETCH_HEAD:prototypes/K08-duel-play.html > "$RUNNER_TEMP/K08-duel-play.html"
+          node tools/site.mjs --k08 "$RUNNER_TEMP/K08-duel-play.html"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
