@@ -127,3 +127,63 @@ Source: the grilling round that opened the full web-check of `site/index.html`.
   Fixes that change what the visitor sees or reads go to the user first.
 - **FH-Q44 The report is public, the working files are not.** The report is `docs/checks/landing-page-2026-12-01.md`,
   listed in `docs/INDEX.md`; the agents' files stay in `_audit/`, which git ignores.
+
+## Landing page findings round (2026-12-01)
+
+Source: the grilling round on the audit's report (`docs/checks/landing-page-2026-12-01.md`); finding numbers are
+the report's. The user took every recommendation. Each look pick names the rulebook ids it follows and the ids it
+bends, so a later check lists the bent ones under "Against a pick or a limit".
+
+- **FH-Q45 A plain line at Play on touch screens (finding 1).** Under `@media (pointer: coarse)`: "The game needs
+  a keyboard or a gamepad. Open this page on a computer to play." By touch, not by width: a tablet is wide and
+  has no keyboard, a narrow PC window has one. The button stays (FH-Q24). Follows forms-078, persuasion-087.
+- **FH-Q46 The page says a match needs two players (finding 2).** The start steps tell a visitor alone to join
+  Player 2 as well (Push is /) and ready both; the note says "A match needs two players; two can share a
+  keyboard." Follows persuasion-111 (rule). What the game shows a lone player is looked at in the browser during
+  the fixes.
+- **FH-Q47 The published build pages get a way home (findings 3, 4, 10).** One `pages.yml` step changes the
+  published copies only, the frozen sources stay as they are: (a) a small fixed link "Frogxel: all builds",
+  looked at over each game's own interface; (b) each `<title>` in the card's words ("Frogxel I03: Dungeon race");
+  (c) a `builds/index.html` and a `404.html`; (d) the builds' `beforeunload` handler is dropped (I42, I40, K08),
+  so Back never asks. Follows navigation-004, 028, 038, 039, 051, 062, 063, 064, 134, 055, 058, navigation-116
+  (rule) and navigation-019 (rule).
+- **FH-Q48 The h1 is "Frogxel couch party brawler prototype"** (finding 5), one line at 1280. Follows content-019,
+  content-047. Bends content-024: no extra "portfolio piece" line; the title and FH-Q55's dated footer line say it.
+- **FH-Q49 The pitch is two paragraphs** (finding 6), the second the credit sentence of FH-Q35 word for word.
+  Follows content-015.
+- **FH-Q50 The hero is a link, re-cropped, 404 px wide** (findings 7, 12). It links to the final build; the crop
+  ends above the debug labels; at 404 px its left edge lines up with the second build column. Replaces FH-Q33's
+  320 px. Follows images-015, images-034, layout-048, layout-051. Bends images-031 (the critters face the
+  viewer: it is the game's own title screen) and images-119 (no picture's colour is touched).
+- **FH-Q51 Play is the largest and the only teal button** (finding 11): 260 px wide with 19 px text; the GitHub
+  button's border in the grey ink. Follows forms-100, layout-136.
+- **FH-Q52 Body text at 16 px** (finding 13). Body text and the note 16 px; the keys, build codes and dates
+  14 px; the pitch stays 17 px and goes to 18 px only if it keeps its line count. Replaces FH-Q33's 15 px.
+  Follows type-078, type-113, accessibility-039.
+- **FH-Q53 FH-Q33's aim stands as the total target.** After all fixes the last card ends at or under 680 px at
+  1280x680, measured as a whole. The fix pass may take room from the page's 16 px top padding. If room runs out,
+  drop in this order: finding 23 (group spacing, spacing-008), finding 20 (one leading, type-142), the pitch
+  split (FH-Q49). A dropped fix is logged as bent with its id.
+- **FH-Q54 On a phone** (findings 25, 26, 15): side padding 15 px under 35em; the build list before the controls
+  card under 35em; the start steps a numbered list at every width. Follows phone-030, spacing-014, layout-137,
+  content-171. Bends nothing: the phone page keeps everything (content-219), only the order changes.
+- **FH-Q55 A dated footer line; four bends on purpose** (findings 31, 30, 12). "Prototype finished Oct 2026. Page
+  updated Dec 2026." Ivan's credit words are not touched. Follows trust-008. Bent, no change: no search box
+  (navigation-005, search-and-filters-006, content-049: eight pages, each linked from this one); the address
+  (navigation-130 (rule); FH-Q25 stands); the critters facing the viewer (images-031); ranges written with "to"
+  (type-220, the shared writing rule). The 310 px "How to play" column (type-135, type-229) stays as picked.
+- **FH-Q56 The extras, all five** (findings 34 to 38): link-preview tags with a picture (outside the rulebook;
+  visitors arrive from LinkedIn), `favicon.ico` and a home-screen icon (images-064, logo-038), structured data
+  and `<time>` (content-029), a print style (layout-100, type-247), the hero in three sizes and WebP
+  (images-040, 084, 091, 093, 107, 112, 113, 114, 137, 138, 141, speed-024).
+- **FH-Q57 The usability test runs on the public site,** after the fixes and before the link goes on the CV and
+  LinkedIn, about 30 minutes. It comes after "Going public" step 5; FH-Q40's order holds for the fixes.
+- **FH-Q58 The participant:** one to three outsiders, best someone who hires or works in games; one is enough to
+  start. A Windows PC, a Chrome guest window, keyboard only; five background lines written down, no recording;
+  English.
+- **FH-Q59 The rest of the findings go to the fix list as written:** 8, 9, 14, 16 to 24, 27 to 29, 32, 33, 39.
+- **FH-Q60 The words: all 14 rows of the report's table,** with four calls. The longer lead ("You can still play
+  every build; all are in the GitHub repo. These six show the design changing week by week.") only if the lead
+  keeps the lines it has now; the fact holds (`main` tracks 42 integration builds and 60 experiments under
+  `prototypes/`, K08 is on `kungfu-combat`). No extra portfolio line (FH-Q48). "five weeks" stays in words: the
+  sentence is settled with Ivan (FH-Q35). The note and the start steps carry FH-Q46's second player.
