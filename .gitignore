@@ -1,2 +1,5 @@
 node_modules/
 prototypes/_dev/
+
+# Raw Mixamo clips: never redistributed (Mixamo terms); the baked tracks in src/js/anim-data-*.js are committed
+assets/animations/

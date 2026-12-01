@@ -8,8 +8,8 @@ nothing is built here any more. `main` holds the record copy of GDD v1.0 and the
 
 **`kungfu-combat`**: the Lugaru-style 1v1 kung fu duel, cut from `main` at X42.06 (I42 v0.31.0) and frozen at K08
 (tag `kungfu-K08-reference`, `prototypes/K08-duel-play.html`; K09 and S6 were never built). Its design and the GDD
-v0.3 rules it overrode are in `Game Brief/Specs/kungfu-combat.md`; the source FBX clips are in
-`assets/animations/`. The planned rewrite of the duel, FrogxelDuel (`..\FrogxelDuel`), is frozen with docs only.
+v0.3 rules it overrode are in `Game Brief/Specs/kungfu-combat.md`; the source Mixamo FBX clips are
+not in the repo (download them into the gitignored `assets/animations/` to re-bake). The planned rewrite of the duel, FrogxelDuel (`..\FrogxelDuel`), is frozen with docs only.
 
 ## Reading the old prototype
 

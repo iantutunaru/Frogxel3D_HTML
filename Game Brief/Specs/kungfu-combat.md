@@ -14,7 +14,7 @@ under test, then K09 (look), on the `kungfu-combat` branch.
 | Branch | `kungfu-combat`, cut from `main` at `dcb2b66` (X42.06, on I42 v0.31.0) so the X42 UI work comes along |
 | Builds | Their own series on the branch, `K01-<slug>.html`, `K02-…`, so they never collide with main's numbering |
 | Reference | [Lugaru HD](https://store.steampowered.com/app/25010/Lugaru_HD/) |
-| Assets | `assets/animations/` (committed on the branch, `bdd5220`): 26 Mixamo FBX clips, listed under Assets |
+| Assets | 26 Mixamo FBX clips, listed under Assets. Kept out of the public repo (Mixamo's terms bar redistributing raw files): to re-bake, download them from mixamo.com into `assets/animations/` (gitignored) |
 | Purpose | A **feel prototype** for the Unity game. The rules, timings and moves it proves carry over; the HTML tech can stay cheap |
 
 ## Problem
@@ -210,7 +210,7 @@ build the testing chat plays.
 
 ## Assets
 
-All in `assets/animations/` (committed on this branch only), Mixamo `mixamorig:` skeleton, 30 fps. Future downloads: **Without Skin**,
+All in `assets/animations/` (local only, gitignored; download from mixamo.com), Mixamo `mixamorig:` skeleton, 30 fps. Future downloads: **Without Skin**,
 **In Place**, 30 fps. The bake tool strips root motion either way.
 
 | Use | Clips |
