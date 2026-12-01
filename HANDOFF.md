@@ -19,3 +19,20 @@ any more; work here keeps the README, the landing page (`site/`) and the docs co
 
 Open a `prototypes/*.html` file in Chrome to play it. `npm install` once, then `npm run check` (build, lint, smoke)
 still works on `src/`; usage is in each `tools/` script's header.
+
+## Going public (the user's steps)
+
+Prepared on 2026-12-01; `main` and `kungfu-combat` were rewritten (FH-Q23, FH-Q29), so the first push is forced.
+
+1. `git push --force-with-lease origin main kungfu-combat`
+2. `git push -u origin lobby` and `git push origin kungfu-K08-reference`
+3. GitHub, repo Settings, General: change visibility to **Public**.
+4. Settings, Pages: Source **GitHub Actions**; then Actions, "Pages", **Run workflow**. The site is
+   `https://iantutunaru.github.io/Frogxel3D_HTML/`.
+5. Repo About (gear icon): a one-line description and the site as Website.
+6. Record the gameplay video (`docs/sessions/video-r1.md`).
+7. Once the site works: `git branch -D backup/pre-gdd-removal backup/kungfu-pre-mixamo` (they hold the removed
+   files; never push them, nor the local `claude/*` branches).
+
+Thumbnails: `node tools/thumbs.mjs [ids]` rewrites `site/thumbs/`. Local site check: copy `site/` and the builds
+into `_site/` as the workflow does, then start the `site` preview (`.claude/launch.json`, port 8133).

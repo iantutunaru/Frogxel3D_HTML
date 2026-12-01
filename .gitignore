@@ -19,3 +19,6 @@ __pycache__/
 .venv/
 
 *.log
+
+# Local copy of the Pages site (assembled as in .github/workflows/pages.yml)
+_site/
