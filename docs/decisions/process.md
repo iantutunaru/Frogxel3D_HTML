@@ -254,3 +254,17 @@ Source: the user's message ("Ivan approved his contributions, so we can publish"
 - **FH-Q75 Ivan approves his credit lines as written.** The README's Credits and line 32, the landing page's
   pitch and footer, and the structured data that names him as contributor stay unchanged. Closes the open point
   of FH-Q72 to FH-Q74; the going-public steps (HANDOFF) can start at the push.
+
+## The printed page and the I40 Back check (2026-12-01)
+
+Source: the grilling round after the fourth chat's browser checks (headless Chrome PDF, A4 and Letter). The user
+took every recommendation.
+
+- **FH-Q76 On paper the main button is black text in a 2 px black outline.** Printing drops backgrounds, so "Play
+  the final build" (white on teal) came out as faint grey text with no box. A print-only rule in `site/index.html`;
+  the screen look is unchanged.
+- **FH-Q77 Headings stay on the page of what follows them** (`h2 { break-after: avoid }`, print only). "How to
+  play" was left alone at the foot of page 1; it now opens page 2 with its card, on A4 and Letter.
+- **FH-Q78 The I40 Back check is closed on the code evidence.** The browser pane never shows "Leave site?" (it left
+  a control page whose listener always asks), and the published I40 contains no `beforeunload` code, with
+  `onbeforeunload` null. No real press in Chrome is planned.

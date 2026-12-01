@@ -76,7 +76,7 @@ Thumbnails: `node tools/thumbs.mjs [ids]` rewrites `site/thumbs/` (each build's 
 
 1. **The user's steps** under "Going public": 2 to 5 done on 2026-12-01 (pushed, public, Pages on, the manual
    workflow run deployed; the earlier red run is the push's, made before Pages was on). Left: push bfc9e82 (tab
-   icons, below), the About box (6), then 7 and 8.
+   icons) and the print fix (both below), the About box (6), then 7 and 8.
 2. **Done in the browser (2026-12-01, fourth chat):**
    - I03, I15, I39 and I40 show "Frogxel: all builds" at top centre, clear of the title; at its centre the link
      is the top element (I40).
@@ -85,14 +85,13 @@ Thumbnails: `node tools/thumbs.mjs [ids]` rewrites `site/thumbs/` (each build's 
      `tools/site.mjs` (bfc9e82, not yet pushed): builds, `builds/index.html` and `404.html` link both icons;
      checked on the local site.
    - Favicon at a true 16 px (the .ico's 16 frame, on light and dark): reads as a frog face, eyes and mouth hold.
-   - Print (headless Chrome PDF, A4 and Letter): two pages, no sideways overflow, touch line hidden. Two
-     findings, put to the user: "Play the final build" prints as faint grey text with no box (backgrounds are
-     not printed, its text is white); "How to play" is left alone at the foot of page 1.
-   - Back on I40: not testable in the pane, which leaves a page without the "Leave site?" prompt even when a
-     control page's listener always asks. The copy contains no `beforeunload` and `onbeforeunload` is null; a
-     real press in Chrome after a match is the only behavioural proof.
+   - Print (headless Chrome PDF, A4 and Letter): two pages, no sideways overflow, touch line hidden. Fixed
+     with print-only rules (FH-Q76, FH-Q77): the main button prints as black text in a black outline, "How to
+     play" opens page 2 with its card. The screen look is unchanged (checked in the pane).
+   - Back on I40: closed on the code evidence (FH-Q78). The pane never shows "Leave site?" (not even for a
+     control page whose listener always asks); the copy contains no `beforeunload` and `onbeforeunload` is null.
    - Still open: a real screen at 100% (the user's).
-3. **Next:** after bfc9e82 is pushed, the live builds' tab icon (no 404 in the console); a link-preview check of
+3. **Next:** after the push, the live builds' tab icon (no 404 in the console); a link-preview check of
    the address on LinkedIn; the speed entries, navigation-116, testing-045 and accessibility-051; real devices
    and other browsers.
 4. **The usability test** (FH-Q57), then its notes read with the `usability-test` skill.
