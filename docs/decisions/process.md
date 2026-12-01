@@ -101,3 +101,29 @@ Source: the landing-page grilling rounds after the web-check.
   design advisor and playtester, and builder of 9 of the first 23 integration builds (13 to 23 Sep)"; footer:
   "senior game developer: design advice, playtesting, 9 early builds"; the README's "two designers" line matches
   the pitch. Ivan approves these lines before the repo goes public (a HANDOFF step). Replaces FH-Q27's wording.
+
+## Landing page audit (2026-12-01)
+
+Source: the grilling round that opened the full web-check of `site/index.html`.
+
+- **FH-Q37 Full depth, all 16 topics.** One Opus agent per rulebook topic reads every `check` entry (1,091)
+  against the page; the coordinating chat (Fable) verifies. The first check was quick and ran before FH-Q33's
+  rework.
+- **FH-Q38 Who the page is for.** A hiring person at a game studio, arriving from the CV or LinkedIn, mostly on a
+  PC, with about a minute. The task: see what was built, by whom and how, then try it or go to GitHub. Findings
+  are ranked against that task. Widths: 375 and 1280x680 measured in full; 800 and 1920 looked at for layout.
+- **FH-Q39 The first click of each link is in scope:** whether each build opens and how long it takes, what a
+  phone visitor gets after Play, whether the GitHub anchor lands, how the link looks pasted into LinkedIn. The
+  README's own text is out.
+- **FH-Q40 Audit and fixes before the first push;** the speed numbers are measured again on the live site after
+  Pages is on.
+- **FH-Q41 Layout picks may be argued, names may not.** FH-Q24, FH-Q28 and FH-Q33 can be put to the user again
+  where a rule or a finding that stops the visitor speaks against them. FH-Q34 to FH-Q36 stand as they are
+  (Ivan is approving those lines).
+- **FH-Q42 All the web skills are used:** web-check, web-text on the page's words, a usability-test script for
+  what only people can settle, and web-look for any change to the page's look.
+- **FH-Q43 Report first, then fixes.** Nothing on the page changes before the user has seen the findings. Fixes
+  that need no decision go to one Opus agent as a list with measured targets; Fable measures again and commits.
+  Fixes that change what the visitor sees or reads go to the user first.
+- **FH-Q44 The report is public, the working files are not.** The report is `docs/checks/landing-page-2026-12-01.md`,
+  listed in `docs/INDEX.md`; the agents' files stay in `_audit/`, which git ignores.

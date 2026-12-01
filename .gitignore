@@ -22,3 +22,6 @@ __pycache__/
 
 # Local copy of the Pages site (assembled as in .github/workflows/pages.yml)
 _site/
+
+# Working files of a web-check audit (FH-Q44); the report is in docs/checks/
+_audit/
