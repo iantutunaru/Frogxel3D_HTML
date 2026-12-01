@@ -74,14 +74,27 @@ Thumbnails: `node tools/thumbs.mjs [ids]` rewrites `site/thumbs/` (each build's 
 
 **Left, in order**
 
-1. **The user's steps** under "Going public", from the push on (Ivan approved, FH-Q75).
-2. **Still open in the browser:** the other four builds' first screens with the link (the agent looked at
-   screenshots of all seven; this chat looked at I42, K08 and I34); Back after a match on I40 (its handler is
-   gone by text, never seen to fire); print preview; the favicon at a true 16 px; a real screen at 100%.
-3. **After the site is public:** the workflow's first run (it relies on the runner's own Node for
-   `tools/site.mjs`); the 404 page and `builds/` on the real host; a link-preview check of the address on
-   LinkedIn; the speed entries, navigation-116, testing-045 and accessibility-051; real devices and other
-   browsers.
+1. **The user's steps** under "Going public": 2 to 5 done on 2026-12-01 (pushed, public, Pages on, the manual
+   workflow run deployed; the earlier red run is the push's, made before Pages was on). Left: push bfc9e82 (tab
+   icons, below), the About box (6), then 7 and 8.
+2. **Done in the browser (2026-12-01, fourth chat):**
+   - I03, I15, I39 and I40 show "Frogxel: all builds" at top centre, clear of the title; at its centre the link
+     is the top element (I40).
+   - Live site: landing page, I42, K08, `builds/` and the 404 page (status 404, link to `/Frogxel3D_HTML/`) all
+     work. Each build logged a 404 for `/favicon.ico` at the domain root: the copies linked no icon. Fixed in
+     `tools/site.mjs` (bfc9e82, not yet pushed): builds, `builds/index.html` and `404.html` link both icons;
+     checked on the local site.
+   - Favicon at a true 16 px (the .ico's 16 frame, on light and dark): reads as a frog face, eyes and mouth hold.
+   - Print (headless Chrome PDF, A4 and Letter): two pages, no sideways overflow, touch line hidden. Two
+     findings, put to the user: "Play the final build" prints as faint grey text with no box (backgrounds are
+     not printed, its text is white); "How to play" is left alone at the foot of page 1.
+   - Back on I40: not testable in the pane, which leaves a page without the "Leave site?" prompt even when a
+     control page's listener always asks. The copy contains no `beforeunload` and `onbeforeunload` is null; a
+     real press in Chrome after a match is the only behavioural proof.
+   - Still open: a real screen at 100% (the user's).
+3. **Next:** after bfc9e82 is pushed, the live builds' tab icon (no 404 in the console); a link-preview check of
+   the address on LinkedIn; the speed entries, navigation-116, testing-045 and accessibility-051; real devices
+   and other browsers.
 4. **The usability test** (FH-Q57), then its notes read with the `usability-test` skill.
 
 **Gotchas**
