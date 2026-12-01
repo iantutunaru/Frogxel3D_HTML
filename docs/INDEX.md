@@ -13,6 +13,7 @@ entry point.
 | `site/index.html` | the GitHub Pages landing page (I42, milestone builds, K08) | changing what the site shows |
 | `AGENTS.md` | project rules (loaded through `CLAUDE.md`) | always loaded |
 | `src/README.md` | what each source file holds, in run order | finding where code lives |
+| `docs/media/` | the README's banner, gameplay picture and cost chart, with the chart's data (`tools/thumbs.mjs`, `tools/still.mjs`, `tools/cost-chart.mjs` make them) | changing the README's pictures |
 | `Game Brief/Frogxel_GDD_v0.3.md` | design authority, with LOCKED / PROTOTYPE DEFAULT / PLAYTEST labels | designing or changing gameplay |
 | `Game Brief/Roadmap.md` | milestones, M1 open questions and decisions, playtest gate, Unity open questions | choosing what to build or test next |
 | `Game Brief/Build_Register.md` | version rules, current integration builds, Planned specs, open experiments | creating or settling a build |

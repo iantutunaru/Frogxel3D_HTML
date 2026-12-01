@@ -2,7 +2,8 @@
 // to draw, optionally presses keys to reach a play screen, keeps the full frame in the temp folder
 // (frogxel-thumbs-raw/<id>.jpg), crops it around the action and writes site/thumbs/<id>.jpg and <id>.webp:
 // 320x180 for a card (twice its 160x90 size on the page); for the hero I42-420, -840 and -1280 (the srcset);
-// and og.jpg, the 1200x630 link-preview picture cut from I42's frame. The canvas hands a lossless PNG to
+// og.jpg, the 1200x630 link-preview picture cut from I42's frame; and the README's banner
+// (docs/media/banner.jpg, 1280x360, the top of the same frame). The canvas hands a lossless PNG to
 // tools/thumbs-encode.py (Python with Pillow), which writes progressive JPEGs without a colour profile at
 // quality 65 and WebP at quality 70.
 //
@@ -30,7 +31,8 @@ const CHROME = [
 // clicks the first button whose text starts with it. after: ms to wait
 // once the keys are done (countdown, first seconds of play). crop: [x, y, w, h] of the 1280x720 frame, 16:9,
 // default the whole frame. out: [[width, file suffix, height?]...], default one 320 px card image (height
-// defaults to 16:9). from: use another entry's raw frame (no capture). jpegOnly: no WebP.
+// defaults to 16:9). from: use another entry's raw frame (no capture). jpegOnly: no WebP. dir: written there
+// instead of site/thumbs.
 const OLD = ['KeyF', 'Slash', { click: 'Start' }];               // 2D builds: claim two slots, click Start
 const NEW = ['Enter', 'KeyF', 'Slash', 'KeyF', 'Slash', { hold: 'Enter', ms: 3500 }]; // Play, join, ready, hold start
 export const BUILDS = [
@@ -43,6 +45,8 @@ export const BUILDS = [
   { id: 'I42', file: 'prototypes/42-integration.html', crop: [64, 0, 1152, 648], out: [[420, '-420'], [840, '-840'], [1280, '-1280']] },
   { id: 'K08', branch: 'kungfu-combat', file: 'prototypes/K08-duel-play.html', keys: NEW, after: 5000, crop: [350, 125, 580, 326] },
   { id: 'og', from: 'I42', crop: [24, 0, 1232, 647], out: [[1200, '', 630]], jpegOnly: true }, // link preview
+  // the README's banner: the logo and the roofline, cut above the PLAY button at y 335
+  { id: 'banner', from: 'I42', crop: [64, 0, 1152, 324], out: [[1280, '', 360]], jpegOnly: true, dir: 'docs/media' },
 ];
 
 const OUT = 'site/thumbs';
@@ -76,7 +80,8 @@ try {
       const png = path.join(RAW, `${b.id}${suffix}.png`);
       fs.writeFileSync(png, Buffer.from(out, 'base64'));
       const py = process.env.PYTHON ?? (process.platform === 'win32' ? 'python' : 'python3');
-      process.stdout.write(execFileSync(py, ['tools/thumbs-encode.py', png, path.join(OUT, `${b.id}${suffix}`),
+      if (b.dir) fs.mkdirSync(b.dir, { recursive: true });
+      process.stdout.write(execFileSync(py, ['tools/thumbs-encode.py', png, path.join(b.dir ?? OUT, `${b.id}${suffix}`),
         ...(b.jpegOnly ? ['--jpeg-only'] : [])]));
     }
   }

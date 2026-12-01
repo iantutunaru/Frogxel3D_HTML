@@ -268,3 +268,29 @@ took every recommendation.
 - **FH-Q78 The I40 Back check is closed on the code evidence.** The browser pane never shows "Leave site?" (it left
   a control page whose listener always asks), and the published I40 contains no `beforeunload` code, with
   `onbeforeunload` null. No real press in Chrome is planned.
+
+## README upgrade (2026-12-01)
+
+Source: the grilling round on the README, held against four READMEs the user named as good (Anuken/Mindustry,
+4ian/GDevelop, pixijs/pixijs, mattpocock/skills). All four open with a picture and a one-line tagline, three run
+77 to 146 lines, and the long one folds its detail into click-to-open blocks; ours had no picture. The user took
+every recommendation. FH-Q14 (game first, process as the body), FH-Q35 and FH-Q36 (names and credits) stand.
+
+- **FH-Q79 The README opens with two pictures.** The I42 title art, which carries the FROGXEL logo, as a banner;
+  then the pitch and the Play link; then a gameplay picture of I42 mid-match, captured with the thumbnail tool.
+- **FH-Q80 Stills now, the GIF after the recording session.** No scripted clip: play driven by a script would
+  look stiff. The gameplay still sits in a marked slot that the GIF takes over (FH-Q13 and FH-Q22 stand).
+- **FH-Q81 A facts line under the pitch:** the measured numbers (builds, experiments, weeks, chats, cost) on the
+  first screen, each one already sourced in the body.
+- **FH-Q82 A row of links under the banner, no badges** (Play, all builds, how it was built, design documents,
+  decision log). A badge reports a live fact; the repo is frozen and the Play link already proves the site is up.
+  No CI workflow is added for a badge.
+- **FH-Q83 A milestone strip:** the six milestone thumbnails and K08, dated, each linking to its live build.
+- **FH-Q84 Folded:** "How to play" with its controls table, and "Run it locally". "Where things are" and the
+  process sections stay open (FH-Q09: the process is the exhibit).
+- **FH-Q85 One chart of cost per chat over time** with the 13 Oct overhaul marked, an SVG in the repo, drawn from
+  `tools/usage.mjs`.
+- **FH-Q86 A "What I learned" section,** three or four lessons, only ones the docs here already record, each tied
+  to its doc; the list goes to the user before it goes in.
+- **FH-Q87 GitHub settings beside the README.** Topics are set by the assistant with `gh repo edit` once the user
+  has approved the list; the social preview picture (`site/thumbs/og.jpg`) is uploaded by the user in Settings.
