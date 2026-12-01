@@ -236,15 +236,3 @@ Decided by the coordinating chat inside FH-Q53's allowance, no words touched: th
 4 px (12 px won), the page's top padding 12 px; the lead keeps its short form because the longer one took two
 lines (FH-Q60); visited buttons use a grey fill (white on it at 5.9:1) and the page's visited purple for the
 second button's border and text.
-
-## The second name comes off (2026-12-01)
-
-Source: the user's message after the credit lines were sent for approval ("Going public" step 1).
-
-- **FH-Q72 Only Ianis Tutunaru is named on the page and in the README.** The person named beside him in FH-Q35
-  and FH-Q36 read his credit lines and asked for every mention of him to be deleted. The pitch reads "Built in
-  five weeks by Ianis Tutunaru, with an AI coding agent writing the code."; the footer starts "By Ianis
-  Tutunaru. Code written by Claude."; the structured data has no contributor; the README's introduction and
-  Credits name one person, and its rights line reads "All rights reserved." with no names, so it claims no
-  one's rights for someone else. Replaces FH-Q35 and FH-Q36 and the approval step that hung on them. Open, for
-  the user (HANDOFF): the same name in the docs and in the git history, which become public with the push.

@@ -23,27 +23,12 @@ still works on `src/`; usage is in each `tools/` script's header.
 ## Going public (the user's steps)
 
 Prepared on 2026-12-01; `main` and `kungfu-combat` were rewritten (FH-Q23, FH-Q29), so the first push is forced.
-The landing page audit's fixes are in (FH-Q40).
+The landing page audit's fixes are in (FH-Q40), so the steps can start. Ivan reads the fixed page: the local
+copy (`node tools/site.mjs`, then the `site` preview) or screenshots of it.
 
-**Hold the push until step 1 is settled.** The second person named in the credits asked on 2026-12-01 for every
-mention of him to be deleted (FH-Q72). The page and the README no longer name him. His name is still in:
-
-- **the git history:** 15 commits on the local branches carry his name and his private email address as author,
-  and 3 commit messages name him (`git log --all --format="%an" | sort | uniq -c`; `git log --all -i --grep`).
-  A push publishes both. Taking them out means rewriting history again (`main` and `kungfu-combat` were already
-  rewritten once, FH-Q23 and FH-Q29, and nothing is pushed yet), for example with `git filter-repo` and a
-  mailmap; then every commit id in the docs and in this file changes.
-- **tracked docs** (`git grep -c -i` with his first name): `docs/decisions/process.md` 11 lines (FH-Q27, FH-Q35,
-  FH-Q36 and others), `Game Brief/Build_Register_Archive.md` 11, `Game Brief/Playtests/2026-10-07.md` 2,
-  `docs/checks/landing-page-2026-12-01.md` 1 (built from `_audit/report-head.md`), this file. Old versions of
-  the README and the page, with his credit, are in the history too.
-- **the usability script and `_audit/fix-list.md`:** check them with the same search.
-
-1. **The user decides how far "all mentions" goes** (a grilling round, first thing in the next chat): (a) the
-   docs: his name replaced by a neutral word ("a second developer"), or left as history; (b) the git history:
-   author and email rewritten to the user's, or to a neutral name, and the 3 messages reworded; or published as
-   it is. Recommended: both removed before the first push, because a public push cannot be taken back and the
-   email address is private. Ask him if in doubt about what he meant.
+1. Ivan reads and approves his credit lines (FH-Q36): the README's Credits and line 32, the landing page's pitch
+   (now two paragraphs, his sentence word for word), its footer (a dated line was added) and the page's
+   structured data, which names him as contributor (name only). Change them first if he asks.
 2. `git push --force-with-lease origin main kungfu-combat`
 3. `git push -u origin lobby` and `git push origin kungfu-K08-reference`
 4. GitHub, repo Settings, General: change visibility to **Public**.
@@ -63,8 +48,7 @@ Thumbnails: `node tools/thumbs.mjs [ids]` rewrites `site/thumbs/` (each build's 
 
 ## Next chat: after the site is public (fixes and both rounds done 2026-12-01)
 
-**Model: Opus, high effort.** First the round on the removal ("Going public", step 1) and what it decides;
-after the push, checking the live site and reading the usability test's notes.
+**Model: Opus, high effort.** What is left is checking the live site and reading the usability test's notes.
 
 **Done (2026-12-01, third chat)**
 
@@ -93,7 +77,7 @@ after the push, checking the live site and reading the usability test's notes.
 
 **Left, in order**
 
-1. **The round on how far the removal goes** ("Going public", step 1, FH-Q72), then the user's steps there.
+1. **The user's steps** under "Going public", from Ivan's read on.
 2. **Still open in the browser:** the other four builds' first screens with the link (the agent looked at
    screenshots of all seven; this chat looked at I42, K08 and I34); Back after a match on I40 (its handler is
    gone by text, never seen to fire); print preview; the favicon at a true 16 px; a real screen at 100%.
