@@ -81,3 +81,18 @@ Source: portfolio rounds 1 and 2 (the application itself is tracked outside this
   not on this PC; the README says so and leaves them out of the measured numbers.
 - **FH-Q32 The author's name is Ianis Tutunaru** in the README credits and the rights notice (replaces "Ian" in
   FH-Q18).
+
+## Landing page finish (2026-12-01)
+
+Source: the landing-page grilling rounds after the web-check.
+
+- **FH-Q33 The six milestone builds stay in view on a real laptop.** A laptop browser shows about 650 to 690 px
+  of page, so the header shrinks (32 px title, 320 px hero, one-line browser note, tighter margins), each card's
+  title becomes its link (the separate "Play" line goes) and its thumbnail is 160x90; small text rises from 14 to
+  15 px (type-113). Measured at 1280x680: the last card ends at 670 px; the end of the "How to play" paragraph
+  falls below the fold. Replaces FH-Q28's "all on the first screen at 1280".
+- **FH-Q34 Contact: LinkedIn in the footer,** the profile link from the user's CV
+  (`https://www.linkedin.com/in/ianis-tutunaru/`), live on 2026-12-01. No email address on the page.
+- **FH-Q35 Both names in the pitch.** The idea was mainly Ianis's; Ivan advised as a senior game developer. The
+  pitch says "Built in five weeks by Ianis Tutunaru, advised by senior game developer Ivan Tutunaru, with an AI
+  coding agent writing the code." The footer and README give the detail.
