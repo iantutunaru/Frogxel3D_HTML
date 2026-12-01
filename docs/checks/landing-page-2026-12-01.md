@@ -150,6 +150,63 @@ These stand unless the user reopens the pick (decision FH-Q41 allows the layout 
 - layout-070 (practice): round letters at the cards' left edge (under 1 px at 16 px text).
 - phone-006 (practice): what can be made out in the 128x72 px thumbnails on a phone.
 
+## The words (web-text check)
+
+The page's words were checked against the rulebook's `text` entries by one agent (Opus): the titles of all 330
+`text` entries read, every `text` entry of the content topic and 59 others read in full (235 entries), and the
+writing-check scripts run on the page's text. The coordinating chat read the fault list against the page and
+printed the entries new to it. Result: 105 met, 20 bent, 1 missing, 109 does not apply. Nothing on the
+page has been changed: the wording below is proposed, for the findings round. Lines that add words to the
+header, the lead, the note or the controls card must keep the six cards in view at 1280x680 (FH-Q33).
+
+**Proposed wording, by place** (the entry behind each; all practices unless marked)
+
+| Place | Now | Proposed | Entry |
+|---|---|---|---|
+| h1 | Frogxel prototype | Frogxel couch party brawler prototype | content-019, content-047 (finding 5) |
+| h2 | How it changed | How the game changed | content-019 |
+| Meta description | Play Frogxel, a 2 to 4 player couch party brawler built in five weeks with an AI coding agent, and six builds that show how it changed. | Play Frogxel, a couch party brawler for 2 to 4 players built in five weeks with an AI coding agent, and see six builds that show how it changed. | content-177 |
+| Pitch | one paragraph | two paragraphs, the second the credit sentence word for word; "hold the zone alone" becomes "hold the capture zone alone" | content-015, content-066 (finding 6) |
+| Note | Desktop browser, keyboard or gamepads (tested in Chrome and Edge). Two players can share a keyboard. | Desktop only: keyboard or gamepads, no touch (tested in Chrome and Edge). Two players can share a keyboard. | content-100 (findings 1 and 2: the note is also where "a match needs two players" belongs) |
+| Controls table | Pad; Light; Heavy; RB | Gamepad; Light strike; Heavy strike; RB (right bumper) | content-068, content-066, content-221 |
+| Start steps | Click Play. Press Push to join, pick a critter, press Push again to ready, then hold Enter or Start. | A numbered list: 1. In the game, choose PLAY on the title screen. 2. Press Push to join and pick a critter. 3. Press Push again when ready. 4. Hold Enter or Start. Then the winning rule as its own sentence. | content-051, content-171, content-015, content-066 (finding 15) |
+| Lead | Every build is still playable. Six show the design changing week by week. | You can still play every build; all are in the GitHub repo. These six show the design changing week by week. | content-051, content-071 (finding 32). The words "all are in the GitHub repo" are a fact to check first |
+| Card links | a hidden "Play " before each name | the hidden word removed, or moved behind the name | content-021 (finding 16) |
+| I15, I34 cards | Pivot to a city junction: cars are the hazard. / Pivot to holding one zone on a busy avenue. | New setting: a city junction, where cars are the hazard. / New goal: hold one zone on a busy avenue. | the shared writing rule (two lines in a row start the same way); content-066 |
+| K08 card | A side 1v1 experiment in physical fighting. | A separate one-on-one experiment in physical fighting. | content-066, content-221 (finding 14) |
+| Thumbnail alt texts | each starts with its build code ("I03: a top-down dungeon ...") | the code dropped: "A top-down dungeon with two rivers, wooden bridges and treasure tokens." and so on | accessibility-057, images-134, content-062 (finding 17). Conflict (images-134): "KIRSANOV-019, ROBBINS-077 (in images-067) give a decorative image an empty alt text, where KIRSANOV-021 allows a divider a row of symbols." |
+| Footer link | Source, design docs and decision logs on GitHub (all linked) | Source, design docs and decision logs: GitHub repo (the last two words linked) | navigation-088 (finding 28) |
+| Numbers and labels | plain spaces | non-breaking spaces in "2 to 4", "13 Sep", "18 Oct", "Player 1", "Player 2", "20 seconds", "9 early builds" | content-244 (finding 21) |
+
+**Bent, and proposed to stay:** content-062 (practice): the build codes I03 to K08 are in-house names, explained
+nowhere; they stay as small labels because they tie each card to the repo's build register, at the cost of six
+codes a visitor skips. type-110 (practice): "AI" and "3D" in full capitals; the agent would leave them, finding
+19 offers small capitals for "AI". type-220 (practice): ranges written with "to", by the shared writing rule.
+navigation-058 (practice): the first two cards open pages titled "Prize Runner"; finding 4's fix rewrites the
+titles, so the cards need no extra words.
+
+**Missing:** content-024 (practice): no line says the page is a portfolio piece. Offered: "A finished portfolio
+prototype, not a released game." as its own sentence in the footer or the note.
+
+**Overruled by the coordinating chat:** content-010 (rule) was given as bent (every card link opens with the
+hidden word "Play"). Its statement describes how screen reader users listen and asks nothing by its own words,
+so it does not apply; the fault stays under content-021.
+
+**Writing check:** `check_text.py` 0 issues. `audit_text.py`: 41 sentences, 9.0 words on average (under the 15
+to 20 target because the page is mostly labels and short lines), 2% passive, Flesch 79; the one long sentence is
+the 27-word meta description, rewritten above. The shared rule wants numbers as figures; the settled pitch
+writes "five weeks", which is left to the user.
+
+**For you to check:** whether every one of the 42 builds is in the public repo (the lead's proposed words);
+whether a screen reader speaks the Player 2 keys, which are single punctuation marks (not verified; if it does
+not, a hidden name after each key); the facts "42 main builds", "60 experiments", "13 Sep to 18 Oct 2026".
+
+**Entries bent:** accessibility-057, content-015, content-019, content-021, content-047, content-051, content-062, content-066, content-068, content-071, content-100, content-171, content-177, content-221, content-244, images-134, navigation-058, navigation-088, type-110, type-220.
+
+**Entries met** (practices unless marked): accessibility-016, accessibility-033, accessibility-045, content-003, content-004, content-006, content-007, content-008, content-009, content-011, content-013 (rule), content-014, content-016, content-017, content-018, content-020, content-023, content-025, content-027, content-028, content-031, content-033, content-034, content-035, content-036, content-042, content-046, content-048, content-050, content-063, content-064 (rule), content-067, content-069, content-070 (rule), content-074, content-075, content-078, content-082, content-085, content-086, content-091 (rule), content-092 (rule), content-094, content-095 (rule), content-097, content-103 (rule), content-106, content-112, content-113 (rule), content-114, content-116, content-117, content-118, content-119, content-122, content-130 (rule), content-131, content-136, content-139, content-159, content-167, content-173, content-175, content-179, content-180, content-184, content-190, content-194, content-200, content-201, content-202, content-211, content-216, content-219, content-233, content-245, content-251, content-253 (rule), images-067, images-129, images-130, layout-003, navigation-005, navigation-012, navigation-018 (rule), navigation-020, navigation-036, navigation-050, navigation-055, navigation-090, navigation-091, navigation-092, navigation-094, navigation-096, navigation-097, navigation-106, navigation-109, navigation-112, navigation-126, persuasion-167 (rule), trust-025, trust-027, trust-033, type-056, type-130.
+
+**Does not apply:** accessibility-004, accessibility-058, content-010 (rule), content-012, content-022, content-041, content-044, content-053, content-055, content-061, content-072, content-073, content-076, content-077, content-079, content-083, content-084, content-087, content-088, content-089, content-090, content-093, content-096, content-098, content-104, content-105, content-107, content-111, content-123, content-124, content-125, content-126, content-127, content-128, content-129, content-132, content-133, content-134, content-135, content-137, content-140, content-141, content-143, content-144, content-147, content-152, content-153, content-170, content-172, content-178, content-182, content-183, content-185, content-186, content-187, content-188, content-191, content-195, content-196, content-197, content-205, content-206, content-207, content-208, content-209, content-210, content-212, content-213, content-214, content-215, content-217, content-218, content-220, content-222, content-225, content-226, content-227, content-230, content-231, content-234, content-236, content-240, content-241, content-242, content-243, content-246, content-247, content-252, content-254, content-255, content-257, content-259, content-262, images-016, images-022, images-068, images-131, navigation-042, navigation-062, navigation-093, persuasion-035, persuasion-061, speed-006, speed-007, trust-013, trust-045, type-218, type-228, type-250.
+
 ## Met
 
 By topic. Entries with a number measured or a look in the browser come first, each with it; then those met from the code or judged, by title.

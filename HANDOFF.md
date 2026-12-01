@@ -42,95 +42,125 @@ Thumbnails: `node tools/thumbs.mjs [ids]` rewrites `site/thumbs/` (each build's 
 `--raw` re-crops the last captured frames without capturing again). Local site check: copy `site/` and the builds
 into `_site/` as the workflow does, then start the `site` preview (`.claude/launch.json`, port 8133).
 
-## Next chat: the landing page audit, report and findings round (started 2026-12-01)
+## Next chat: the findings round, then the fixes (audit started 2026-12-01)
 
-**Model: Fable, high effort.** Why Fable: the chat judges the findings, argues layout picks and runs the
-findings round (FH-Q41, FH-Q43); the user asked that Fable judge and Opus fix.
+**Model: Fable, high effort.** Why Fable: the chat argues layout picks and runs the findings round (FH-Q41,
+FH-Q43); the user asked that Fable judge and Opus fix.
 
-A full web-check of `site/index.html` (FH-Q37 to FH-Q44 in `docs/decisions/process.md`). The working files are
-in `_audit/` on this PC (git ignores it, FH-Q44), so work in this checkout, not a worktree. The `web-check`
-skill's `full-audit.md` is done up to part C step 5; what is left is its step 6 and `SKILL.md` step 5 (the
-report).
+**Start with the round.** Read this section and the report down to the end of "Against a pick or a limit" (about
+95 lines), run `mattpocock-skills:grilling`, and ask the questions below as the chat's first act. Two chats have
+now run out of room before it: the second one spent its room on printing the entries and building the report,
+and the size hook stopped new questions at 250k just as the round was ready.
 
-**Done**
+**Done (2026-12-01, second chat)**
 
-- The frame, the measures, 16 topic agents (`verdicts-<topic>.md`, 1,091 lines) and 5 checking agents
-  (`checked-<topic>.md`).
-- **Verified** (`_audit/verified.md`): all 79 "not met" lines the checkers confirmed were read against their
-  entry and the cited place, and all 16 lines they changed. 77 hold. Two are overruled: navigation-137 does not
-  apply (it asks an order of design work), spacing-004 is met (its words on divider lines are an observation).
-- **The browser looks** (`_audit/page-checks.md`): measures at 1280x680, 375x812, 320, 800, the bands 562 to
-  1120, text at 200% at 375, close-ups, greyscale, and ten fix trials with their cost in px at 1280x680.
-  What they added:
-  - **New fault:** with text at 200% on a 375 px phone the page scrolls 59 px sideways (the controls table
-    stretches its card to 411 px). Entries type-074, layout-091, layout-147, testing-057.
-  - **Confirmed:** near 562 px and 962 px windows the build cards cut their dates and text; up to about 700 and
-    1100 px the titles break into three lines or more (layout-172, 178, 115, 138, 122).
-  - The hero at 404 px lines up with the second build column and moves the cards 0 px; 16 px for the build
-    descriptions moves them 0 px; all 15 px text at 16 px moves them 3 px. The spare room is about 10 px, and
-    the trials together would pass it: the fix list needs one target for the total (last card at or under
-    680 px at 1280x680), measured as a whole.
-  - Looks that came out met: the first screen's order, balance, kerning of the title, the keys table, "I15",
-    greyscale, the hero's drawn PLAY beside the real button (the usability test watches the first click).
-  - type-164 not met at 375 (the note ends on the single word "keyboard.").
+- **The report:** `docs/checks/landing-page-2026-12-01.md` (commit d95b17b, listed in `docs/INDEX.md`): 39
+  findings, 5 rows against a pick or a limit, then every entry's verdict: 91 not met, 38 cannot tell, 410 met,
+  552 does not apply (1,091). It is built by `python _audit/build_report.py` from `_audit/report-head.md` (the
+  hand-written head, findings, picks and "Cannot tell"), `_audit/report-tail.md` ("Not covered"), `merge.py` (the
+  verdict files, the checkers' tables and `OVERRIDES`, the lines settled in `verified.md` and `page-checks.md`)
+  and `kinds.json`. The script refuses nothing but prints `problems` when an entry stands in no section or in
+  two, and `dashes` when the file holds an em or en dash: both must be empty. An `_audit/report-words.md`, if
+  present, is placed before "## Met". Change a finding in `report-head.md`, then rebuild.
+- **A new finding, number 2, on a rule (persuasion-111):** a match starts only with two players joined
+  (`src/js/join.js` 51 `if(joined.length<2)return 'Need 2+ players'`, the same line in I42; a search of `src/js`
+  found no bot), so one person alone cannot start a match by the page's steps, and the page does not say so.
+  From the code only: what the game shows at that moment was not looked at in the browser.
+- **The usability-test script, a draft:** `docs/sessions/landing-page-usability-r1.md` (an Opus agent wrote it,
+  this chat read it and checked its two code facts). Its question list is `_audit/usability-plan.md`: 20
+  questions, 12 for a person. Tasks: the first screen for five seconds, T1 the usual minute (where the first
+  click goes), T2 start a round alone, T3 open an earlier version from inside the game, T4 how it was made
+  (GitHub), T5 reach the author (LinkedIn). The parts marked `[to settle: ...]` wait for the round (Q13, Q14).
+- **The words check (`web-text`, FH-Q42):** done and in the report as "## The words (web-text check)". An Opus
+  agent read 235 `text` entries (`_audit/words.md`): 105 met, 20 bent, 1 missing, 109 do not apply. This chat
+  read its fault list against the page, printed the seven entries new to it and overruled one line (content-010,
+  a rule whose statement only describes). The section is built by `python _audit/build_words.py` from
+  `_audit/words-top.md` (the table of proposed wording) into `_audit/report-words.md`; then rebuild the report.
 
 **Left, in order**
 
-1. **The words:** the `web-text` skill on the page's text (FH-Q42).
-2. **The report:** `docs/checks/landing-page-2026-12-01.md` in the `web-check` skill's step 5 format, with a line
-   in `docs/INDEX.md` (FH-Q44). One fault, one finding: the "Faults" sections of the checked files group them;
-   `verified.md` and `page-checks.md` overrule them where they differ. Build the "Met", "Cannot tell" and "Does
-   not apply" sections with a script from the 16 verdicts files plus the changes in `verified.md` and
-   `page-checks.md`, not by hand. The skill wants every cited id printed by `rb.py show` in the chat that writes
-   the report: print the finding ids again (this chat printed about 190 entries with
-   `grep -v -E "^- \*\*(Study|Current source)"` for about 25,000 tokens; the 900 met and does-not-apply ids were
-   printed in the agents' chats, which the report's "Loaded" line says). Outside the rulebook: no `og:` tags, so
-   a pasted link shows no picture; the build pages' own titles ("Prize Runner", and a dash the writing rule
-   bans).
-3. **The usability-test script** (`usability-test` skill): `verdicts-testing.md` names what each entry asks of
-   the test; the "cannot tell" lines that need people are its questions; add the first click (hero or button).
-4. **The findings round** (`mattpocock-skills:grilling`; `web-look` for any change to the look), answers logged
-   in `docs/decisions/process.md` from FH-Q45 on. Nothing on the page changes before it (FH-Q43). Put it early:
-   this chat ran out of room before it. Decisions in sight:
-   - phone visitors and Play (a plain line beside Play, or another label, under 35em);
-   - a "Frogxel: all builds" link and corrected titles written into the published copies of the builds by
-     `pages.yml` (the sources stay frozen), an index page for `builds/`, and whether the same step drops the
-     builds' `beforeunload` handler;
-   - the hero: a link or not, a re-crop without the debug labels, its width (320 or 404 px, which reopens
-     FH-Q33's figure but costs 0 px);
-   - the title's tagline ("couch party brawler prototype" fits on one line), a line saying what the page is,
-     the pitch split into two paragraphs (4 px; FH-Q35's words stay);
-   - text sizes: 16 px (3 px), labels at 14 px and the note at 16 px (3 px more), fewer sizes;
-   - the build grid between the widths (one column until two cards of 352 px fit) and the table at 200% text;
-   - the 310 px "How to play" column; the order of controls and builds on a phone; the steps as a list;
-   - the Play button wider than the GitHub button (260 px costs 0 px), the teal used for Play alone;
-   - a dated sign of life in the footer; no search (log it); the address's name (FH-Q25, navigation-130);
-   - side padding of 15 px on phones (the hero's `sizes` hard-codes 48px and changes with it);
-   - picture weight and formats, home-screen icons, print styles, structured data, link-preview tags;
-   - wording outsiders may not know ("Pivot to", "1v1", "RB").
-5. **Fixes:** one Opus agent gets the list with each fix's measured target; measure again; commit. Any change
-   to the pitch or the footer goes to Ivan with step 1 of "Going public".
-6. **Still open in the browser** (list at the end of `page-checks.md`): Back during and after a match on I42,
-   I40 and K08 (navigation-019, a rule; from the character-select screen one Back returned with no dialog); the
-   other six builds' first screens; print preview; the favicon at a true 16 px; a real screen at 100% for the
-   13 px text.
-7. **After the site is public:** the speed entries (speed-002, 003, 004, 019, 026, 029, 043), navigation-116
-   (that `builds/` answers GitHub's 404 is an inference until then), testing-045 and accessibility-051 (MDN
-   Baseline), real devices and other browsers.
+1. **The findings round** (`mattpocock-skills:grilling`; `web-look` was loaded in the second chat: no option
+   sheet is drawn, every option below is one change with a measured trial, and a sheet is drawn only if the user
+   asks to see one). Log the answers in `docs/decisions/process.md` from FH-Q45 on. The questions, each with the
+   recommendation the second chat reached (finding numbers are the report's):
+   - **Q1 Phone visitors and Play (finding 1).** A plain line at the Play button on touch screens (`@media
+     (pointer: coarse)`, so a tablet gets it and a narrow PC window does not): "The game needs a keyboard or a
+     gamepad. Open this page on a computer to play." The button stays (FH-Q24). Other options: by width under
+     35em; change the button's label on a phone; leave it. Recommended: the line, by touch.
+   - **Q2 One person alone (finding 2).** One sentence in "How to play": on your own, join the second player
+     too (its Push key is /) and ready both. Ask the user first whether that is right for I42 (they know the
+     game). Recommended: add it; exact words with the words check.
+   - **Q3 The build pages (findings 3, 4, 10; navigation-019 open).** One `pages.yml` step that writes into the
+     published copies only: (a) a small fixed link "Frogxel: all builds", (b) the `<title>` in the card's words
+     ("Frogxel I03: Dungeon race"), (c) `builds/index.html` and a `404.html`, (d) drops the builds'
+     `beforeunload` handler (I42, I40, K08), so Back never asks. Recommended: all four; the sources stay frozen.
+   - **Q4 The title (finding 5).** The h1's grey words become "couch party brawler prototype" (one line at
+     1280, 0 px). Recommended: yes, and no extra "portfolio piece" line (content-024, weak, logged as bent).
+   - **Q5 The pitch in two paragraphs (finding 6),** same words, 4 px. Recommended: yes.
+   - **Q6 The hero (findings 7, 12; pick FH-Q33's 320 px).** A link to the final build; re-cropped above the
+     debug labels; 404 px wide so it lines up with the second build column (0 px). Recommended: all three.
+   - **Q7 The Play button (finding 11).** 260 px wide with 19 px text; the GitHub button's border in grey ink so
+     the teal fill is Play's alone (0 px). Recommended: yes.
+   - **Q8 Text sizes (finding 13; pick FH-Q33's 15 px).** Body text at 16 px, the note at 16 px, the keys, codes
+     and dates at 14 px (6 px in all). Other options: keep 15 px and raise only the note and the labels; leave
+     it. Recommended: 16 px; the pitch goes to 18 px only if it keeps four lines.
+   - **Q9 The total (FH-Q33's aim).** The recommended fixes cost more than the 10 px to spare (16 px text and
+     labels 6, pitch split 4, one leading 3, spacing-008 6). Recommended: the target stands (last card at or
+     under 680 px at 1280x680, measured as a whole); the fix pass may win room from the page's 16 px top padding;
+     if room still runs out, drop in this order: spacing-008, the leading, the pitch split.
+   - **Q10 On a phone (findings 25, 26, 15).** Side padding 15 px; the build list before the controls under
+     35em; the start steps as a numbered list at every width. Recommended: all three.
+   - **Q11 The footer and what is only logged (findings 31, 30, 12; the pick rows).** A dated line ("Prototype
+     finished Oct 2026. Page updated Dec 2026."), which leaves Ivan's credit words alone. Logged as bent on
+     purpose, no change: no search, the address (navigation-130, a rule; FH-Q25 stands), the critters facing
+     the viewer, ranges written with "to". Recommended: yes to all.
+   - **Q12 Extras (findings 34 to 38, and outside the rulebook).** Link-preview tags with a picture (visitors
+     come from LinkedIn, so this one is on their path), `favicon.ico` and a home-screen icon, structured data,
+     a print style, the hero in three sizes and WebP. Recommended: all five.
+   - **Q13 The usability test: when and where.** After the fixes; on the public site (only there the GitHub
+     link works) before the link goes on the CV and LinkedIn; about 30 minutes. This puts the test after "Going
+     public" step 5. The other option, the local copy before the push, keeps FH-Q40's order and loses the
+     GitHub task. Recommended: after the fixes, on the public site.
+   - **Q14 The participant** (`usability-test` skill, section 2): one to three outsiders, best someone who hires
+     or works in games (pass on the conflict between testing-008 and testing-086); a Windows PC, Chrome guest
+     window, keyboard only; five background lines written down, no recording; English. Recommended: as listed.
+   - **Q15 Everything else in the findings table goes to the fix list as written** (16 to 24, 27 to 29, 32,
+     33, 39), unless the user strikes a number. The ones a visitor can see or read: 17 shorter alt texts, 19
+     "AI" in small capitals, 22 and 23 corners and gaps, 27 duller visited buttons, 28 fewer linked words in
+     the footer, 29 the K08 address in lower case, 32 "You can still play every build." Recommended: yes.
+   - **Q16 The words** (the table in the report's "The words" section, 14 rows of now and proposed): which
+     rows the user takes. Recommended: all, with three notes. The start steps must also carry Q2's second
+     player. "all are in the GitHub repo" in the lead is a fact to check first (are all 42 builds in the public
+     repo after FH-Q23 and FH-Q29?). The extra line "A finished portfolio prototype, not a released game."
+     (content-024) is offered against Q4's "no extra line": the user picks. "five weeks" in the settled pitch
+     against the shared rule's figures: the user's call.
+2. **Log the answers** (FH-Q45 on), and write each look pick with the ids it follows and bends, as `web-look`
+   step 6 asks, so a later check lists them under "Against a pick or a limit".
+3. **Fixes:** one Opus agent gets the list with each fix's measured target (the report's Fix cells, the answers
+   of the round, the total of Q9); Fable measures again and commits. Any change to the pitch or the footer goes
+   to Ivan with step 1 of "Going public".
+4. **The usability script:** fill its `[to settle: ...]` parts from Q13 and Q14, the user approves the tasks,
+   commit; the "Automatic (done)" line is written when the session is prepared.
+5. **Still open in the browser** (the report's "Cannot tell", last group): Back during and after a match on
+   I42, I40 and K08 (navigation-019, a rule; Q3's (d) settles it by removing the dialog); what a lone player
+   sees at "Need 2+ players"; the other six builds' first screens; print preview; the favicon at a true 16 px; a
+   real screen at 100% for the 13 px text.
+6. **After the site is public:** the speed entries, navigation-116 (that `builds/` answers GitHub's 404 is an
+   inference until then), testing-045 and accessibility-051 (MDN Baseline), real devices and other browsers.
 
 **Gotchas**
 
-- **The local site:** `preview_start` "site" works again (port 8133 was free on 2026-12-01 and serves `_site`,
-  whose `index.html` is the same file as `site/index.html`). Unlike GitHub Pages, it lists folders.
+- **Room:** the report's findings rows carry each entry's words, so the round needs no entry printed again.
+  Do not read `_audit/shown-notmet.txt`, `notmet-dump.txt` or the checked files (about 60,000 tokens together).
+- **`rb.py show` with many ids** writes its output to a file under `%TEMP%/web-rulebook/` and prints only the
+  path. **Bash heredocs** with quotes inside fail here: write a script file and run it by path.
+- **The local site:** `preview_start` "site" (port 8133) serves `_site`, whose `index.html` is the same file as
+  `site/index.html`. Unlike GitHub Pages, it lists folders.
 - **The browser pane** draws a 1280 window at 0.625 scale: a screenshot or the `zoom` action shows no fine
   detail there. For a close-up, scale `.wrap` with a CSS transform and say "magnified". After a resize, reload
   before measuring. The last card's bottom reads 667.7 or 669.7 from run to run: compare differences. A real
   200% text setting moves the em breakpoints, so 1280 goes one column.
 - **Keys in a build:** `computer key` presses reach the game (Play, join, ready worked); a held Enter sent by
   script did not start the match. The builds' `logLive` and `session` are not globals.
-- **`measure.js` misreports a picture with `srcset`:** it reads `naturalWidth` (line 161), which the browser
-  has already divided by the chosen density, so the hero shows as 320x180 and is wrongly flagged `under2x` and
-  `stretched`. The real files: `I42.jpg` 640x360 (taken at 1280), `I42-1280.jpg` 1280x720 (taken at 375). Also:
-  it records no scrollbar width, and `lines` skips two-line blocks. Candidates for `setup-promote`; ask first.
-- **Do not read the 16 checked files again** (about 35,000 tokens): `verified.md`, `page-checks.md` and each
-  checked file's "Faults" section carry what the report needs.
+- **`measure.js` misreports a picture with `srcset`** (it reads `naturalWidth`, line 161), records no scrollbar
+  width, and `lines` skips two-line blocks. Candidates for `setup-promote`; ask first.
