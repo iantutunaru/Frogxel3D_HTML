@@ -111,10 +111,10 @@ function main() {
     console.log(`site: builds/${b.out}  "${b.title}"${b.unload ? ', beforeunload removed' : ''}`);
   }
 
-  fs.writeFileSync(path.join(OUT, 'builds', 'index.html'), page('Frogxel: all builds',
-    '<h1>Frogxel: all builds</h1>\n<p><a href="../#builds">Frogxel: all builds</a></p>'));
+  fs.writeFileSync(path.join(OUT, 'builds', 'index.html'), page('Frogxel builds',
+    '<h1>Frogxel builds</h1>\n<p><a href="../#builds">See all builds</a></p>'));
   fs.writeFileSync(path.join(OUT, '404.html'), page('Frogxel: page not found',
-    '<h1>Page not found</h1>\n<p><a href="/Frogxel3D_HTML/#builds">Frogxel: all builds</a></p>'));
+    '<h1>Page not found</h1>\n<p><a href="/Frogxel3D_HTML/">Go to the Frogxel home page</a></p>'));
   fs.writeFileSync(path.join(OUT, '.nojekyll'), '');
 
   // Every local address the landing page links to or loads must exist in _site.
