@@ -44,7 +44,8 @@ The landing page links six milestone builds, so you can see the game change from
 
 ## Built with AI
 
-Ian directed and designed; Claude Code (Opus 5.5) wrote the code in chats, one build or experiment per chat.
+Ianis directed and designed; Claude wrote the code in chats, one build or experiment per chat (Claude Code on
+Opus 5.5 from 24 Sep).
 
 **The numbers.** From 24 Sep to 21 Oct, measured from the chat logs with `tools/usage.mjs`:
 
@@ -56,7 +57,8 @@ Ian directed and designed; Claude Code (Opus 5.5) wrote the code in chats, one b
 | Median cost a chat, 3D era before the overhaul (5 to 12 Oct) | $11.77 |
 | Median cost a chat after the overhaul (13 to 21 Oct) | $4.14 |
 
-<!-- TODO(user): what built the 13 to 23 Sep builds (no Claude Code chat logs exist before 24 Sep). -->
+The builds from 13 to 23 Sep were also made with Claude, on an earlier subscription whose chat logs are not on
+this PC, so they are not in these numbers.
 
 **How a build was made.**
 
@@ -101,7 +103,7 @@ settled.
 
 ## Credits
 
-- **Ian Tutunaru:** design, direction, playtesting; built the prototype with Claude Code.
+- **Ianis Tutunaru:** design, direction, playtesting; built the prototype with Claude Code.
 - **Ivan Tutunaru:** co-designer, playtester, and builder of 9 of the 42 integration builds.
 
-All rights reserved, Ian and Ivan Tutunaru. The code and builds are here to read and play, not to reuse.
+All rights reserved, Ianis and Ivan Tutunaru. The code and builds are here to read and play, not to reuse.
