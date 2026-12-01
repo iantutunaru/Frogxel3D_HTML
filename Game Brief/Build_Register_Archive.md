@@ -21,16 +21,16 @@ Milestones apply from build 37 onward. Dates are first commits.
 | I03 | 0.3.0 | Feature | 2026-09-13 | Ianis | DP | Grid Dungeon: log rivers, moving boulders, prize throw, recovery lock |
 | I04 | 0.3.1 | Tune | 2026-09-13 | Ianis | DP | Speed tuning; stable log riding |
 | I05 | 0.3.2 | Fix | 2026-09-13 | Ianis | DP | Knockback velocity separated from movement velocity |
-| I06 | 0.4.0 | Feature | 2026-09-14 | Ivan | DP | Arcade instant movement; slip only on ice |
-| I07 | 0.5.0 | Feature | 2026-09-14 | Ivan | DP | Guided river dash |
-| I08 | 0.6.0 | Feature | 2026-09-14 | Ivan | DP | Walking requires path support |
-| I09 | 0.6.1 | Fix | 2026-09-14 | Ivan | DP | Body-vs-wall collision radius |
+| I06 | 0.4.0 | Feature | 2026-09-14 | Second developer | DP | Arcade instant movement; slip only on ice |
+| I07 | 0.5.0 | Feature | 2026-09-14 | Second developer | DP | Guided river dash |
+| I08 | 0.6.0 | Feature | 2026-09-14 | Second developer | DP | Walking requires path support |
+| I09 | 0.6.1 | Fix | 2026-09-14 | Second developer | DP | Body-vs-wall collision radius |
 | I10 | 0.7.0 | Feature | 2026-09-16 | Ianis | DP | Power-up pickups removed |
 | I11 | 0.8.0 | Feature | 2026-09-16 | Ianis | DP | Knockback system rework; recovery lock removed; push force doubled |
-| I12 | 0.9.0 | Feature | 2026-09-21 | Ivan | DP | Push lunge; one live prize per tier; join by movement |
-| I13 | 0.9.1 | Fix | 2026-09-21 | Ivan | DP | Dashes and pushes getting stuck |
-| I14 | 0.9.2 | Fix | 2026-09-21 | Ivan | DP | Wall margin consistency |
-| I15 | 0.10.0 | Pivot | 2026-09-21 | Ivan | CP | **Dungeon → City.** Traffic junction; fixed prize slots; tied rounds replayed |
+| I12 | 0.9.0 | Feature | 2026-09-21 | Second developer | DP | Push lunge; one live prize per tier; join by movement |
+| I13 | 0.9.1 | Fix | 2026-09-21 | Second developer | DP | Dashes and pushes getting stuck |
+| I14 | 0.9.2 | Fix | 2026-09-21 | Second developer | DP | Wall margin consistency |
+| I15 | 0.10.0 | Pivot | 2026-09-21 | Second developer | CP | **Dungeon → City.** Traffic junction; fixed prize slots; tied rounds replayed |
 | I16 | 0.11.0 | Feature | 2026-09-22 | Ianis | CP | Ring roads; cars ignore lights |
 | I17 | 0.12.0 | Feature | 2026-09-23 | Ianis | CP | Pedestrian fences |
 | I18 | 0.12.1 | Tune | 2026-09-23 | Ianis | CP | Traffic retune; settings ranges |
@@ -38,7 +38,7 @@ Milestones apply from build 37 onward. Dates are first commits.
 | I20 | 0.14.0 | Feature | 2026-09-23 | Ianis | CP | Base bollards |
 | I21 | 0.14.1 | Tune | 2026-09-23 | Ianis | CP | Bollard preview with owner colours |
 | I22 | 0.14.2 | Fix | 2026-09-23 | Ianis | CP | Bollard arcs follow ring-road geometry |
-| I23 | 0.15.0 | Feature | 2026-09-23 | Ivan | CP | Centre overpass; traffic on both roads kills |
+| I23 | 0.15.0 | Feature | 2026-09-23 | Second developer | CP | Centre overpass; traffic on both roads kills |
 | I24 | 0.15.1 | Fix | 2026-09-24 | Ianis | CP | Fixes from 23 review; fixed timestep; import validation |
 | I25 | 0.16.0 | Feature | 2026-09-24 | Ianis | CP | River loop and boats; drowning; bollards only while carrying |
 | I26 | 0.17.0 | Feature | 2026-09-24 | Ianis | CP | Corner parks; park and median prizes |
@@ -65,7 +65,7 @@ Short notes only. The full history is in git. The detailed changelog for 23–36
 
 **I01–I05.** Three Dungeon layouts built in a day from GDD v0.1. Pickups (Shield, Boost, Power) existed only here and in 06–09.
 
-**I06.** Ianis's first build 06 and a reverted GDD "v0.2" draft ("Dungeon Rat Prize Crossing", `a673af1`) were reverted by Ivan, who then made this build. Instant movement has been the baseline ever since. Its direct approval was never recorded.
+**I06.** Ianis's first build 06 and a reverted GDD "v0.2" draft ("Dungeon Rat Prize Crossing", `a673af1`) were reverted by the second developer, who then made this build. Instant movement has been the baseline ever since. Its direct approval was never recorded.
 
 **I12.** Combines X11.01–X11.04.
 
@@ -278,7 +278,7 @@ C1–C9 come from the [2026-10-07 playtest](Playtests/2026-10-07.md). Each one i
 | X16.01 | `16-experiment-01-pedestrian-fences` | Ianis | I16 | Pedestrian fences | Adopted → I17 |
 | X31.01 | `31-experiment-01-open-plaza` | Ianis | I31 | Remove water, boats, bollards | Adopted → I32 |
 | X33.01 | `33-experiment-01-king-of-the-hill` | Ianis | I33 | Zone mode with grab/throw | Adopted → I34 |
-| X36.01 | `36-experiment-01-directional-block` | Ivan | I36 | Block as a facing arc; flanking | **Rejected**: see notes |
+| X36.01 | `36-experiment-01-directional-block` | Second developer | I36 | Block as a facing arc; flanking | **Rejected**: see notes |
 | X36.I01 | `36-experiment-ianis-01` | Ianis | I36 | Horizontal avenue; corner streets removed | Adopted → I37 |
 | X36.I02 | `36-experiment-ianis-02-compact-plaza` | Ianis | X36.I01 | Compact plaza (`roadScale`, `arenaWidth`) | **Parked**: revisit at M3 Arenas |
 | X36.I03 | `36-experiment-ianis-03-3d` | Ianis | X36.I01 | WebGL 3D avenue | **Parked**: Unity open question (camera) |

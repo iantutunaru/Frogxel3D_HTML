@@ -123,7 +123,7 @@ These stand unless the user reopens the pick (decision FH-Q41 allows the layout 
 - content-227, content-234, content-262 (practices): someone who is neither the author nor the designer
   proofreads the laid-out page (spelling, grammar, fact) and checks the words.
 - content-236 (practice): a subject expert checks the facts ("42 main builds", "60 experiments", "13 Sep to 18
-  Oct 2026"). Ivan fits; today he approves his credit lines only.
+  Oct 2026"). The second developer fits; today he approves his credit lines only.
 
 **After the site is public:**
 

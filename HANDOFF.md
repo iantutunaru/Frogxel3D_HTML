@@ -25,25 +25,42 @@ still works on `src/`; usage is in each `tools/` script's header.
 Prepared on 2026-12-01; `main` and `kungfu-combat` were rewritten (FH-Q23, FH-Q29), so the first push is forced.
 The landing page audit's fixes are in (FH-Q40).
 
-**Hold the push until step 1 is settled.** The second person named in the credits asked on 2026-12-01 for every
-mention of him to be deleted (FH-Q72). The page and the README no longer name him. His name is still in:
+**Hold the push until step 1 is done.** The second developer asked on 2026-12-01 for every mention of him to be
+deleted (FH-Q72), and the user said to go ahead with the docs and the git history (FH-Q73). The page, the README
+and the current docs no longer name him: they say "the second developer" (rules: `_audit/name_rules.py`).
 
-- **the git history:** 15 commits on the local branches carry his name and his private email address as author,
-  and 3 commit messages name him (`git log --all --format="%an" | sort | uniq -c`; `git log --all -i --grep`).
-  A push publishes both. Taking them out means rewriting history again (`main` and `kungfu-combat` were already
-  rewritten once, FH-Q23 and FH-Q29, and nothing is pushed yet), for example with `git filter-repo` and a
-  mailmap; then every commit id in the docs and in this file changes.
-- **tracked docs** (`git grep -c -i` with his first name): `docs/decisions/process.md` 11 lines (FH-Q27, FH-Q35,
-  FH-Q36 and others), `Game Brief/Build_Register_Archive.md` 11, `Game Brief/Playtests/2026-10-07.md` 2,
-  `docs/checks/landing-page-2026-12-01.md` 1 (built from `_audit/report-head.md`), this file. Old versions of
-  the README and the page, with his credit, are in the history too.
-- **the usability script and `_audit/fix-list.md`:** check them with the same search.
+What is left is the history. Measured on 2026-12-01 over every object of every ref (`python
+_audit/name_scan.py`; it prints counts, never the email):
 
-1. **The user decides how far "all mentions" goes** (a grilling round, first thing in the next chat): (a) the
-   docs: his name replaced by a neutral word ("a second developer"), or left as history; (b) the git history:
-   author and email rewritten to the user's, or to a neutral name, and the 3 messages reworded; or published as
-   it is. Recommended: both removed before the first push, because a public push cannot be taken back and the
-   email address is private. Ask him if in doubt about what he meant.
+- **262 commits, 15 with his name and private email as author.** Commit objects hold 35 mentions (authors and
+  messages). His email is in no file.
+- **Old versions of 8 files name him**, and no build file does: `Game Brief/Build_Register.md` (693 mentions over
+  all its versions), `docs/decisions/process.md` 96, `Game Brief/Build_Register_Archive.md` 33, `HANDOFF.md` 28,
+  `site/index.html` 12, `README.md` 7, `docs/checks/landing-page-2026-12-01.md` 3,
+  `Game Brief/Playtests/2026-10-07.md` 2.
+- **Refs that hold the old history:** `main`, `kungfu-combat`, `lobby`, both `backup/*`, both `claude/*` (each
+  with a worktree: 3 worktrees in all), 10 `refs/codex/turn-diffs/checkpoints/*`, 1 tag, and `origin/main` and
+  `origin/kungfu-combat`. So GitHub already has the old history.
+- **`git filter-repo` is not installed** (checked: neither the git command nor the Python module).
+
+1. **The history rewrite**, after a short grilling round on three points:
+   - **What the 15 commits show as author.** A neutral name ("Second developer", with an address at
+     `example.invalid`), or the user's own name. Recommended: the neutral name, because the history then still
+     says truthfully that a second person made those builds.
+   - **The tool.** Install `git-filter-repo` (a download from PyPI, which needs the user's OK), or use the
+     built-in `git filter-branch` with an index filter that rewrites the 8 files' old versions byte for byte.
+     Recommended: `git-filter-repo`; git's own manual points to it and warns against `filter-branch`.
+   - **The GitHub side.** Unknown, to look up first: whether the GitHub repo is private today, and what GitHub
+     keeps after a force push (its page "Removing sensitive data from a repository"). If old commits stay
+     reachable there, the sure way is to delete the GitHub repo and create it again before the first public
+     push. Also decide what happens to `lobby`, `backup/*`, `claude/*` and the Codex refs: rewritten too, or
+     deleted.
+
+   Then, in order: a backup first (`git bundle create` with `--all`, kept outside what is pushed); the rewrite
+   of authors, messages and the 8 files with `_audit/name_rules.py`; the commit ids cited in the docs and in
+   this file moved to their new values from the tool's old-to-new map; `python _audit/name_scan.py` must print
+   an empty token list and one author; `npm run check`. `--force-with-lease` in step 2 needs remote refs that
+   match GitHub, so check that command after the rewrite.
 2. `git push --force-with-lease origin main kungfu-combat`
 3. `git push -u origin lobby` and `git push origin kungfu-K08-reference`
 4. GitHub, repo Settings, General: change visibility to **Public**.
@@ -63,14 +80,14 @@ Thumbnails: `node tools/thumbs.mjs [ids]` rewrites `site/thumbs/` (each build's 
 
 ## Next chat: after the site is public (fixes and both rounds done 2026-12-01)
 
-**Model: Opus, high effort.** First the round on the removal ("Going public", step 1) and what it decides;
+**Model: Opus, high effort.** First the history rewrite ("Going public", step 1: a round, then the rewrite);
 after the push, checking the live site and reading the usability test's notes.
 
 **Done (2026-12-01, third chat)**
 
 - **Two rounds, all recommendations taken:** FH-Q45 to FH-Q60 (the findings) and FH-Q66 to FH-Q71 (after the fix
   pass was measured), in `docs/decisions/process.md`. FH-Q61 to FH-Q65 are another chat's, on `measure.js`. The
-  next id is FH-Q72.
+  next id is FH-Q74.
 - **The fixes are in** (commits 0d196d6 the page, e1332c5 the publishing script, and the second round's edits).
   One Opus agent worked from `_audit/fix-list.md` (42 items, each with a measured target); the coordinating chat
   measured again in the browser pane. At 1280x680 (content width 1265) the last card ends at 672 to 674 px
@@ -93,7 +110,8 @@ after the push, checking the live site and reading the usability test's notes.
 
 **Left, in order**
 
-1. **The round on how far the removal goes** ("Going public", step 1, FH-Q72), then the user's steps there.
+1. **The history rewrite** ("Going public", step 1, FH-Q73): its round, then the rewrite, then the user's
+   steps there.
 2. **Still open in the browser:** the other four builds' first screens with the link (the agent looked at
    screenshots of all seven; this chat looked at I42, K08 and I34); Back after a match on I40 (its handler is
    gone by text, never seen to fire); print preview; the favicon at a true 16 px; a real screen at 100%.
@@ -119,3 +137,9 @@ after the push, checking the live site and reading the usability test's notes.
 - **`measure.js` before `2026-12-01a`** misread a picture with `srcset`, recorded no scrollbar width and skipped
   two-line blocks. Fixed in agent-setup (FH-Q61 to FH-Q65; pull request #17, merged 2026-12-01). A PC whose
   setup has not pulled since runs the old script: check `page.script`.
+
+## Start line
+
+**Model:** Opus, high effort.
+
+    Read HANDOFF.md and do step 1 of "Going public": the round on the history rewrite, then the rewrite.
