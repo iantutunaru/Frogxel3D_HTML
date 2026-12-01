@@ -236,3 +236,13 @@ Decided by the coordinating chat inside FH-Q53's allowance, no words touched: th
 4 px (12 px won), the page's top padding 12 px; the lead keeps its short form because the longer one took two
 lines (FH-Q60); visited buttons use a grey fill (white on it at 5.9:1) and the page's visited purple for the
 second button's border and text.
+
+## The second name: off, then back (2026-12-01)
+
+Source: the user's messages, passing on what Ivan asked.
+
+- **FH-Q72 to FH-Q74 Ivan is named again; FH-Q35 and FH-Q36 stand.** Ivan first asked for every mention of him
+  to be deleted (FH-Q72: off the page and the README; FH-Q73: off the current docs, with the git history to
+  follow), then asked to be put back. All three removal commits are reverted, so the page, the README and the
+  docs read as they did after the second round (FH-Q66 to FH-Q71). No history was rewritten. Not known: whether
+  he has also approved the wording of his credit lines; that step stays in HANDOFF.

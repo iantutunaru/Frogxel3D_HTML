@@ -26,7 +26,8 @@ Prepared on 2026-12-01; `main` and `kungfu-combat` were rewritten (FH-Q23, FH-Q2
 The landing page audit's fixes are in (FH-Q40), so the steps can start. Ivan reads the fixed page: the local
 copy (`node tools/site.mjs`, then the `site` preview) or screenshots of it.
 
-1. Ivan reads and approves his credit lines (FH-Q36): the README's Credits and line 32, the landing page's pitch
+1. Ivan reads and approves his credit lines (FH-Q36; on 2026-12-01 he asked to be taken off, then to be put
+   back, FH-Q72 to FH-Q74, so the lines stand as written; whether he approved their wording is not known): the README's Credits and line 32, the landing page's pitch
    (now two paragraphs, his sentence word for word), its footer (a dated line was added) and the page's
    structured data, which names him as contributor (name only). Change them first if he asks.
 2. `git push --force-with-lease origin main kungfu-combat`
@@ -54,7 +55,7 @@ Thumbnails: `node tools/thumbs.mjs [ids]` rewrites `site/thumbs/` (each build's 
 
 - **Two rounds, all recommendations taken:** FH-Q45 to FH-Q60 (the findings) and FH-Q66 to FH-Q71 (after the fix
   pass was measured), in `docs/decisions/process.md`. FH-Q61 to FH-Q65 are another chat's, on `measure.js`. The
-  next id is FH-Q72.
+  next id is FH-Q75.
 - **The fixes are in** (commits 0d196d6 the page, e1332c5 the publishing script, and the second round's edits).
   One Opus agent worked from `_audit/fix-list.md` (42 items, each with a measured target); the coordinating chat
   measured again in the browser pane. At 1280x680 (content width 1265) the last card ends at 672 to 674 px
@@ -103,3 +104,9 @@ Thumbnails: `node tools/thumbs.mjs [ids]` rewrites `site/thumbs/` (each build's 
 - **`measure.js` before `2026-12-01a`** misread a picture with `srcset`, recorded no scrollbar width and skipped
   two-line blocks. Fixed in agent-setup (FH-Q61 to FH-Q65; pull request #17, merged 2026-12-01). A PC whose
   setup has not pulled since runs the old script: check `page.script`.
+
+## Start line
+
+**Model:** Opus, high effort.
+
+    Read HANDOFF.md and continue from "Left, in order".
