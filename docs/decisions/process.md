@@ -96,3 +96,8 @@ Source: the landing-page grilling rounds after the web-check.
 - **FH-Q35 Both names in the pitch.** The idea was mainly Ianis's; Ivan advised as a senior game developer. The
   pitch says "Built in five weeks by Ianis Tutunaru, advised by senior game developer Ivan Tutunaru, with an AI
   coding agent writing the code." The footer and README give the detail.
+- **FH-Q36 Ivan's credit: advisor, playtester, early builder.** Ivan left as a developer after I23 (23 Sep, just
+  before the river boats in I25) and stayed as design advisor and playtester. README: "senior game developer;
+  design advisor and playtester, and builder of 9 of the first 23 integration builds (13 to 23 Sep)"; footer:
+  "senior game developer: design advice, playtesting, 9 early builds"; the README's "two designers" line matches
+  the pitch. Ivan approves these lines before the repo goes public (a HANDOFF step). Replaces FH-Q27's wording.

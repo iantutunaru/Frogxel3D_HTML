@@ -29,8 +29,8 @@ Keys can be rebound in the Controls menu. Esc pauses.
 
 ## What this repo shows
 
-A prototype built in five weeks by two designers, with an AI coding agent writing the code, one playable build at a
-time:
+A prototype built in five weeks by Ianis Tutunaru, advised by senior game developer Ivan Tutunaru, with an AI coding
+agent writing the code, one playable build at a time:
 
 - **42 integration builds and 60 experiment builds** on `main`, from 13 Sep to 16 Oct 2026, every one still
   playable from `prototypes/`. The design went from a dungeon prize race to a city traffic race to King of the
@@ -104,6 +104,7 @@ settled.
 ## Credits
 
 - **Ianis Tutunaru:** design, direction, playtesting; built the prototype with Claude Code.
-- **Ivan Tutunaru:** co-designer, playtester, and builder of 9 of the 42 integration builds.
+- **Ivan Tutunaru:** senior game developer; design advisor and playtester, and builder of 9 of the first 23
+  integration builds (13 to 23 Sep).
 
 All rights reserved, Ianis and Ivan Tutunaru. The code and builds are here to read and play, not to reuse.
