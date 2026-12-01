@@ -51,7 +51,7 @@ Thumbnails: `node tools/thumbs.mjs [ids]` rewrites `site/thumbs/` (each build's 
 
 - **Two rounds, all recommendations taken:** FH-Q45 to FH-Q60 (the findings) and FH-Q66 to FH-Q71 (after the fix
   pass was measured), in `docs/decisions/process.md`. FH-Q61 to FH-Q65 are another chat's, on `measure.js`. The
-  next id is FH-Q75.
+  next id is FH-Q79.
 - **The fixes are in** (commits 0d196d6 the page, e1332c5 the publishing script, and the second round's edits).
   One Opus agent worked from `_audit/fix-list.md` (42 items, each with a measured target); the coordinating chat
   measured again in the browser pane. At 1280x680 (content width 1265) the last card ends at 672 to 674 px
@@ -75,15 +75,16 @@ Thumbnails: `node tools/thumbs.mjs [ids]` rewrites `site/thumbs/` (each build's 
 **Left, in order**
 
 1. **The user's steps** under "Going public": 2 to 5 done on 2026-12-01 (pushed, public, Pages on, the manual
-   workflow run deployed; the earlier red run is the push's, made before Pages was on). Left: push bfc9e82 (tab
-   icons) and the print fix (both below), the About box (6), then 7 and 8.
+   workflow run deployed; the earlier red run is the push's, made before Pages was on). bfc9e82 (tab icons) is pushed
+   and live. Left: push the print fix (below), the About box (6), then 7 and 8.
 2. **Done in the browser (2026-12-01, fourth chat):**
    - I03, I15, I39 and I40 show "Frogxel: all builds" at top centre, clear of the title; at its centre the link
      is the top element (I40).
    - Live site: landing page, I42, K08, `builds/` and the 404 page (status 404, link to `/Frogxel3D_HTML/`) all
      work. Each build logged a 404 for `/favicon.ico` at the domain root: the copies linked no icon. Fixed in
-     `tools/site.mjs` (bfc9e82, not yet pushed): builds, `builds/index.html` and `404.html` link both icons;
-     checked on the local site.
+     `tools/site.mjs` (bfc9e82, pushed and deployed): builds, `builds/index.html` and `404.html` link both
+     icons; live I42 loads `favicon.ico` and `favicon.svg` from the site (200). Pages are cached up to 10
+     minutes: add `?v=n` to see a fresh copy.
    - Favicon at a true 16 px (the .ico's 16 frame, on light and dark): reads as a frog face, eyes and mouth hold.
    - Print (headless Chrome PDF, A4 and Letter): two pages, no sideways overflow, touch line hidden. Fixed
      with print-only rules (FH-Q76, FH-Q77): the main button prints as black text in a black outline, "How to
@@ -91,7 +92,7 @@ Thumbnails: `node tools/thumbs.mjs [ids]` rewrites `site/thumbs/` (each build's 
    - Back on I40: closed on the code evidence (FH-Q78). The pane never shows "Leave site?" (not even for a
      control page whose listener always asks); the copy contains no `beforeunload` and `onbeforeunload` is null.
    - Still open: a real screen at 100% (the user's).
-3. **Next:** after the push, the live builds' tab icon (no 404 in the console); a link-preview check of
+3. **Next:** after the push, the printed live page; a link-preview check of
    the address on LinkedIn; the speed entries, navigation-116, testing-045 and accessibility-051; real devices
    and other browsers.
 4. **The usability test** (FH-Q57), then its notes read with the `usability-test` skill.
