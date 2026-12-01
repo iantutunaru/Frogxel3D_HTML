@@ -4,69 +4,129 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Frogxel: couch party brawler prototype</title>
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<meta name="description" content="Play Frogxel, a 2 to 4 player couch party brawler built in five weeks with an AI coding agent, and six builds that show how it changed.">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="description" content="Play Frogxel, a couch party brawler for 2 to 4 players built in five weeks with an AI coding agent, and see six builds that show how it changed.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Frogxel: couch party brawler prototype">
+<meta property="og:description" content="Play Frogxel, a couch party brawler for 2 to 4 players built in five weeks with an AI coding agent, and see six builds that show how it changed.">
+<meta property="og:url" content="https://iantutunaru.github.io/Frogxel3D_HTML/">
+<meta property="og:image" content="https://iantutunaru.github.io/Frogxel3D_HTML/thumbs/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Frogxel title screen">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "VideoGame",
+ "name": "Frogxel",
+ "description": "Play Frogxel, a couch party brawler for 2 to 4 players built in five weeks with an AI coding agent, and see six builds that show how it changed.",
+ "url": "https://iantutunaru.github.io/Frogxel3D_HTML/",
+ "genre": "Couch party brawler",
+ "numberOfPlayers": {
+  "@type": "QuantitativeValue",
+  "minValue": 2,
+  "maxValue": 4
+ },
+ "gamePlatform": "Web browser",
+ "author": {
+  "@type": "Person",
+  "name": "Ianis Tutunaru",
+  "url": "https://www.linkedin.com/in/ianis-tutunaru/"
+ },
+ "contributor": {
+  "@type": "Person",
+  "name": "Ivan Tutunaru"
+ },
+ "dateCreated": "2026-10-18"
+}
+</script>
 <style>
   :root {
     --bg: #f7f1e6; --card: #fffdf8; --ink: #2b2a33; --muted: #5d5a66; --line: #e4dccd;
     --teal: #127a86; --teal-dark: #0d5f69; --accent: #e8743b;
+    --s1: 0.25rem; --s2: 0.5rem; --s3: 0.75rem; --s4: 1rem; --s5: 1.5rem; --s6: 2rem;
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.5 system-ui, "Segoe UI", Roboto, sans-serif; }
   a { color: var(--teal-dark); }
   a:focus-visible, .btn:focus-visible { outline: 3px solid #b4501f; outline-offset: 3px; }
   .build a:visited, footer a:visited { color: #6b4f8a; }
-  .wrap { max-width: 1200px; margin: 0 auto; padding: 16px 24px 40px; }
+  .wrap { max-width: 1200px; min-width: 320px; margin: 0 auto; padding: var(--s3) var(--s5) var(--s6); }
+  abbr { font-variant-caps: all-small-caps; letter-spacing: 0.05em; text-decoration: none; }
 
-  header.top { display: grid; grid-template-columns: 1fr 320px; gap: 28px; align-items: center; }
-  h1 { font-size: 2rem; line-height: 1.1; margin: 0 0 4px; letter-spacing: -0.5px; }
+  header.top { display: grid; grid-template-columns: 1fr 404px; gap: var(--s5); align-items: center; }
+  h1 { font-size: 2rem; line-height: 1.1; margin: 0 0 var(--s1); letter-spacing: -0.5px; }
   h1 span { color: var(--muted); }
-  .pitch { font-size: 1.0625rem; max-width: 56ch; margin: 0 0 10px; color: var(--muted); }
-  .facts { margin: 0 0 14px; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 0.9375rem; }
+  .pitch { font-size: 1.0625rem; max-width: 56ch; margin: 0 0 var(--s1); color: var(--muted); }
+  .pitch + .pitch { margin-bottom: var(--s2); }
+  .facts { margin: 0 0 var(--s3); padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); }
   .facts b { color: var(--ink); }
-  .actions { display: flex; flex-wrap: wrap; gap: 12px; }
-  .btn { display: inline-block; padding: 10px 20px; border-radius: 10px; font-weight: 700; text-decoration: none; font-size: 1.0625rem; }
-  .btn.primary { background: var(--teal); color: #fff; }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--s3); }
+  .btn { display: inline-block; padding: var(--s2) var(--s5); border-radius: 12px; font-weight: 700; text-decoration: none; font-size: 1.0625rem; }
+  .btn.primary { background: var(--teal); color: #fff; min-width: 260px; text-align: center; font-size: 1.1875rem; letter-spacing: 0.025em; }
+  .btn.primary:visited { background: #5b6669; }
   .btn.primary:hover { background: var(--teal-dark); }
-  .btn.secondary { border: 2px solid var(--teal); color: var(--teal-dark); background: transparent; }
+  .btn.secondary { border: 2px solid var(--muted); color: var(--teal-dark); background: transparent; }
+  .btn.secondary:visited { border-color: #6b4f8a; color: #6b4f8a; }
   .btn.secondary:hover { background: #e6f2f3; }
+  .hero-link { display: block; border-radius: 12px; }
   .hero { width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); display: block; }
-  .note { font-size: 0.875rem; color: var(--muted); margin: 8px 0 0; }
+  .touch { display: none; color: var(--ink); font-weight: 600; margin: var(--s2) 0 0; }
+  .note { color: var(--muted); margin: var(--s2) 0 0; }
 
-  main { display: grid; grid-template-columns: 310px 1fr; gap: 24px; margin-top: 20px; align-items: start; }
-  h2 { font-size: 1.375rem; margin: 0 0 12px; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; }
-  table { border-collapse: collapse; width: 100%; font-size: 0.9375rem; }
-  th, td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  main { display: grid; grid-template-columns: 310px 1fr; gap: var(--s5); margin-top: 1.875rem; align-items: start; }
+  main > section { min-width: 0; }
+  h2 { font-size: 1.375rem; margin: 0 0 var(--s3); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: var(--s3) var(--s4); overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; padding: var(--s1) var(--s2); border-bottom: 1px solid var(--line); vertical-align: top; }
   th { font-weight: 600; color: var(--muted); }
-  kbd { font: 600 0.8125rem/1 ui-monospace, Consolas, monospace; background: #efe8da; border: 1px solid #d8cfbd; border-radius: 4px; padding: 2px 5px; }
-  .card p { font-size: 0.9375rem; margin: 10px 0 0; color: var(--muted); }
+  thead th { border-bottom: 2px solid var(--muted); }
+  tbody th { font-weight: 400; color: var(--ink); }
+  kbd { font: 600 0.875rem/1 ui-monospace, Consolas, monospace; letter-spacing: 0.05em; background: #efe8da; border: 1px solid #d8cfbd; border-radius: 4px; padding: 0.125rem 0.3125rem; }
+  .card p, .card ol { margin: var(--s2) 0 0; color: var(--muted); }
+  .card ol { padding-left: var(--s5); }
 
-  .builds { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; list-style: none; margin: 0; padding: 0; }
+  .builds { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); gap: var(--s2); list-style: none; margin: 0; padding: 0; }
   .build { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; display: grid; grid-template-columns: 160px 1fr; }
+  .build picture { display: block; align-self: center; }
   .build img { width: 160px; height: 90px; object-fit: cover; display: block; border-right: 1px solid var(--line); align-self: center; }
-  .build div { padding: 8px 12px; display: flex; flex-direction: column; justify-content: center; }
-  .build h3 { font-size: 1rem; margin: 0; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .build div { padding: var(--s1) var(--s3); display: flex; flex-direction: column; justify-content: center; }
+  .build h3 { font-size: 1rem; margin: 0; display: flex; justify-content: space-between; align-items: baseline; gap: var(--s2); }
   .build h3 time { font-weight: 400; white-space: nowrap; }
-  .build time { font-size: 0.8125rem; color: var(--muted); }
-  .build p { font-size: 0.9375rem; line-height: 1.35; margin: 2px 0 0; }
-  .build a { display: inline-block; padding: 2px 0; }
+  .build time { font-size: 0.875rem; color: var(--muted); }
+  .build p { line-height: 1.5; margin: 0.125rem 0 0; }
+  .build a { display: inline-block; padding: 0.125rem 0; }
   .build a::after { content: ""; position: absolute; inset: 0; }
-  .build h3 small { font-weight: 400; color: var(--muted); font-size: 0.8125rem; }
+  .build h3 small { font-weight: 400; color: var(--muted); font-size: 0.875rem; letter-spacing: 0.05em; }
   .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .lead { font-size: 0.9375rem; color: var(--muted); margin: -6px 0 10px; max-width: 75ch; }
+  .lead { color: var(--muted); margin: calc(-1 * var(--s1)) 0 var(--s2); max-width: 75ch; }
 
-  footer { margin-top: 32px; font-size: 0.9375rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; }
+  footer { margin-top: var(--s6); color: var(--muted); border-top: 1px solid var(--line); padding-top: var(--s4); }
+  footer p { margin: 0; }
+  footer p + p { margin-top: var(--s1); }
 
+  @media (pointer: coarse) {
+    .touch { display: block; }
+  }
   @media (max-width: 60em) {
     header.top, main { grid-template-columns: 1fr; }
   }
   @media (max-width: 35em) {
+    .wrap { padding: var(--s3) 0.9375rem var(--s6); }
     h1 { font-size: 1.875rem; }
-    .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; }
-    .builds { grid-template-columns: 1fr; }
+    .facts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s1) var(--s4); }
+    main > section:last-child { order: -1; }
     .build { grid-template-columns: 128px 1fr; }
     .build img { width: 128px; height: 72px; }
+  }
+  @media print {
+    body { background: #fff; font-size: 11pt; line-height: 1.3; }
+    .card, .build { break-inside: avoid; }
+    .touch { display: none; }
   }
 </style>
 </head>
@@ -74,25 +134,30 @@
 <div class="wrap">
   <header class="top">
     <div>
-      <h1>Frogxel <span>prototype</span></h1>
-      <p class="pitch">A couch party brawler: shove rivals into traffic, trade strikes and throws, and hold the zone
-        alone to win the round. Built in five weeks by Ianis Tutunaru, advised by senior game developer Ivan Tutunaru,
-        with an AI coding agent writing the code.</p>
+      <h1>Frogxel <span>couch party brawler prototype</span></h1>
+      <p class="pitch">A couch party brawler: shove rivals into traffic, trade strikes and throws, and hold the capture zone
+        alone to win the round.</p>
+      <p class="pitch">Built in five weeks by Ianis Tutunaru, advised by senior game developer Ivan Tutunaru, with an
+        <abbr>AI</abbr> coding agent writing the code.</p>
       <ul class="facts">
-        <li><b>2 to 4 players</b>, one screen</li>
+        <li><b>2&nbsp;to&nbsp;4&nbsp;players</b>, one&nbsp;screen</li>
         <li><b>42</b> main builds</li>
         <li><b>60</b> experiments</li>
-        <li><b>13 Sep to 18 Oct 2026</b></li>
+        <li><b><time datetime="2026-09-13">13&nbsp;Sep</time> to <time datetime="2026-10-18">18&nbsp;Oct 2026</time></b></li>
       </ul>
       <div class="actions">
         <a class="btn primary" href="builds/42-integration.html">Play the final build</a>
         <a class="btn secondary" href="https://github.com/iantutunaru/Frogxel3D_HTML#built-with-ai">How it was built (GitHub)</a>
       </div>
-      <p class="note">Desktop browser, keyboard or gamepads (tested in Chrome and Edge). Two players can share a keyboard.</p>
+      <p class="touch">The game needs a keyboard or a gamepad. Open this page on a computer to play.</p>
+      <p class="note">Desktop only: keyboard or gamepads, no touch (tested in Chrome and&nbsp;Edge).</p>
     </div>
-    <img class="hero" src="thumbs/I42.jpg" srcset="thumbs/I42.jpg 640w, thumbs/I42-1280.jpg 1280w"
-         sizes="(max-width: 60em) calc(100vw - 48px), 320px" width="640" height="360"
-         alt="Frogxel title screen: a mouse and a frog in a storybook town">
+    <figure style="margin:0"><a class="hero-link" href="builds/42-integration.html"><picture>
+      <source type="image/webp" srcset="thumbs/I42-420.webp 420w, thumbs/I42-840.webp 840w, thumbs/I42-1280.webp 1280w"
+         sizes="(max-width: 35em) calc(100vw - 30px), (max-width: 60em) calc(100vw - 48px), 404px">
+      <img class="hero" src="thumbs/I42-1280.jpg" srcset="thumbs/I42-420.jpg 420w, thumbs/I42-840.jpg 840w, thumbs/I42-1280.jpg 1280w"
+         sizes="(max-width: 35em) calc(100vw - 30px), (max-width: 60em) calc(100vw - 48px), 404px" width="1280" height="720"
+         alt="Play the final build: the Frogxel title screen"></picture></a></figure>
   </header>
 
   <main>
@@ -100,64 +165,71 @@
       <h2 id="controls">How to play</h2>
       <div class="card">
       <table>
-        <thead><tr><th scope="col">Action</th><th scope="col">Player 1</th><th scope="col">Player 2</th><th scope="col">Pad</th></tr></thead>
+        <thead><tr><th scope="col">Action</th><th scope="col">Player&nbsp;1</th><th scope="col">Player&nbsp;2</th><th scope="col">Gamepad</th></tr></thead>
         <tbody>
-          <tr><td>Move</td><td><kbd>WASD</kbd></td><td>Arrows</td><td>Stick</td></tr>
-          <tr><td>Push</td><td><kbd>F</kbd></td><td><kbd>/</kbd></td><td>A</td></tr>
-          <tr><td>Light</td><td><kbd>G</kbd></td><td><kbd>.</kbd></td><td>X</td></tr>
-          <tr><td>Heavy</td><td><kbd>T</kbd></td><td><kbd>;</kbd></td><td>Y</td></tr>
-          <tr><td>Grab</td><td><kbd>R</kbd></td><td><kbd>L</kbd></td><td>B</td></tr>
-          <tr><td>Block</td><td><kbd>H</kbd></td><td><kbd>,</kbd></td><td>RB</td></tr>
+          <tr><th scope="row">Move</th><td><kbd>WASD</kbd></td><td>Arrows</td><td>Stick</td></tr>
+          <tr><th scope="row">Push</th><td><kbd>F</kbd></td><td><kbd>/</kbd></td><td>A</td></tr>
+          <tr><th scope="row">Light strike</th><td><kbd>G</kbd></td><td><kbd>.</kbd></td><td>X</td></tr>
+          <tr><th scope="row">Heavy strike</th><td><kbd>T</kbd></td><td><kbd>;</kbd></td><td>Y</td></tr>
+          <tr><th scope="row">Grab</th><td><kbd>R</kbd></td><td><kbd>L</kbd></td><td>B</td></tr>
+          <tr><th scope="row">Block</th><td><kbd>H</kbd></td><td><kbd>,</kbd></td><td>RB (right bumper)</td></tr>
         </tbody>
       </table>
-      <p>Click Play. Press Push to join, pick a critter, press Push again to ready, then hold Enter or Start. Hold the
-        zone alone for 20 seconds to win a round; two rounds win the match.</p>
+      <p>A match needs two players; two can share a&nbsp;keyboard.</p>
+      <ol>
+        <li>In the game, choose PLAY on the title screen.</li>
+        <li>Press Push to join and pick a critter. On your own, join Player&nbsp;2 as well (Push is <kbd>/</kbd>).</li>
+        <li>Press Push again when ready, for each player.</li>
+        <li>Hold Enter or Start.</li>
+      </ol>
+      <p>Hold the zone alone for 20&nbsp;seconds to win a round; two rounds win the match.</p>
       </div>
     </section>
 
     <section aria-labelledby="builds">
-      <h2 id="builds">How it changed</h2>
-      <p class="lead">Every build is still playable. Six show the design changing week by week.</p>
+      <h2 id="builds">How the game changed</h2>
+      <p class="lead">You can still play every build. These six show the design changing week by week.</p>
       <ol class="builds">
         <li class="build">
-          <img src="thumbs/I03.jpg" width="320" height="180" loading="lazy" alt="I03: a top-down dungeon with two rivers, wooden bridges and treasure tokens.">
-          <div><h3><span><a href="builds/03-integration.html"><span class="vh">Play </span>Dungeon race</a> <small>I03</small></span> <time datetime="2026-09-13">13 Sep</time></h3>
+          <picture><source type="image/webp" srcset="thumbs/I03.webp"><img src="thumbs/I03.jpg" width="320" height="180" loading="lazy" alt="Top-down dungeon with rivers, wooden bridges and treasure tokens"></picture>
+          <div><h3><span><a href="builds/03-integration.html">Dungeon race<span class="vh"> (play)</span></a> <small>I03</small></span> <time datetime="2026-09-13">13&nbsp;Sep</time></h3>
             <p>Grab treasure, cross rivers, carry it home.</p></div>
         </li>
         <li class="build">
-          <img src="thumbs/I15.jpg" width="320" height="180" loading="lazy" alt="I15: a city junction with traffic on two crossing roads.">
-          <div><h3><span><a href="builds/15-integration.html"><span class="vh">Play </span>City traffic</a> <small>I15</small></span> <time datetime="2026-09-21">21 Sep</time></h3>
-            <p>Pivot to a city junction: cars are the hazard.</p></div>
+          <picture><source type="image/webp" srcset="thumbs/I15.webp"><img src="thumbs/I15.jpg" width="320" height="180" loading="lazy" alt="City junction with traffic on two crossing roads"></picture>
+          <div><h3><span><a href="builds/15-integration.html">City traffic<span class="vh"> (play)</span></a> <small>I15</small></span> <time datetime="2026-09-21">21&nbsp;Sep</time></h3>
+            <p>New setting: a city junction, where cars are the hazard.</p></div>
         </li>
         <li class="build">
-          <img src="thumbs/I34.jpg" width="320" height="180" loading="lazy" alt="I34: a diagonal six-lane avenue with a capture zone in the middle.">
-          <div><h3><span><a href="builds/34-integration.html"><span class="vh">Play </span>King of the Hill</a> <small>I34</small></span> <time datetime="2026-09-29">29 Sep</time></h3>
-            <p>Pivot to holding one zone on a busy avenue.</p></div>
+          <picture><source type="image/webp" srcset="thumbs/I34.webp"><img src="thumbs/I34.jpg" width="320" height="180" loading="lazy" alt="Diagonal six-lane avenue with a capture zone in the middle"></picture>
+          <div><h3><span><a href="builds/34-integration.html">King of the Hill<span class="vh"> (play)</span></a> <small>I34</small></span> <time datetime="2026-09-29">29&nbsp;Sep</time></h3>
+            <p>New goal: hold one zone on a busy avenue.</p></div>
         </li>
         <li class="build">
-          <img src="thumbs/I39.jpg" width="320" height="180" loading="lazy" alt="I39: a storybook street with two critter players, traffic and the zone.">
-          <div><h3><span><a href="builds/39-integration.html"><span class="vh">Play </span>Storybook town</a> <small>I39</small></span> <time datetime="2026-10-06">6 Oct</time></h3>
+          <picture><source type="image/webp" srcset="thumbs/I39.webp"><img src="thumbs/I39.jpg" width="320" height="180" loading="lazy" alt="Storybook street with two critter players, traffic and the zone"></picture>
+          <div><h3><span><a href="builds/39-integration.html">Storybook town<span class="vh"> (play)</span></a> <small>I39</small></span> <time datetime="2026-10-06">6&nbsp;Oct</time></h3>
             <p>Strikes, throws, health, a storybook town.</p></div>
         </li>
         <li class="build">
-          <img src="thumbs/I40.jpg" width="320" height="180" loading="lazy" alt="I40: the 3D town with a parade ground lobby seen from above.">
-          <div><h3><span><a href="builds/40-integration.html"><span class="vh">Play </span>First 3D build</a> <small>I40</small></span> <time datetime="2026-10-13">13 Oct</time></h3>
+          <picture><source type="image/webp" srcset="thumbs/I40.webp"><img src="thumbs/I40.jpg" width="320" height="180" loading="lazy" alt="3D town with a parade ground lobby seen from above"></picture>
+          <div><h3><span><a href="builds/40-integration.html">First 3D build<span class="vh"> (play)</span></a> <small>I40</small></span> <time datetime="2026-10-13">13&nbsp;Oct</time></h3>
             <p>The move to 3D, rebuilt in modules with tests.</p></div>
         </li>
         <li class="build">
-          <img src="thumbs/K08.jpg" width="320" height="180" loading="lazy" alt="K08: two critters facing off in a sand arena.">
-          <div><h3><span><a href="builds/K08-duel-play.html"><span class="vh">Play </span>Kung fu duel</a> <small>K08</small></span> <time datetime="2026-10-18">18 Oct</time></h3>
-            <p>A side 1v1 experiment in physical fighting.</p></div>
+          <picture><source type="image/webp" srcset="thumbs/K08.webp"><img src="thumbs/K08.jpg" width="320" height="180" loading="lazy" alt="Two critters facing off in a sand arena"></picture>
+          <div><h3><span><a href="builds/k08-duel-play.html">Kung fu duel<span class="vh"> (play)</span></a> <small>K08</small></span> <time datetime="2026-10-18">18&nbsp;Oct</time></h3>
+            <p>A side one-on-one experiment in physical fighting.</p></div>
         </li>
       </ol>
     </section>
   </main>
 
   <footer>
-    By Ianis Tutunaru, with Ivan Tutunaru (senior game developer: design advice, playtesting, 9 early builds).
-    Code written by Claude. <a href="https://github.com/iantutunaru/Frogxel3D_HTML">Source, design docs and decision logs on GitHub</a>.
-    Contact: <a href="https://www.linkedin.com/in/ianis-tutunaru/">Ianis Tutunaru on LinkedIn</a>.
-    All rights reserved.
+    <p>By Ianis Tutunaru, with Ivan Tutunaru (senior game developer: design advice, playtesting, 9&nbsp;early&nbsp;builds).
+      Code written by Claude. Source, design docs and decision logs: <a href="https://github.com/iantutunaru/Frogxel3D_HTML">GitHub repo</a>.
+      Contact: <a href="https://www.linkedin.com/in/ianis-tutunaru/">Ianis Tutunaru on LinkedIn</a>.
+      All rights reserved.</p>
+    <p>Prototype finished <time datetime="2026-10">Oct 2026</time>. Page updated <time datetime="2026-12">Dec 2026</time>.</p>
   </footer>
 </div>
 </body>
