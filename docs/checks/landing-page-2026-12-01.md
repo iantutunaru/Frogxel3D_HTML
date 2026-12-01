@@ -4,6 +4,16 @@ Checked: a running page (a local copy of the site, byte for byte the file in `si
 yet), at 375x812 and 1280x680 in full, with looks at 320, 562 to 1120, 800 and 1920, in English. Stage: final.
 Depth: full.
 
+**After the fixes (2026-12-01).** This report describes the page before the fixes. The user took every
+recommendation of the findings round (decisions FH-Q45 to FH-Q60) and of a short second round (FH-Q66 to
+FH-Q71); the fixes are in commits 0d196d6 (the page) and e1332c5 (the published build pages). Measured again in
+the browser at 1280x680: the last build card ends at 672 to 674 px (668 to 670 before, target 680), with no decided fix
+dropped. Findings 1 to 29 and 31 to 39 are fixed as their Fix cells say, with these differences: the build list
+moves before the controls under 35em, not 60em (finding 26); the lead keeps its short form (finding 32); the
+sentence on two players stands in the How to play card, not in the note (finding 2). Finding 30 (no search) and
+the rows under "Against a pick or a limit" are logged as bent on purpose in FH-Q55; the 15 px text and the
+320 px hero of FH-Q33 are replaced by FH-Q52 and FH-Q50. The fixed page has not had a full check of its own.
+
 Loaded: all 16 topics of the web design rulebook, every `check` entry: 1,091 entries, each read against the page
 by one of 16 topic agents (Opus). Five checking agents (Opus) then settled the 168 lines that were not a plain
 "met" or "does not apply", and a sample of the rest, from the files. The coordinating chat (Fable) read every

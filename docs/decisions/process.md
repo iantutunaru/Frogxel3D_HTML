@@ -207,3 +207,32 @@ the user's to open.
   `2026-12-01a`.
 - **FH-Q65 These answers are logged here,** not in agent-setup's `decisions.md`: none of the fixes reopens an
   `SU-Q` decision.
+
+## Landing page fixes, second round (2026-12-01)
+
+Source: the grilling round after the fix pass was measured. With every fix of FH-Q45 to FH-Q60 in, the last card
+ended at 728 px at 1280x680, and FH-Q53's drop order would still have missed 680. The user took every
+recommendation; no decided fix is dropped, and the last card ends at 672 to 674 px (the reading moves 2 px
+from run to run).
+
+- **FH-Q66 The two-player sentence stands in the How to play card,** under the controls table, word for word
+  ("A match needs two players; two can share a keyboard."). The note is one line again: "Desktop only: keyboard
+  or gamepads, no touch (tested in Chrome and Edge)." Changes FH-Q46 and FH-Q60's place for it; in the note it
+  cost 24 px.
+- **FH-Q67 The K08 card reads "A side one-on-one experiment in physical fighting."** Two lines instead of three
+  (20 px). Replaces the "separate" wording of FH-Q60's table; only "1v1" changes from the old sentence.
+- **FH-Q68 The small pages' words.** `builds/index.html`: title and heading "Frogxel builds", link "See all
+  builds". `404.html`: heading "Page not found", link "Go to the Frogxel home page". The link preview's picture
+  text stays "The Frogxel title screen".
+- **FH-Q69 The "Frogxel: all builds" link sits at the top centre of every build page.** No corner is free on
+  I42's join screen; in a match it sits above the town-hall clock and leaves its face clear.
+- **FH-Q70 One line under the controls table: "Keys are named as on a US keyboard."** The game reads keys by
+  position (`e.code`: `src/js/init.js` 1, `KEY_GLYPH` in `src/js/core.js` 18), so on another layout Player 2's
+  / . ; , are printed on other keys. Found during the fixes, not in the audit.
+- **FH-Q71 The usability script's tasks are approved as written** (`docs/sessions/landing-page-usability-r1.md`:
+  the first screen for five seconds, then T1 to T5).
+
+Decided by the coordinating chat inside FH-Q53's allowance, no words touched: the cards' vertical padding is
+4 px (12 px won), the page's top padding 12 px; the lead keeps its short form because the longer one took two
+lines (FH-Q60); visited buttons use a grey fill (white on it at 5.9:1) and the page's visited purple for the
+second button's border and text.
