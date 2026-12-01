@@ -294,3 +294,22 @@ every recommendation. FH-Q14 (game first, process as the body), FH-Q35 and FH-Q3
   to its doc; the list goes to the user before it goes in.
 - **FH-Q87 GitHub settings beside the README.** Topics are set by the assistant with `gh repo edit` once the user
   has approved the list; the social preview picture (`site/thumbs/og.jpg`) is uploaded by the user in Settings.
+
+## README round 2 (2026-12-01)
+
+Source: the grilling round in the sixth chat, on the questions the fifth chat held back. The user took every
+recommendation.
+
+- **FH-Q88 "What I learned" holds four lessons,** each tied to its doc: the cost was in the workflow (with the
+  fresh chat per task folded in), give the agent a way to check its own work, prove a refactor changed nothing,
+  make experiments switchable and decide on every one. The user approved the draft words.
+- **FH-Q89 The section speaks in the first person** under the heading "What I learned"; the rest of the README
+  stays in the third person.
+- **FH-Q90 Eight repo topics:** `game-prototype`, `party-game`, `local-multiplayer`, `html5-game`, `webgl2`,
+  `javascript`, `ai-assisted-development`, `claude-code`. Set with `gh repo edit`.
+- **FH-Q91 A speculation rule for the Play links is tried locally** with the 1.6 Mbit/s throttle and kept only if
+  the click drops to about 1.5 s; otherwise the slow click is logged as accepted for a frozen build.
+- **FH-Q92 "Fixing the workflow" gets its missing subject:** "On 13 Oct Ianis measured the cost chat by chat (...)
+  and rebuilt the workflow".
+- **FH-Q93 The W3C validators may be sent the site's public address** (validator.w3.org for the HTML,
+  jigsaw.w3.org for the CSS).

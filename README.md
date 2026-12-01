@@ -93,7 +93,7 @@ this PC, so they are not in these numbers.
    which and why.
 
 **Fixing the workflow when it got expensive.** By the 3D builds a chat cost twice as much as in 2D: one 1 MB HTML
-file, long chats, every check done by eye. On 13 Oct the cost was measured chat by chat
+file, long chats, every check done by eye. On 13 Oct Ianis measured the cost chat by chat
 ([docs/token-baseline.md](docs/token-baseline.md)) and rebuilt the workflow
 ([docs/workflow-overhaul.md](docs/workflow-overhaul.md)): the single file split into modules in `src/` with a build
 script, a lint, a smoke test in headless Chrome, and a debug hook (`window.DBG`) so the agent could check its own
@@ -108,6 +108,21 @@ work. The median chat cost fell from $11.77 to $4.14.
 
 **Reused across projects.** The agents' shared rules and skills live in
 [ai-agent-setup](https://github.com/iantutunaru/ai-agent-setup); `AGENTS.md` here is this project's part.
+
+### What I learned
+
+1. **Most of the cost came from how I worked, not from the tool.** In the 86 chats measured on 13 Oct, about half
+   the spend ($436) was the agent re-reading long chats, many of them past 250k tokens and built around one 1 MB
+   file. The fix was a fresh chat for each task, plus a hand-over note once a chat passed 250k
+   ([token baseline](docs/token-baseline.md), [overhaul](docs/workflow-overhaul.md) decision 13).
+2. **Give the agent a way to check its own work.** A smoke test, a lint and a debug hook replaced me checking every
+   change by eye in the browser ([overhaul](docs/workflow-overhaul.md) decisions 8 to 10).
+3. **Prove a refactor changed nothing before building on it.** The split into modules had to rebuild byte for
+   byte. The cleanups after it were checked by comparing the code's structure with `tools/same-code.mjs`
+   ([overhaul](docs/workflow-overhaul.md) decision 4 and the stage notes).
+4. **Make experiments switchable, and decide on every one.** X39.04 to X39.17 were whole-file copies, each built
+   on the one before, and none was decided until I40. X42.01 to X42.06 never were. The fix was a switch per
+   experiment in one source tree ([overhaul](docs/workflow-overhaul.md) decision 5).
 
 ## Why it stopped
 
