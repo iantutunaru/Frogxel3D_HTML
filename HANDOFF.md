@@ -12,7 +12,7 @@ any more; work here keeps the README, the landing page (`site/`) and the docs co
   `kungfu-K08-reference`, `prototypes/K08-duel-play.html`). Its spec is `Game Brief/Specs/kungfu-combat.md`.
 - **`lobby`**: the bootcamp lobby and its rebuild (X41.01, X41.02), parked.
 - **GitHub Pages**: `.github/workflows/pages.yml` publishes `site/index.html` with I42, the milestone builds
-  listed there and K08 (taken from the tag). Add a build to the page by adding it to `site/index.html` and to the
+  listed there and K08 (fetched from the `kungfu-combat` branch). Add a build to the page by adding it to `site/index.html` and to the
   workflow's copy list.
 
 ## Reading the old prototype
