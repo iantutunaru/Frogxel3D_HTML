@@ -17,7 +17,7 @@ entry point.
 | `Game Brief/Frogxel_GDD_v0.3.md` | design authority, with LOCKED / PROTOTYPE DEFAULT / PLAYTEST labels | designing or changing gameplay |
 | `Game Brief/Roadmap.md` | milestones, M1 open questions and decisions, playtest gate, Unity open questions | choosing what to build or test next |
 | `Game Brief/Build_Register.md` | version rules, current integration builds, Planned specs, open experiments | creating or settling a build |
-| `Game Brief/Build_Register_Archive.md` | I01–I38, X11–X39, candidates C1–C9 and their notes | tracing why an old rule exists (search it) |
+| `Game Brief/Build_Register_Archive.md` | I01 to I38, X11 to X39, candidates C1 to C9 and their notes | tracing why an old rule exists (search it) |
 | `Game Brief/Specs/` | overflow specs of open builds; `shipped/` holds settled ones | working on that experiment |
 | `Game Brief/Playtests/` | session logs (`_template.md`), the 2026-10-04 tuning baseline | running or reading a playtest |
 | `Game Brief/Research/` | party-game research behind X39.14 to X39.17 and the lobby rebuild (`refs/` holds designer screenshots) | revisiting those mechanics; the lobby rebuild |
