@@ -1,4 +1,4 @@
-# Landing page usability test, round 1 (~[to settle: session length; recommended 30] min)
+# Landing page usability test, round 1 (~30 min)
 
 The facilitator's script for one session. Read the quoted lines as written; the rest is for you. Keep this page
 out of the participant's sight.
@@ -9,21 +9,21 @@ how, then play it or go to the evidence on GitHub. Only its makers have used it 
 their own page freshly. This session watches one outsider use it, to find out whether the first screen says it
 is a playable game and whose, where the first click goes, whether they can start a round alone, get back from a
 game to the page, open an earlier version, find how it was built and find how to reach the author.
-**Commit:** [to settle: the commit the participant sees; recommended: the one with the audit's fixes in].
-**Where:** [to settle: the public site `https://iantutunaru.github.io/Frogxel3D_HTML/`, recommended, or the local
-copy at `http://localhost:8133/index.html`].
+**Commit:** the one with the audit's fixes in, as published on the site; its short hash is written into the
+"Automatic (done)" line when the session is prepared.
+**Where:** the public site, `https://iantutunaru.github.io/Frogxel3D_HTML/`, after the fixes and before the
+link goes on the CV and LinkedIn (FH-Q57). Only there does the GitHub link of T4 work.
 
 ## Before
 
-- [ ] The page answers at the address above. On the local copy, the assistant starts it before you close the
-      chat; check that the page opens before the participant arrives.
-- [ ] [to settle: the computer; recommended: a Windows PC or laptop with a full keyboard, Chrome, the window
-      maximised, browser zoom at 100%]. Write the screen size in the notes grid.
+- [ ] The page answers at the address above: open it yourself before the participant arrives.
+- [ ] A Windows PC or laptop with a full keyboard, Chrome, the window maximised, browser zoom at 100%
+      (FH-Q58). Write the screen size in the notes grid.
 - [ ] Open a Chrome guest window (the profile button at the top right, "Open Guest"). It has no sign-ins, no
       history and no visited links, and it forgets everything when closed.
 - [ ] In it: tab 1 is `about:blank`, tab 2 is the landing page, scrolled to the top. Leave tab 1 in front.
       Ctrl+2 shows the page, Ctrl+1 hides it.
-- [ ] [to settle: a gamepad on the desk or not; recommended: keyboard only]. Sound on, at a normal level.
+- [ ] Keyboard only: no gamepad on the desk (FH-Q58). Sound on, at a normal level.
 - [ ] Notifications silenced (Windows: Do not disturb), other windows closed, the computer charged or plugged in.
 - [ ] A pen and this page, or the notes grid open on a second screen. A stopwatch (your phone) for T1 and T2.
 - [ ] **Stop lines.** Two links leave the site:
@@ -49,13 +49,11 @@ the only thing a session can leave is a downloaded session file.]
 > may not answer questions while you work, because I want to see what you would do on your own; I'll answer
 > everything at the end. You can stop whenever you like.
 
-[to settle: recording. Recommended: no recording. If the user decides to record, read:]
-> May I record the screen? It stays on my computer and I'll delete it once I've written my notes.
+No recording (FH-Q58): the notes grid, by hand, is the only record.
 
 ## Background (2 min)
 
-[to settle: the background questions; recommended set below. Ask only the ones settled, and fill in each one in
-the notes grid.]
+Ask all five (FH-Q58) and fill in each one in the notes grid.
 
 > 1. Which age band are you in: under 25, 25 to 34, 35 to 44, 45 or over?
 > 2. In your work, how often do you look at people's portfolios or game projects: never, once or twice, or
@@ -63,7 +61,6 @@ the notes grid.]
 > 3. Do you work in games? If so, in a word, what do you do?
 > 4. What computer do you use every day?
 > 5. Do you play games on a computer with a keyboard or a gamepad: never, sometimes, or often?
-> 6. [to settle: optional] Do you have any trouble telling colours apart, for example red and green?
 
 ## The first screen (3 min)
 
@@ -106,8 +103,6 @@ clicked the card's title, the picture or elsewhere on the card.
 
 **T4 How it was made.** Start: where T3 ended. Ends when: they have looked at the GitHub page, or 3 minutes. If
 they already went to GitHub in T1, skip this task and write "done in T1". Stop line: GitHub (above).
-[to settle: if the test runs on the local copy before the repo is public, the GitHub link shows "page not found".
-Recommended then: the task ends when the GitHub page opens, and you note what they expected to find.]
 > Say you want to know how this game was made, and see the proof. Find that, and have a look.
 
 **T5 Reach the author.** Start: the landing page. If they are elsewhere, say first: "Please go back to the page
@@ -139,7 +134,6 @@ Fill in as you watch. "What they did" is the evidence; "what they said" explains
 - Works in games, and as what: ____
 - Daily computer: ____
 - Plays with keyboard or gamepad (never / sometimes / often): ____
-- [to settle: optional] Trouble telling colours apart: ____
 - Screen size and browser for the session: ____
 
 | Step | Clicked first | What else they did | What they said (their words) | Hesitated or went wrong | Time | Finished? (yes / no / with help) |
