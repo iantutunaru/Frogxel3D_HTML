@@ -138,6 +138,34 @@ These stand unless the user reopens the pick (decision FH-Q41 allows the layout 
 - testing-072 (practice): a slow line and an old browser. The small-screen part is met at 375.
 - phone-043, phone-044, phone-045 (practices): real phones (an iPhone and an Android phone at least).
 
+**Live site, measured 2026-12-01** (after the site went public; the page as served, one print-CSS commit
+behind `main`):
+
+- **Speed of the landing page:** headless Chrome, an empty cache for each run, median of 3, at 1280x680 and
+  375x812 (the CDN already held the files). 10 requests over HTTP/2, 58 kB on the wire. First paint at 0.17 to
+  0.19 s, largest paint (the hero, `I42-420.webp`) at 0.19 to 0.21 s; on a throttled line (1.6 Mbit/s, 150 ms)
+  the largest paint comes at 0.72 s. speed-004 (rule, 2.5 s) and speed-003 (practice, 10 s) are met; speed-019
+  (practice) is met for the reused connection; speed-043 (practice) is this list.
+- **The click on Play:** to a loaded build, I42 1.06 s, I40 1.04 s, K08 1.05 s (first paint at 0.16 s; 329, 369
+  and 494 kB gzipped); on the throttled line 2.7, 2.9 and 3.6 s. speed-029 (rule, under 1 s from page to page)
+  is at its limit on a fast line and not met on a slow one; speed-002's 10 s limit is met. Headless Chrome
+  draws with software, so a real screen may differ. Open with the user: a fetch of the build when the pointer
+  rests on its link (HANDOFF).
+- **Served as:** gzip only (no Brotli), `cache-control: max-age=600` on every file, pictures included. Both are
+  GitHub Pages' own settings.
+- **testing-045, accessibility-051 (practices): met.** Every newer feature the page relies on is "Baseline,
+  widely available" on MDN: `:focus-visible` (since 2024-09), `loading="lazy"` on `img` (2024-09), `inset`
+  (2023-10), `min()` (2023-01), `clip-path` and `object-fit` (2022-07), `gap` in grid (2020-04), `<picture>`
+  (2018). Flex `gap` has no banner of its own on MDN; it is in Chrome 84, Firefox 63 and Safari 14.1 (2021).
+  `ui-monospace` works in Safari only and the `kbd` rule lists Consolas and monospace after it. Read by a reader
+  agent from MDN's page data and caniuse; the chat read the first two again itself.
+- **navigation-116 (rule): met.** `builds/` shows a page of its own (fourth chat).
+- **Link preview:** the live page serves `og:title`, `og:description`, `og:url`, `og:image` (1200x630, 86 kB,
+  status 200) with its width, height and alt, and `twitter:card`; all addresses are absolute. There is no
+  canonical link. LinkedIn's own preview was not looked at: its Post Inspector needs the user's sign-in.
+- **Not done:** Firefox and Safari (speed-034, testing-041), the W3C validators (testing-063), an old browser
+  (testing-072; its slow line is the throttled run above), real phones (phone-043 to phone-045).
+
 **An outside tool:**
 
 - accessibility-019 (practice): a text-only browser and a screen reader. Its greyscale part is met: in grey the
