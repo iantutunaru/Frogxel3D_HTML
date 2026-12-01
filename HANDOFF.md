@@ -23,8 +23,7 @@ still works on `src/`; usage is in each `tools/` script's header.
 ## Going public (the user's steps)
 
 Prepared on 2026-12-01; `main` and `kungfu-combat` were rewritten (FH-Q23, FH-Q29), so the first push is forced.
-The landing page audit's fixes are in (FH-Q40), so the steps can start. Ivan reads the fixed page: the local
-copy (`node tools/site.mjs`, then the `site` preview) or screenshots of it.
+The landing page audit's fixes are in (FH-Q40) and Ivan has approved his lines (FH-Q75), so the steps can start.
 
 1. Done: Ivan approved his credit lines as written (FH-Q75, 2026-12-01).
 2. `git push --force-with-lease origin main kungfu-combat`
