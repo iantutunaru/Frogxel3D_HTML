@@ -36,7 +36,7 @@ Source: portfolio rounds 1 and 2 (the application itself is tracked outside this
 - **FH-Q10 Mobile-style games go elsewhere.** Small AI-built mobile-style games are a separate project and repo;
   this repo works only on Frogxel.
 - **FH-Q11 Public with full history.** The repo goes public with its full history after a sweep for secrets,
-  local paths and private notes. The co-author has agreed.
+  local paths and private notes. Ivan Tutunaru, co-author, has agreed.
 - **FH-Q12 Playable on GitHub Pages.** The I42 build is served from this repo on GitHub Pages; itch.io may come
   later.
 - **FH-Q13 Video for solo viewers, no bot.** A 60 to 90 second gameplay video and a GIF at the top of the README,
@@ -52,11 +52,11 @@ Source: portfolio rounds 1 and 2 (the application itself is tracked outside this
   `docs/workflow-overhaul.md` becomes a plain description.
 - **FH-Q17 All three branches public.** `kungfu-combat` stays on GitHub, the user pushes `lobby`, and the README
   lists all three directions.
-- **FH-Q18 No open licence.** An "All rights reserved" notice with both names.
+- **FH-Q18 No open licence.** An "All rights reserved, Ian and Ivan Tutunaru" notice.
 - **FH-Q19 AI cost and time numbers on show.** "Built with AI" gives chats, dollars and builds per week, re-measured
   across the whole repo with `tools/usage.mjs`.
 - **FH-Q20 Link `iantutunaru/ai-agent-setup`** in "Built with AI".
-- **FH-Q21 The second developer credited as co-designer and playtester.**
+- **FH-Q21 Ivan credited as co-designer and playtester.**
 - **FH-Q22 Video this week, screenshots as fallback.** A 20-minute recording session with a second player before
   applying; if none is free, publish with screenshots and add the video later.
 - **FH-Q23 The GDD v1.0 record copy never goes public.** `Game Brief/Frogxel_GDD_v1.0.md` (Frogxel Town Mayhem's
@@ -68,7 +68,7 @@ Source: portfolio rounds 1 and 2 (the application itself is tracked outside this
 - **FH-Q26 Built in this chat.** README, Pages workflow and landing page, AGENTS.md and HANDOFF rewrites, measured
   AI numbers and the video checklist are made here; the user does the outward steps (force-push, push `lobby`,
   make the repo public, switch Pages on, record the video) from a short list.
-- **FH-Q27 The second developer's credit corrected.** The Build Register shows the second developer built I06 to I09, I12 to I15 and I23, so the
+- **FH-Q27 Ivan's credit corrected.** The Build Register shows Ivan built I06 to I09, I12 to I15 and I23, so the
   credit is "co-designer, playtester, and builder of 9 of the 42 integration builds" (replaces FH-Q21's wording).
 - **FH-Q28 Landing page: the interface layout.** A compact header (title, pitch, "Play I42" and "How it was
   built"), then the controls card beside a dated list of milestone builds with thumbnails, all on the first screen
@@ -93,14 +93,14 @@ Source: the landing-page grilling rounds after the web-check.
   falls below the fold. Replaces FH-Q28's "all on the first screen at 1280".
 - **FH-Q34 Contact: LinkedIn in the footer,** the profile link from the user's CV
   (`https://www.linkedin.com/in/ianis-tutunaru/`), live on 2026-12-01. No email address on the page.
-- **FH-Q35 Both names in the pitch.** The idea was mainly Ianis's; the second developer advised as a senior game developer. The
-  pitch says "Built in five weeks by Ianis Tutunaru, advised by a senior game developer, with an AI
+- **FH-Q35 Both names in the pitch.** The idea was mainly Ianis's; Ivan advised as a senior game developer. The
+  pitch says "Built in five weeks by Ianis Tutunaru, advised by senior game developer Ivan Tutunaru, with an AI
   coding agent writing the code." The footer and README give the detail.
-- **FH-Q36 The second developer's credit: advisor, playtester, early builder.** The second developer left as a developer after I23 (23 Sep, just
+- **FH-Q36 Ivan's credit: advisor, playtester, early builder.** Ivan left as a developer after I23 (23 Sep, just
   before the river boats in I25) and stayed as design advisor and playtester. README: "senior game developer;
   design advisor and playtester, and builder of 9 of the first 23 integration builds (13 to 23 Sep)"; footer:
   "senior game developer: design advice, playtesting, 9 early builds"; the README's "two designers" line matches
-  the pitch. The second developer approves these lines before the repo goes public (a HANDOFF step). Replaces FH-Q27's wording.
+  the pitch. Ivan approves these lines before the repo goes public (a HANDOFF step). Replaces FH-Q27's wording.
 
 ## Landing page audit (2026-12-01)
 
@@ -119,7 +119,7 @@ Source: the grilling round that opened the full web-check of `site/index.html`.
   Pages is on.
 - **FH-Q41 Layout picks may be argued, names may not.** FH-Q24, FH-Q28 and FH-Q33 can be put to the user again
   where a rule or a finding that stops the visitor speaks against them. FH-Q34 to FH-Q36 stand as they are
-  (the second developer is approving those lines).
+  (Ivan is approving those lines).
 - **FH-Q42 All the web skills are used:** web-check, web-text on the page's words, a usability-test script for
   what only people can settle, and web-look for any change to the page's look.
 - **FH-Q43 Report first, then fixes.** Nothing on the page changes before the user has seen the findings. Fixes
@@ -168,7 +168,7 @@ bends, so a later check lists the bent ones under "Against a pick or a limit".
   card under 35em; the start steps a numbered list at every width. Follows phone-030, spacing-014, layout-137,
   content-171. Bends nothing: the phone page keeps everything (content-219), only the order changes.
 - **FH-Q55 A dated footer line; four bends on purpose** (findings 31, 30, 12). "Prototype finished Oct 2026. Page
-  updated Dec 2026." The second developer's credit words are not touched. Follows trust-008. Bent, no change: no search box
+  updated Dec 2026." Ivan's credit words are not touched. Follows trust-008. Bent, no change: no search box
   (navigation-005, search-and-filters-006, content-049: eight pages, each linked from this one); the address
   (navigation-130 (rule); FH-Q25 stands); the critters facing the viewer (images-031); ranges written with "to"
   (type-220, the shared writing rule). The 310 px "How to play" column (type-135, type-229) stays as picked.
@@ -186,7 +186,7 @@ bends, so a later check lists the bent ones under "Against a pick or a limit".
   every build; all are in the GitHub repo. These six show the design changing week by week.") only if the lead
   keeps the lines it has now; the fact holds (`main` tracks 42 integration builds and 60 experiments under
   `prototypes/`, K08 is on `kungfu-combat`). No extra portfolio line (FH-Q48). "five weeks" stays in words: the
-  sentence is settled with the second developer (FH-Q35). The note and the start steps carry FH-Q46's second player.
+  sentence is settled with Ivan (FH-Q35). The note and the start steps carry FH-Q46's second player.
 
 ## web-check script fixes promoted to agent-setup (2026-12-01)
 
@@ -248,9 +248,3 @@ Source: the user's message after the credit lines were sent for approval ("Going
   Credits name one person, and its rights line reads "All rights reserved." with no names, so it claims no
   one's rights for someone else. Replaces FH-Q35 and FH-Q36 and the approval step that hung on them. Open, for
   the user (HANDOFF): the same name in the docs and in the git history, which become public with the push.
-
-- **FH-Q73 The name comes out of the docs and the git history too.** The user's "go ahead" after the list of the
-  15 commits that carry it. The current docs now say "the second developer"; the rules are in
-  `_audit/name_rules.py`, and the decisions above read with that wording (FH-Q18, FH-Q21, FH-Q27, FH-Q35,
-  FH-Q36). The history rewrite is the next chat's: what the 15 commits show as author, the tool and the GitHub
-  side are still to decide (HANDOFF).
