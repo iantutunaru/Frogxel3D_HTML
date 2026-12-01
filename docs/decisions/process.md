@@ -70,3 +70,14 @@ Source: portfolio rounds 1 and 2 (the application itself is tracked outside this
   make the repo public, switch Pages on, record the video) from a short list.
 - **FH-Q27 Ivan's credit corrected.** The Build Register shows Ivan built I06 to I09, I12 to I15 and I23, so the
   credit is "co-designer, playtester, and builder of 9 of the 42 integration builds" (replaces FH-Q21's wording).
+- **FH-Q28 Landing page: the interface layout.** A compact header (title, pitch, "Play I42" and "How it was
+  built"), then the controls card beside a dated list of milestone builds with thumbnails, all on the first screen
+  at 1280 wide (follows layout-017, bends layout-016; content-053: dated, not numbered).
+- **FH-Q29 Raw Mixamo clips leave `kungfu-combat`'s history.** `assets/animations/` (26 FBX clips) is removed
+  from the branch's history; the user force-pushes the branch. The baked animation data stays in the builds.
+- **FH-Q30 The X38 zone reskin stays.** X38.03 to X38.05 (a code-drawn S.T.A.L.K.E.R. pastiche, no extracted
+  assets) stay in the repo and its history, not linked from the landing page.
+- **FH-Q31 The 13 to 23 Sep builds were made with Claude** on the user's earlier subscription, whose chat logs are
+  not on this PC; the README says so and leaves them out of the measured numbers.
+- **FH-Q32 The author's name is Ianis Tutunaru** in the README credits and the rights notice (replaces "Ian" in
+  FH-Q18).
