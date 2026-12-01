@@ -187,3 +187,23 @@ bends, so a later check lists the bent ones under "Against a pick or a limit".
   keeps the lines it has now; the fact holds (`main` tracks 42 integration builds and 60 experiments under
   `prototypes/`, K08 is on `kungfu-combat`). No extra portfolio line (FH-Q48). "five weeks" stays in words: the
   sentence is settled with Ivan (FH-Q35). The note and the start steps carry FH-Q46's second player.
+
+## web-check script fixes promoted to agent-setup (2026-12-01)
+
+Source: the `setup-promote` grilling round on the three `measure.js` faults the landing page audit found
+(`HANDOFF.md` gotchas; the report's "The measuring script" line). All three were reproduced on the landing page
+before the round. Branch `ianis/web-check-measure-fixes` in agent-setup, commit `6109a47`; the pull request is
+the user's to open.
+
+- **FH-Q61 Pictures with `srcset` are read at their file's own size.** `measure.js` loads the chosen file again
+  as a plain image and reads its pixels, since the browser's `naturalWidth` is divided by the chosen density
+  (the hero's 640 px file read as 320 and was flagged soft). Rejected: only a warning in the note.
+- **FH-Q62 The scrollbar width is reported** as `page.scrollbarPx` (15 in the pane's 1280 window), with a note
+  that media queries see the whole window and the layout that less the scrollbar.
+- **FH-Q63 Line length counts every block of two lines or more, exactly:** the last line's characters are
+  counted and the rest divided by the full lines. Rejected: two-line blocks with the old guess (off by up to a
+  third); keeping three lines and only saying how many blocks were skipped.
+- **FH-Q64 One pull request** for the three, on `ianis/web-check-measure-fixes`; the script's version becomes
+  `2026-12-01a`.
+- **FH-Q65 These answers are logged here,** not in agent-setup's `decisions.md`: none of the fixes reopens an
+  `SU-Q` decision.

@@ -162,5 +162,6 @@ and the size hook stopped new questions at 250k just as the round was ready.
   200% text setting moves the em breakpoints, so 1280 goes one column.
 - **Keys in a build:** `computer key` presses reach the game (Play, join, ready worked); a held Enter sent by
   script did not start the match. The builds' `logLive` and `session` are not globals.
-- **`measure.js` misreports a picture with `srcset`** (it reads `naturalWidth`, line 161), records no scrollbar
-  width, and `lines` skips two-line blocks. Candidates for `setup-promote`; ask first.
+- **`measure.js` before `2026-12-01a`** misread a picture with `srcset`, recorded no scrollbar width and skipped
+  two-line blocks. Fixed in agent-setup on `ianis/web-check-measure-fixes` (FH-Q61 to FH-Q65); until that pull
+  request is merged, a chat on another PC or on `main` runs the old script: check `page.script`.
