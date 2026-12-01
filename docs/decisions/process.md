@@ -313,3 +313,20 @@ recommendation.
   and rebuilt the workflow".
 - **FH-Q93 The W3C validators may be sent the site's public address** (validator.w3.org for the HTML,
   jigsaw.w3.org for the CSS).
+- **FH-Q91, outcome (measured the same day):** the bar is met only when the pointer rests on the button for
+  1.5 s or more first; a quick click gains about 0.1 s. The rule stays out and the slow click is accepted
+  (`docs/checks/landing-page-2026-12-01.md`, "Sixth chat").
+
+## Worktrees and branches cleaned up (2026-12-01)
+
+Source: the user asked for the clean-up in the sixth chat; a grilling round on what each one held. The user took
+every recommendation.
+
+- **FH-Q94 The X39.10 worktree's uncommitted edits are discarded** (one spec line and a rebuilt X39.10 file of
+  8 Oct); the worktree and `claude/objective-wiles-919845`, merged into `main`, are removed.
+- **FH-Q95 The K08 worktree's uncommitted edits are discarded:** an unfinished, untested Controls card for the
+  duel's character select (18 Oct). The worktree and `claude/unruffled-moser-2ca1db`, whose commits are on
+  `kungfu-combat`, are removed.
+- **FH-Q96 The two `backup/*` branches are deleted once the github.com and live-site checks pass** (they passed
+  the same day). They held the GDD v1.0 copy, kept in Frogxel Town Mayhem, and the raw Mixamo clips, which the
+  `kungfu-combat` hand-over says how to re-bake. They were never pushed.

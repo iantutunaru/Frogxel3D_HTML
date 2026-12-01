@@ -22,15 +22,20 @@ still works on `src/`; usage is in each `tools/` script's header.
 
 ## Going public (the user's steps)
 
-Steps 1 to 6 are done (pushed, public, Pages on, the About box filled in: read with `gh repo view` on 2026-12-01).
+Steps 1 to 6 are done (pushed, public, Pages on, the About box filled in), and so is the push of the fifth chat's
+commits (read on 2026-12-01: `main` matched `origin/main`). The backup branches are deleted (FH-Q96).
 
-1. Push the commits made since: `git push origin main` (the print fix, the README upgrade, hand-over notes).
+1. Push the sixth chat's commits: `git push origin main` ("What I learned", the report's new checks, the three
+   tools, the decision log, this file).
 2. Repo Settings, General, Social preview: upload `site/thumbs/og.jpg`, so a pasted GitHub link shows the title
-   art (FH-Q87; no command does this).
+   art (FH-Q87; no command does this). Read on 2026-12-01: GitHub still shows its generated card.
 3. Record the gameplay video (`docs/sessions/video-r1.md`), and run the usability test on the public site
-   before the link goes on the CV and LinkedIn (`docs/sessions/landing-page-usability-r1.md`, FH-Q57).
-4. Once the site works: `git branch -D backup/pre-gdd-removal backup/kungfu-pre-mixamo` (they hold the removed
-   files; never push them, nor the local `claude/*` branches).
+   before the link goes on the CV and LinkedIn (`docs/sessions/landing-page-usability-r1.md`, FH-Q57). Both
+   Results sections read "none yet" on 2026-12-01.
+4. LinkedIn's Post Inspector on `https://iantutunaru.github.io/Frogxel3D_HTML/` (it needs your sign-in): does
+   the preview show the title art, the title and the description?
+
+Never push the local `claude/*` branches a later chat may make.
 
 **Pictures.** `node tools/thumbs.mjs [ids]` rewrites `site/thumbs/` and the README's banner (`docs/media/banner.jpg`;
 each crop is in its `BUILDS` entry; `--raw` re-crops the last captured frames without capturing again). It needs
@@ -40,59 +45,40 @@ Python with Pillow (`tools/thumbs-encode.py`). `node tools/still.mjs` captures t
 `node tools/icons.mjs` redraws the icons from `favicon.svg`. Local site check: `node tools/site.mjs` assembles
 `_site/` as the workflow does, then start the `site` preview (`.claude/launch.json`, port 8133).
 
-## Next chat: README round 2, then the look on GitHub
+**Measuring.** `tools/slow-line.mjs` serves `_site/` over a simulated line (it slows prefetches too, unlike
+Chrome's throttle); `tools/click-trial.mjs` times the click on Play with and without a speculation rule;
+`tools/engines.mjs` opens the live site in Firefox or WebKit. Usage is in each header.
 
-**Model: Opus, high effort.** What is left is a short question round, a look at the pushed README and reading the
-usability test's notes.
+## Next chat: the video and the usability test
 
-**Done (2026-12-01, fifth chat, on Fable by the user's choice)**
+**Model: Opus, high effort.** Start it once you have done step 3 above (or either half of it).
 
-- **README upgrade, round 1** (FH-Q79 to FH-Q87, all recommendations taken; the next id is FH-Q88). Against the
-  four READMEs the user named: a banner, a links row, a facts line, a gameplay picture of I42 in the slot the GIF
-  will take, a strip of seven dated builds linking to the live site, the cost chart (light and dark), "How to
-  play" and "Run it locally" folded. Every sentence about Ivan is unchanged (FH-Q75); the "Built in five weeks"
-  sentence moved up under the gameplay picture and gained the line on the tech (no engine, no libraries: checked
-  by grep in I42 and K08, which hold no script link and no web address).
-- **Checked:** the README went through GitHub's own renderer (`gh api markdown`), which keeps `<picture>`,
-  `<details>` and the centred blocks; looked at as a page in headless Chrome. `check_text.py`: 0 issues. The
-  audit's Flesch score reads 46 on the file because it counts the HTML; the prose alone reads 70, passive 8%,
-  no sentence over 25 words.
-- **The numbers in the README hold:** `tools/usage.mjs` run again gives 119 chats, $1,094.03, 968 prompts, medians
-  $6.62, $11.77 (5 to 12 Oct) and $4.14 (13 to 21 Oct).
-- **Live-site checks** are written into the report (`docs/checks/landing-page-2026-12-01.md`, "Live site,
-  measured 2026-12-01"): speed, the newest features against MDN's Baseline, the link-preview tags. The About box
-  was found already filled in.
+**Done (2026-12-01, sixth chat)**
+
+- **README round 2** (FH-Q88 to FH-Q93, all recommendations taken; the next id is FH-Q97): "What I learned"
+  with four lessons under "Built with AI", in the first person; the missing subject in "Fixing the workflow";
+  eight repo topics set with `gh repo edit` and read back.
+- **The speculation rule was tried and left out** (FH-Q91 and its outcome): a quick click gains about 0.1 s;
+  the 1.5 s bar is met only after the pointer rests 1.5 s or more on the button.
+- **Checks, written into the report** (`docs/checks/landing-page-2026-12-01.md`, "Sixth chat"): the W3C HTML and
+  CSS validators give no messages for the landing page and `builds/`; Firefox 157 and WebKit load all four pages
+  with no errors and draw the 3D title screens; on github.com the cost chart switches between its light and dark
+  file, both folds open, every picture and strip link works; the printed live page holds FH-Q76 and FH-Q77.
+- **Clean-up** (FH-Q94 to FH-Q96): both old worktrees, their `claude/*` branches and the two `backup/*`
+  branches are gone; `main`, `kungfu-combat` and `lobby` remain, locally and on GitHub.
 
 **Left, in order**
 
 1. **The user's steps** under "Going public".
-2. **README round 2,** held back because the fifth chat reached its quiet zone. Run the grilling skill; these
-   are the questions, each with its recommendation:
-   - **Lessons (FH-Q86).** Which of these go into a "What I learned" section under "Built with AI", each one
-     tied to its doc? (1) The cost was in the workflow, not the platform: long chats over one 1 MB file, and
-     cache reads were about half the spend (`docs/token-baseline.md`, "Where the money went"). (2) Give the
-     agent a way to check its own work: a smoke test, a lint and a debug hook took the place of a look by eye
-     (`docs/workflow-overhaul.md`, decisions 8 to 10). (3) Prove a refactor changed nothing before building on
-     it: the split was byte-identical, later passes compared syntax trees with `tools/same-code.mjs` (decision
-     4, stage 3). (4) Experiments are flags, not copies, and each one gets settled: X39.04 to X39.17 were chained
-     whole-file copies with none settled, and X42.01 to X42.06 never were (decision 5, "What is where" above).
-     (5) A fresh chat per task and a hand-over past 250k context (decision 13). Recommended: 1 to 4, with 5 as a
-     clause of 1. The words are the user's voice, so the user reads them before they go in.
-   - **Topics (FH-Q87).** Set these with `gh repo edit iantutunaru/Frogxel3D_HTML --add-topic <name>`?
-     `game-prototype`, `party-game`, `local-multiplayer`, `html5-game`, `webgl2`, `javascript`,
-     `ai-assisted-development`, `claude-code`. Recommended: yes, all eight.
-   - **The click on Play on a slow line.** Measured: 1.04 to 1.06 s to a loaded build on this line, 2.7 to
-     3.6 s on a throttled one (1.6 Mbit/s), against speed-029 (rule: under 1 s from page to page). A speculation
-     rule on the landing page would fetch a build when the pointer rests on its link (Chrome and Edge only,
-     about 330 KB per build fetched early). Untested. Recommended: try it locally with the same throttle and
-     keep it only if the click drops to about 1.5 s; otherwise log the miss as accepted for a frozen build.
-3. **After the push, on github.com:** does the cost chart switch between its light and dark file (the
-   `<picture>` uses relative addresses in `srcset`: not verified on GitHub), do the two folds open, do the
-   strip's pictures show and link. Then the printed live page (FH-Q76, FH-Q77), and LinkedIn's Post Inspector on
-   the site's address (the user's, it needs a sign-in).
-4. **Not reached:** Firefox and Safari, real phones, an old browser, and the W3C validators (testing-063: they
-   need the page's address sent to an outside service, so ask the user first).
-5. **The usability test** (FH-Q57), then its notes read with the `usability-test` skill.
+2. **After the push, on github.com:** look at "What I learned" as rendered (logged out), and that the
+   `#built-with-ai` link from the landing page still lands on its heading.
+3. **The video:** once recorded, the GIF and the clip take the VIDEO slot in the README (`docs/sessions/video-r1.md`
+   says how), and the gameplay still leaves.
+4. **The usability test's notes,** read with the `usability-test` skill; findings into the report, fixes put to
+   the user as a grilling round.
+5. **Not reached, and only the user can do them:** real phones (phone-043 to phone-045) and an old browser
+   (testing-072). A question for a later round if wanted: try play itself (keys, a gamepad) in Firefox and add
+   it to the page's "tested in Chrome and Edge" line.
 
 **Gotchas**
 
@@ -104,9 +90,15 @@ usability test's notes.
   old server the preview moves to another port and fails; stop it and start again. Unlike GitHub Pages, the
   local server lists folders, and the 404 page's link (`/Frogxel3D_HTML/`) only works on the real site.
 - **The browser pane** draws a 1280 window at 0.625 scale: a screenshot shows no fine detail. After a resize,
-  reload before measuring. The last card's bottom reads 2 px apart from run to run: compare differences. For
-  timings use headless Chrome through `puppeteer-core` (as `tools/thumbs.mjs` does), with a new browser context
-  per run for an empty cache.
+  reload before measuring. While the pane is hidden, `innerWidth` reads 0 and heights come out wrong. For
+  timings use headless Chrome through `puppeteer-core`, with a new browser per run for an empty cache.
+- **Timing a prefetched navigation:** puppeteer's `waitForNavigation` never returns after one; read the new
+  page's `performance.getEntriesByType('navigation')[0].loadEventEnd` instead (`tools/click-trial.mjs`).
+- **Timers on Windows** wake about every 15 ms: a throttle that sleeps per small chunk runs slower than its rate.
+  `tools/slow-line.mjs` uses a token bucket for that reason.
+- **The W3C validator's web page** answers automated browsers with a Cloudflare bot check; leave it alone and
+  use the JSON interfaces (`https://validator.w3.org/nu/?out=json&doc=...`,
+  `https://jigsaw.w3.org/css-validator/validator?output=json&uri=...`).
 - **Keys in a build:** the pane's `computer key` presses arrive without a key code, and the builds read
   `e.code`: F and Enter worked by luck of their names, / did not. Send keys by script instead:
   `dispatchEvent(new KeyboardEvent('keydown', {code: 'Slash', bubbles: true}))` and the matching `keyup`; a

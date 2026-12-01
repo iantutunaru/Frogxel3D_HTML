@@ -23,7 +23,7 @@ entry point.
 | `Game Brief/Research/` | party-game research behind X39.14 to X39.17 and the lobby rebuild (`refs/` holds designer screenshots) | revisiting those mechanics; the lobby rebuild |
 | `Game Brief/Frogxel_GDD_v0.2.md`, `Multiplayer_Prize_Runner_GDD_v0.1.md` | frozen earlier GDDs | a parked design or rule v0.3 points to |
 | `docs/decisions/process.md` | setup and workflow decisions, `FH-Qnn` (from the 2026-11-29 agent-setup sync) | changing the setup or workflow |
-| `docs/checks/landing-page-2026-12-01.md` | the full web-check of the landing page against the web design rulebook: 39 findings, and the verdict on each of 1,091 entries | fixing or re-checking the landing page |
+| `docs/checks/landing-page-2026-12-01.md` | the full web-check of the landing page against the web design rulebook: 39 findings, and the verdict on each of 1,091 entries; the live-site measurements (`tools/slow-line.mjs`, `tools/click-trial.mjs`, `tools/engines.mjs`) | fixing or re-checking the landing page |
 | `docs/sessions.md` | notes for a guided round in Chrome (tools, before a round) | the user tests a build by hand |
 | `docs/sessions/landing-page-usability-r1.md` | the facilitator's script for the landing page's usability test (a draft: the participant choices are open) | running that test |
 | `docs/agents/issue-tracker.md` | how specs and tickets map onto the register | a skill asks for the issue tracker |

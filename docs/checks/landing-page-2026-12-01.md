@@ -149,8 +149,8 @@ behind `main`):
 - **The click on Play:** to a loaded build, I42 1.06 s, I40 1.04 s, K08 1.05 s (first paint at 0.16 s; 329, 369
   and 494 kB gzipped); on the throttled line 2.7, 2.9 and 3.6 s. speed-029 (rule, under 1 s from page to page)
   is at its limit on a fast line and not met on a slow one; speed-002's 10 s limit is met. Headless Chrome
-  draws with software, so a real screen may differ. Open with the user: a fetch of the build when the pointer
-  rests on its link (HANDOFF).
+  draws with software, so a real screen may differ. A fetch of the build while the pointer rests on its link was
+  tried and left out (FH-Q91; "Sixth chat" below).
 - **Served as:** gzip only (no Brotli), `cache-control: max-age=600` on every file, pictures included. Both are
   GitHub Pages' own settings.
 - **testing-045, accessibility-051 (practices): met.** Every newer feature the page relies on is "Baseline,
@@ -163,8 +163,35 @@ behind `main`):
 - **Link preview:** the live page serves `og:title`, `og:description`, `og:url`, `og:image` (1200x630, 86 kB,
   status 200) with its width, height and alt, and `twitter:card`; all addresses are absolute. There is no
   canonical link. LinkedIn's own preview was not looked at: its Post Inspector needs the user's sign-in.
-- **Not done:** Firefox and Safari (speed-034, testing-041), the W3C validators (testing-063), an old browser
-  (testing-072; its slow line is the throttled run above), real phones (phone-043 to phone-045).
+- **Not done:** an old browser (testing-072; its slow line is the throttled run above), real phones (phone-043 to
+  phone-045). Firefox, WebKit and the W3C validators: "Sixth chat" below.
+
+**Sixth chat, measured 2026-12-01** (the live site and github.com, one README commit behind `main`):
+
+- **testing-063 (practice): met.** The W3C validators, through their JSON interfaces (the HTML validator's web
+  page answered with a Cloudflare bot check, which was left alone): the landing page and `builds/` give no
+  messages from the HTML validator (version 26.11.28) and no errors or warnings from the CSS validator (profile
+  css3svg, warnings on).
+- **speed-034, testing-041: met for the engines, not for real devices.** `tools/engines.mjs` opened the landing
+  page, `builds/`, I42 and K08 in Firefox 157.0.1 and in WebKit (Playwright build 2368, Safari's engine) at
+  1280x680: no page errors, no broken pictures, no sideways overflow, WebGL2 present, and the screenshots match
+  Chrome's (the title screens draw in 3D). Play itself (keys, gamepads) was not tried in either; the page still
+  says "tested in Chrome and Edge", which stays true.
+- **The click on Play with a speculation rule (FH-Q91): left out.** A local copy of the site over
+  `tools/slow-line.mjs` (it slows prefetches too, which Chrome's own throttle may not), timed by
+  `tools/click-trial.mjs`, median of 3, fresh browser per run. Without the rule: 2.94 to 3.01 s on the slow line
+  (1.6 Mbit/s, 150 ms), 1.25 s on a fast one (30 Mbit/s, 20 ms). With it, by how long the pointer rests on the
+  button first: 0.3 s gives 2.81 s, 1 s gives 2.16 s, 2 s gives 1.19 s; on the fast line 1.18 s (0.3 s) and
+  1.14 s (0.8 s). The gain is about the resting time less 0.2 s, so a quick click gains about 0.1 s, and the
+  fast line's floor is the build's own start-up, which a prefetch does not touch. FH-Q91's bar (about 1.5 s on
+  the slow line) is met only after a rest of 1.5 s or more, so the rule stays out and speed-029's miss on
+  a slow line is accepted for a frozen build.
+- **github.com (logged out):** the cost chart shows its dark file under a dark colour scheme and its light file
+  under a light one (GitHub rewrites the relative `srcset`); both folds open; every picture loads; the seven
+  strip links and the landing page answer 200. The eight topics show in the About box.
+- **The printed live page (FH-Q76, FH-Q77): holds.** Headless Chrome PDF, A4 and Letter: two pages each, the
+  main button printed outlined, page 2 opening with "How to play".
+- **Not done:** LinkedIn's Post Inspector (it needs the user's sign-in), an old browser, real phones.
 
 **An outside tool:**
 
