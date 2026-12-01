@@ -24,37 +24,34 @@ still works on `src/`; usage is in each `tools/` script's header.
 
 Prepared on 2026-12-01; `main` and `kungfu-combat` were rewritten (FH-Q23, FH-Q29), so the first push is forced.
 
-1. `git push --force-with-lease origin main kungfu-combat`
-2. `git push -u origin lobby` and `git push origin kungfu-K08-reference`
-3. GitHub, repo Settings, General: change visibility to **Public**.
-4. Settings, Pages: Source **GitHub Actions**; then Actions, "Pages", **Run workflow**. The site is
+1. Ivan reads and approves his credit lines (FH-Q36): the README's Credits and line 32, the landing page's pitch
+   and footer. Change them first if he asks.
+2. `git push --force-with-lease origin main kungfu-combat`
+3. `git push -u origin lobby` and `git push origin kungfu-K08-reference`
+4. GitHub, repo Settings, General: change visibility to **Public**.
+5. Settings, Pages: Source **GitHub Actions**; then Actions, "Pages", **Run workflow**. The site is
    `https://iantutunaru.github.io/Frogxel3D_HTML/`.
-5. Repo About (gear icon): a one-line description and the site as Website.
-6. Record the gameplay video (`docs/sessions/video-r1.md`).
-7. Once the site works: `git branch -D backup/pre-gdd-removal backup/kungfu-pre-mixamo` (they hold the removed
+6. Repo About (gear icon): a one-line description and the site as Website.
+7. Record the gameplay video (`docs/sessions/video-r1.md`).
+8. Once the site works: `git branch -D backup/pre-gdd-removal backup/kungfu-pre-mixamo` (they hold the removed
    files; never push them, nor the local `claude/*` branches).
 
-Thumbnails: `node tools/thumbs.mjs [ids]` rewrites `site/thumbs/`. Local site check: copy `site/` and the builds
+Thumbnails: `node tools/thumbs.mjs [ids]` rewrites `site/thumbs/` (each build's crop is in its `BUILDS` entry;
+`--raw` re-crops the last captured frames without capturing again). Local site check: copy `site/` and the builds
 into `_site/` as the workflow does, then start the `site` preview (`.claude/launch.json`, port 8133).
 
-## Next chat: open after the web-check (2026-12-01)
+## Next chat: the landing page is finished (2026-12-01)
 
-A web-check of `site/index.html` (quick depth, 1280 and 375) found nothing that stops a visitor. Fixed in this
-chat: visited link colour (navigation-099, rule), whole card clickable by a stretched link (navigation-109), H2s
-aligned (layout-048), sizes in rem and breakpoints in em (accessibility-041), pitch 54ch (layout-121), CTA teal
-used only on buttons (layout-136), names before build codes (content-063), plain browser note (content-148),
-GitHub marked in the button label (navigation-112), shorter hero alt (accessibility-057) and title (content-118),
-phone tap padding (phone-021), facts grid on phones (type-154), focus ring #b4501f at 4.55:1, facts dates now
-13 Sep to 18 Oct. Rechecked: last card ends at 790 px at 1280x800, H2 tops both 349 px, 375 px has no sideways
-scroll, no dashes.
+Done: the three open questions from the web-check were answered (FH-Q33 to FH-Q36) and applied.
 
-Questions for the user (ask in one grilling round):
+- **Laptop fit (FH-Q33):** smaller header, card titles as links, 160x90 thumbnails, small text 15 px. Measured on
+  the local site at 1280x680: the last build card ends at 670 px, both H2 tops at 302 px, pitch lines at most
+  70 characters. In a 650 px window the last row shows 72 of its 92 px; the end of the "How to play" paragraph is
+  below the fold. Mobile preset (375, DPR 2): no sideways scroll, the hero loads its 1280 image.
+- **Contact (FH-Q34):** LinkedIn in the footer.
+- **Names (FH-Q35, FH-Q36):** the pitch names Ianis and Ivan; Ivan's credit is senior game developer, design
+  advisor, playtester and builder of 9 early builds, in the README and the footer. Ivan approves it before the
+  push (step 1 above).
+- **No-decision items:** thumbnails 320x180 cropped around the action, 2x hero via srcset, an SVG favicon.
 
-1. **Real laptop fold.** At 1280x800 the viewport was emulated; a real laptop's browser leaves about 650 to 690 px,
-   so the third row of builds would be cut (layout-124, rule). Options: shrink the header (smaller hero, one-line
-   facts), or drop the "one screen" limit and keep the layout. Raising body text to 15 px (type-113) also needs room.
-2. **Contact on the page** (layout-003): add an email or LinkedIn line in the footer? Which one?
-3. **Author's name on the first screen:** the names are only in the footer, below the fold.
-
-Left for later, no decision needed: thumbnails at 352x198 and cropped around the action (images-107, images-018),
-a 2x hero via srcset (images-109), a favicon (images-063). Change `tools/thumbs.mjs`, then rerun it.
+Nothing is open here. Next: the user's "Going public" steps.
