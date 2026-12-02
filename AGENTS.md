@@ -5,8 +5,7 @@ Profile: code
 ## Status
 
 This is the project file the AI agents (Claude Code, Codex) read at the start of every chat; `CLAUDE.md` loads it
-together with the author's shared rules, which live in a separate repo
-([ai-agent-setup](https://github.com/iantutunaru/ai-agent-setup)).
+together with the author's shared rules, which live in a separate repo.
 
 The prototype was built from 13 Sep to 21 Oct 2026, then frozen when Frogxel was redesigned from scratch (GDD
 v1.0, a private project, Frogxel Town Mayhem). Since 2026-11-29 the repo is a public portfolio piece: the latest
