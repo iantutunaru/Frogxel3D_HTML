@@ -29,7 +29,7 @@ can share one keyboard)
 </p>
 
 Built in five weeks by Ianis Tutunaru, advised by senior game developer Ivan Tutunaru, with an AI coding agent
-writing the code. No engine and no libraries: plain JavaScript, a hand-written WebGL2 renderer for the 3D builds,
+writing the code. No engine and no libraries: plain JavaScript, a WebGL2 renderer written from scratch for the 3D builds,
 and every build is one self-contained HTML file.
 
 ## Watch it change
@@ -105,9 +105,6 @@ work. The median chat cost fell from $11.77 to $4.14.
     <img src="docs/media/cost-per-chat-light.svg" width="860" alt="Bar chart of the cost of each of the 119 chats, oldest first. 2D builds, 24 Sep to 4 Oct: 41 chats, median $5.42. 3D builds, 5 to 12 Oct: 44 chats, median $11.77. After the overhaul, 13 to 21 Oct: 34 chats, median $4.14.">
   </picture>
 </p>
-
-**Reused across projects.** The agents' shared rules and skills live in
-[ai-agent-setup](https://github.com/iantutunaru/ai-agent-setup); `AGENTS.md` here is this project's part.
 
 ### What I learned
 
