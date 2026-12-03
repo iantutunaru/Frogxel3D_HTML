@@ -13,6 +13,7 @@ can share one keyboard)
 
 <p align="center">
   <a href="https://iantutunaru.github.io/Frogxel3D_HTML/builds/">All builds</a> ·
+  <a href="https://iantutunaru.itch.io/frogxel">itch.io page</a> ·
   <a href="#built-with-ai">How it was built</a> ·
   <a href="#watch-it-change">How it changed</a> ·
   <a href="Game%20Brief/">Design documents</a> ·
@@ -145,8 +146,7 @@ seconds; the first player to win 2 rounds wins the match. Traffic and the map's 
 | --- | --- | --- | --- |
 | Move | W A S D | Arrow keys | Left stick |
 | Push (no damage, knocks back) | F | / | A |
-| Light strike | G | . | X |
-| Heavy strike | T | ; | Y |
+| Strike: tap for a slap, hold for a bonk | G | . | X |
 | Grab and throw | R | L | B or LB |
 | Block or Phase (your loadout) | H | , | RB or RT |
 | Taunt | Y | K | D-pad |
